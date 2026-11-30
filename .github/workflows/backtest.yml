@@ -1,0 +1,28 @@
+# Daily backtest (4:30 PM IST, after the NSE close): replays the live rules over
+# the last 20 sessions of each market and publishes the result to the dashboard.
+name: backtest
+on:
+  schedule:
+    - cron: "0 11 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backtest
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    strategy:
+      max-parallel: 1
+      matrix:
+        market: [india, us, forex]
+    uses: ./.github/workflows/_run.yml
+    secrets: inherit
+    with:
+      cmd: backtest
+      market: ${{ matrix.market }}
+      args: "--days 20"
+      timeout: 30

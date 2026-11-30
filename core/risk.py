@@ -14,8 +14,8 @@ def position_size(equity, cash, entry, stop, p, lot=1, min_qty=1):
     qty = risk_amt / per_unit
     notional_cap = equity * p["max_position_pct"] / 100.0 * p.get("leverage", 1.0)
     qty = min(qty, notional_cap / entry)
-    if p.get("leverage", 1.0) <= 1.0:
-        qty = min(qty, cash * 0.98 / entry)
+    # cash = free margin (balance minus margin already used); leverage multiplies it
+    qty = min(qty, max(0.0, cash) * 0.98 * p.get("leverage", 1.0) / entry)
     qty = math.floor(qty / lot + 1e-9) * lot
     return qty if qty >= min_qty else 0
 

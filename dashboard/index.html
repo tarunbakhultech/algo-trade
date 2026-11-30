@@ -7,160 +7,192 @@
 <style>
 :root {
   color-scheme: light;
-  --bg: #f6f6f4; --surface: #ffffff; --border: #e4e4e0;
-  --text: #191919; --text-2: #666666; --grid: #ececec;
-  --s1: #257de0; --gain: #257de0; --loss: #ec4647; --mid: #efefef;
+  --bg: #f5f5f2; --surface: #ffffff; --surface-2: #f8f8f6; --border: #e4e4df;
+  --text: #191919; --text-2: #5f5f5f; --text-3: #8a8a8a; --grid: #ececec;
+  --s1: #257de0; --gain: #257de0; --loss: #ec4647; --track: #ececec;
+  --ok: #0a8a1f; --ok-bg: #e8f6ea; --warn: #9a6400; --warn-bg: #fff4dc; --idle: #5f5f5f; --idle-bg: #efefec;
+  --accent-bg: #eef5fd;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #111111; --surface: #191919; --border: #2c2c2c;
-    --text: #efefef; --text-2: #9c9c9c; --grid: #262626;
-    --s1: #338ced; --gain: #338ced; --loss: #eb6263; --mid: #383838;
+    --bg: #111111; --surface: #191919; --surface-2: #202020; --border: #2c2c2c;
+    --text: #efefef; --text-2: #a8a8a8; --text-3: #7c7c7c; --grid: #262626;
+    --s1: #338ced; --gain: #338ced; --loss: #eb6263; --track: #2c2c2c;
+    --ok: #3fcf55; --ok-bg: #16301a; --warn: #f2b84b; --warn-bg: #33270f; --idle: #a8a8a8; --idle-bg: #262626;
+    --accent-bg: #14243a;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #111111; --surface: #191919; --border: #2c2c2c;
-  --text: #efefef; --text-2: #9c9c9c; --grid: #262626;
-  --s1: #338ced; --gain: #338ced; --loss: #eb6263; --mid: #383838;
+  --bg: #111111; --surface: #191919; --surface-2: #202020; --border: #2c2c2c;
+  --text: #efefef; --text-2: #a8a8a8; --text-3: #7c7c7c; --grid: #262626;
+  --s1: #338ced; --gain: #338ced; --loss: #eb6263; --track: #2c2c2c;
+  --ok: #3fcf55; --ok-bg: #16301a; --warn: #f2b84b; --warn-bg: #33270f; --idle: #a8a8a8; --idle-bg: #262626;
+  --accent-bg: #14243a;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-header { padding: 20px 16px 8px; max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; }
-h1 { font-size: 20px; margin: 0; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+header { padding: 22px 0 6px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+h3 { font-size: 14px; margin: 0 0 6px; }
+p { margin: 0 0 8px; }
 .muted { color: var(--text-2); }
-.badge { font-size: 12px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; color: var(--text-2); }
-main { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; }
-nav { display: flex; gap: 6px; margin: 8px 0 16px; flex-wrap: wrap; }
-nav button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.small { font-size: 13px; }
+.tiny { font-size: 12px; color: var(--text-3); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pill.open { color: var(--ok); background: var(--ok-bg); }
+.pill.closed { color: var(--idle); background: var(--idle-bg); }
+.pill.paper { color: var(--warn); background: var(--warn-bg); }
+nav { display: flex; gap: 6px; margin: 14px 0 16px; overflow-x: auto; padding-bottom: 2px; }
+nav button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; white-space: nowrap; }
 nav button[aria-selected="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
-.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
-.card h2 { font-size: 15px; margin: 0 0 8px; }
-.card h3 { font-size: 13px; margin: 0 0 6px; color: var(--text-2); font-weight: 600; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
-.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-.kpi .l { font-size: 12px; color: var(--text-2); }
-.kpi .v { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; min-width: 0; }
+.grid3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.grid2 { display: grid; gap: 12px; grid-template-columns: 3fr 2fr; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.stack > * + * { margin-top: 12px; }
+.stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.stat .l { font-size: 12.5px; color: var(--text-2); }
+.stat .v { font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.stat .h { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
 .pos { color: var(--gain); } .neg { color: var(--loss); }
+.bar { height: 10px; background: var(--track); border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
+.bar > span { display: block; height: 100%; background: var(--s1); border-radius: 999px; }
+.status { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.status .big { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.info { background: var(--accent-bg); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
 .chart { position: relative; width: 100%; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; z-index: 2; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.14); display: none; z-index: 2; }
 .tw { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
-th { color: var(--text-2); font-weight: 600; }
-.row2 { display: grid; gap: 12px; grid-template-columns: 2fr 1fr; margin-bottom: 12px; }
-@media (max-width: 800px) { .row2 { grid-template-columns: 1fr; } }
-.section { margin-bottom: 12px; }
-.empty { color: var(--text-2); padding: 18px 0; text-align: center; }
-footer { max-width: 1180px; margin: 0 auto; padding: 0 16px 30px; color: var(--text-2); font-size: 12px; }
+th { color: var(--text-2); font-weight: 600; font-size: 12.5px; }
+.empty { color: var(--text-2); padding: 16px 0; text-align: center; font-size: 14px; }
+details { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; }
+summary { cursor: pointer; font-weight: 600; }
+ol, ul { margin: 8px 0 0; padding-left: 20px; }
+li { margin: 4px 0; }
+.sec-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Algo Trade</h1>
-  <span class="badge">PAPER money only</span>
-  <span class="muted" id="updated">loading…</span>
-</header>
-<main>
+<div class="wrap">
+  <header>
+    <h1>Algo Trade</h1>
+    <span class="pill paper"><span class="dot"></span>Paper money only</span>
+    <span class="tiny" id="updated"></span>
+  </header>
+  <p class="muted small" style="margin:2px 0 0">A robot that practises day-trading in 3 markets with fake money, so we can measure how accurate it is before any real money is used.</p>
   <nav id="tabs" role="tablist"></nav>
-  <div id="view"></div>
-</main>
-<footer>Demo / paper trading for accuracy testing. Past paper results do not predict real returns. Strategy adapted from day-trader-skill (MIT).</footer>
+  <div id="view" class="stack"></div>
+  <footer>Paper results are for testing only and do not promise real profit. Strategy ideas adapted from day-trader-skill (MIT). All times are India time (IST).</footer>
+</div>
 <script>
-const MARKETS = [["india", "India (NSE)"], ["us", "US (Alpaca paper)"], ["forex", "Forex"]];
-let DATA = {}; let TAB = "overview";
+const MARKETS = [
+  ["india", "India", "NSE stocks"],
+  ["us", "US", "US stocks"],
+  ["forex", "Forex", "Currencies"],
+];
+const IST = "Asia/Kolkata";
+let DATA = {}; let TAB = "overview"; let LOADED = false;
 try { TAB = localStorage.getItem("tab") || "overview"; } catch (e) {}
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
-function money(v, cur) {
+function money(v, cur, dec = 2) {
   if (v == null || isNaN(v)) return "–";
-  const sym = cur === "INR" ? "₹" : "$";
-  const loc = cur === "INR" ? "en-IN" : "en-US";
-  return (v < 0 ? "−" : "") + sym + Math.abs(v).toLocaleString(loc, {maximumFractionDigits: 2, minimumFractionDigits: 2});
+  const sym = cur === "INR" ? "₹" : "$", loc = cur === "INR" ? "en-IN" : "en-US";
+  return (v < 0 ? "−" : "") + sym + Math.abs(v).toLocaleString(loc, {maximumFractionDigits: dec, minimumFractionDigits: dec});
 }
-const pct = v => v == null ? "–" : (v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + "%";
+const signed = (v, cur) => v == null ? "–" : (v > 0 ? "+" : "") + money(v, cur);
+const pct = v => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + "%";
 const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
-const t = s => s ? new Date(s).toLocaleString([], {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}) : "–";
+const ist = (s, opt) => s ? new Date(s).toLocaleString("en-IN", Object.assign({timeZone: IST, day: "numeric", month: "short", hour: "numeric", minute: "2-digit"}, opt || {})) : "–";
+const istTime = s => new Date(s).toLocaleTimeString("en-IN", {timeZone: IST, hour: "numeric", minute: "2-digit"});
+const istDay = s => new Date(s).toLocaleDateString("en-IN", {timeZone: IST, weekday: "short", day: "numeric", month: "short"});
+function dur(ms) {
+  const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60;
+  return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm} min`;
+}
+const ago = s => s ? dur(Date.now() - new Date(s)) + " ago" : "never";
 
 async function load() {
-  try {
-    const r = await fetch("/api/data", {cache: "no-store"});
-    DATA = await r.json();
-  } catch (e) { DATA = {}; }
-  const ts = Object.values(DATA).map(d => d && d.updated).filter(Boolean).sort();
-  document.getElementById("updated").textContent = ts.length ? "updated " + t(ts[ts.length - 1]) : "no data yet: the bot writes its first numbers at the next market session";
+  const out = {};
+  await Promise.all(MARKETS.map(async ([k]) => {
+    try { const r = await fetch(`data/${k}.json?t=${Date.now()}`, {cache: "no-store"}); if (r.ok) out[k] = await r.json(); } catch (e) {}
+  }));
+  DATA = out; LOADED = true;
+  const ts = Object.values(DATA).map(d => d.summary && d.summary.updated).filter(Boolean).sort();
+  document.getElementById("updated").textContent = ts.length ? "Last bot run " + ago(ts[ts.length - 1]) : "";
   render();
 }
 
-function tabs() {
-  const n = document.getElementById("tabs");
-  n.innerHTML = [["overview", "Overview"], ...MARKETS].map(([k, l]) =>
-    `<button role="tab" aria-selected="${k === TAB}" data-k="${k}">${l}</button>`).join("");
-  n.querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.k; try { localStorage.setItem("tab", TAB); } catch (e) {} render(); });
+// ---------- market clock ----------
+function marketStatus(s) {
+  const now = Date.now();
+  for (const x of (s.sessions || [])) {
+    const o = +new Date(x.open), c = +new Date(x.close);
+    if (now >= o && now < c) return {open: true, close: x.close, text: "Open now", sub: `closes in ${dur(c - now)} (${istTime(x.close)} IST)`};
+    if (o > now) return {open: false, next: x.open, text: "Closed", sub: `opens in ${dur(o - now)}, ${istDay(x.open)} ${istTime(x.open)} IST`};
+  }
+  return {open: false, text: "Closed", sub: "next session not known yet"};
 }
-
-function kpis(d) {
-  const s = d.stats || {};
-  const items = [
-    ["Equity", money(d.equity, d.currency), ""],
-    ["Return", pct(d.return_pct), cls(d.return_pct)],
-    ["Net P&L", money(s.pnl, d.currency), cls(s.pnl)],
-    ["Win rate", s.trades ? s.win_rate.toFixed(1) + "%" : "–", ""],
-    ["Trades", s.trades ?? 0, ""],
-    ["Avg R", s.trades ? s.avg_r.toFixed(2) : "–", cls(s.avg_r)],
-    ["Profit factor", s.profit_factor ?? "–", ""],
-    ["Max drawdown", pct(d.max_drawdown_pct), ""],
-  ];
-  return `<div class="kpis">${items.map(([l, v, c]) => `<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join("")}</div>`;
+function nextBotRun(k, st) {
+  const step = k === "forex" ? 60 : 15;
+  if (!st.open) return st.next ? `at market open (${istTime(st.next)} IST)` : "at next market open";
+  const d = new Date(); const m = d.getUTCMinutes();
+  const add = k === "forex" ? ((65 - m) % 60 || 60) : (step - m % step);
+  return `in about ${add} min (GitHub may start it a few minutes late)`;
 }
+function pillFor(st) { return `<span class="pill ${st.open ? "open" : "closed"}"><span class="dot"></span>${st.text}</span>`; }
 
-// ---- charts (plain SVG, hover tooltips) ----
+// ---------- charts (plain SVG + hover) ----------
 let CID = 0;
-function lineChart(points, cur, h = 220) {
-  if (!points || points.length < 2) return `<div class="empty">Equity curve appears after the first ticks.</div>`;
-  const id = "c" + (++CID), W = 640, H = h, L = 64, R = 12, T = 10, B = 26;
-  const ys = points.map(p => p.equity), xs = points.map(p => +new Date(p.t));
+function lineChart(points, cur, h = 220, label = "Account value") {
+  if (!points || points.length < 2) return `<div class="empty">The chart starts after the bot's first runs.</div>`;
+  const id = "c" + (++CID), W = 640, H = h, L = 72, R = 12, T = 10, B = 26;
+  const ys = points.map(p => p.equity);
   let lo = Math.min(...ys), hi = Math.max(...ys); if (hi === lo) { hi += 1; lo -= 1; }
-  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
   const x = i => L + (W - L - R) * (i / (points.length - 1));
   const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   const path = points.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(p.equity).toFixed(1)).join("");
-  let grid = "";
-  for (let k = 0; k <= 4; k++) {
-    const v = lo + (hi - lo) * k / 4;
-    grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-2)">${money(v, cur).replace(/\.\d+$/, "")}</text>`;
+  const area = path + `L${x(points.length - 1)},${H - B}L${x(0)},${H - B}Z`;
+  let g = "";
+  for (let k = 0; k <= 3; k++) {
+    const v = lo + (hi - lo) * k / 3;
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-3)">${money(v, cur, 0)}</text>`;
   }
-  const d0 = new Date(xs[0]), d1 = new Date(xs[xs.length - 1]);
-  grid += `<text x="${L}" y="${H - 6}" font-size="11" fill="var(--text-2)">${d0.toLocaleDateString()}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--text-2)">${d1.toLocaleDateString()}</text>`;
-  setTimeout(() => hover(id, points.length, i => x(i), i => y(ys[i]), i => `<b>${money(ys[i], cur)}</b><br>${t(points[i].t)}`, W), 0);
-  return `<div class="chart" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Equity curve">${grid}<path d="${path}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/><line class="xh" y1="${T}" y2="${H - B}" stroke="var(--text-2)" stroke-dasharray="3 3" visibility="hidden"/><circle class="dot" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" class="hit"/></svg><div class="tip"></div></div>`;
+  g += `<text x="${L}" y="${H - 6}" font-size="11" fill="var(--text-3)">${istDay(points[0].t)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--text-3)">${istDay(points[points.length - 1].t)}</text>`;
+  setTimeout(() => hover(id, points.length, x, i => y(ys[i]), i => `<b>${money(ys[i], cur)}</b><br>${ist(points[i].t)}`, W), 0);
+  return `<div class="chart" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${g}<path d="${area}" fill="var(--s1)" opacity=".08"/><path d="${path}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/><line class="xh" y1="${T}" y2="${H - B}" stroke="var(--text-3)" stroke-dasharray="3 3" visibility="hidden"/><circle class="dot" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg><div class="tip"></div></div>`;
 }
-
 function barChart(rows, cur, h = 220) {
-  if (!rows || !rows.length) return `<div class="empty">Daily P&L appears after the first closed trade.</div>`;
+  if (!rows || !rows.length) return `<div class="empty">Shows each day's profit or loss once trades close.</div>`;
   rows = rows.slice(-30);
-  const id = "c" + (++CID), W = 360, H = h, L = 58, R = 8, T = 10, B = 26;
+  const id = "c" + (++CID), W = 380, H = h, L = 64, R = 8, T = 10, B = 26;
   const vals = rows.map(r => r.pnl);
   let hi = Math.max(0, ...vals), lo = Math.min(0, ...vals); if (hi === lo) hi = 1;
   const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   const bw = (W - L - R) / rows.length, gap = Math.min(2, bw * 0.2);
-  let s = `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--text-2)"/>`;
-  s += `<text x="${L - 6}" y="${y(hi) + 4}" text-anchor="end" font-size="11" fill="var(--text-2)">${money(hi, cur).replace(/\.\d+$/, "")}</text>`;
-  if (lo < 0) s += `<text x="${L - 6}" y="${y(lo) + 4}" text-anchor="end" font-size="11" fill="var(--text-2)">${money(lo, cur).replace(/\.\d+$/, "")}</text>`;
+  let s = `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--text-3)"/>`;
+  s += `<text x="${L - 8}" y="${y(hi) + 4}" text-anchor="end" font-size="11" fill="var(--text-3)">${money(hi, cur, 0)}</text>`;
+  if (lo < 0) s += `<text x="${L - 8}" y="${y(lo) + 4}" text-anchor="end" font-size="11" fill="var(--text-3)">${money(lo, cur, 0)}</text>`;
   rows.forEach((r, i) => {
     const x0 = L + i * bw + gap / 2, w = Math.max(1, bw - gap), y0 = y(Math.max(0, r.pnl)), hh = Math.max(1, Math.abs(y(r.pnl) - y(0)));
-    const rad = Math.min(4, w / 2);
-    s += `<rect x="${x0}" y="${y0}" width="${w}" height="${hh}" rx="${rad}" fill="var(${r.pnl >= 0 ? "--gain" : "--loss"})"/>`;
+    s += `<rect x="${x0}" y="${y0}" width="${w}" height="${hh}" rx="${Math.min(4, w / 2)}" fill="var(${r.pnl >= 0 ? "--gain" : "--loss"})"/>`;
   });
-  s += `<text x="${L}" y="${H - 6}" font-size="11" fill="var(--text-2)">${rows[0].date}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--text-2)">${rows[rows.length - 1].date}</text>`;
-  setTimeout(() => hover(id, rows.length, i => L + i * bw + bw / 2, i => y(Math.max(0, vals[i])), i => `<b>${money(vals[i], cur)}</b><br>${rows[i].date}`, W, true), 0);
-  return `<div class="chart" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily P&L">${s}<line class="xh" visibility="hidden"/><circle class="dot" r="0" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" class="hit"/></svg><div class="tip"></div></div>`;
+  s += `<text x="${L}" y="${H - 6}" font-size="11" fill="var(--text-3)">${rows[0].date}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--text-3)">${rows[rows.length - 1].date}</text>`;
+  setTimeout(() => hover(id, rows.length, i => L + i * bw + bw / 2, i => y(Math.max(0, vals[i])), i => `<b>${signed(vals[i], cur)}</b><br>${rows[i].date}`, W, true), 0);
+  return `<div class="chart" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily profit and loss">${s}<line class="xh" visibility="hidden"/><circle class="dot" r="0" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg><div class="tip"></div></div>`;
 }
-
 function hover(id, n, xf, yf, html, W, bars) {
   const el = document.getElementById(id); if (!el) return;
   const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), xh = el.querySelector(".xh"), dot = el.querySelector(".dot");
@@ -177,61 +209,150 @@ function hover(id, n, xf, yf, html, W, bars) {
   const leave = () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); };
   svg.addEventListener("pointermove", move); svg.addEventListener("pointerleave", leave);
 }
-
 function table(cols, rows, empty) {
   if (!rows.length) return `<div class="empty">${empty}</div>`;
   return `<div class="tw"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
-
 function groupTable(g, cur, label) {
   const rows = Object.entries(g || {}).sort((a, b) => b[1].pnl - a[1].pnl).map(([k, v]) =>
-    [esc(k), v.trades, v.win_rate.toFixed(1) + "%", `<span class="${cls(v.pnl)}">${money(v.pnl, cur)}</span>`, v.avg_r.toFixed(2)]);
-  return table([label, "Trades", "Win", "P&L", "Avg R"], rows, "No trades yet.");
+    [esc(k), v.trades, v.win_rate.toFixed(0) + "%", `<span class="${cls(v.pnl)}">${signed(v.pnl, cur)}</span>`]);
+  return table([label, "Trades", "Won", "Profit / loss"], rows, "No trades yet.");
+}
+const stat = (l, v, h, c) => `<div class="stat"><div class="l">${l}</div><div class="v ${c || ""}">${v}</div>${h ? `<div class="h">${h}</div>` : ""}</div>`;
+const odds = mc => mc && mc.p_target != null ? Math.round(mc.p_target * 100) + "%" : "–";
+const sideTxt = s => s === "long" ? "Buy (long)" : "Sell (short)";
+const reasonTxt = {target: "Hit target", stop: "Hit stop-loss", eod: "Closed at day end", time: "Time limit"};
+
+// ---------- views ----------
+function brokerTxt(k, s) {
+  if (k === "india") return "Live prices from your Upstox account, fills on paper";
+  if (k === "us") return s.broker === "alpaca-paper" ? "Orders in your Alpaca paper account" : "Free Yahoo prices, fills on paper (Alpaca key not working yet)";
+  return "Free live prices (Yahoo), fills on paper, spread charged";
 }
 
-function marketView(k) {
+function moneyBlock(s) {
+  const cur = s.currency, used = s.leverage > 1 ? s.margin_in_use : s.capital_in_use;
+  const total = s.equity || s.capital, usedPct = total ? Math.min(100, used / total * 100) : 0;
+  const pnl = (s.equity || s.capital) - s.capital;
+  return `<div class="card"><div class="sec-title"><h2>Money</h2><span class="tiny">all virtual</span></div>
+    <div class="stats">
+      ${stat("Started with", money(s.capital, cur, 0), "fake money given to the bot")}
+      ${stat("Worth now", money(s.equity, cur), "cash + open trades at current price")}
+      ${stat("Total profit / loss", signed(pnl, cur), pct(s.return_pct) + " since start", cls(pnl))}
+      ${stat("Open trades", (s.open_positions || []).length, `unrealised ${signed(s.unrealized, cur)}`)}
+    </div>
+    <div style="margin-top:12px">
+      <div class="small"><b>Capital in use:</b> ${money(used, cur)} of ${money(total, cur)} (${usedPct.toFixed(0)}%)${s.leverage > 1 ? ` <span class="tiny">· margin at ${s.leverage}x leverage, trade size ${money(s.capital_in_use, cur, 0)}</span>` : ""}</div>
+      <div class="bar" role="img" aria-label="Capital in use ${usedPct.toFixed(0)} percent"><span style="width:${usedPct}%"></span></div>
+      <div class="tiny">Each trade risks at most ${s.params && s.params.risk_per_trade_pct}% of the capital. Max ${s.params && s.params.max_open_positions} trades open together, max ${s.params && s.params.max_trades_per_day} a day, and the bot stops for the day after losing ${s.params && s.params.daily_loss_limit_pct}%.</div>
+    </div></div>`;
+}
+
+function perfBlock(s) {
+  const st = s.stats || {}, cur = s.currency;
+  return `<div class="card"><h2>How accurate is it?</h2><p class="tiny">Based on ${st.trades || 0} closed paper trades.</p>
+    <div class="stats">
+      ${stat("Win rate", st.trades ? st.win_rate.toFixed(0) + "%" : "–", "trades that made money")}
+      ${stat("Avg win / avg loss", st.trades ? `${money(st.avg_win, cur, 0)} / ${money(Math.abs(st.avg_loss), cur, 0)}` : "–", "a good bot wins more than it loses per trade")}
+      ${stat("Profit factor", st.profit_factor ?? "–", "total won ÷ total lost, above 1 is good")}
+      ${stat("Worst drop", s.max_drawdown_pct != null ? s.max_drawdown_pct.toFixed(2) + "%" : "–", "biggest fall from a high point")}
+    </div></div>`;
+}
+
+function backtestBlock(b, cur) {
+  if (!b) return `<div class="card"><h2>Backtest</h2><div class="empty">The backtest runs every weekday at 4:30 PM IST and shows here.</div></div>`;
+  const st = b.stats || {};
+  return `<div class="card"><div class="sec-title"><h2>Backtest: past ${b.sessions} trading days</h2><span class="tiny">ran ${ago(b.ran_at)}</span></div>
+    <p class="small muted">"If the bot had used today's rules on the last ${b.sessions} days (${b.from} to ${b.to}), with the same costs, this is what would have happened." It is a check on the rules, not a promise.</p>
+    <div class="stats" style="margin-bottom:12px">
+      ${stat("Result", pct(b.return_pct), signed(st.pnl, cur) + " on " + money(b.capital, cur, 0), cls(b.return_pct))}
+      ${stat("Trades", st.trades, b.symbols + " symbols tested")}
+      ${stat("Win rate", st.trades ? st.win_rate.toFixed(0) + "%" : "–", "")}
+      ${stat("Worst drop", b.max_drawdown_pct.toFixed(2) + "%", "")}
+    </div>
+    <div class="grid2"><div>${lineChart(b.equity_curve, cur, 200, "Backtest account value")}</div><div>${groupTable(b.by_symbol, cur, "Symbol")}</div></div>
+  </div>`;
+}
+
+function marketView(k, name) {
   const d = DATA[k];
-  if (!d) return `<div class="card"><div class="empty">No data for this market yet. It fills in after its first session.</div></div>`;
-  const cur = d.currency;
-  const open = (d.open_positions || []).map(p => [esc(p.symbol), p.side, p.qty, (+p.entry).toFixed(4), (+p.stop).toFixed(4), (+p.target).toFixed(4), p.last_price ? (+p.last_price).toFixed(4) : "–", t(p.opened_at)]);
-  const trades = (d.recent_trades || []).map(x => [esc(x.symbol), x.side, x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), x.reason, `<span class="${cls(x.pnl)}">${money(x.pnl, cur)}</span>`, (+x.r).toFixed(2), t(x.exit_time)]);
-  const learn = (d.learning || []).slice().reverse().map(e => [t(e.t), "v" + e.version, esc((e.applied || []).join("; ") || "no change"), esc((e.notes || []).join(" | "))]);
-  const today = d.today || {};
-  return `${kpis(d)}
-  <div class="row2">
-    <div class="card"><h2>Equity curve</h2>${lineChart(d.equity_curve, cur)}</div>
-    <div class="card"><h2>Daily P&L (last 30 days)</h2>${barChart(d.daily_pnl, cur)}</div>
+  if (!d || !d.summary) return `<div class="card"><div class="empty">${LOADED ? "No data for this market yet. It appears after the bot's first run." : "Loading…"}</div></div>`;
+  const s = d.summary, cur = s.currency, st = marketStatus(s);
+  const open = (s.open_positions || []).map(p => [esc(p.symbol.replace("=X", "")), sideTxt(p.side), p.qty, (+p.entry).toFixed(4), (+p.last_price || +p.entry).toFixed(4), (+p.stop).toFixed(4), (+p.target).toFixed(4), `<span class="${cls(p.unrealized)}">${signed(p.unrealized, cur)}</span>`, odds(p.mc), ist(p.opened_at)]);
+  const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc(x.symbol.replace("=X", "")), sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, odds(x.mc), ist(x.exit_time)]);
+  const learn = (s.learning || []).slice().reverse().map(e => [ist(e.t), "v" + e.version, esc((e.applied || []).join("; ") || "no change"), esc((e.notes || []).join(" | "))]);
+  const today = s.today || {};
+  return `
+  <div class="card"><div class="status">
+    <div>${pillFor(st)}</div>
+    <div><div class="tiny">Market</div><div class="big">${st.sub}</div></div>
+    <div><div class="tiny">Bot last ran</div><div class="big">${ago(s.updated)}</div></div>
+    <div><div class="tiny">Bot runs next</div><div class="big" style="font-size:15px">${nextBotRun(k, st)}</div></div>
   </div>
-  <div class="card section"><h2>Open positions</h2>${table(["Symbol", "Side", "Qty", "Entry", "Stop", "Target", "Last", "Opened"], open, "Flat. No open positions.")}</div>
-  <div class="card section"><h2>Recent trades</h2>${table(["Symbol", "Side", "Qty", "Entry", "Exit", "Reason", "P&L", "R", "Closed"], trades, "No closed trades yet.")}</div>
-  <div class="grid section">
-    <div class="card"><h2>By symbol</h2>${groupTable(d.by_symbol, cur, "Symbol")}</div>
-    <div class="card"><h2>By hour (market time)</h2>${groupTable(d.by_hour, cur, "Hour")}</div>
-    <div class="card"><h2>By exit reason</h2>${groupTable(d.by_reason, cur, "Reason")}</div>
+  <p class="small muted" style="margin:10px 0 0">${esc(s.schedule)}</p></div>
+  <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
+  ${moneyBlock(s)}
+  <div class="grid2">
+    <div class="card"><h2>Account value over time</h2>${lineChart(s.equity_curve, cur)}</div>
+    <div class="card"><h2>Profit / loss per day</h2>${barChart(s.daily_pnl, cur)}</div>
   </div>
-  <div class="card section"><h2>Learning log</h2><p class="muted" style="margin:0 0 8px">Weekly review. A change is applied only if it also wins on data it was not tuned on. Params version v${d.params_version}. Broker: ${esc(d.broker)}. Today: ${today.trades || 0} trades${today.halted ? ", halted (" + esc(today.halted) + ")" : ""}.</p>${table(["When", "Version", "Applied", "Notes"], learn, "First review runs on Saturday.")}</div>`;
+  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">"Odds" = Time Machine chance of hitting target before stop-loss</span></div>${table(["Symbol", "Direction", "Qty", "Bought/sold at", "Price now", "Stop-loss", "Target", "Profit now", "Odds", "Opened"], open, "No open trades. The bot is waiting for a good setup.")}</div>
+  ${perfBlock(s)}
+  <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Odds", "Closed"], trades, "No closed trades yet.")}</div>
+  ${backtestBlock(d.backtest, cur)}
+  <div class="grid3">
+    <div class="card"><h2>By symbol</h2>${groupTable(s.by_symbol, cur, "Symbol")}</div>
+    <div class="card"><h2>By exit reason</h2>${groupTable(Object.fromEntries(Object.entries(s.by_reason || {}).map(([k, v]) => [reasonTxt[k] || k, v])), cur, "Reason")}</div>
+  </div>
+  <div class="card"><h2>Learning log</h2><p class="small muted">Every Saturday the bot studies its trades. It only changes a rule if the change also works on data it did not learn from. Rules version: v${s.params_version}.</p>${table(["When", "Version", "What changed", "Notes"], learn, "First review runs on Saturday at 9:30 AM IST.")}</div>`;
 }
 
 function overview() {
-  return `<div class="grid">${MARKETS.map(([k, l]) => {
-    const d = DATA[k];
-    if (!d) return `<div class="card"><h2>${l}</h2><div class="empty">Waiting for the first session.</div></div>`;
-    const s = d.stats || {};
-    return `<div class="card"><h2>${l}</h2>
-      <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
-        <div class="kpi"><div class="l">Equity</div><div class="v" style="font-size:16px">${money(d.equity, d.currency)}</div></div>
-        <div class="kpi"><div class="l">Return</div><div class="v ${cls(d.return_pct)}" style="font-size:16px">${pct(d.return_pct)}</div></div>
-        <div class="kpi"><div class="l">Win rate</div><div class="v" style="font-size:16px">${s.trades ? s.win_rate.toFixed(0) + "%" : "–"}</div></div>
+  const cards = MARKETS.map(([k, name, sub]) => {
+    const d = DATA[k], s = d && d.summary;
+    if (!s) return `<div class="card"><h2>${name} <span class="tiny">${sub}</span></h2><div class="empty">${LOADED ? "Waiting for the first bot run." : "Loading…"}</div></div>`;
+    const st = marketStatus(s), cur = s.currency, used = s.leverage > 1 ? s.margin_in_use : s.capital_in_use;
+    const usedPct = s.equity ? Math.min(100, used / s.equity * 100) : 0;
+    const pnl = s.equity - s.capital, stt = s.stats || {};
+    return `<div class="card" style="cursor:pointer" data-go="${k}">
+      <div class="sec-title"><h2>${name} <span class="tiny">${sub}</span></h2>${pillFor(st)}</div>
+      <p class="tiny" style="margin:-4px 0 10px">${st.sub}</p>
+      <div class="stats" style="grid-template-columns:1fr 1fr">
+        ${stat("Worth now", money(s.equity, cur, 0), "started " + money(s.capital, cur, 0))}
+        ${stat("Profit / loss", signed(pnl, cur), pct(s.return_pct), cls(pnl))}
+        ${stat("Open trades", (s.open_positions || []).length, "capital in use " + usedPct.toFixed(0) + "%")}
+        ${stat("Win rate", stt.trades ? stt.win_rate.toFixed(0) + "%" : "–", (stt.trades || 0) + " closed trades")}
       </div>
-      ${lineChart(d.equity_curve, d.currency, 160)}
-      <p class="muted" style="margin:8px 0 0">${s.trades || 0} trades · ${(d.open_positions || []).length} open · updated ${t(d.updated)}</p></div>`;
-  }).join("")}</div>`;
+      <div style="margin-top:10px">${lineChart(s.equity_curve, cur, 150)}</div>
+      <p class="tiny" style="margin:6px 0 0">Bot last ran ${ago(s.updated)} · tap for details</p></div>`;
+  }).join("");
+  return `<div class="grid3">${cards}</div>
+  <details open><summary>New here? How this works (2 minutes)</summary>
+    <ol class="small">
+      <li><b>Fake money, real prices.</b> Each market gets virtual capital (₹1,00,000 India, $100,000 US, $10,000 forex). No real order is ever placed.</li>
+      <li><b>It runs by itself.</b> GitHub's free servers start the bot every 15 minutes while a market is open (forex every hour). Your laptop can stay off.</li>
+      <li><b>What it looks for.</b> In stocks: the price breaking above (or below) the first 15 minutes' range with strong volume. In forex: the price breaking out of the last 2 hours' range in the direction of the trend.</li>
+      <li><b>Every trade has a plan.</b> A stop-loss (where it gives up) and a target (where it books profit, 2x the risk). It risks only 0.5% of capital per trade and closes everything before the market closes.</li>
+      <li><b>Time Machine odds.</b> Before each trade it simulates the rest of the day 1,000 times using that stock's own recent moves, and records the chance of hitting the target first.</li>
+      <li><b>Backtest.</b> Every weekday at 4:30 PM IST it replays the same rules over the last 20 trading days to check them on more data.</li>
+      <li><b>Learning.</b> Every Saturday it reviews all trades and changes a rule only if the change also works on newer data.</li>
+    </ol>
+    <p class="tiny" style="margin-top:8px">Win rate alone can mislead: a bot that wins 40% of the time can still make money if its wins are bigger than its losses. Look at "Profit factor" (above 1 is good) and the account value chart.</p>
+  </details>`;
 }
 
+function tabs() {
+  const n = document.getElementById("tabs");
+  n.innerHTML = [["overview", "Overview"], ...MARKETS.map(([k, l]) => [k, l])].map(([k, l]) =>
+    `<button role="tab" aria-selected="${k === TAB}" data-k="${k}">${l}</button>`).join("");
+  n.querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.k));
+}
+function go(k) { TAB = k; try { localStorage.setItem("tab", k); } catch (e) {} render(); window.scrollTo(0, 0); }
 function render() {
-  tabs();
-  CID = 0;
-  document.getElementById("view").innerHTML = TAB === "overview" ? overview() : marketView(TAB);
+  tabs(); CID = 0;
+  const m = MARKETS.find(x => x[0] === TAB);
+  document.getElementById("view").innerHTML = m ? marketView(m[0], m[1]) : overview();
+  document.querySelectorAll("[data-go]").forEach(c => c.onclick = () => go(c.dataset.go));
 }
 load();
 setInterval(load, 60000);

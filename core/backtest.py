@@ -89,7 +89,7 @@ def run(market, bars_by_sym, params, days=None, capital=None):
                 sig = find_signal(sym, today[:i + 1], hist, p, open_dt, close_dt, market.tz)
                 if not sig:
                     continue
-                used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items())
+                used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items()) / p.get("leverage", 1.0)
                 qty = position_size(balance, balance - used, sig["entry"], sig["stop"], p, market.lot, market.min_qty)
                 if qty <= 0:
                     continue

@@ -109,13 +109,104 @@ def cmd_review(name):
 
 
 def cmd_backtest(name, days):
+    """Replays the live rules over the last `days` sessions and saves
+    <market>/backtest.json for the dashboard."""
+    from core.summary import group, max_drawdown
     m = get_market(name, DATA_DIR)
     store = Store(DATA_DIR, name)
     p = engine.effective_params(m, store)
-    bars = m.fetch_bars(m.symbols, dt.datetime.now(UTC), days=days)
-    trades = backtest.run(m, bars, p)
+    now = dt.datetime.now(UTC)
+    bars = m.fetch_bars(m.symbols, now, days=days)
+    sessions = [d for d in backtest._days(m, bars) if m.session_for_day(d)]
+    sessions = [d for d in sessions if m.session_for_day(d)[1] <= now][-days:]
+    trades = backtest.run(m, bars, p, sessions)
+    trades.sort(key=lambda t: t["exit_time"])
     s = stats(trades)
-    print("[%s] backtest %d sessions: %s" % (name, len(backtest._days(m, bars)), s))
+    eq, curve = m.capital, [{"t": sessions[0].isoformat() if sessions else now.isoformat(), "equity": m.capital}]
+    daily = {}
+    for t in trades:
+        eq += t["pnl"]
+        curve.append({"t": t["exit_time"], "equity": round(eq, 2)})
+        daily[t["exit_time"][:10]] = daily.get(t["exit_time"][:10], 0.0) + t["pnl"]
+    out = {
+        "ran_at": now.isoformat(),
+        "sessions": len(sessions),
+        "from": sessions[0].isoformat() if sessions else None,
+        "to": sessions[-1].isoformat() if sessions else None,
+        "symbols": len(bars),
+        "capital": m.capital,
+        "stats": s,
+        "return_pct": round((eq / m.capital - 1) * 100, 3),
+        "max_drawdown_pct": max_drawdown([c["equity"] for c in curve]),
+        "equity_curve": curve,
+        "daily_pnl": [{"date": k, "pnl": round(v, 2)} for k, v in sorted(daily.items())],
+        "by_symbol": group(trades, lambda t: t["symbol"]),
+        "by_reason": group(trades, lambda t: t["reason"]),
+        "trades": [dict(t, pnl=round(t["pnl"], 2), r=round(t["r"], 3)) for t in trades[-60:][::-1]],
+    }
+    store.write_json("backtest.json", out)
+    print("[%s] backtest %d sessions, %d symbols: %s" % (name, len(sessions), len(bars), s))
+
+
+def publish(name, force=False):
+    """Copy the market's summary + backtest into dashboard/data/<market>.json on
+    main, which Vercel redeploys on push. Throttled: pushes when trades or
+    positions changed, or the last publish is 30+ minutes old."""
+    from core.summary import upcoming_sessions
+    store = Store(DATA_DIR, name)
+    m = get_market(name, DATA_DIR)
+    from core.summary import build_summary
+    st = store.read_json("state.json") or engine.new_state(m)
+    summ = build_summary(m, store, st, engine.effective_params(m, store))
+    now = dt.datetime.now(UTC)
+    summ["sessions"] = upcoming_sessions(m, now.isoformat())
+    summ["schedule"] = m.config.get("schedule_text", "")
+    summ["about"] = m.config.get("about", "")
+    summ["broker"] = m.broker.name
+    out_dir = os.path.join(ROOT, "dashboard", "data")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, name + ".json")
+    old = None
+    try:
+        import json
+        with open(path) as f:
+            old = json.load(f)
+    except Exception:
+        pass
+    doc = {"published_at": now.isoformat(), "summary": summ, "backtest": store.read_json("backtest.json")}
+    if old and not force:
+        os_ = old.get("summary", {})
+        changed = (os_.get("stats", {}).get("trades") != summ.get("stats", {}).get("trades")
+                   or len(os_.get("open_positions", [])) != len(summ.get("open_positions", []))
+                   or (old.get("backtest") or {}).get("ran_at") != (doc["backtest"] or {}).get("ran_at"))
+        try:
+            age = (now - dt.datetime.fromisoformat(old["published_at"])).total_seconds() / 60
+        except Exception:
+            age = 999
+        if not changed and age < 30:
+            print("[publish] %s unchanged, last publish %.0f min ago, skipping" % (name, age))
+            return
+    import json
+    with open(path, "w") as f:
+        json.dump(doc, f, separators=(",", ":"), default=str)
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        print("[publish] wrote %s (not pushing outside Actions)" % path)
+        return
+    run = lambda *a: subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True)
+    run("config", "user.name", "algo-trade-bot")
+    run("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
+    run("add", path)
+    if run("diff", "--cached", "--quiet").returncode == 0:
+        return
+    run("commit", "-q", "-m", "dashboard data: %s %s" % (name, now.isoformat(timespec="minutes")))
+    for i in range(5):
+        run("fetch", "-q", "--depth=50", "origin", "main")
+        run("rebase", "-q", "origin/main")
+        if run("push", "-q", "origin", "HEAD:main").returncode == 0:
+            print("[publish] pushed dashboard data for %s" % name)
+            return
+        time.sleep(3 * (i + 1))
+    print("[publish] push failed")
 
 
 def cmd_verify(name):
@@ -144,7 +235,7 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "loop", "review", "backtest", "verify", "commit"])
+    ap.add_argument("cmd", choices=["tick", "loop", "review", "backtest", "verify", "publish"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
@@ -162,8 +253,15 @@ def main():
             cmd_review(n)
         elif a.cmd == "backtest":
             cmd_backtest(n, a.days)
-    if a.cmd in ("tick", "review"):
+        elif a.cmd == "publish":
+            publish(n, force=True)
+    if a.cmd in ("tick", "review", "backtest", "loop"):
         git_commit("%s %s %s" % (a.market, a.cmd, dt.datetime.now(UTC).isoformat(timespec="minutes")))
+        for n in markets(a.market):
+            try:
+                publish(n, force=a.cmd != "tick")
+            except Exception as e:
+                print("[publish] %s failed: %r" % (n, e))
 
 
 if __name__ == "__main__":

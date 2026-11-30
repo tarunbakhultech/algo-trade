@@ -55,6 +55,24 @@ def _downsample(points, n=400):
     return out
 
 
+def upcoming_sessions(market, now_iso=None, n=8):
+    """Next sessions (open/close ISO) from today, using the market's own calendar."""
+    import datetime as dt
+    now = dt.datetime.fromisoformat(now_iso) if now_iso else dt.datetime.now(dt.timezone.utc)
+    out = []
+    day = now.astimezone(market.tz).date()
+    for i in range(14):
+        if len(out) >= n:
+            break
+        try:
+            sess = market.session_for_day(day + dt.timedelta(days=i))
+        except Exception:
+            sess = None
+        if sess and sess[1] > now - dt.timedelta(days=1):
+            out.append({"open": sess[0].isoformat(), "close": sess[1].isoformat()})
+    return out
+
+
 def build_summary(market, store, state, params):
     trades = store.read_lines("trades.jsonl")
     eq = store.read_lines("equity.jsonl")
@@ -64,7 +82,27 @@ def build_summary(market, store, state, params):
         daily[d] = daily.get(d, 0.0) + t["pnl"]
     curve = [{"t": e["t"], "equity": e["equity"]} for e in eq]
     learning = store.read_lines("learning_log.jsonl")[-10:]
+    positions = []
+    in_use = unreal = 0.0
+    for pos in state["positions"].values():
+        px = pos.get("last_price", pos["entry"])
+        u = market.pnl(pos["symbol"], pos["side"], pos["qty"], pos["entry"], px)
+        n = market.notional(pos["symbol"], pos["qty"], pos["entry"])
+        in_use += n
+        unreal += u
+        q = dict(pos)
+        q.update(unrealized=round(u, 2), notional=round(n, 2))
+        positions.append(q)
+    lev = float(params.get("leverage", 1.0) or 1.0)
     return {
+        "sessions": upcoming_sessions(market, state.get("last_tick")),
+        "schedule": market.config.get("schedule_text", ""),
+        "about": market.config.get("about", ""),
+        "leverage": lev,
+        "capital_in_use": round(in_use, 2),
+        "margin_in_use": round(in_use / lev, 2),
+        "unrealized": round(unreal, 2),
+        "realized_total": round(state["balance"] - state["capital"], 2),
         "market": market.name,
         "currency": market.currency,
         "broker": market.broker.name,
@@ -81,7 +119,7 @@ def build_summary(market, store, state, params):
         "by_reason": group(trades, lambda t: t["reason"]),
         "daily_pnl": [{"date": k, "pnl": round(v, 2)} for k, v in sorted(daily.items())],
         "equity_curve": _downsample(curve),
-        "open_positions": list(state["positions"].values()),
+        "open_positions": positions,
         "recent_trades": trades[-50:][::-1],
         "today": {k: v for k, v in state.get("day", {}).items() if k != "seen_signals"},
         "params_version": params.get("_version", 0),

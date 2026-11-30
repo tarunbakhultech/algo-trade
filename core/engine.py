@@ -215,7 +215,7 @@ def tick(market, store, now=None, log=print, bars=None):
                 sk = state["day"].setdefault("signals_skipped", {})
                 sk["time machine odds"] = sk.get("time machine odds", 0) + 1
                 continue
-            used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items())
+            used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items()) / p.get("leverage", 1.0)
             cash = state["balance"] - used
             qty = position_size(equity, cash, sig["entry"], sig["stop"], p, market.lot, market.min_qty)
             if qty <= 0:
