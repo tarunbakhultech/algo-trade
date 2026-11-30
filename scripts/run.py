@@ -30,6 +30,22 @@ from markets.registry import MARKETS, get_market  # noqa: E402
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(ROOT, "data"))
 
 
+def load_keys():
+    """Env vars / GitHub secrets win; config/keys.json is the fallback."""
+    import json
+    try:
+        with open(os.path.join(ROOT, "config", "keys.json")) as f:
+            keys = json.load(f)
+    except (FileNotFoundError, ValueError):
+        return
+    for k, v in keys.items():
+        if not k.startswith("_") and v and not os.environ.get(k):
+            os.environ[k] = v
+
+
+load_keys()
+
+
 def git_commit(msg):
     if not os.path.isdir(os.path.join(DATA_DIR, ".git")) and not os.path.isfile(os.path.join(DATA_DIR, ".git")):
         return

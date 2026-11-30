@@ -241,6 +241,8 @@ class RepoSafety(unittest.TestCase):
         for base, dirs, files in os.walk(ROOT):
             dirs[:] = [x for x in dirs if x not in (".git", "data", "node_modules", "fixtures")]
             for fn in files:
+                if fn == "keys.json" and base.endswith("config"):
+                    continue  # owner chose to keep keys here; repo must stay private
                 if fn.endswith((".py", ".json", ".yml", ".yaml", ".md", ".js", ".html", ".example", ".txt", ".env")):
                     with open(os.path.join(base, fn), errors="ignore") as f:
                         if pat.search(f.read()):

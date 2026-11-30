@@ -39,18 +39,17 @@ vendor/day-trader-skill/  the original 11 Claude skills (MIT), unchanged
 
 ## How it runs (laptop off)
 
-* `.github/workflows/india.yml`, `us.yml`, `forex.yml`: every 30 min during the
-  session a job starts that ticks **once a minute** for ~34 min. Exits walk
-  every 5-minute bar, so a late run still exits at the real stop/target price.
+* `.github/workflows/india.yml`, `us.yml`, `forex.yml`: one tick every 15 min
+  during the session (forex hourly). Exits walk every 5-minute bar since the
+  last run, so a late run still exits at the real stop/target price; US
+  stops/targets live on Alpaca's servers.
 * `review.yml`: Saturday 09:30 IST, the learning review for each market.
 * `verify.yml`: each weekday before the NSE open, checks keys and data.
 * State and the trade journal live on the **`data` branch** (one folder per
   market: `state.json`, `trades.jsonl`, `equity.jsonl`, `params.json`,
   `summary.json`, `review.md`). The dashboard reads `summary.json` from there.
 
-Public repo = unlimited free Actions minutes. (Private repos get 2,000
-min/month, which is not enough for minute ticks; switch the crons to a single
-`tick` every 15 min if you ever make it private.)
+The repo is private (keys live in `config/keys.json` on the owner's request), so each market runs one tick every 15 min (forex hourly) to stay inside the free 2,000 Actions min/month.
 
 ## The learning loop
 
@@ -67,11 +66,17 @@ Every Saturday `learn.py`:
 Accepted changes go to `data/<market>/params.json` with a version number;
 everything is logged in `learning_log.jsonl`, `review.md` and the dashboard.
 
-## Secrets (never in the repo)
+## Keys
 
-Repository secrets: `UPSTOX_ACCESS_TOKEN`, `ALPACA_API_KEY`,
-`ALPACA_API_SECRET`. See `.env.example`. The Upstox extended token is read-only
-market data, which is all this repo needs.
+On the owner's request the keys are committed in `config/keys.json`, so
+**this repository must stay private**. Environment variables / GitHub Actions
+secrets with the same names (`UPSTOX_ACCESS_TOKEN`, `ALPACA_API_KEY`,
+`ALPACA_API_SECRET`) override the file. Before ever making the repo public:
+rotate the keys, move them to Actions secrets, and purge the file from git
+history. The Upstox extended token only reads market data.
+
+The dashboard reads the private `data` branch with a read-only GitHub token
+set as `GITHUB_TOKEN` in the Vercel project's environment variables.
 
 ## Local use
 
