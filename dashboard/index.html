@@ -155,9 +155,11 @@ function pillFor(st) { return `<span class="pill ${st.open ? "open" : "closed"}"
 
 // ---------- charts (plain SVG + hover) ----------
 let CID = 0;
+let LASTW = window.innerWidth;
+window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - LASTW) > 80) { LASTW = window.innerWidth; render(); } });
 function lineChart(points, cur, h = 220, label = "Account value") {
   if (!points || points.length < 2) return `<div class="empty">The chart starts after the bot's first runs.</div>`;
-  const id = "c" + (++CID), W = 640, H = h, L = 72, R = 12, T = 10, B = 26;
+  const id = "c" + (++CID), W = h <= 160 ? 360 : Math.round(Math.min(640, Math.max(340, window.innerWidth - 70))), H = h <= 160 ? h : Math.round(h * Math.max(1, (W / 640) * 1.15)), L = 72, R = 12, T = 10, B = 26;
   const ys = points.map(p => p.equity);
   let lo = Math.min(...ys), hi = Math.max(...ys); if (hi === lo) { hi += 1; lo -= 1; }
   const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
@@ -177,7 +179,7 @@ function lineChart(points, cur, h = 220, label = "Account value") {
 function barChart(rows, cur, h = 220) {
   if (!rows || !rows.length) return `<div class="empty">Shows each day's profit or loss once trades close.</div>`;
   rows = rows.slice(-30);
-  const id = "c" + (++CID), W = 380, H = h, L = 64, R = 8, T = 10, B = 26;
+  const id = "c" + (++CID), W = Math.round(Math.min(420, Math.max(340, window.innerWidth - 70))), H = h, L = 64, R = 8, T = 10, B = 26;
   const vals = rows.map(r => r.pnl);
   let hi = Math.max(0, ...vals), lo = Math.min(0, ...vals); if (hi === lo) hi = 1;
   const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
