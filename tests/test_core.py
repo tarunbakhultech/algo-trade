@@ -1,0 +1,257 @@
+import datetime as dt
+import os
+import re
+import subprocess
+import tempfile
+import unittest
+
+from helpers import FakeMarket, day_bars, history, UTC
+from core import backtest, engine, learn
+from core.bars import Bar, resample
+from core.exits import step_exit
+from core.risk import allow_entry, position_size
+from core.store import Store
+from core.strategy import find_signal, merged
+from core.timemachine import p_target_first
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DAY = dt.date(2026, 11, 24)  # a Tuesday
+OPEN = dt.datetime(2026, 11, 24, 14, 30, tzinfo=UTC)
+CLOSE = dt.datetime(2026, 11, 24, 21, 0, tzinfo=UTC)
+
+
+class Strategy(unittest.TestCase):
+    def test_orb_long_triggers_on_first_close_above_range(self):
+        p = merged({"require_trend": False})
+        bars = day_bars(DAY)
+        hist = history([DAY - dt.timedelta(days=1)])
+        sig = None
+        for i in range(2, 12):
+            s = find_signal("AAA", bars[:i + 1], hist, p, OPEN, CLOSE, UTC)
+            if s:
+                sig = (i, s)
+                break
+        self.assertIsNotNone(sig)
+        i, s = sig
+        self.assertEqual(i, 6)
+        self.assertEqual(s["side"], "long")
+        self.assertLess(s["stop"], s["entry"])
+        self.assertAlmostEqual(s["target"] - s["entry"], 2 * (s["entry"] - s["stop"]), places=6)
+        self.assertGreaterEqual(s["features"]["vol_x"], 1.2)
+
+    def test_no_signal_inside_first_minutes_or_blocked(self):
+        p = merged({"require_trend": False, "no_entries_first_min": 60})
+        bars = day_bars(DAY)
+        self.assertIsNone(find_signal("AAA", bars[:7], [], p, OPEN, CLOSE, UTC))
+        p = merged({"require_trend": False, "blocked_symbols": ["AAA"]})
+        self.assertIsNone(find_signal("AAA", bars[:7], [], p, OPEN, CLOSE, UTC))
+
+    def test_volume_filter(self):
+        p = merged({"require_trend": False, "min_volume_x": 10})
+        self.assertIsNone(find_signal("AAA", day_bars(DAY)[:7], [], p, OPEN, CLOSE, UTC))
+
+    def test_breakout_short(self):
+        p = merged({"setup": "breakout", "allow_short": True, "require_trend": False, "breakout_lookback": 5,
+                    "no_entries_first_min": 0, "min_volume_x": 0})
+        t0 = OPEN
+        bars = [Bar(t0 + dt.timedelta(minutes=5 * i), 100, 100.2, 99.8, 100, 0) for i in range(8)]
+        bars.append(Bar(t0 + dt.timedelta(minutes=40), 100, 100, 98.9, 99.0, 0))
+        s = find_signal("X", bars, [], p, OPEN, CLOSE, UTC)
+        self.assertEqual(s["side"], "short")
+        self.assertGreater(s["stop"], s["entry"])
+
+
+class Exits(unittest.TestCase):
+    def pos(self, side="long"):
+        return {"side": side, "entry": 100, "stop": 99, "initial_stop": 99, "target": 102,
+                "opened_at": OPEN.isoformat()} if side == "long" else \
+            {"side": side, "entry": 100, "stop": 101, "initial_stop": 101, "target": 98, "opened_at": OPEN.isoformat()}
+
+    def test_stop_first_when_both_touched(self):
+        p = merged({})
+        b = Bar(OPEN + dt.timedelta(minutes=30), 100, 103, 98, 101)
+        self.assertEqual(step_exit(self.pos(), b, p, 1, CLOSE), (99, "stop"))
+
+    def test_gap_through_stop_fills_at_open(self):
+        p = merged({})
+        b = Bar(OPEN + dt.timedelta(minutes=30), 98.5, 99, 98, 98.7)
+        self.assertEqual(step_exit(self.pos(), b, p, 1, CLOSE), (98.5, "stop"))
+
+    def test_target_and_short(self):
+        p = merged({})
+        self.assertEqual(step_exit(self.pos(), Bar(OPEN, 100, 102.5, 99.5, 102), p, 1, CLOSE), (102, "target"))
+        self.assertEqual(step_exit(self.pos("short"), Bar(OPEN, 100, 100.5, 97.5, 98), p, 1, CLOSE), (98, "target"))
+
+    def test_eod_flatten(self):
+        p = merged({"flatten_last_min": 10})
+        b = Bar(CLOSE - dt.timedelta(minutes=15), 100, 100.5, 99.5, 100.2)
+        self.assertEqual(step_exit(self.pos(), b, p, 1, CLOSE), (100.2, "eod"))
+
+    def test_trailing_moves_stop_up_only(self):
+        p = merged({"trail_atr": 1.0, "trail_start_r": 1.0})
+        pos = self.pos()
+        step_exit(pos, Bar(OPEN, 100, 101.5, 100, 101.4), p, 0.5, CLOSE)
+        self.assertAlmostEqual(pos["stop"], 100.9)
+        step_exit(pos, Bar(OPEN, 101.4, 101.5, 101.1, 101.2), p, 0.5, CLOSE)
+        self.assertAlmostEqual(pos["stop"], 100.9)
+
+
+class Risk(unittest.TestCase):
+    def test_size_by_risk_and_caps(self):
+        p = merged({"risk_per_trade_pct": 1, "max_position_pct": 50})
+        self.assertEqual(position_size(100000, 100000, 100, 99, p), 500)  # 1000 risk / 1 per share, cap 500
+        p = merged({"risk_per_trade_pct": 0.5, "max_position_pct": 100})
+        self.assertEqual(position_size(100000, 100000, 100, 99, p), 500)
+        self.assertEqual(position_size(100000, 1000, 100, 99, p), 9)  # cash limited
+        p = merged({"risk_per_trade_pct": 0.5, "leverage": 20, "max_position_pct": 100})
+        self.assertEqual(position_size(10000, 10000, 1.1, 1.099, p, lot=1000, min_qty=1000), 50000)
+
+    def test_limits(self):
+        p = merged({"max_open_positions": 1})
+        st = {"positions": {"B": {}}, "day": {"traded_symbols": [], "trades": 1}}
+        self.assertEqual(allow_entry(st, "A", p), (False, "max open positions"))
+        st = {"positions": {}, "day": {"traded_symbols": ["A"], "trades": 1}}
+        self.assertFalse(allow_entry(st, "A", p)[0])
+        st = {"positions": {}, "day": {"traded_symbols": [], "trades": 0, "halted": "daily loss limit"}}
+        self.assertFalse(allow_entry(st, "A", p)[0])
+
+
+class EngineDay(unittest.TestCase):
+    def test_full_session_ticks_make_one_trade_and_summary(self):
+        days = [DAY - dt.timedelta(days=k) for k in (6, 5, 2, 1)]
+        bars = history(days) + day_bars(DAY, trend=0.12)
+        m = FakeMarket({"AAA": bars}, {"require_trend": False})
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(d, "fake")
+            t = OPEN
+            logs = []
+            while t <= CLOSE + dt.timedelta(minutes=5):
+                engine.tick(m, store, t, log=logs.append)
+                t += dt.timedelta(minutes=15)  # coarse wake-ups, exits still walk every bar
+            trades = store.read_lines("trades.jsonl")
+            self.assertEqual(len(trades), 1, logs)
+            tr = trades[0]
+            self.assertEqual(tr["reason"], "target")
+            self.assertGreater(tr["pnl"], 0)
+            self.assertIn("vol_x", tr["features"])
+            s = store.read_json("summary.json")
+            self.assertEqual(s["stats"]["trades"], 1)
+            self.assertEqual(s["open_positions"], [])
+            st = store.read_json("state.json")
+            self.assertAlmostEqual(st["balance"], 100000 + tr["pnl"], places=2)
+
+    def test_no_entry_on_stale_bars(self):
+        bars = day_bars(DAY)[:7]
+        m = FakeMarket({"AAA": bars}, {"require_trend": False})
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(d, "fake")
+            engine.tick(m, store, OPEN + dt.timedelta(hours=3), log=lambda *_: None)
+            self.assertEqual(store.read_json("state.json")["positions"], {})
+
+
+class BacktestAndLearn(unittest.TestCase):
+    def days(self, n):
+        out, d = [], DAY
+        while len(out) < n:
+            if d.weekday() < 5:
+                out.append(d)
+            d -= dt.timedelta(days=1)
+        return out[::-1]
+
+    def test_backtest_matches_engine_rules(self):
+        ds = self.days(10)
+        bars = {"AAA": history(ds, trend=0.1), "BBB": history(ds, trend=-0.1, base=50)}
+        m = FakeMarket(bars, {"require_trend": False}, symbols=("AAA", "BBB"))
+        trades = backtest.run(m, bars, m.params)
+        self.assertGreater(len(trades), 5)
+        aaa = [t for t in trades if t["symbol"] == "AAA"]
+        bbb = [t for t in trades if t["symbol"] == "BBB"]
+        self.assertGreater(sum(t["r"] for t in aaa), 0)
+        self.assertLess(sum(t["r"] for t in bbb), 0)
+
+    def test_review_blocks_a_consistent_loser_out_of_sample(self):
+        ds = self.days(12)
+        trades = []
+        for i in range(40):
+            sym = "BAD" if i % 3 == 0 else "GOOD"
+            r = -1.0 if sym == "BAD" else (1.5 if i % 2 else -0.8)
+            trades.append({"symbol": sym, "side": "long", "pnl": r * 100, "r": r, "reason": "x",
+                           "exit_time": "2026-11-%02dT15:00:00+00:00" % (1 + i % 28),
+                           "features": {"hour": 10 + i % 4, "vol_x": 2.5}})
+        m = FakeMarket({}, {"require_trend": False}, symbols=("GOOD", "BAD"))
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(d, "fake")
+            for t in trades:
+                store.append("trades.jsonl", t)
+            bars = {"GOOD": history(ds, trend=0.1)}
+            entry = learn.review(m, store, now=dt.datetime(2026, 11, 29, tzinfo=UTC), bars=bars, log=lambda *_: None)
+            self.assertTrue(any("block symbol BAD" in a for a in entry["applied"]), entry)
+            self.assertIn("BAD", store.read_json("params.json")["params"]["blocked_symbols"])
+            self.assertTrue(os.path.exists(store.path("review.md")))
+
+    def test_review_with_few_trades_changes_nothing_from_filters(self):
+        m = FakeMarket({}, {})
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(d, "fake")
+            e = learn.review(m, store, now=dt.datetime(2026, 11, 29, tzinfo=UTC), bars={}, log=lambda *_: None)
+            self.assertEqual(e["applied"], [])
+
+
+class Misc(unittest.TestCase):
+    def test_timemachine_bounds(self):
+        bars = history([DAY])
+        r = p_target_first(bars, "long", 100, 99, 102, 50, paths=300)
+        self.assertAlmostEqual(r["p_target"] + r["p_stop"] + r["p_neither"], 1.0, places=3)
+        self.assertIsNone(p_target_first(bars[:5], "long", 100, 99, 102, 50))
+
+    def test_resample(self):
+        bars = day_bars(DAY)[:6]
+        r = resample(bars, 15)
+        self.assertEqual(len(r), 2)
+        self.assertEqual(r[0].h, max(b.h for b in bars[:3]))
+
+    def test_market_cost_models(self):
+        from markets.india.market import IndiaMarket
+        from markets.forex.market import ForexMarket
+        from markets.us.market import AlpacaPaper
+        im = IndiaMarket(token="")
+        f = im.fees("sell", 100, 1000)  # 1 lakh sell
+        self.assertGreater(f, 20)
+        self.assertLess(f, 60)
+        fx = ForexMarket()
+        self.assertAlmostEqual(fx.pnl("EURUSD=X", "long", 10000, 1.1, 1.101), 10.0, places=6)
+        self.assertAlmostEqual(fx.pnl("USDJPY=X", "long", 10000, 150, 150.1), 1000 / 150.1, places=6)
+        self.assertAlmostEqual(fx.spread("EURUSD=X", 1.1), 0.0001)
+        with self.assertRaises(ValueError):
+            AlpacaPaper("k", "s", base="https://api.alpaca.markets")
+
+    def test_india_session_ist(self):
+        from markets.india.market import IndiaMarket
+        im = IndiaMarket(token="")
+        o, c = im.session(dt.datetime(2026, 11, 30, 5, 0, tzinfo=UTC))
+        self.assertEqual(o.astimezone(UTC).time(), dt.time(3, 45))
+        self.assertEqual(c.astimezone(UTC).time(), dt.time(10, 0))
+        self.assertIsNone(im.session(dt.datetime(2026, 12, 25, 5, 0, tzinfo=UTC)))
+
+
+class RepoSafety(unittest.TestCase):
+    def test_no_credentials_committed(self):
+        pat = re.compile(r"eyJ0eXAiOiJKV1Qi[A-Za-z0-9_\-.]{40,}|\b[CPA]K[A-Z0-9]{18,}\b|APCA-API-SECRET-KEY\"?\s*[:=]\s*\"[A-Za-z0-9]{20,}")
+        bad = []
+        for base, dirs, files in os.walk(ROOT):
+            dirs[:] = [x for x in dirs if x not in (".git", "data", "node_modules", "fixtures")]
+            for fn in files:
+                if fn.endswith((".py", ".json", ".yml", ".yaml", ".md", ".js", ".html", ".example", ".txt", ".env")):
+                    with open(os.path.join(base, fn), errors="ignore") as f:
+                        if pat.search(f.read()):
+                            bad.append(os.path.join(base, fn))
+        self.assertEqual(bad, [])
+
+    def test_no_live_endpoint(self):
+        out = subprocess.run(["grep", "-rn", "https://api.alpaca.markets", os.path.join(ROOT, "markets"),
+                              os.path.join(ROOT, "core")], capture_output=True, text=True).stdout
+        self.assertEqual(out.strip(), "")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,23 @@
+# forex paper trading. London + New York window 06:00-20:00 UTC
+# Every 30 minutes a job starts that ticks once a minute for ~34 minutes, so
+# the next job takes over (concurrency queues it) and GitHub's cron delays do
+# not leave gaps. Outside the session the job exits in seconds.
+name: forex
+on:
+  schedule:
+    - cron: "*/30 6-20 * * 1-5"
+  workflow_dispatch:
+
+concurrency:
+  group: market-forex
+  cancel-in-progress: false
+
+jobs:
+  trade:
+    uses: ./.github/workflows/_run.yml
+    secrets: inherit
+    with:
+      cmd: loop
+      market: forex
+      args: "--minutes 34 --every 60 --commit-every 10"
+      timeout: 50

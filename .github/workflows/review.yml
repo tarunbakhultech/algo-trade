@@ -1,0 +1,25 @@
+# Weekly learning review (Saturday 09:30 IST): finds losing symbols/hours,
+# tunes parameters on older sessions and applies a change only if it also
+# wins on newer sessions it was not tuned on. Writes review.md per market.
+name: weekly-review
+on:
+  schedule:
+    - cron: "0 4 * * 6"
+  workflow_dispatch:
+
+concurrency:
+  group: review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    strategy:
+      max-parallel: 1
+      matrix:
+        market: [india, us, forex]
+    uses: ./.github/workflows/_run.yml
+    secrets: inherit
+    with:
+      cmd: review
+      market: ${{ matrix.market }}
+      timeout: 60

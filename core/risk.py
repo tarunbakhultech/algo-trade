@@ -1,0 +1,45 @@
+"""Risk manager (trader-risk + trader-budget, generalised): sizes every position
+to a fixed fraction of equity and blocks anything over the limits."""
+
+from __future__ import annotations
+
+import math
+
+
+def position_size(equity, cash, entry, stop, p, lot=1, min_qty=1):
+    per_unit = abs(entry - stop)
+    if per_unit <= 0 or entry <= 0:
+        return 0
+    risk_amt = equity * p["risk_per_trade_pct"] / 100.0
+    qty = risk_amt / per_unit
+    notional_cap = equity * p["max_position_pct"] / 100.0 * p.get("leverage", 1.0)
+    qty = min(qty, notional_cap / entry)
+    if p.get("leverage", 1.0) <= 1.0:
+        qty = min(qty, cash * 0.98 / entry)
+    qty = math.floor(qty / lot + 1e-9) * lot
+    return qty if qty >= min_qty else 0
+
+
+def allow_entry(state, symbol, p):
+    """Returns (ok, reason)."""
+    day = state["day"]
+    if day.get("halted"):
+        return False, "halted: " + day["halted"]
+    if symbol in state["positions"]:
+        return False, "already in position"
+    if symbol in day.get("traded_symbols", []):
+        return False, "already traded today"
+    if len(state["positions"]) >= p["max_open_positions"]:
+        return False, "max open positions"
+    if day.get("trades", 0) >= p["max_trades_per_day"]:
+        return False, "max trades per day"
+    return True, ""
+
+
+def update_halts(state, p):
+    day = state["day"]
+    start = day.get("start_equity") or 1
+    if day.get("realized", 0) <= -start * p["daily_loss_limit_pct"] / 100.0:
+        day["halted"] = "daily loss limit"
+    elif day.get("consecutive_losses", 0) >= p["max_consecutive_losses"]:
+        day["halted"] = "%d losses in a row" % day["consecutive_losses"]

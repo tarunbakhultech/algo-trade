@@ -1,0 +1,90 @@
+"""Stats and the per-market summary.json the dashboard reads."""
+
+from __future__ import annotations
+
+
+def stats(trades):
+    n = len(trades)
+    if not n:
+        return {"trades": 0, "wins": 0, "win_rate": 0.0, "pnl": 0.0, "avg_r": 0.0, "profit_factor": None,
+                "avg_win": 0.0, "avg_loss": 0.0, "expectancy": 0.0}
+    wins = [t for t in trades if t["pnl"] > 0]
+    losses = [t for t in trades if t["pnl"] <= 0]
+    gw = sum(t["pnl"] for t in wins)
+    gl = -sum(t["pnl"] for t in losses)
+    pnl = sum(t["pnl"] for t in trades)
+    return {
+        "trades": n,
+        "wins": len(wins),
+        "win_rate": round(len(wins) / n * 100, 2),
+        "pnl": round(pnl, 2),
+        "avg_r": round(sum(t.get("r", 0) for t in trades) / n, 4),
+        "profit_factor": round(gw / gl, 3) if gl > 0 else None,
+        "avg_win": round(gw / len(wins), 2) if wins else 0.0,
+        "avg_loss": round(-gl / len(losses), 2) if losses else 0.0,
+        "expectancy": round(pnl / n, 2),
+    }
+
+
+def max_drawdown(points):
+    peak = None
+    mdd = 0.0
+    for v in points:
+        peak = v if peak is None or v > peak else peak
+        if peak:
+            mdd = max(mdd, (peak - v) / peak * 100)
+    return round(mdd, 3)
+
+
+def group(trades, keyfn):
+    out = {}
+    for t in trades:
+        k = keyfn(t)
+        if k is None:
+            continue
+        out.setdefault(str(k), []).append(t)
+    return {k: stats(v) for k, v in sorted(out.items())}
+
+
+def _downsample(points, n=400):
+    if len(points) <= n:
+        return points
+    stride = len(points) / n
+    out = [points[int(i * stride)] for i in range(n)]
+    out[-1] = points[-1]
+    return out
+
+
+def build_summary(market, store, state, params):
+    trades = store.read_lines("trades.jsonl")
+    eq = store.read_lines("equity.jsonl")
+    daily = {}
+    for t in trades:
+        d = t["exit_time"][:10]
+        daily[d] = daily.get(d, 0.0) + t["pnl"]
+    curve = [{"t": e["t"], "equity": e["equity"]} for e in eq]
+    learning = store.read_lines("learning_log.jsonl")[-10:]
+    return {
+        "market": market.name,
+        "currency": market.currency,
+        "broker": market.broker.name,
+        "capital": state["capital"],
+        "equity": state.get("equity", state["balance"]),
+        "balance": state["balance"],
+        "return_pct": round((state.get("equity", state["balance"]) / state["capital"] - 1) * 100, 3),
+        "max_drawdown_pct": max_drawdown([e["equity"] for e in eq]),
+        "updated": state.get("last_tick"),
+        "stats": stats(trades),
+        "by_symbol": group(trades, lambda t: t["symbol"]),
+        "by_hour": group(trades, lambda t: t.get("features", {}).get("hour")),
+        "by_setup": group(trades, lambda t: "%s-%s" % (t.get("features", {}).get("setup"), t["side"])),
+        "by_reason": group(trades, lambda t: t["reason"]),
+        "daily_pnl": [{"date": k, "pnl": round(v, 2)} for k, v in sorted(daily.items())],
+        "equity_curve": _downsample(curve),
+        "open_positions": list(state["positions"].values()),
+        "recent_trades": trades[-50:][::-1],
+        "today": {k: v for k, v in state.get("day", {}).items() if k != "seen_signals"},
+        "params_version": params.get("_version", 0),
+        "params": {k: v for k, v in params.items() if not k.startswith("_")},
+        "learning": learning,
+    }

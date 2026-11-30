@@ -1,0 +1,23 @@
+# us paper trading. NYSE 09:30-16:00 New York = 13:30/14:30-20:00/21:00 UTC (DST)
+# Every 30 minutes a job starts that ticks once a minute for ~34 minutes, so
+# the next job takes over (concurrency queues it) and GitHub's cron delays do
+# not leave gaps. Outside the session the job exits in seconds.
+name: us
+on:
+  schedule:
+    - cron: "*/30 13-21 * * 1-5"
+  workflow_dispatch:
+
+concurrency:
+  group: market-us
+  cancel-in-progress: false
+
+jobs:
+  trade:
+    uses: ./.github/workflows/_run.yml
+    secrets: inherit
+    with:
+      cmd: loop
+      market: us
+      args: "--minutes 34 --every 60 --commit-every 10"
+      timeout: 50

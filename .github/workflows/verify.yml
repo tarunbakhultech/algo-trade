@@ -1,0 +1,26 @@
+# Checks that the secrets work and data flows (prints no secrets).
+# Runs every weekday before the Indian open and on demand (Actions > verify > Run workflow).
+name: verify
+on:
+  schedule:
+    - cron: "15 3 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUNBUFFERED: "1"
+      DATA_DIR: ${{ runner.temp }}/data
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: secrets present?
+        run: |
+          for v in UPSTOX_ACCESS_TOKEN ALPACA_API_KEY ALPACA_API_SECRET; do
+            if [ -n "${!v}" ]; then echo "$v: set"; else echo "$v: MISSING"; fi
+          done
+      - run: python3 scripts/run.py verify all

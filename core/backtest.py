@@ -1,0 +1,113 @@
+"""Replays the live rules (same find_signal, step_exit, sizing, risk limits and
+cost model) over historical bars. Used by the weekly learning job to judge a
+parameter change on data it was NOT tuned on before it goes live."""
+
+from __future__ import annotations
+
+import datetime as dt
+
+from .exits import step_exit
+from .indicators import atr
+from .risk import allow_entry, position_size, update_halts
+from .strategy import find_signal, merged
+
+
+def _days(market, bars_by_sym):
+    days = set()
+    for bl in bars_by_sym.values():
+        for b in bl:
+            days.add(b.t.astimezone(market.tz).date())
+    return sorted(days)
+
+
+def run(market, bars_by_sym, params, days=None, capital=None):
+    p = merged(params)
+    step = dt.timedelta(minutes=p["interval_min"])
+    balance = capital or market.capital
+    trades = []
+    all_days = _days(market, bars_by_sym)
+    wanted = set(days) if days else None
+    for day in all_days:
+        if wanted is not None and day not in wanted:
+            continue
+        sess = market.session_for_day(day)
+        if not sess:
+            continue
+        open_dt, close_dt = sess
+        per = {}
+        times = set()
+        for sym, bl in bars_by_sym.items():
+            hist = [b for b in bl if b.t < open_dt and market.regular_hours(b)][-300:]
+            today = [b for b in bl if open_dt <= b.t < close_dt]
+            if today:
+                per[sym] = (hist, today)
+                times.update(b.t for b in today)
+        state = {"positions": {}, "day": {"date": str(day), "start_equity": balance, "realized": 0.0, "trades": 0,
+                                          "traded_symbols": [], "consecutive_losses": 0, "halted": None}}
+        idx = {sym: 0 for sym in per}
+        for t in sorted(times):
+            # exits on the bar starting at t
+            for sym in list(state["positions"]):
+                hist, today = per[sym]
+                i = idx[sym]
+                while i < len(today) and today[i].t < t:
+                    i += 1
+                if i >= len(today) or today[i].t != t:
+                    continue
+                pos = state["positions"][sym]
+                if t < dt.datetime.fromisoformat(pos["opened_at"]):
+                    continue
+                allb = hist + today[:i + 1]
+                a = atr(allb[-(p["atr_n"] + 1):], p["atr_n"])
+                hit = step_exit(pos, today[i], p, a, close_dt)
+                if hit:
+                    price, reason = hit
+                    action = "sell" if pos["side"] == "long" else "buy"
+                    px = market.fill_price(sym, action, price)
+                    fees = pos["entry_fees"] + market.fees(action, pos["qty"], px, sym)
+                    net = market.pnl(sym, pos["side"], pos["qty"], pos["entry"], px) - fees
+                    risk_amt = abs(market.pnl(sym, pos["side"], pos["qty"], pos["entry"], pos["initial_stop"]))
+                    trades.append({"symbol": sym, "side": pos["side"], "entry_time": pos["opened_at"],
+                                   "exit_time": (t + step).isoformat(), "reason": reason, "pnl": net,
+                                   "r": net / risk_amt if risk_amt else 0.0, "features": pos["features"]})
+                    del state["positions"][sym]
+                    balance += net
+                    state["day"]["realized"] += net
+                    state["day"]["consecutive_losses"] = state["day"]["consecutive_losses"] + 1 if net < 0 else 0
+                    update_halts(state, p)
+            # entries on bars that close at t + step
+            for sym, (hist, today) in per.items():
+                i = idx[sym]
+                while i < len(today) and today[i].t < t:
+                    i += 1
+                idx[sym] = i
+                if i >= len(today) or today[i].t != t:
+                    continue
+                ok, _ = allow_entry(state, sym, p)
+                if not ok:
+                    continue
+                sig = find_signal(sym, today[:i + 1], hist, p, open_dt, close_dt, market.tz)
+                if not sig:
+                    continue
+                used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items())
+                qty = position_size(balance, balance - used, sig["entry"], sig["stop"], p, market.lot, market.min_qty)
+                if qty <= 0:
+                    continue
+                action = "buy" if sig["side"] == "long" else "sell"
+                px = market.fill_price(sym, action, sig["entry"])
+                shift = px - sig["entry"]
+                state["positions"][sym] = {
+                    "side": sig["side"], "qty": qty, "entry": px, "entry_fees": market.fees(action, qty, px, sym),
+                    "stop": sig["stop"] + shift, "initial_stop": sig["stop"] + shift, "target": sig["target"] + shift,
+                    "opened_at": sig["bar_time"], "features": sig["features"],
+                }
+                state["day"]["trades"] += 1
+                state["day"]["traded_symbols"].append(sym)
+    return trades
+
+
+def score(trades, min_trades=8):
+    """Average R per trade, or None when there are too few trades to judge."""
+    if len(trades) < min_trades:
+        return None
+    return sum(t["r"] for t in trades) / len(trades)
