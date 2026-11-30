@@ -12,6 +12,7 @@ from __future__ import annotations
 import datetime as dt
 import uuid
 
+from . import brain
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
@@ -24,7 +25,12 @@ from .timemachine import p_target_first
 def effective_params(market, store):
     p = merged(market.params)
     learned = store.read_json("params.json", {}) or {}
-    p.update(learned.get("params", {}))
+    for k, v in learned.get("params", {}).items():
+        if isinstance(v, dict) and isinstance(p.get(k), dict):
+            from .learn import deep_merge
+            p[k] = deep_merge(p[k], v)
+        else:
+            p[k] = v
     p["_version"] = learned.get("version", 0)
     return p
 
@@ -95,6 +101,7 @@ def _close_position(market, store, state, sym, price, fees, reason, when, p):
     day = state["day"]
     day["realized"] = day.get("realized", 0.0) + net
     day["consecutive_losses"] = day.get("consecutive_losses", 0) + 1 if net < 0 else 0
+    brain.after_close(state, net)
     update_halts(state, p)
     return trade
 
@@ -130,6 +137,8 @@ def tick(market, store, now=None, log=print, bars=None):
 
     equity = state["balance"] + unrealized(market, state, last_px)
     _roll_day(state, open_dt.astimezone(market.tz).date().isoformat(), equity)
+    brain.roll_week(state, open_dt.astimezone(market.tz), equity)
+    state["peak_equity"] = max(state.get("peak_equity") or equity, equity)
     closed_trades = []
 
     # ---- exits -----------------------------------------------------------
@@ -174,6 +183,15 @@ def tick(market, store, now=None, log=print, bars=None):
     # ---- entries ---------------------------------------------------------
     opened = []
     equity = state["balance"] + unrealized(market, state, last_px)
+    regimes, regime_info = {}, {}
+    for sym in market.symbols:
+        if sym in split and split[sym][0]:
+            regimes[sym], regime_info[sym] = brain.symbol_regime(split[sym][1] + split[sym][0], p)
+    mood, counts = brain.market_mood(regimes)
+    recent = store.read_lines("trades.jsonl")[-20:]
+    probe = brain.decide(state, p, mood if mood != "unknown" else "range", recent, equity, state.get("peak_equity"), mood)
+    state["brain"] = {"mood": mood, "counts": counts, "regimes": regimes, "updated": now.isoformat(),
+                      "allow": probe["allow"], "risk_mult": probe["risk_mult"], "notes": probe["notes"]}
     if now < close_dt:
         for sym in market.symbols:
             if sym not in split:
@@ -181,6 +199,11 @@ def tick(market, store, now=None, log=print, bars=None):
             day_bars, history = split[sym]
             if not day_bars:
                 continue
+            reg = regimes.get(sym, "range")
+            rp = brain.regime_params(p, reg)
+            if rp is None:
+                continue  # choppy: no trade on this symbol now
+            spread = market.spread(sym, day_bars[-1].c)
             # Only fresh signals: a trigger bar that closed at most `signal_max_age_bars`
             # bars ago (so a 15-minute wake-up still catches it). The fill is at the
             # LATEST close, not the old trigger price, with stop/target shifted along.
@@ -189,7 +212,7 @@ def tick(market, store, now=None, log=print, bars=None):
             for j in range(len(day_bars)):
                 if now - (day_bars[j].t + step) > max_age:
                     continue
-                s = find_signal(sym, day_bars[:j + 1], history, p, open_dt, close_dt, market.tz)
+                s = find_signal(sym, day_bars[:j + 1], history, rp, open_dt, close_dt, market.tz, spread)
                 if s and (s["bar_time"] + "|" + sym) not in state["day"].get("seen_signals", []):
                     sig = s
                     break
@@ -204,6 +227,9 @@ def tick(market, store, now=None, log=print, bars=None):
             sig.update(entry=latest, stop=sig["stop"] + shift0, target=sig["target"] + shift0,
                        bar_time=(day_bars[-1].t + step).isoformat())
             ok, why = allow_entry(state, sym, p)
+            dec = brain.decide(state, p, reg, recent, equity, state.get("peak_equity"), mood)
+            if ok and not dec["allow"]:
+                ok, why = False, dec["notes"][0]
             if not ok:
                 sk = state["day"].setdefault("signals_skipped", {})
                 sk[why] = sk.get(why, 0) + 1
@@ -217,7 +243,9 @@ def tick(market, store, now=None, log=print, bars=None):
                 continue
             used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items()) / p.get("leverage", 1.0)
             cash = state["balance"] - used
-            qty = position_size(equity, cash, sig["entry"], sig["stop"], p, market.lot, market.min_qty)
+            sp = dict(rp)
+            sp["risk_per_trade_pct"] = p["risk_per_trade_pct"] * dec["risk_mult"]
+            qty = position_size(equity, cash, sig["entry"], sig["stop"], sp, market.lot, market.min_qty)
             if qty <= 0:
                 continue
             fill = market.broker.open(sym, sig["side"], qty, sig["entry"], sig["stop"], sig["target"])
@@ -236,7 +264,11 @@ def tick(market, store, now=None, log=print, bars=None):
                 "target": sig["target"] + shift,
                 "opened_at": sig["bar_time"],
                 "last_bar": sig["bar_time"],
-                "features": sig["features"],
+                "features": dict(sig["features"], regime=reg, mood=mood, risk_mult=dec["risk_mult"],
+                                 **{k: v for k, v in regime_info.get(sym, {}).items()}),
+                "trail_atr": rp.get("trail_atr", 0.0),
+                "trail_start_r": rp.get("trail_start_r", 1.0),
+                "brain_notes": dec["notes"],
                 "mc": mc,
                 "broker": market.broker.name,
                 "broker_order_id": fill.get("id"),

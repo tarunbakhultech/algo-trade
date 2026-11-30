@@ -55,6 +55,11 @@ def _downsample(points, n=400):
     return out
 
 
+def _bp(params):
+    from .brain import brain_params
+    return brain_params(params)
+
+
 def upcoming_sessions(market, now_iso=None, n=8):
     """Next sessions (open/close ISO) from today, using the market's own calendar."""
     import datetime as dt
@@ -98,6 +103,11 @@ def build_summary(market, store, state, params):
     lev = float(params.get("leverage", 1.0) or 1.0)
     return {
         "sessions": upcoming_sessions(market, state.get("last_tick")),
+        "brain": state.get("brain"),
+        "week": state.get("week"),
+        "weekly_goal_pct": _bp(params).get("weekly_goal_pct"),
+        "daily_target_pct": _bp(params).get("daily_target_pct"),
+        "by_regime": group(trades, lambda t: t.get("features", {}).get("regime")),
         "schedule": market.config.get("schedule_text", ""),
         "about": market.config.get("about", ""),
         "leverage": lev,

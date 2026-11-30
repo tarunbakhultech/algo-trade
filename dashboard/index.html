@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Algo Trade Paper</title>
+<title>TarunAlgo</title>
 <style>
 :root {
   color-scheme: light;
@@ -86,11 +86,11 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 <body>
 <div class="wrap">
   <header>
-    <h1>Algo Trade</h1>
+    <h1>TarunAlgo</h1>
     <span class="pill paper"><span class="dot"></span>Paper money only</span>
     <span class="tiny" id="updated"></span>
   </header>
-  <p class="muted small" style="margin:2px 0 0">A robot that practises day-trading in 3 markets with fake money, so we can measure how accurate it is before any real money is used.</p>
+  <p class="muted small" style="margin:2px 0 0">A self-adjusting trading robot that practises in 3 markets with fake money. It reads the market's mood, decides when NOT to trade, and learns from every trade, so we can measure how good it is before any real money is used.</p>
   <nav id="tabs" role="tablist"></nav>
   <div id="view" class="stack"></div>
   <footer>Paper results are for testing only and do not promise real profit. Strategy ideas adapted from day-trader-skill (MIT). All times are India time (IST).</footer>
@@ -232,6 +232,38 @@ function curveOrBacktest(s, b, cur, h) {
   return lineChart(live, cur, h);
 }
 
+const MOOD = {trend: "Trending", range: "Sideways", volatile: "Very jumpy", choppy: "Choppy", unknown: "Not checked yet"};
+const MOOD_HINT = {trend: "prices moving clearly one way: bigger targets, trailing stop lets winners run",
+  range: "prices going back and forth: smaller targets, books profit quickly",
+  volatile: "candles much bigger than usual: half risk, wider stop",
+  choppy: "movement without direction: the bot does not trade", unknown: "decides at the next run"};
+function weeklyGoal(s, b) {
+  const wk = s.week || {}, goal = s.weekly_goal_pct || 10, cur = s.currency;
+  const pctNow = wk.start_equity ? (wk.realized || 0) / wk.start_equity * 100 : 0;
+  const prog = Math.max(0, Math.min(100, pctNow / goal * 100));
+  const bt = b && b.sessions ? b.return_pct / b.sessions * 5 : null;
+  return `<div style="margin-top:12px"><div class="small"><b>Weekly goal:</b> +${goal}% · this week <span class="${cls(pctNow)}">${pct(pctNow)}</span> (${signed(wk.realized || 0, cur)})</div>
+    <div class="bar" role="img" aria-label="Weekly goal progress ${prog.toFixed(0)} percent"><span style="width:${prog}%"></span></div>
+    <div class="tiny">The goal only makes the bot <b>more careful</b>: once it is reached, risk is halved to protect the profit. Being behind never makes it bet bigger, because chasing a target is how accounts get wiped out.
+    ${goal >= 5 ? ` Honest note: +${goal}% a week is extremely aggressive (top funds aim for about 20-30% a <i>year</i>).` : ""}${bt != null ? ` The backtest of today's rules made <b>${pct(bt)}</b> per week.` : ""}</div></div>`;
+}
+function brainBlock(s, b) {
+  const br = s.brain || {}, mood = br.mood || "unknown";
+  const counts = Object.entries(br.counts || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${MOOD[k] || k}`).join(", ");
+  let decision;
+  if (!br.updated) decision = "Decides at the next run.";
+  else if (!br.allow) decision = `<b>Not taking new trades</b>: ${esc((br.notes || [])[0] || "")}`;
+  else decision = `<b>Looking for trades</b> at ${Math.round((br.risk_mult || 1) * 100)}% of normal risk${(br.notes || []).length ? " (" + esc(br.notes.join("; ")) + ")" : ""}.`;
+  return `<div class="card"><div class="sec-title"><h2>What the bot is thinking</h2><span class="tiny">checked ${ago(br.updated)}</span></div>
+    <div class="stats">
+      ${stat("Market mood", MOOD[mood] || mood, MOOD_HINT[mood] || "")}
+      ${stat("Decision", br.updated ? (br.allow ? "Trading" : "No trade") : "–", br.updated ? "" : "after the first run")}
+    </div>
+    <p class="small" style="margin:10px 0 0">${decision}${counts ? ` <span class="tiny">Stocks/pairs right now: ${counts}.</span>` : ""}</p>
+    <p class="tiny" style="margin:6px 0 0">Daily rule: on a normal day it stops after +${s.daily_target_pct || 1}% ("profit done"). On a trending day it keeps going but stops if it gives back half of the day's best profit. It always stops after −${(s.params || {}).daily_loss_limit_pct || 2}%.</p>
+    ${weeklyGoal(s, b)}</div>`;
+}
+
 // ---------- views ----------
 function brokerTxt(k, s) {
   if (k === "india") return "Live prices from your Upstox account, fills on paper";
@@ -288,7 +320,7 @@ function marketView(k, name) {
   if (!d || !d.summary) return `<div class="card"><div class="empty">${LOADED ? "No data for this market yet. It appears after the bot's first run." : "Loading…"}</div></div>`;
   const s = d.summary, cur = s.currency, st = marketStatus(s);
   const open = (s.open_positions || []).map(p => [esc(p.symbol.replace("=X", "")), sideTxt(p.side), p.qty, (+p.entry).toFixed(4), (+p.last_price || +p.entry).toFixed(4), (+p.stop).toFixed(4), (+p.target).toFixed(4), `<span class="${cls(p.unrealized)}">${signed(p.unrealized, cur)}</span>`, odds(p.mc), ist(p.opened_at)]);
-  const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc(x.symbol.replace("=X", "")), sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, odds(x.mc), ist(x.exit_time)]);
+  const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc(x.symbol.replace("=X", "")), sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, odds(x.mc), MOOD[(x.features || {}).regime] || "–", ist(x.exit_time)]);
   const learn = (s.learning || []).slice().reverse().map(e => [ist(e.t), "v" + e.version, esc((e.applied || []).join("; ") || "no change"), esc((e.notes || []).join(" | "))]);
   const today = s.today || {};
   return `
@@ -300,6 +332,7 @@ function marketView(k, name) {
   </div>
   <p class="small muted" style="margin:10px 0 0">${esc(s.schedule)}</p></div>
   <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
+  ${brainBlock(s, d.backtest)}
   ${moneyBlock(s)}
   <div class="grid2">
     <div class="card"><h2>Account value over time</h2>${curveOrBacktest(s, d.backtest, cur, 220)}</div>
@@ -307,10 +340,11 @@ function marketView(k, name) {
   </div>
   <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">"Odds" = Time Machine chance of hitting target before stop-loss</span></div>${table(["Symbol", "Direction", "Qty", "Bought/sold at", "Price now", "Stop-loss", "Target", "Profit now", "Odds", "Opened"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   ${perfBlock(s)}
-  <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Odds", "Closed"], trades, "No closed trades yet.")}</div>
+  <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Odds", "Mood", "Closed"], trades, "No closed trades yet.")}</div>
   ${backtestBlock(d.backtest, cur)}
   <div class="grid3">
     <div class="card"><h2>By symbol</h2>${groupTable(s.by_symbol, cur, "Symbol")}</div>
+    <div class="card"><h2>By market mood</h2>${groupTable(Object.fromEntries(Object.entries(s.by_regime || {}).map(([k, v]) => [MOOD[k] || k, v])), cur, "Mood")}</div>
     <div class="card"><h2>By exit reason</h2>${groupTable(Object.fromEntries(Object.entries(s.by_reason || {}).map(([k, v]) => [reasonTxt[k] || k, v])), cur, "Reason")}</div>
   </div>
   <div class="card"><h2>Learning log</h2><p class="small muted">Every Saturday the bot studies its trades. It only changes a rule if the change also works on data it did not learn from. Rules version: v${s.params_version}.</p>${table(["When", "Version", "What changed", "Notes"], learn, "First review runs on Saturday at 9:30 AM IST.")}</div>`;
@@ -325,7 +359,7 @@ function overview() {
     const pnl = s.equity - s.capital, stt = s.stats || {};
     return `<div class="card" style="cursor:pointer" data-go="${k}">
       <div class="sec-title"><h2>${name} <span class="tiny">${sub}</span></h2>${pillFor(st)}</div>
-      <p class="tiny" style="margin:-4px 0 10px">${st.sub}</p>
+      <p class="tiny" style="margin:-4px 0 10px">${st.sub}${s.brain && s.brain.updated ? ` · mood: <b>${MOOD[s.brain.mood] || s.brain.mood}</b>, ${s.brain.allow ? "trading" : "no trade"}` : ""}</p>
       <div class="stats" style="grid-template-columns:1fr 1fr">
         ${stat("Worth now", money(s.equity, cur, 0), "started " + money(s.capital, cur, 0))}
         ${stat("Profit / loss", signed(pnl, cur), pct(s.return_pct), cls(pnl))}
@@ -342,9 +376,11 @@ function overview() {
       <li><b>It runs by itself.</b> GitHub's free servers start the bot every 15 minutes while a market is open (forex every hour). Your laptop can stay off.</li>
       <li><b>What it looks for.</b> In stocks: the price breaking above (or below) the first 15 minutes' range with strong volume. In forex: the price breaking out of the last 2 hours' range in the direction of the trend.</li>
       <li><b>Every trade has a plan.</b> A stop-loss (where it gives up) and a target (where it books profit, 2x the risk). It risks only 0.5% of capital per trade and closes everything before the market closes.</li>
+      <li><b>It reads the market's mood first.</b> Every run it checks each stock/pair: trending, sideways, very jumpy or choppy. Choppy = no trade. Trending = bigger target and a trailing stop so winners can run. Sideways = small target, quick profit.</li>
+      <li><b>It adjusts its own risk.</b> Risk goes down (never up) after a weak run of trades, during a drawdown, on jumpy markets, or once the weekly goal is reached. Good days: it lets profit run. Bad days: it takes a small profit or stops early.</li>
       <li><b>Time Machine odds.</b> Before each trade it simulates the rest of the day 1,000 times using that stock's own recent moves, and records the chance of hitting the target first.</li>
       <li><b>Backtest.</b> Every weekday at 4:30 PM IST it replays the same rules over the last 20 trading days to check them on more data.</li>
-      <li><b>Learning.</b> Every Saturday it reviews all trades and changes a rule only if the change also works on newer data.</li>
+      <li><b>Learning.</b> Every Saturday it studies its own journal: which symbols, hours, moods and directions lose money. It switches off what keeps losing and re-tunes its stop-loss settings, but only keeps a change if it also works on newer data it did not learn from.</li>
     </ol>
     <p class="tiny" style="margin-top:8px">Win rate alone can mislead: a bot that wins 40% of the time can still make money if its wins are bigger than its losses. Look at "Profit factor" (above 1 is good) and the account value chart.</p>
   </details>`;

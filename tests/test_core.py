@@ -255,5 +255,38 @@ class RepoSafety(unittest.TestCase):
         self.assertEqual(out.strip(), "")
 
 
+class Brain(unittest.TestCase):
+    def test_regimes(self):
+        from core import brain
+        p = merged({})
+        t0 = OPEN
+        trend = [Bar(t0 + dt.timedelta(minutes=5 * i), 100 + i * .5, 100 + i * .5 + .3, 100 + i * .5 - .1, 100 + i * .5 + .25, 100) for i in range(60)]
+        self.assertEqual(brain.symbol_regime(trend, p)[0], "trend")
+        chop = [Bar(t0 + dt.timedelta(minutes=5 * i), 100, 100.4, 99.6, 100 + (0.3 if i % 2 else -0.3), 100) for i in range(60)]
+        self.assertEqual(brain.symbol_regime(chop, p)[0], "choppy")
+        self.assertIsNone(brain.regime_params(p, "choppy"))
+        self.assertEqual(brain.regime_params(p, "trend")["target_r"], 3.0)
+
+    def test_decide_never_raises_risk_and_locks_profit(self):
+        from core import brain
+        p = merged({})
+        st = {"day": {"start_equity": 50000, "realized": 0.0}, "week": {"start_equity": 50000, "realized": -5000}}
+        d = brain.decide(st, p, "trend", [], 45000, 50000)
+        self.assertLessEqual(d["risk_mult"], 1.0)   # behind on the weekly goal: no bigger bets
+        self.assertLess(d["risk_mult"], 1.0)        # 10% drawdown cuts risk
+        st = {"day": {"start_equity": 50000, "realized": 600.0, "peak_realized": 600.0}, "week": {}}
+        self.assertFalse(brain.decide(st, p, "range", [], 50600, 50600, "range")["allow"])  # profit done
+        self.assertTrue(brain.decide(st, p, "trend", [], 50600, 50600, "trend")["allow"])   # trend day: keep going
+        st = {"day": {"start_equity": 50000, "realized": 200.0, "peak_realized": 800.0}, "week": {}}
+        self.assertFalse(brain.decide(st, p, "trend", [], 50200, 50800, "trend")["allow"])  # gave back too much
+        st = {"day": {"start_equity": 50000, "realized": 0.0}, "week": {"start_equity": 50000, "realized": 5500}}
+        self.assertEqual(brain.decide(st, p, "trend", [], 55500, 55500)["risk_mult"], 0.5)  # goal reached: protect
+
+    def test_min_stop_distance(self):
+        p = merged({"require_trend": False, "min_stop_pct": 1.0})
+        s = find_signal("AAA", day_bars(DAY)[:7], [], p, OPEN, CLOSE, UTC)
+        self.assertGreaterEqual(s["entry"] - s["stop"], s["entry"] * 0.0099)
+
+
 if __name__ == "__main__":
     unittest.main()

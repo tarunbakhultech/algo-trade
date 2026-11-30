@@ -142,6 +142,7 @@ def cmd_backtest(name, days):
         "daily_pnl": [{"date": k, "pnl": round(v, 2)} for k, v in sorted(daily.items())],
         "by_symbol": group(trades, lambda t: t["symbol"]),
         "by_reason": group(trades, lambda t: t["reason"]),
+        "by_regime": group(trades, lambda t: t.get("features", {}).get("regime")),
         "trades": [dict(t, pnl=round(t["pnl"], 2), r=round(t["r"], 3)) for t in trades[-60:][::-1]],
     }
     store.write_json("backtest.json", out)

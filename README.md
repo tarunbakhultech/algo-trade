@@ -1,4 +1,6 @@
-# algo-trade
+# TarunAlgo
+
+*(repository name: algo-trade)*
 
 Fully automated **paper** (demo money) day-trading bot for three markets,
 running free on GitHub Actions with a Vercel dashboard. Built to measure how
@@ -50,6 +52,34 @@ vendor/day-trader-skill/  the original 11 Claude skills (MIT), unchanged
   `summary.json`, `review.md`). The dashboard reads `summary.json` from there.
 
 The repo is private (keys live in `config/keys.json` on the owner's request), so each market runs one tick every 15 min (forex hourly) to stay inside the free 2,000 Actions min/month.
+
+## The TarunAlgo brain (`core/brain.py`)
+
+Every run, before looking for entries, the bot:
+
+1. **Reads the mood** of each symbol from its last ~2 hours of 5-minute bars:
+   *trend* (efficiency ratio >= 0.35), *range*, *volatile* (candles 1.8x their
+   usual size) or *choppy* (efficiency ratio < 0.12). The majority is the
+   market's mood, shown on the dashboard.
+2. **Adapts the plan**: choppy = no trade; trend = 3R target + trailing stop
+   (let winners run); range = 1.5R target, no trail (quick profit); volatile =
+   half risk, wider stop.
+3. **Sizes risk dynamically**, only ever downwards from 0.5% per trade: x0.5
+   after a weak last 10 trades, x0.5 / x0.25 at 5% / 10% drawdown, x0.5 once
+   the weekly goal is reached.
+4. **Manages the day**: normal day stops new entries at +1% ("profit done");
+   a trend day keeps going but stops if it gives back half of the day's peak;
+   every day stops at -2%.
+5. **Keeps stops sensible**: a minimum stop distance (% of price and a
+   multiple of the spread) so spread and charges stay a small part of the risk.
+
+The **weekly goal** (`brain.weekly_goal_pct`, 10% by default as requested) is
+tracked and shown, but it can only make the bot more careful. It never
+raises risk to catch up; that is how accounts get wiped out.
+
+The weekly review (`core/learn.py`) also learns per mood and direction:
+it can switch off a mood or the short side if that keeps losing, and tunes
+the stop settings, applying a change only when it also wins out-of-sample.
 
 ## The learning loop
 

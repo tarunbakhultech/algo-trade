@@ -27,6 +27,8 @@ DEFAULT_PARAMS = {
     "min_atr_pct": 0.0,
     "max_atr_pct": 100.0,
     "stop_atr": 1.5,
+    "min_stop_pct": 0.0,         # stop at least this far (% of price) ...
+    "min_stop_spread_x": 0.0,    # ... and at least this many spreads away, so costs stay small vs risk
     "target_r": 2.0,
     "trail_atr": 0.0,            # 0 = no trailing stop
     "trail_start_r": 1.0,
@@ -59,7 +61,7 @@ def _hour_local(t, tz):
     return t.astimezone(tz).hour
 
 
-def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz):
+def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0):
     """day_bars: today's completed bars (oldest first). history: completed bars
     from earlier sessions. Returns a signal dict or None."""
     if len(day_bars) < 2:
@@ -130,7 +132,8 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz):
         return None
 
     entry = last.c
-    dist = p["stop_atr"] * a
+    dist = max(p["stop_atr"] * a, entry * p.get("min_stop_pct", 0.0) / 100.0,
+               spread * p.get("min_stop_spread_x", 0.0))
     if side == "long":
         stop, target = entry - dist, entry + p["target_r"] * dist
     else:
@@ -148,6 +151,7 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz):
         "gap_pct": round((day_bars[0].o - prev_close) / prev_close * 100, 4) if prev_close else 0.0,
         "rsi": round(rsi(closes), 2),
         "ema_trend": round((ef / es - 1) * 100, 4) if es else 0.0,
+        "stop_pct": round(dist / entry * 100, 4),
         "dist_vwap_pct": round((last.c - vw) / vw * 100, 4) if vw else 0.0,
     })
     return {

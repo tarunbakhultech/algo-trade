@@ -44,10 +44,12 @@ def step_exit(pos, bar, p, atr_val, close_dt):
     if (end - opened).total_seconds() / 60 >= p["max_hold_minutes"]:
         return bar.c, "time"
 
-    if p.get("trail_atr", 0) > 0 and atr_val > 0:
+    trail = pos.get("trail_atr", p.get("trail_atr", 0))
+    start_r = pos.get("trail_start_r", p.get("trail_start_r", 1.0))
+    if trail > 0 and atr_val > 0:
         r = abs(pos["entry"] - pos["initial_stop"])
-        if long and bar.c - pos["entry"] >= p["trail_start_r"] * r:
-            pos["stop"] = max(pos["stop"], bar.c - p["trail_atr"] * atr_val)
-        elif not long and pos["entry"] - bar.c >= p["trail_start_r"] * r:
-            pos["stop"] = min(pos["stop"], bar.c + p["trail_atr"] * atr_val)
+        if long and bar.c - pos["entry"] >= start_r * r:
+            pos["stop"] = max(pos["stop"], bar.c - trail * atr_val)
+        elif not long and pos["entry"] - bar.c >= start_r * r:
+            pos["stop"] = min(pos["stop"], bar.c + trail * atr_val)
     return None

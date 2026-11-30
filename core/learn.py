@@ -28,9 +28,16 @@ from .strategy import merged
 
 DEFAULT_GRID = {
     "stop_atr": [1.0, 1.5, 2.0],
-    "target_r": [1.5, 2.0, 3.0],
+    "min_stop_pct": [0.25, 0.4, 0.6],
     "min_volume_x": [1.0, 1.5],
 }
+
+
+def deep_merge(a, b):
+    out = dict(a)
+    for k, v in b.items():
+        out[k] = deep_merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
 MIN_LIVE_TRADES = 20
 MIN_RULE_TRADES = 5
 OOS_MARGIN_R = 0.05
@@ -55,12 +62,21 @@ def mine_filters(trades, current):
         if h not in current.get("blocked_hours", []):
             cands.append(("block hour %s" % h, lambda t, hh=h: t.get("features", {}).get("hour") == hh,
                           {"blocked_hours": sorted(set(current.get("blocked_hours", [])) | {h})}))
+    for reg in sorted({t.get("features", {}).get("regime") for t in trades} - {None}):
+        cands.append(("no trading in %s markets" % reg,
+                      lambda t, rr=reg: t.get("features", {}).get("regime") == rr,
+                      {"brain": {"regimes": {reg: {"trade": False}}}}))
+    for sd in ("long", "short"):
+        cands.append(("no %s trades" % sd, lambda t, x=sd: t["side"] == x,
+                      {"allow_short": False} if sd == "short" else {}))
     for vx in (1.5, 2.0, 3.0):
         if vx > current.get("min_volume_x", 0):
             cands.append(("min volume x %.1f" % vx,
                           lambda t, v=vx: (t.get("features", {}).get("vol_x") or 99) < v, {"min_volume_x": vx}))
     accepted = []
     for desc, pred, upd in cands:
+        if not upd:
+            continue
         rem_train = [t for t in train if pred(t)]
         if len(rem_train) < MIN_RULE_TRADES or _sum_r(rem_train) >= 0:
             continue
@@ -117,8 +133,8 @@ def review(market, store, now=None, bars=None, log=print):
     rules, note = mine_filters(trades, current)
     notes.append("filters: " + note)
     for desc, upd in rules:
-        overrides.update(upd)
-        current.update(upd)
+        overrides = deep_merge(overrides, upd)
+        current = deep_merge(current, upd)
         applied.append(desc)
 
     if bars is None:
@@ -131,7 +147,7 @@ def review(market, store, now=None, bars=None, log=print):
         upd, note = tune(market, bars, merged(current), log=log)
         notes.append("tuning: " + note)
         if upd:
-            overrides.update(upd)
+            overrides = deep_merge(overrides, upd)
             applied.append("params " + ", ".join("%s=%s" % kv for kv in sorted(upd.items())))
 
     entry = {"t": now.isoformat(), "version": version + (1 if applied else 0), "applied": applied, "notes": notes,

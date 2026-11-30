@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import datetime as dt
 
+from . import brain
 from .exits import step_exit
 from .indicators import atr
 from .risk import allow_entry, position_size, update_halts
@@ -25,6 +26,7 @@ def run(market, bars_by_sym, params, days=None, capital=None):
     step = dt.timedelta(minutes=p["interval_min"])
     balance = capital or market.capital
     trades = []
+    carry = {"week": {}, "peak_equity": balance}
     all_days = _days(market, bars_by_sym)
     wanted = set(days) if days else None
     for day in all_days:
@@ -43,7 +45,10 @@ def run(market, bars_by_sym, params, days=None, capital=None):
                 per[sym] = (hist, today)
                 times.update(b.t for b in today)
         state = {"positions": {}, "day": {"date": str(day), "start_equity": balance, "realized": 0.0, "trades": 0,
-                                          "traded_symbols": [], "consecutive_losses": 0, "halted": None}}
+                                          "traded_symbols": [], "consecutive_losses": 0, "halted": None},
+                 "week": carry["week"]}
+        brain.roll_week(state, open_dt.astimezone(market.tz), balance)
+        carry["peak_equity"] = max(carry["peak_equity"], balance)
         idx = {sym: 0 for sym in per}
         for t in sorted(times):
             # exits on the bar starting at t
@@ -73,6 +78,7 @@ def run(market, bars_by_sym, params, days=None, capital=None):
                     del state["positions"][sym]
                     balance += net
                     state["day"]["realized"] += net
+                    brain.after_close(state, net)
                     state["day"]["consecutive_losses"] = state["day"]["consecutive_losses"] + 1 if net < 0 else 0
                     update_halts(state, p)
             # entries on bars that close at t + step
@@ -86,11 +92,21 @@ def run(market, bars_by_sym, params, days=None, capital=None):
                 ok, _ = allow_entry(state, sym, p)
                 if not ok:
                     continue
-                sig = find_signal(sym, today[:i + 1], hist, p, open_dt, close_dt, market.tz)
+                reg, info = brain.symbol_regime(hist + today[:i + 1], p)
+                rp = brain.regime_params(p, reg)
+                if rp is None:
+                    continue
+                sig = find_signal(sym, today[:i + 1], hist, rp, open_dt, close_dt, market.tz,
+                                  market.spread(sym, today[i].c))
                 if not sig:
                     continue
+                dec = brain.decide(state, p, reg, trades[-20:], balance, carry["peak_equity"])
+                if not dec["allow"]:
+                    continue
                 used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items()) / p.get("leverage", 1.0)
-                qty = position_size(balance, balance - used, sig["entry"], sig["stop"], p, market.lot, market.min_qty)
+                sp = dict(rp)
+                sp["risk_per_trade_pct"] = p["risk_per_trade_pct"] * dec["risk_mult"]
+                qty = position_size(balance, balance - used, sig["entry"], sig["stop"], sp, market.lot, market.min_qty)
                 if qty <= 0:
                     continue
                 action = "buy" if sig["side"] == "long" else "sell"
@@ -99,10 +115,13 @@ def run(market, bars_by_sym, params, days=None, capital=None):
                 state["positions"][sym] = {
                     "side": sig["side"], "qty": qty, "entry": px, "entry_fees": market.fees(action, qty, px, sym),
                     "stop": sig["stop"] + shift, "initial_stop": sig["stop"] + shift, "target": sig["target"] + shift,
-                    "opened_at": sig["bar_time"], "features": sig["features"],
+                    "opened_at": sig["bar_time"], "features": dict(sig["features"], regime=reg, risk_mult=dec["risk_mult"], **info),
+                    "trail_atr": rp.get("trail_atr", 0.0), "trail_start_r": rp.get("trail_start_r", 1.0),
                 }
                 state["day"]["trades"] += 1
                 state["day"]["traded_symbols"].append(sym)
+        carry["week"] = state["week"]
+        carry["peak_equity"] = max(carry["peak_equity"], balance)
     return trades
 
 
