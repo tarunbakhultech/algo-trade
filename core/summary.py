@@ -81,6 +81,8 @@ def build_summary(market, store, state, params):
         d = t["exit_time"][:10]
         daily[d] = daily.get(d, 0.0) + t["pnl"]
     curve = [{"t": e["t"], "equity": e["equity"]} for e in eq]
+    if curve:  # start the chart at the starting capital so it has a baseline from the first run
+        curve.insert(0, {"t": curve[0]["t"], "equity": state["capital"]})
     learning = store.read_lines("learning_log.jsonl")[-10:]
     positions = []
     in_use = unreal = 0.0

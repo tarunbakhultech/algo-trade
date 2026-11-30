@@ -223,6 +223,13 @@ const odds = mc => mc && mc.p_target != null ? Math.round(mc.p_target * 100) + "
 const sideTxt = s => s === "long" ? "Buy (long)" : "Sell (short)";
 const reasonTxt = {target: "Hit target", stop: "Hit stop-loss", eod: "Closed at day end", time: "Time limit"};
 
+function curveOrBacktest(s, b, cur, h) {
+  const live = s.equity_curve || [];
+  if (live.length >= 2) return lineChart(live, cur, h);
+  if (b && (b.equity_curve || []).length >= 2) return `<p class="tiny" style="margin:0 0 4px">Live chart starts after the bot's first run in this market. Meanwhile, the backtest:</p>` + lineChart(b.equity_curve, cur, h, "Backtest account value");
+  return lineChart(live, cur, h);
+}
+
 // ---------- views ----------
 function brokerTxt(k, s) {
   if (k === "india") return "Live prices from your Upstox account, fills on paper";
@@ -293,8 +300,8 @@ function marketView(k, name) {
   <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
   ${moneyBlock(s)}
   <div class="grid2">
-    <div class="card"><h2>Account value over time</h2>${lineChart(s.equity_curve, cur)}</div>
-    <div class="card"><h2>Profit / loss per day</h2>${barChart(s.daily_pnl, cur)}</div>
+    <div class="card"><h2>Account value over time</h2>${curveOrBacktest(s, d.backtest, cur, 220)}</div>
+    <div class="card"><h2>Profit / loss per day</h2>${(s.daily_pnl || []).length ? barChart(s.daily_pnl, cur) : (d.backtest && (d.backtest.daily_pnl || []).length ? `<p class="tiny">No closed live trades yet. Showing the backtest days:</p>` + barChart(d.backtest.daily_pnl, cur) : barChart([], cur))}</div>
   </div>
   <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">"Odds" = Time Machine chance of hitting target before stop-loss</span></div>${table(["Symbol", "Direction", "Qty", "Bought/sold at", "Price now", "Stop-loss", "Target", "Profit now", "Odds", "Opened"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   ${perfBlock(s)}
@@ -323,13 +330,13 @@ function overview() {
         ${stat("Open trades", (s.open_positions || []).length, "capital in use " + usedPct.toFixed(0) + "%")}
         ${stat("Win rate", stt.trades ? stt.win_rate.toFixed(0) + "%" : "–", (stt.trades || 0) + " closed trades")}
       </div>
-      <div style="margin-top:10px">${lineChart(s.equity_curve, cur, 150)}</div>
+      <div style="margin-top:10px">${curveOrBacktest(s, d.backtest, cur, 150)}</div>
       <p class="tiny" style="margin:6px 0 0">Bot last ran ${ago(s.updated)} · tap for details</p></div>`;
   }).join("");
   return `<div class="grid3">${cards}</div>
   <details open><summary>New here? How this works (2 minutes)</summary>
     <ol class="small">
-      <li><b>Fake money, real prices.</b> Each market gets virtual capital (₹1,00,000 India, $100,000 US, $10,000 forex). No real order is ever placed.</li>
+      <li><b>Fake money, real prices.</b> Each market gets virtual capital: ₹50,000 India, $50,000 US, $50,000 forex. It can use margin like a real broker (5x India, 4x US, 30x forex), but every trade risks at most 0.5% of capital. No real order is ever placed.</li>
       <li><b>It runs by itself.</b> GitHub's free servers start the bot every 15 minutes while a market is open (forex every hour). Your laptop can stay off.</li>
       <li><b>What it looks for.</b> In stocks: the price breaking above (or below) the first 15 minutes' range with strong volume. In forex: the price breaking out of the last 2 hours' range in the direction of the trend.</li>
       <li><b>Every trade has a plan.</b> A stop-loss (where it gives up) and a target (where it books profit, 2x the risk). It risks only 0.5% of capital per trade and closes everything before the market closes.</li>
