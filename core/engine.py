@@ -95,8 +95,16 @@ def unrealized(market, state, last_px):
     return total
 
 
-def _close_position(market, store, state, sym, price, fees, reason, when, p):
-    pos = state["positions"].pop(sym)
+def _close_position(market, store, state, sym, price, fees, reason, when, p, qty=None):
+    """Closes the whole position, or only `qty` of it (partial profit booking)."""
+    full = state["positions"][sym]
+    if qty and qty < full["qty"]:
+        share = qty / full["qty"]
+        pos = dict(full, qty=qty, entry_fees=full.get("entry_fees", 0.0) * share)
+        full["entry_fees"] = full.get("entry_fees", 0.0) - pos["entry_fees"]
+        full["qty"] -= qty
+    else:
+        pos = state["positions"].pop(sym)
     gross = market.pnl(sym, pos["side"], pos["qty"], pos["entry"], price)
     total_fees = pos.get("entry_fees", 0.0) + fees
     net = gross - total_fees

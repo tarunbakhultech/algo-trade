@@ -195,7 +195,32 @@ def check_bar(pos, bar, p, a, close_dt, tz, step):
     worst = prem_now(pos, worst_spot, end, tz)
     if worst <= pos["floor"]:
         return pos["floor"], "stop"
+    lvl = partial_level(pos, p)
+    if lvl is not None:
+        best = bar.h if sp["side"] == "long" else bar.l
+        if (sp["side"] == "long" and best >= lvl) or (sp["side"] == "short" and best <= lvl):
+            return max(0.05, prem_now(pos, lvl, end, tz)), "partial"
     return None
+
+
+def partial_level(pos, p):
+    """Index level where half the lots are booked (+partial_r x risk), or None."""
+    sp = pos["spot"]
+    if pos.get("partial_done") or not p.get("partial_r") or pos["option"].get("lots", 1) < 2:
+        return None
+    r = abs(sp["entry"] - sp["initial_stop"])
+    return sp["entry"] + p["partial_r"] * r if sp["side"] == "long" else sp["entry"] - p["partial_r"] * r
+
+
+def after_partial(pos):
+    """Half booked: the rest can no longer turn into a loss on the index stop."""
+    sold = pos["option"]["lots"] // 2
+    pos["option"]["lots"] -= sold
+    pos["partial_done"] = True
+    sp = pos["spot"]
+    sp["stop"] = max(sp["stop"], sp["entry"]) if sp["side"] == "long" else min(sp["stop"], sp["entry"])
+    pos["floor"] = max(pos["floor"], pos["entry"] * 0.9)
+    return sold * pos["option"]["lot"]
 
 
 # --- live tick ---------------------------------------------------------------
@@ -259,6 +284,13 @@ def tick(market, store, now=None, log=print, bars=None):
                 continue
             pos["last_bar"] = (b.t + step).isoformat()
             hit = check_bar(pos, b, p, atr(allb[max(0, i - p["atr_n"]):i + 1], p["atr_n"]), close_dt, market.tz, step)
+            if hit and hit[1] == "partial":
+                fill = market.fill_price(sym, "sell", hit[0])
+                q = after_partial(pos)
+                closed.append(_close_position(market, store, state, sym, fill, market.fees("sell", q, fill),
+                                              "partial", (b.t + step).isoformat(), p, qty=q))
+                hit = None
+                continue
             if hit:
                 hit = hit + ((b.t + step).isoformat(),)
                 break
@@ -267,6 +299,12 @@ def tick(market, store, now=None, log=print, bars=None):
             s = last_spot.get(sym)
             sp = pos["spot"]
             up = sp["side"] == "long"
+            lvl = partial_level(pos, p)
+            if s is not None and lvl is not None and ((up and s >= lvl) or (not up and s <= lvl)):
+                fill = market.fill_price(sym, "sell", px)
+                q = after_partial(pos)
+                closed.append(_close_position(market, store, state, sym, fill, market.fees("sell", q, fill),
+                                              "partial", now.isoformat(), p, qty=q))
             if s is not None and ((up and s <= sp["stop"]) or (not up and s >= sp["stop"])):
                 hit = (px, "stop", now.isoformat())
             elif s is not None and ((up and s >= sp["target"]) or (not up and s <= sp["target"])):
@@ -387,7 +425,8 @@ def _new_position(market, sym, sig, o, reg, mood, dec, p, when, info, vnote=None
         "option_name": name, "price_source": "upstox" if o["real_quote"] else "model",
         "spot": {"side": sig["side"], "entry": sig["entry"], "stop": sig["stop"], "initial_stop": sig["stop"],
                  "target": sig["target"], "opened_at": sig["bar_time"],
-                 "trail_atr": rp.get("trail_atr", 0.0), "trail_start_r": rp.get("trail_start_r", 1.0)},
+                 "trail_atr": max(rp.get("trail_atr", 0.0), p.get("opt_trail_atr", 0.0)),
+                 "trail_start_r": min(rp.get("trail_start_r", 1.0), p.get("opt_trail_start_r", 1.0))},
         "opened_at": sig["bar_time"], "last_bar": sig["bar_time"], "last_price": fill,
         "features": dict(sig["features"], regime=reg, mood=mood, risk_mult=dec["risk_mult"], option=name,
                          view=o["view"], iv=round(o["iv"] * 100, 2), risk_pct=o["risk_pct"],
@@ -437,16 +476,25 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                     continue
                 allb = h + td[:i + 1]
                 hit = check_bar(pos, td[i], p, atr(allb[-(p["atr_n"] + 1):], p["atr_n"]), close_dt, market.tz, step)
+                part_q = None
+                if hit and hit[1] == "partial":
+                    part_q = after_partial(pos)
                 if hit:
+                    q = part_q or pos["qty"]
                     px = market.fill_price(sym, "sell", hit[0])
-                    fees = pos["entry_fees"] + market.fees("sell", pos["qty"], px)
-                    net = (px - pos["entry"]) * pos["qty"] - fees
-                    risk = (pos["entry"] - pos["initial_stop"]) * pos["qty"]
+                    ef = pos["entry_fees"] * q / pos["qty"]
+                    fees = ef + market.fees("sell", q, px)
+                    net = (px - pos["entry"]) * q - fees
+                    risk = (pos["entry"] - pos["initial_stop"]) * q
                     trades.append({"symbol": sym, "side": pos["spot"]["side"], "entry_time": pos["opened_at"],
                                    "exit_time": (t + step).isoformat(), "reason": hit[1], "pnl": net,
                                    "r": net / risk if risk > 0 else 0.0, "features": pos["features"],
-                                   "option": pos["option_name"], "entry": pos["entry"], "exit": px, "qty": pos["qty"]})
-                    del state["positions"][sym]
+                                   "option": pos["option_name"], "entry": pos["entry"], "exit": px, "qty": q})
+                    if part_q:
+                        pos["qty"] -= q
+                        pos["entry_fees"] -= ef
+                    else:
+                        del state["positions"][sym]
                     balance += net
                     state["day"]["realized"] += net
                     state["day"]["consecutive_losses"] = state["day"]["consecutive_losses"] + 1 if net < 0 else 0
