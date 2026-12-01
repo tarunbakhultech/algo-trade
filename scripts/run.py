@@ -299,6 +299,7 @@ def publish(name, force=False):
     if old and not force:
         os_ = old.get("summary", {})
         changed = (os_.get("stats", {}).get("trades") != summ.get("stats", {}).get("trades")
+                   or os_.get("capital") != summ.get("capital")
                    or len(os_.get("open_positions", [])) != len(summ.get("open_positions", []))
                    or (old.get("backtest") or {}).get("ran_at") != (doc["backtest"] or {}).get("ran_at"))
         try:

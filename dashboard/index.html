@@ -404,10 +404,11 @@ function overview() {
       <div style="margin-top:10px">${curveOrBacktest(s, d.backtest, cur, 150)}</div>
       <p class="tiny" style="margin:6px 0 0">Bot last ran ${ago(s.updated)} · tap for details</p></div>`;
   }).join("");
-  return `<div class="grid3">${cards}</div>
+  const caps = MARKETS.map(([k, name]) => { const s = DATA[k] && DATA[k].summary; return s ? `${name}: <b>${money(s.capital, s.currency, 0)}</b>` : ""; }).filter(Boolean).join(" · ");
+  return `${caps ? `<div class="info small"><b>Paper capital per market</b> · ${caps}</div>` : ""}<div class="grid3">${cards}</div>
   <details open><summary>New here? How this works (2 minutes)</summary>
     <ol class="small">
-      <li><b>Fake money, real prices.</b> Each market gets virtual capital: ₹50,000 India, $50,000 US, $50,000 forex. It can use margin like a real broker (5x India, 4x US, 30x forex), but every trade risks at most 0.5% of capital. No real order is ever placed.</li>
+      <li><b>Fake money, real prices.</b> Each market gets virtual capital: ₹50,000 India stocks, <b>₹2,00,000 Index F&amp;O</b> (NIFTY/BANKNIFTY/SENSEX options), $50,000 US, $50,000 forex. Stocks can use margin like a real broker (5x India, 4x US, 30x forex) with at most 0.5% risk per trade; index options risk about 1% (max 1.5%) per trade. No real order is ever placed.</li>
       <li><b>It runs by itself.</b> GitHub's free servers keep the bot on for the whole session and it checks after every 5-minute candle (if the repo is private, it checks every 15 minutes instead). Your laptop can stay off.</li>
       <li><b>It reads the indices first.</b> India: NIFTY, BANKNIFTY, SENSEX and India VIX. US: SPY, QQQ and VIX. Forex: the US Dollar Index (DXY). Each gets a bullish / bearish / flat call. Bank stocks follow BANKNIFTY, tech stocks follow QQQ.</li>
       <li><b>What it looks for.</b> A 5-minute candle closing through a key level (first 15 minutes' range, yesterday's high/low, VWAP, CPR pivot, 2-hour high/low), plus a score of chart checks: index direction, strength vs the index, EMA trend, Supertrend, MACD, RSI and volume vs normal. Only high scores are traded, and never against the index.</li>
