@@ -1,0 +1,202 @@
+{
+ "about": "US index F&O, the twin of the India F&O book: bullish on SPY/QQQ -> buy the ATM call (CE), bearish -> buy the ATM put (PE), next-day expiry. Paper only. Premiums are MODELLED with Black-Scholes from the VIX (no free live option quotes), with bid/ask cost and US regulatory fees. Risk-based sizing (not 80% deploy, which lost money in the 40-day test): each trade risks about 1% ($500), max 2%, up to 80% of the pool as a cap, at +1R half is booked and the stop moves to entry, then a trailing stop; after 2 losses in a row or -2% in a day it stops. Auto hedge (debit spread) when VIX is 20+; liquidity-sweep add once per trade within the risk cap. Futures (ES/NQ) are not used: one contract moves $50/$20 per point and needs ~$20k+ margin, too big for $50k.",
+ "balance": 50000.0,
+ "brain": {
+  "allow": true,
+  "counts": {},
+  "mood": "unknown",
+  "notes": [
+   "range: risk x0.75"
+  ],
+  "regimes": {},
+  "risk_mult": 0.75,
+  "updated": "2026-12-01T14:33:20.000124+00:00"
+ },
+ "broker": "sim",
+ "by_hour": {},
+ "by_reason": {},
+ "by_regime": {},
+ "by_setup": {},
+ "by_symbol": {},
+ "capital": 50000.0,
+ "capital_in_use": 0.0,
+ "currency": "USD",
+ "daily_pnl": [],
+ "daily_target_pct": 1.0,
+ "equity": 50000.0,
+ "equity_curve": [
+  {
+   "equity": 50000.0,
+   "t": "2026-12-01T14:30:20.000097+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-01T14:30:20.000097+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-01T14:31:20.000137+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-01T14:32:20.000133+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-01T14:33:20.000124+00:00"
+  }
+ ],
+ "learning": [],
+ "leverage": 1.0,
+ "margin_in_use": 0.0,
+ "market": "usopt",
+ "max_drawdown_pct": 0.0,
+ "open_positions": [],
+ "params": {
+  "allow_short": true,
+  "atr_n": 14,
+  "blocked_hours": [],
+  "blocked_symbols": [],
+  "brain": {
+   "daily_target_pct": 1.0,
+   "drawdown_cut_pct": [
+    6.0,
+    12.0
+   ],
+   "weekly_goal_pct": 10.0
+  },
+  "breakout_lookback": 24,
+  "daily_loss_limit_pct": 2.0,
+  "deploy_pct": 0,
+  "deploy_target_r": 1.5,
+  "ema_fast": 9,
+  "ema_slow": 21,
+  "flatten_last_min": 15,
+  "hedge_days": 0,
+  "hedge_iv": 0.2,
+  "hedge_mode": "auto",
+  "index_gate": true,
+  "interval_min": 5,
+  "leverage": 1,
+  "max_atr_pct": 100.0,
+  "max_consecutive_losses": 2,
+  "max_hold_minutes": 120,
+  "max_lots": 100,
+  "max_open_positions": 2,
+  "max_position_pct": 80,
+  "max_trade_risk_pct": 2.0,
+  "max_trades_per_day": 3,
+  "min_atr_pct": 0.0,
+  "min_hedge_premium": 0.1,
+  "min_mc_prob": 0.0,
+  "min_one_lot": true,
+  "min_premium": 0.5,
+  "min_rvol_day": 1.0,
+  "min_score": 6,
+  "min_stop_atr": 0.75,
+  "min_stop_pct": 0.08,
+  "min_stop_spread_x": 0.0,
+  "min_volume_x": 0,
+  "no_entries_first_min": 15,
+  "no_entries_last_min": 90,
+  "opt_trail_atr": 1.5,
+  "opt_trail_start_r": 1.0,
+  "or_minutes": 15,
+  "partial_r": 1.0,
+  "prem_stop_pct": 30,
+  "require_trend": true,
+  "risk_per_trade_pct": 1.0,
+  "setup": "smart",
+  "signal_max_age_bars": 2,
+  "stop_atr": 2.0,
+  "sweep_add": true,
+  "target_r": 2.0,
+  "trail_atr": 0.0,
+  "trail_start_r": 1.0,
+  "triggers": [
+   "orb",
+   "pdh",
+   "vwap",
+   "cpr",
+   "donchian"
+  ],
+  "vix_spike_pct": 8.0
+ },
+ "params_version": 0,
+ "plan": {
+  "candidates": [],
+  "headline": "No index data right now; trading each chart on its own signals.",
+  "indices": [],
+  "iv_pct": 14.0,
+  "min_score": 6,
+  "updated": "2026-12-01T14:33:20.000124+00:00",
+  "vix_note": null
+ },
+ "realized_total": 0.0,
+ "recent_trades": [],
+ "return_pct": 0.0,
+ "schedule": "Runs together with US stocks in one process (8:00 PM - 2:30 AM IST in winter) and checks every minute. All options are sold 15 minutes before the close; nothing is held overnight.",
+ "sessions": [
+  {
+   "close": "2026-12-01T16:00:00-05:00",
+   "open": "2026-12-01T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-02T16:00:00-05:00",
+   "open": "2026-12-02T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-03T16:00:00-05:00",
+   "open": "2026-12-03T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-04T16:00:00-05:00",
+   "open": "2026-12-04T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-07T16:00:00-05:00",
+   "open": "2026-12-07T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-08T16:00:00-05:00",
+   "open": "2026-12-08T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-09T16:00:00-05:00",
+   "open": "2026-12-09T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-10T16:00:00-05:00",
+   "open": "2026-12-10T09:30:00-05:00"
+  }
+ ],
+ "stats": {
+  "avg_loss": 0.0,
+  "avg_r": 0.0,
+  "avg_win": 0.0,
+  "expectancy": 0.0,
+  "pnl": 0.0,
+  "profit_factor": null,
+  "trades": 0,
+  "win_rate": 0.0,
+  "wins": 0
+ },
+ "today": {
+  "consecutive_losses": 0,
+  "date": "2026-12-01",
+  "halted": null,
+  "realized": 0.0,
+  "signals_skipped": {},
+  "start_equity": 50000.0,
+  "traded_symbols": [],
+  "trades": 0
+ },
+ "unrealized": 0.0,
+ "updated": "2026-12-01T14:33:20.000124+00:00",
+ "week": {
+  "id": "2026-W49",
+  "realized": 0.0,
+  "start_equity": 50000.0
+ },
+ "weekly_goal_pct": 10.0
+}

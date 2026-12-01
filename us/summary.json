@@ -1,41 +1,16 @@
 {
- "about": "US stocks. With working Alpaca paper keys the orders go to your Alpaca PAPER account; until then the bot uses free Yahoo prices and fills on paper itself. Virtual capital $50,000 with 4x intraday margin (standard US day-trading margin). Each trade still risks only 0.5% ($250).",
+ "about": "US stocks, one shared $50,000 paper pool with the SPY/QQQ options book (whichever setup comes first gets the free cash). With working Alpaca paper keys stock orders go to your Alpaca PAPER account; until then free Yahoo prices and paper fills. 4x intraday margin. Each stock trade risks 0.5% ($250). Management like India: at +1R half is booked and the stop moves to entry, then a trailing stop (1.5x ATR); liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%.",
  "balance": 50000.0,
  "brain": {
-  "allow": false,
-  "counts": {
-   "choppy": 9,
-   "range": 9,
-   "trend": 2
-  },
-  "mood": "choppy",
+  "allow": true,
+  "counts": {},
+  "mood": "unknown",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
-  "regimes": {
-   "AAPL": "range",
-   "AMD": "range",
-   "AMZN": "choppy",
-   "AVGO": "range",
-   "BAC": "range",
-   "COIN": "range",
-   "GOOGL": "trend",
-   "INTC": "choppy",
-   "JPM": "range",
-   "META": "choppy",
-   "MSFT": "range",
-   "NFLX": "choppy",
-   "NVDA": "range",
-   "PLTR": "trend",
-   "QQQ": "choppy",
-   "SMCI": "choppy",
-   "SPY": "choppy",
-   "TSLA": "choppy",
-   "UBER": "choppy",
-   "XOM": "range"
-  },
-  "risk_mult": 0.0,
-  "updated": "2026-12-01T04:26:16.557376+00:00"
+  "regimes": {},
+  "risk_mult": 0.75,
+  "updated": "2026-12-01T14:30:20.000097+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -61,6 +36,10 @@
   {
    "equity": 50000.0,
    "t": "2026-12-01T04:26:16.557376+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-01T14:30:20.000097+00:00"
   }
  ],
  "learning": [],
@@ -70,8 +49,9 @@
  "max_drawdown_pct": 0.0,
  "open_positions": [],
  "params": {
-  "allow_short": false,
+  "allow_short": true,
   "atr_n": 14,
+  "base_trail_atr": 1.5,
   "blocked_hours": [],
   "blocked_symbols": [],
   "brain": {
@@ -83,41 +63,59 @@
   "ema_fast": 9,
   "ema_slow": 21,
   "flatten_last_min": 10,
+  "index_gate": true,
   "interval_min": 5,
   "leverage": 4,
   "max_atr_pct": 100.0,
-  "max_consecutive_losses": 3,
+  "max_consecutive_losses": 2,
   "max_hold_minutes": 240,
   "max_open_positions": 3,
   "max_position_pct": 50,
+  "max_trade_risk_pct": 1.0,
   "max_trades_per_day": 6,
   "min_atr_pct": 0.0,
   "min_mc_prob": 0.0,
+  "min_rvol_day": 1.0,
+  "min_score": 7,
   "min_stop_pct": 0.3,
   "min_stop_spread_x": 6,
   "min_volume_x": 1.2,
   "no_entries_first_min": 15,
   "no_entries_last_min": 60,
   "or_minutes": 15,
+  "partial_r": 1.0,
   "require_trend": true,
   "risk_per_trade_pct": 0.5,
-  "setup": "orb",
+  "setup": "smart",
   "signal_max_age_bars": 3,
   "stop_atr": 1.5,
+  "sweep_add": true,
   "target_r": 2.0,
   "trail_atr": 0.0,
-  "trail_start_r": 1.0
+  "trail_start_r": 1.0,
+  "triggers": [
+   "orb",
+   "pdh",
+   "vwap",
+   "cpr",
+   "donchian"
+  ],
+  "vix_spike_pct": 8.0
  },
  "params_version": 0,
+ "plan": {
+  "candidates": [],
+  "headline": "No index data right now; trading each chart on its own signals.",
+  "indices": [],
+  "min_score": 7,
+  "updated": "2026-12-01T14:30:20.000097+00:00",
+  "vix_note": null
+ },
  "realized_total": 0.0,
  "recent_trades": [],
  "return_pct": 0.0,
- "schedule": "Bot checks every 15 minutes while the US market is open (8:00 PM - 2:30 AM IST in winter, 7:00 PM - 1:30 AM in summer, Mon-Fri).",
+ "schedule": "Bot stays on while the US market is open (8:00 PM - 2:30 AM IST in winter, 7:00 PM - 1:30 AM in summer, Mon-Fri): SPY/QQQ options every minute, stocks after every 5-minute candle.",
  "sessions": [
-  {
-   "close": "2026-11-30T16:00:00-05:00",
-   "open": "2026-11-30T09:30:00-05:00"
-  },
   {
    "close": "2026-12-01T16:00:00-05:00",
    "open": "2026-12-01T09:30:00-05:00"
@@ -145,6 +143,10 @@
   {
    "close": "2026-12-09T16:00:00-05:00",
    "open": "2026-12-09T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-10T16:00:00-05:00",
+   "open": "2026-12-10T09:30:00-05:00"
   }
  ],
  "stats": {
@@ -160,7 +162,7 @@
  },
  "today": {
   "consecutive_losses": 0,
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "halted": null,
   "realized": 0.0,
   "signals_skipped": {},
@@ -169,7 +171,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-01T04:26:16.557376+00:00",
+ "updated": "2026-12-01T14:30:20.000097+00:00",
  "week": {
   "id": "2026-W49",
   "realized": 0.0,
