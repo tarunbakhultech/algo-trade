@@ -314,7 +314,7 @@ function moneyBlock(s) {
     <div style="margin-top:12px">
       <div class="small"><b>Capital in use:</b> ${money(used, cur)} of ${money(total, cur)} (${usedPct.toFixed(0)}%)${s.leverage > 1 ? ` <span class="tiny">· margin at ${s.leverage}x leverage, trade size ${money(s.capital_in_use, cur, 0)}</span>` : ""}</div>
       <div class="bar" role="img" aria-label="Capital in use ${usedPct.toFixed(0)} percent"><span style="width:${usedPct}%"></span></div>
-      ${s.params && s.params.min_one_lot ? `<div class="small neg" style="margin:6px 0"><b>Higher risk here:</b> with ${money(s.capital, cur, 0)}, one option lot can lose about 5-${s.params.max_trade_risk_pct}% of the capital in a single trade (the bot skips anything riskier). Up to ${s.params.max_position_pct}% of the capital can go into one trade.</div>` : ""}
+      ${s.params && s.params.min_one_lot ? `<div class="small neg" style="margin:6px 0"><b>Note:</b> with ${money(s.capital, cur, 0)}, options trade in whole lots, so a trade may risk up to ${s.params.max_trade_risk_pct}% of the capital (the bot skips anything riskier). Up to ${s.params.max_position_pct}% of the capital can go into one trade.</div>` : ""}
       <div class="tiny">${s.params && s.params.min_one_lot ? "Normal rule is " : "Each trade risks at most "}${s.params && s.params.risk_per_trade_pct}% of the capital${s.params && s.params.min_one_lot ? ", but options trade in whole lots, so 1 lot is allowed above it" : ""}. Max ${s.params && s.params.max_open_positions} trades open together, max ${s.params && s.params.max_trades_per_day} a day, and the bot stops for the day after losing ${s.params && s.params.daily_loss_limit_pct}%.</div>
     </div></div>`;
 }

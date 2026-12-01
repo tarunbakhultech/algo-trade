@@ -451,3 +451,18 @@ class IndexOptions(unittest.TestCase):
             self.assertIn("CE", trades[0]["features"]["option"])
             s = store.read_json("summary.json")
             self.assertEqual(s["stats"]["trades"], len(trades))
+
+
+class CapitalChange(unittest.TestCase):
+    def test_capital_change_is_a_deposit(self):
+        m = FakeMarket({}, {})
+        st = engine.new_state(m)
+        st["capital"], st["balance"], st["peak_equity"] = 50000, 51000, 52000
+        st["day"] = {"start_equity": 50500}
+        engine.apply_capital_change(st, m, log=lambda *_: None)
+        self.assertEqual(st["capital"], 100000)
+        self.assertEqual(st["balance"], 101000)
+        self.assertEqual(st["peak_equity"], 102000)
+        self.assertEqual(st["day"]["start_equity"], 100500)
+        engine.apply_capital_change(st, m, log=lambda *_: None)
+        self.assertEqual(st["balance"], 101000)

@@ -46,6 +46,33 @@ def new_state(market):
     }
 
 
+def apply_capital_change(state, market, log=print, store=None):
+    """Owner changed the paper capital in the config: treat the difference as a
+    deposit / withdrawal so open trades and history stay intact."""
+    diff = float(market.capital) - float(state.get("capital", market.capital))
+    if abs(diff) < 1e-9:
+        return
+    state["capital"] = market.capital
+    state["balance"] += diff
+    for k in ("peak_equity", "equity"):
+        if state.get(k) is not None:
+            state[k] += diff
+    for part in (state.get("day") or {}, state.get("week") or {}):
+        if part.get("start_equity") is not None:
+            part["start_equity"] += diff
+    state.setdefault("capital_changes", []).append({"amount": diff, "new_capital": market.capital})
+    if store is not None:  # keep the account chart continuous (as if the new capital was there from the start)
+        import json
+        rows = store.read_lines("equity.jsonl")
+        with open(store.path("equity.jsonl"), "w") as f:
+            for r in rows:
+                for k in ("equity", "balance"):
+                    if k in r:
+                        r[k] = round(r[k] + diff, 4)
+                f.write(json.dumps(r) + "\n")
+    log("[%s] paper capital changed by %+.0f to %.0f" % (market.name, diff, market.capital))
+
+
 def _roll_day(state, local_date, equity):
     if state["day"].get("date") != local_date:
         state["day"] = {
@@ -113,6 +140,7 @@ def tick(market, store, now=None, log=print, bars=None):
     now = now or dt.datetime.now(UTC)
     p = effective_params(market, store)
     state = store.read_json("state.json") or new_state(market)
+    apply_capital_change(state, market, log, store)
     sess = market.session(now)
     if sess is None:
         log("[%s] market closed today" % market.name)

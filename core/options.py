@@ -200,11 +200,12 @@ def check_bar(pos, bar, p, a, close_dt, tz, step):
 
 # --- live tick ---------------------------------------------------------------
 def tick(market, store, now=None, log=print, bars=None):
-    from .engine import _close_position, _roll_day, effective_params, new_state
+    from .engine import _close_position, _roll_day, apply_capital_change, effective_params, new_state
     from .summary import build_summary
     now = now or dt.datetime.now(UTC)
     p = effective_params(market, store)
     state = store.read_json("state.json") or new_state(market)
+    apply_capital_change(state, market, log, store)
     sess = market.session(now)
     if sess is None:
         log("[%s] market closed today" % market.name)

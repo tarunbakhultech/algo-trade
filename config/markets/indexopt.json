@@ -1,5 +1,5 @@
 {
-  "capital": 50000,
+  "capital": 200000,
   "symbols": [
     "NIFTY",
     "BANKNIFTY",
@@ -58,10 +58,10 @@
     "no_entries_first_min": 15,
     "no_entries_last_min": 90,
     "flatten_last_min": 15,
-    "risk_per_trade_pct": 0.5,
-    "max_position_pct": 90,
+    "risk_per_trade_pct": 1.0,
+    "max_position_pct": 50,
     "leverage": 1,
-    "max_open_positions": 1,
+    "max_open_positions": 2,
     "max_trades_per_day": 3,
     "daily_loss_limit_pct": 2.0,
     "max_consecutive_losses": 3,
@@ -73,12 +73,12 @@
       "weekly_goal_pct": 10.0,
       "daily_target_pct": 1.0,
       "drawdown_cut_pct": [
-        15.0,
-        25.0
+        6.0,
+        12.0
       ]
     },
     "min_one_lot": true,
-    "max_trade_risk_pct": 12
+    "max_trade_risk_pct": 1.5
   },
   "tune_grid": {
     "stop_atr": [
@@ -94,7 +94,7 @@
   },
   "tune_days": 25,
   "schedule_text": "Bot stays on from 9:15 AM to 3:30 PM IST (Mon-Fri) and checks every minute: index candles every 5 minutes for entries, live option price every minute for exits. All options are sold by 3:15 PM, nothing is held overnight.",
-  "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 50,000; up to 90% can go into one option trade (1 lot at a time). HIGHER RISK than stocks: one lot can lose about 5-12% of the capital on a single trade (the bot skips any trade that would risk more than 12%). After one losing day of 2% the bot stops for the day. Time decay (theta) eats premium every minute, so trades are short and nothing is held overnight.",
+  "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 2,00,000. Each trade aims to risk 1% (Rs 2,000) and never more than 1.5% (Rs 3,000) if the index hits the stop; a trade that needs more is skipped. Max 50% of capital in one trade, max 2 trades open. The bot stops for the day after a 2% loss. Max loss on an option = premium paid, and time decay (theta) eats premium every minute, so trades are short and nothing is held overnight. Futures are not used: 1 NIFTY futures lot needs about Rs 1.3-1.5 lakh margin and has no premium cap on the loss.",
   "holidays": [
     "2026-12-25",
     "2027-01-26",
