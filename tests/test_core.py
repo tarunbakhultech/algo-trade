@@ -466,3 +466,49 @@ class CapitalChange(unittest.TestCase):
         self.assertEqual(st["day"]["start_equity"], 100500)
         engine.apply_capital_change(st, m, log=lambda *_: None)
         self.assertEqual(st["balance"], 101000)
+
+
+class HedgeAndSweep(unittest.TestCase):
+    def setUp(self):
+        self.c = IndexOptions()
+        self.m = self.c._market()
+
+    def test_auto_hedge_when_iv_high_and_risk_capped(self):
+        from core import options
+        from markets.india.market import IST
+        p = merged(dict(self.m.params, hedge_mode="auto", hedge_iv=0.17))
+        now = dt.datetime(2026, 11, 25, 11, 0, tzinfo=IST)  # Wednesday: next NIFTY expiry 6 days away
+        sig = {"side": "long", "entry": 26000.0, "stop": 25950.0, "target": 26100.0}
+        o, why = options.plan_trade(self.m, "NIFTY", sig, now, 0.20, 200000, 200000, p, 1.0)
+        self.assertIsNotNone(o, why)
+        self.assertGreater(o["hedge_strike"], 26100)
+        self.assertLess(o["premium"], o["long_premium"])  # net debit cheaper than the naked call
+        self.assertLessEqual(o["est_loss"], 200000 * 0.015 + 1)
+        o2, _ = options.plan_trade(self.m, "NIFTY", sig, now, 0.12, 200000, 200000, p, 1.0)
+        self.assertIsNone(o2["hedge_strike"])  # cheap options: no hedge
+
+    def test_sweep_and_reclaim_adds_within_cap(self):
+        from core import options
+        from markets.india.market import IST
+        p = merged(dict(self.m.params, sweep_add=True, max_trade_risk_pct=3.0))
+        t0 = dt.datetime(2026, 11, 30, 10, 0, tzinfo=IST)
+        bars = [Bar(t0 + dt.timedelta(minutes=5 * i), 26000, 26010, 25990, 26000, 0) for i in range(14)]
+        # sweep: dips to 25975 (below the 25990 lows) and closes back up at 26002 with a long wick
+        bars.append(Bar(t0 + dt.timedelta(minutes=70), 25992, 26003, 25975, 26002, 0))
+        sig = {"side": "long", "entry": 26005.0, "stop": 25940.0, "target": 26135.0,
+               "bar_time": t0.isoformat(), "features": {}}
+        t0 = t0.replace(day=25)
+        bars = [Bar(b.t.replace(day=25), b.o, b.h, b.l, b.c, 0) for b in bars]
+        o, _ = options.plan_trade(self.m, "NIFTY", sig, t0, 0.13, 200000, 200000, p, 1.0)
+        pos = options._new_position(self.m, "NIFTY", sig, o, "range", "range",
+                                     {"risk_mult": 1.0, "notes": []}, p, t0.isoformat(), {})
+        before = pos["qty"]
+        note = options.sweep_add(self.m, pos, bars, p, 12.0, bars[-1].t + dt.timedelta(minutes=5), 200000)
+        self.assertIsNotNone(note)
+        self.assertGreater(pos["qty"], before)
+        self.assertLess(pos["spot"]["stop"], 25975)
+        hold = bars[-1].t + dt.timedelta(minutes=60)
+        x, _ = options.exit_cost(self.m, pos, 1, options.prem_now(pos, pos["spot"]["stop"], hold, IST), pos["spot"]["stop"], hold)
+        self.assertLessEqual((pos["entry"] - x) * pos["qty"], 200000 * 0.03 + 50)
+        # only once per trade
+        self.assertIsNone(options.sweep_add(self.m, pos, bars, p, 12.0, bars[-1].t + dt.timedelta(minutes=5), 200000))

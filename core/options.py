@@ -143,14 +143,19 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
         if prem < 5:
             tried.append("%s%d premium too small" % (kind, strike))
             continue
+        hedge = hedge_leg(market, sym, kind, strike, sig, spot, t, iv_use, expiry, step, p, quote, now)
+        shape = {"option": {"strike": strike, "kind": kind, "expiry": expiry.isoformat(),
+                            "hedge_strike": hedge and hedge["strike"]}, "iv": iv_use}
+        net_mid = prem - (hedge["premium"] if hedge else 0.0)
+        e_net, e_fees = entry_cost(market, lot, prem, hedge and hedge["premium"])
         spot_stop = sig["stop"]
-        t_stop = years_left(now + dt.timedelta(minutes=hold_min / 2), expiry, market.tz)
-        prem_at_stop = bs(spot_stop, strike, t_stop, iv_use, kind)
-        floor = prem * (1 - p.get("prem_stop_pct", 35) / 100.0)
+        stop_at = now + dt.timedelta(minutes=hold_min / 2)
+        prem_at_stop = prem_now(shape, spot_stop, stop_at, market.tz)
+        floor = e_net * (1 - p.get("prem_stop_pct", 35) / 100.0)
         stop_prem = max(prem_at_stop, floor)
-        cost_lot = market.fees("buy", lot, prem) + market.fees("sell", lot, stop_prem) + \
-            lot * prem * market.slippage_bps / 1e4 * 2
-        loss_lot = (prem - stop_prem) * lot + cost_lot
+        x_net, x_fees = exit_cost(market, shape, lot, stop_prem, spot_stop, stop_at)
+        loss_lot = (e_net - x_net) * lot + e_fees + x_fees
+        prem = net_mid
         lots = int(budget // loss_lot) if loss_lot > 0 else 0
         # owner's choice (small account): allow ONE lot even when it risks more than
         # the per-trade budget, but never above max_trade_risk_pct, and not while the
@@ -165,11 +170,13 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
             tried.append("%s%d: 1 lot needs %.0f premium / risks %.0f (budget %.0f)" % (
                 kind, strike, prem * lot, loss_lot, budget))
             continue
-        t_tgt = years_left(now + dt.timedelta(minutes=hold_min / 3), expiry, market.tz)
         return {
             "kind": kind, "strike": strike, "expiry": expiry.isoformat(), "lot": lot, "lots": lots,
             "qty": lots * lot, "premium": prem, "iv": iv_use, "stop_prem": stop_prem, "floor": floor,
-            "target_prem": bs(sig["target"], strike, t_tgt, iv_use, kind), "view": view,
+            "target_prem": prem_now(shape, sig["target"], now + dt.timedelta(minutes=hold_min / 3), market.tz),
+            "view": view, "long_premium": net_mid + (hedge["premium"] if hedge else 0.0),
+            "hedge_strike": hedge and hedge["strike"], "hedge_premium": hedge and hedge["premium"],
+            "hedge_key": hedge and hedge.get("key"), "hedge_why": hedge and hedge["why"],
             "key": (q or {}).get("key"), "equity": equity, "real_quote": bool(q and q.get("ltp")), "est_loss": loss_lot * lots,
             "delta": round(delta(spot, strike, t, iv_use, kind), 3),
             "risk_pct": round(loss_lot * lots / equity * 100, 2),
@@ -177,9 +184,66 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
     return None, "; ".join(tried) or "no strike fits"
 
 
-def prem_now(pos, spot, when, tz):
+def legs_now(pos, spot, when, tz):
+    """(bought leg, sold hedge leg or 0) model prices."""
     o = pos["option"]
-    return bs(spot, o["strike"], years_left(when, dt.date.fromisoformat(o["expiry"]), tz), pos["iv"], o["kind"])
+    t = years_left(when, dt.date.fromisoformat(o["expiry"]), tz)
+    long_ = bs(spot, o["strike"], t, pos["iv"], o["kind"])
+    short = bs(spot, o["hedge_strike"], t, pos["iv"], o["kind"]) if o.get("hedge_strike") else 0.0
+    return long_, short
+
+
+def prem_now(pos, spot, when, tz):
+    """Net premium of the position per unit (bought leg minus sold hedge)."""
+    long_, short = legs_now(pos, spot, when, tz)
+    return long_ - short
+
+
+def hedge_leg(market, sym, kind, strike, sig, spot, t, iv, expiry, step, p, quote, now):
+    """Auto hedge = sell a further out-of-the-money option of the same type
+    (debit spread). Used when options are EXPENSIVE (high IV: you pay for fear
+    that usually fades) or expiry is CLOSE (theta burns fastest). The sold
+    strike sits beyond the target, so the planned move is still fully paid."""
+    mode = p.get("hedge_mode", "off")
+    if mode == "off":
+        return None
+    days = (expiry - now.astimezone(market.tz).date()).days
+    why = []
+    if iv >= p.get("hedge_iv", 0.17):
+        why.append("IV %.0f%% high" % (iv * 100))
+    if days <= p.get("hedge_days", 1):
+        why.append("expiry in %d day(s)" % days)
+    if mode != "always" and not why:
+        return None
+    k = int(math.ceil(abs(sig["target"] - strike) / step)) + 1
+    hs = strike + k * step if kind == "CE" else strike - k * step
+    hq = quote(sym, kind, hs, expiry) if quote else None
+    hp = hq["ltp"] if hq and hq.get("ltp") else bs(spot, hs, t, iv, kind)
+    if hp < 2:
+        return None
+    return {"strike": hs, "premium": hp, "key": (hq or {}).get("key"), "why": ", ".join(why) or "always"}
+
+
+def entry_cost(market, qty, long_px, short_px=None):
+    """(net fill per unit, total fees) for buying the option (+ selling the hedge)."""
+    lf = market.fill_price(None, "buy", long_px)
+    fees = market.fees("buy", qty, lf)
+    if short_px:
+        sf = market.fill_price(None, "sell", short_px)
+        return lf - sf, fees + market.fees("sell", qty, sf)
+    return lf, fees
+
+
+def exit_cost(market, pos, qty, net_px, spot, when):
+    """(net fill per unit, fees) for closing qty: sell the option, buy back the hedge."""
+    if pos["option"].get("hedge_strike"):
+        _, short = legs_now(pos, spot, when, market.tz)
+        long_ = net_px + short
+        lf = market.fill_price(None, "sell", long_)
+        sf = market.fill_price(None, "buy", short)
+        return max(0.05, lf - sf), market.fees("sell", qty, lf) + market.fees("buy", qty, sf)
+    f = market.fill_price(None, "sell", net_px)
+    return f, market.fees("sell", qty, f)
 
 
 def check_bar(pos, bar, p, a, close_dt, tz, step):
@@ -189,18 +253,87 @@ def check_bar(pos, bar, p, a, close_dt, tz, step):
     end = bar.t + step
     if hit:
         spot_px, reason = hit
-        return max(0.05, prem_now(pos, spot_px, end, tz)), reason
+        return max(0.05, prem_now(pos, spot_px, end, tz)), reason, spot_px
     # premium floor (a fast IV drop / theta can hurt before the index stop)
     worst_spot = bar.l if pos["option"]["kind"] == "CE" else bar.h
     worst = prem_now(pos, worst_spot, end, tz)
     if worst <= pos["floor"]:
-        return pos["floor"], "stop"
+        return pos["floor"], "stop", worst_spot
     lvl = partial_level(pos, p)
     if lvl is not None:
         best = bar.h if sp["side"] == "long" else bar.l
         if (sp["side"] == "long" and best >= lvl) or (sp["side"] == "short" and best <= lvl):
-            return max(0.05, prem_now(pos, lvl, end, tz)), "partial"
+            return max(0.05, prem_now(pos, lvl, end, tz)), "partial", lvl
     return None
+
+
+def sweep_add(market, pos, bars, p, a, when, equity):
+    """Veteran's add-on: the trade is under water, the index dips BELOW a recent
+    swing low (stops there get taken = liquidity sweep) but the 5-min candle
+    closes back ABOVE it with a long lower wick (rejection). That is often the
+    real low. Then: stop goes just below the sweep, and lots are added ONLY if
+    the whole position (old + new lots) still loses at most max_trade_risk_pct
+    at the new stop. Mirror image for puts. Once per trade, never after profit
+    booking, never blind averaging. Returns a description or None."""
+    if not p.get("sweep_add") or pos.get("added") or pos.get("partial_done") or len(bars) < 14:
+        return None
+    b = bars[-1]
+    sp = pos["spot"]
+    up = sp["side"] == "long"
+    prior = bars[-13:-1]
+    rng = b.h - b.l
+    if rng <= 0 or a <= 0:
+        return None
+    if up:
+        level = min(x.l for x in prior)
+        swept = b.l < level < b.c and b.c > b.o and (min(b.o, b.c) - b.l) >= 0.4 * rng and b.l > sp["stop"]
+        new_stop = b.l - 0.25 * a
+        in_loss = b.c < sp["entry"]
+    else:
+        level = max(x.h for x in prior)
+        swept = b.h > level > b.c and b.c < b.o and (b.h - max(b.o, b.c)) >= 0.4 * rng and b.h < sp["stop"]
+        new_stop = b.h + 0.25 * a
+        in_loss = b.c > sp["entry"]
+    lw = when.astimezone(market.tz)
+    close_dt = lw.replace(hour=15, minute=30, second=0, microsecond=0)
+    when = lw
+    if not (swept and in_loss) or (close_dt - when).total_seconds() < 75 * 60:
+        return None
+    lot = pos["option"]["lot"]
+    hold = when + dt.timedelta(minutes=p.get("max_hold_minutes", 120) / 2)
+    net_stop = max(0.05, prem_now(pos, new_stop, hold, market.tz))
+    now_net = prem_now(pos, b.c, when, market.tz)
+    x_net, _ = exit_cost(market, pos, 1, net_stop, new_stop, hold)
+    old_loss = (pos["entry"] - x_net) * pos["qty"] + pos.get("entry_fees", 0.0)
+    e_net, e_fees = entry_cost(market, lot, *legs_now(pos, b.c, when, market.tz)) if pos["option"].get("hedge_strike") \
+        else entry_cost(market, lot, now_net)
+    new_lot_loss = (e_net - x_net) * lot + e_fees * 2
+    cap = equity * p.get("max_trade_risk_pct", 1.5) / 100.0
+    if new_lot_loss <= 0:
+        return None
+    add = int((cap - old_loss) // new_lot_loss)
+    add = min(add, pos["option"]["lots"], int(p.get("max_lots", 10)) - pos["option"]["lots"])
+    add = min(add, int(equity * p["max_position_pct"] / 100.0 // (e_net * lot)) - pos["option"]["lots"])
+    if add < 1:
+        return None
+    q = add * lot
+    _, fees = entry_cost(market, q, *legs_now(pos, b.c, when, market.tz)) if pos["option"].get("hedge_strike") \
+        else entry_cost(market, q, now_net)
+    tot = pos["qty"] + q
+    pos["entry"] = (pos["entry"] * pos["qty"] + e_net * q) / tot
+    pos["entry_fees"] = pos.get("entry_fees", 0.0) + fees
+    sp["entry"] = (sp["entry"] * pos["qty"] + b.c * q) / tot
+    pos["qty"] = tot
+    pos["option"]["lots"] += add
+    sp["stop"] = sp["initial_stop"] = new_stop
+    pos["initial_stop"] = pos["stop"] = net_stop
+    pos["floor"] = min(pos["floor"], net_stop * 0.9)
+    pos["added"] = True
+    desc = "liquidity sweep %s %.2f and reclaim: stop to %.2f, added %d lot(s)" % (
+        "below" if up else "above", level, new_stop, add)
+    pos.setdefault("brain_notes", []).append(desc)
+    pos["features"]["sweep_add"] = add
+    return desc
 
 
 def partial_level(pos, p):
@@ -262,6 +395,11 @@ def tick(market, store, now=None, log=print, bars=None):
             o = pos["option"]
             t = years_left(now, dt.date.fromisoformat(o["expiry"]), market.tz)
             pos["iv"] = implied_vol(q, last_spot.get(pos["symbol"], pos["spot"]["entry"]), o["strike"], t, o["kind"])
+            if o.get("hedge_strike"):
+                hq = market._ltp(o["hedge_key"]) if o.get("hedge_key") and hasattr(market, "_ltp") else None
+                if hq is None:
+                    _, hq = legs_now(pos, last_spot.get(pos["symbol"], pos["spot"]["entry"]), now, market.tz)
+                return max(0.05, q - hq), True
             return q, True
         return prem_now(pos, last_spot.get(pos["symbol"], pos["spot"]["entry"]), now, market.tz), False
 
@@ -286,43 +424,48 @@ def tick(market, store, now=None, log=print, bars=None):
             pos["last_bar"] = (b.t + step).isoformat()
             hit = check_bar(pos, b, p, atr(allb[max(0, i - p["atr_n"]):i + 1], p["atr_n"]), close_dt, market.tz, step)
             if hit and hit[1] == "partial":
-                fill = market.fill_price(sym, "sell", hit[0])
                 q = after_partial(pos)
                 if q:
-                    closed.append(_close_position(market, store, state, sym, fill, market.fees("sell", q, fill),
+                    fill, fees = exit_cost(market, pos, q, hit[0], hit[2], b.t + step)
+                    closed.append(_close_position(market, store, state, sym, fill, fees,
                                                   "partial", (b.t + step).isoformat(), p, qty=q))
                 hit = None
                 continue
             if hit:
-                hit = hit + ((b.t + step).isoformat(),)
+                hit = (hit[0], hit[1], (b.t + step).isoformat(), hit[2])
                 break
+            eq_now = state["balance"]
+            note = sweep_add(market, pos, allb[:i + 1], p, atr(allb[max(0, i - p["atr_n"]):i + 1], p["atr_n"]),
+                             b.t + step, eq_now)
+            if note:
+                log("[%s] ADD %s: %s" % (market.name, pos["option_name"], note))
         if not hit:
             px, real = mark(pos)
             s = last_spot.get(sym)
             sp = pos["spot"]
             up = sp["side"] == "long"
             lvl = partial_level(pos, p)
+            s_use = s if s is not None else sp["entry"]
             if s is not None and lvl is not None and ((up and s >= lvl) or (not up and s <= lvl)):
-                fill = market.fill_price(sym, "sell", px)
                 q = after_partial(pos)
                 if q:
-                    closed.append(_close_position(market, store, state, sym, fill, market.fees("sell", q, fill),
+                    fill, fees = exit_cost(market, pos, q, px, s_use, now)
+                    closed.append(_close_position(market, store, state, sym, fill, fees,
                                                   "partial", now.isoformat(), p, qty=q))
             if s is not None and ((up and s <= sp["stop"]) or (not up and s >= sp["stop"])):
-                hit = (px, "stop", now.isoformat())
+                hit = (px, "stop", now.isoformat(), s_use)
             elif s is not None and ((up and s >= sp["target"]) or (not up and s <= sp["target"])):
-                hit = (px, "target", now.isoformat())
+                hit = (px, "target", now.isoformat(), s_use)
             elif px <= pos["floor"]:
-                hit = (px, "stop", now.isoformat())
+                hit = (px, "stop", now.isoformat(), s_use)
             elif now >= close_dt - dt.timedelta(minutes=p["flatten_last_min"]):
-                hit = (px, "eod", now.isoformat())
+                hit = (px, "eod", now.isoformat(), s_use)
             pos["last_price"] = px
             pos["price_source"] = "upstox" if real else "model"
         if hit:
-            px, reason, when = hit
-            fill = market.fill_price(sym, "sell", px)
-            closed.append(_close_position(market, store, state, sym, fill, market.fees("sell", pos["qty"], fill),
-                                          reason, when, p))
+            px, reason, when, spot_x = hit
+            fill, fees = exit_cost(market, pos, pos["qty"], px, spot_x, dt.datetime.fromisoformat(when))
+            closed.append(_close_position(market, store, state, sym, fill, fees, reason, when, p))
 
     # entries
     equity = state["balance"] + sum((pp.get("last_price", pp["entry"]) - pp["entry"]) * pp["qty"]
@@ -417,14 +560,17 @@ def tick(market, store, now=None, log=print, bars=None):
 
 
 def _new_position(market, sym, sig, o, reg, mood, dec, p, when, info, vnote=None):
-    fill = market.fill_price(sym, "buy", o["premium"])
+    fill, entry_fees = entry_cost(market, o["qty"], o["long_premium"], o.get("hedge_premium"))
     name = "%s %s %d %s" % (sym, dt.date.fromisoformat(o["expiry"]).strftime("%d%b").upper(), o["strike"], o["kind"])
+    if o.get("hedge_strike"):
+        name += " (hedged: sold %d %s)" % (o["hedge_strike"], o["kind"])
     rp = brain.regime_params(p, reg) or p
     return {
         "id": uuid.uuid4().hex[:12], "symbol": sym, "side": "long", "qty": o["qty"],
-        "entry": fill, "entry_fees": market.fees("buy", o["qty"], fill),
+        "entry": fill, "entry_fees": entry_fees,
         "stop": o["stop_prem"], "initial_stop": o["stop_prem"], "target": o["target_prem"], "floor": o["floor"],
-        "iv": o["iv"], "option": {k: o[k] for k in ("kind", "strike", "expiry", "lot", "lots", "key", "view", "delta")},
+        "iv": o["iv"], "option": {k: o.get(k) for k in ("kind", "strike", "expiry", "lot", "lots", "key", "view", "delta",
+                                                "hedge_strike", "hedge_key")},
         "option_name": name, "price_source": "upstox" if o["real_quote"] else "model",
         "spot": {"side": sig["side"], "entry": sig["entry"], "stop": sig["stop"], "initial_stop": sig["stop"],
                  "target": sig["target"], "opened_at": sig["bar_time"],
@@ -433,6 +579,7 @@ def _new_position(market, sym, sig, o, reg, mood, dec, p, when, info, vnote=None
         "opened_at": sig["bar_time"], "last_bar": sig["bar_time"], "last_price": fill,
         "features": dict(sig["features"], regime=reg, mood=mood, risk_mult=dec["risk_mult"], option=name,
                          view=o["view"], iv=round(o["iv"] * 100, 2), risk_pct=o["risk_pct"],
+                         hedged=bool(o.get("hedge_strike")), hedge_why=o.get("hedge_why"),
                          capital_used_pct=round(o["premium"] * o["qty"] / max(1.0, o.get("equity", 1.0)) * 100, 1), **info),
         "brain_notes": dec["notes"] + ([vnote] if vnote else []), "mc": None, "broker": "sim",
         "params_version": p.get("_version", 0),
@@ -484,11 +631,13 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                     part_q = after_partial(pos)
                     if not part_q:
                         hit = None  # 1 lot: only the stop moved to entry
+                if not hit:
+                    sweep_add(market, pos, allb, p, atr(allb[-(p["atr_n"] + 1):], p["atr_n"]), t + step, balance)
                 if hit:
                     q = part_q or pos["qty"]
-                    px = market.fill_price(sym, "sell", hit[0])
+                    px, xf = exit_cost(market, pos, q, hit[0], hit[2], t + step)
                     ef = pos["entry_fees"] * q / pos["qty"]
-                    fees = ef + market.fees("sell", q, px)
+                    fees = ef + xf
                     net = (px - pos["entry"]) * q - fees
                     risk = (pos["entry"] - pos["initial_stop"]) * q
                     trades.append({"symbol": sym, "side": pos["spot"]["side"], "entry_time": pos["opened_at"],
