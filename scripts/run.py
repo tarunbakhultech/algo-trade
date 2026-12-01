@@ -83,8 +83,9 @@ def _tick_timeout(*_):
 
 def _sleep_to_next_bar(every):
     """every > 0: plain sleep. every == 0: wake 20 s after the next 5-minute bar closes."""
-    if every > 0:
-        time.sleep(every)
+    if every > 0:  # align to the minute (+20 s, so the last 1/5-min candle is published)
+        now = time.time()
+        time.sleep(max(5, (int(now // every) + 1) * every + 20 - now))
         return
     now = time.time()
     nxt = (int(now // 300) + 1) * 300 + 20
@@ -173,7 +174,8 @@ def cmd_auto(name, minutes):
         cmd_tick(name)
         return
     print("[auto] public repo: continuous mode for up to %d minutes" % minutes)
-    if cmd_loop(name, minutes, 0, 5):
+    every = 60 if name == "indexopt" else 0  # index options: check every minute
+    if cmd_loop(name, minutes, every, 5):
         try:
             _gh("POST", "/actions/workflows/%s.yml/dispatches" % name, {"ref": "main"})
             print("[auto] session still open: started the next run")
@@ -347,6 +349,19 @@ def cmd_verify(name):
             if not bars:
                 ok = False
                 print("[%s] NO DATA" % n)
+            if hasattr(m, "contracts"):
+                for u in m.symbols:
+                    rows = m.contracts(u)
+                    r = m.underlyings[u]
+                    print("[%s] %s option contracts: %d, next expiry %s, lot %s" % (
+                        n, u, len(rows), r.get("_live_expiry"), r.get("_live_lot")))
+                    if r.get("_live_expiry"):
+                        k = "CE"
+                        spot = bars[u][-1].c if bars.get(u) else None
+                        if spot:
+                            strike = round(spot / r["step"]) * r["step"]
+                            q = m.option_quote(u, k, strike, r["_live_expiry"])
+                            print("[%s] %s %s %s quote: %s" % (n, u, strike, k, q and q.get("ltp")))
             for s, b in m.fetch_context(now, days=3).items():
                 print("[%s] context %s: %d bars, last %s close %s" % (n, s, len(b), b[-1].t.isoformat(), b[-1].c))
         except Exception as e:

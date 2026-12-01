@@ -1,0 +1,32 @@
+# India index options (NIFTY, BANKNIFTY, SENSEX) paper trading, checks every minute. NSE 09:15-15:30 IST = 03:45-10:00 UTC.
+# cmd "auto" checks the repo's visibility on every run:
+#   PUBLIC repo  -> stays on for the whole session (one check per 5-minute bar,
+#                   up to 170 min per run) and starts the next run itself, so
+#                   GitHub's late or skipped cron runs no longer matter.
+#   PRIVATE repo -> one quick tick per run (fits the free 2,000 min/month).
+# The schedule below is only a safety net / the private-mode tick rate.
+# Minutes are off the hour on purpose: GitHub delays ":00" crons the most.
+name: indexopt
+on:
+  schedule:
+    - cron: "40,52 3 * * 1-5"
+    - cron: "7,22,37,52 4-9 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: market-indexopt
+  cancel-in-progress: false
+
+jobs:
+  trade:
+    uses: ./.github/workflows/_run.yml
+    secrets: inherit
+    with:
+      cmd: auto
+      market: indexopt
+      args: "--minutes 170"
+      timeout: 185

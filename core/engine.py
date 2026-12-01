@@ -107,6 +107,9 @@ def _close_position(market, store, state, sym, price, fees, reason, when, p):
 
 
 def tick(market, store, now=None, log=print, bars=None):
+    if getattr(market, "options_engine", False):
+        from .options import tick as options_tick
+        return options_tick(market, store, now, log, bars)
     now = now or dt.datetime.now(UTC)
     p = effective_params(market, store)
     state = store.read_json("state.json") or new_state(market)

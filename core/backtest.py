@@ -22,6 +22,9 @@ def _days(market, bars_by_sym):
 
 
 def run(market, bars_by_sym, params, days=None, capital=None):
+    if getattr(market, "options_engine", False):
+        from .options import backtest as options_backtest
+        return options_backtest(market, bars_by_sym, params, days, capital)
     p = merged(params)
     step = dt.timedelta(minutes=p["interval_min"])
     balance = capital or market.capital

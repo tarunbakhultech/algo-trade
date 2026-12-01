@@ -9,6 +9,12 @@ def get_market(name, data_dir=None, **kw):
         if cache:
             os.makedirs(cache, exist_ok=True)
         return IndiaMarket(cache_dir=cache, **kw)
+    if name == "indexopt":
+        from markets.indexopt.market import IndexOptionsMarket
+        cache = os.path.join(data_dir, "indexopt") if data_dir else None
+        if cache:
+            os.makedirs(cache, exist_ok=True)
+        return IndexOptionsMarket(cache_dir=cache, **kw)
     if name == "us":
         from markets.us.market import USMarket
         return USMarket(**kw)
@@ -21,7 +27,7 @@ def get_market(name, data_dir=None, **kw):
             b.connect()
             m.broker = b
         return m
-    raise SystemExit("unknown market %r (india, us, forex)" % name)
+    raise SystemExit("unknown market %r (india, indexopt, us, forex)" % name)
 
 
-MARKETS = ("india", "us", "forex")
+MARKETS = ("india", "indexopt", "us", "forex")

@@ -1,0 +1,103 @@
+{
+  "capital": 500000,
+  "symbols": [
+    "NIFTY",
+    "BANKNIFTY",
+    "SENSEX"
+  ],
+  "underlyings": {
+    "NIFTY": {
+      "key": "NSE_INDEX|Nifty 50",
+      "lot": 65,
+      "step": 50,
+      "expiry": "weekly",
+      "weekday": 1,
+      "iv_x": 1.0
+    },
+    "BANKNIFTY": {
+      "key": "NSE_INDEX|Nifty Bank",
+      "lot": 30,
+      "step": 100,
+      "expiry": "monthly",
+      "weekday": 1,
+      "iv_x": 1.15
+    },
+    "SENSEX": {
+      "key": "BSE_INDEX|SENSEX",
+      "lot": 20,
+      "step": 100,
+      "expiry": "weekly",
+      "weekday": 3,
+      "iv_x": 1.0
+    }
+  },
+  "_underlyings_note": "Lot sizes / expiry days are fallbacks for the backtest; live runs read the real ones from Upstox's option contract list.",
+  "context": {
+    "indices": {
+      "NIFTY": "NSE_INDEX|Nifty 50",
+      "BANKNIFTY": "NSE_INDEX|Nifty Bank",
+      "SENSEX": "BSE_INDEX|SENSEX"
+    },
+    "vix": "NSE_INDEX|India VIX",
+    "map": {
+      "NIFTY": "BANKNIFTY",
+      "BANKNIFTY": "NIFTY",
+      "SENSEX": "NIFTY"
+    }
+  },
+  "params": {
+    "setup": "smart",
+    "min_score": 7,
+    "allow_short": true,
+    "or_minutes": 15,
+    "breakout_lookback": 24,
+    "stop_atr": 1.5,
+    "min_stop_pct": 0.12,
+    "target_r": 2.0,
+    "max_hold_minutes": 120,
+    "no_entries_first_min": 15,
+    "no_entries_last_min": 90,
+    "flatten_last_min": 15,
+    "risk_per_trade_pct": 0.5,
+    "max_position_pct": 30,
+    "leverage": 1,
+    "max_open_positions": 2,
+    "max_trades_per_day": 4,
+    "daily_loss_limit_pct": 2.0,
+    "max_consecutive_losses": 3,
+    "signal_max_age_bars": 2,
+    "prem_stop_pct": 35,
+    "max_lots": 10,
+    "min_volume_x": 0,
+    "brain": {
+      "weekly_goal_pct": 10.0,
+      "daily_target_pct": 1.0
+    }
+  },
+  "tune_grid": {
+    "stop_atr": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "min_score": [
+      6,
+      7,
+      8
+    ]
+  },
+  "tune_days": 25,
+  "schedule_text": "Bot stays on from 9:15 AM to 3:30 PM IST (Mon-Fri) and checks every minute: index candles every 5 minutes for entries, live option price every minute for exits. All options are sold by 3:15 PM, nothing is held overnight.",
+  "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Max loss on a trade = premium paid, but time decay (theta) eats premium every minute, so trades are short and nothing is held overnight. Paper capital Rs 5,00,000 so that 1 lot still fits the 0.5% risk rule.",
+  "holidays": [
+    "2026-12-25",
+    "2027-01-26",
+    "2027-03-04",
+    "2027-03-22",
+    "2027-04-14",
+    "2027-05-01",
+    "2027-08-15",
+    "2027-10-02",
+    "2027-12-25"
+  ]
+}

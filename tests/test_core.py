@@ -1,4 +1,5 @@
 import datetime as dt
+import math
 import os
 import re
 import subprocess
@@ -364,3 +365,89 @@ class SmartAnalysis(unittest.TestCase):
         self.assertTrue(all(not t["symbol"].startswith("@") for t in trades))
         m2, aaa2, idx2 = self._market(-0.4)
         self.assertEqual([t for t in backtest.run(m2, {"AAA": aaa2, "@IDX": idx2}, m2.params) if t["side"] == "long"], [])
+
+
+class IndexOptions(unittest.TestCase):
+    def _market(self):
+        from markets.indexopt.market import IndexOptionsMarket
+        m = IndexOptionsMarket(token="")
+        m.index_ltp = lambda: {}
+        m.option_ltp = lambda pos: None
+        m.option_quote = lambda *a, **k: None
+        return m
+
+    def test_pricing_and_expiry(self):
+        from core import options
+        c = options.bs(26000, 26000, 5 / 365, 0.14, "CE")
+        p = options.bs(26000, 26000, 5 / 365, 0.14, "PE")
+        self.assertTrue(150 < c < 300, c)
+        self.assertAlmostEqual(c - p, 26000 * (1 - math.exp(-0.065 * 5 / 365)), delta=1)
+        self.assertAlmostEqual(options.implied_vol(c, 26000, 26000, 5 / 365, "CE"), 0.14, places=3)
+        self.assertGreater(options.bs(26000, 26000, 1 / 365, 0.14, "CE"), 0)
+        tue = dt.date(2026, 12, 1)  # a Tuesday: same-day expiry is skipped
+        self.assertEqual(options.expiry_for(tue, {"expiry": "weekly", "weekday": 1}), dt.date(2026, 12, 8))
+        self.assertEqual(options.expiry_for(dt.date(2026, 12, 2), {"expiry": "monthly", "weekday": 1}),
+                         dt.date(2026, 12, 29))
+        self.assertEqual(options.expiry_for(dt.date(2026, 12, 23), {"expiry": "weekly", "weekday": 3},
+                                            {"2026-12-24"}), dt.date(2026, 12, 31))
+
+    def _bars(self, trend):
+        from markets.india.market import IST
+        days = []
+        d = dt.date(2026, 11, 30)
+        while len(days) < 6:
+            if d.weekday() < 5:
+                days.append(d)
+            d -= dt.timedelta(days=1)
+        days = days[::-1]
+        import random
+        rng = random.Random(3)
+        out, px = {}, {"NIFTY": 26000.0, "BANKNIFTY": 60000.0, "SENSEX": 85000.0, "@VIX": 14.0}
+        for k in px:
+            bl = []
+            for i, day in enumerate(days):
+                t0 = dt.datetime.combine(day, dt.time(9, 15), tzinfo=IST)
+                tr = trend if i == len(days) - 1 else rng.uniform(-0.3, 0.3)
+                for j in range(75):
+                    o = px[k]
+                    c = o if k == "@VIX" else o * (1 + tr / 1000 + rng.uniform(-0.0004, 0.0004))
+                    bl.append(Bar(t0 + dt.timedelta(minutes=5 * j), o, max(o, c) * 1.0003, min(o, c) * 0.9997, c, 0))
+                    px[k] = c
+            out[k] = bl
+        for n in ("NIFTY", "BANKNIFTY", "SENSEX"):
+            out["@" + n] = out[n]
+        return out, days
+
+    def test_backtest_buys_calls_in_uptrend_puts_in_downtrend(self):
+        m = self._market()
+        for trend, kind in ((0.6, "CE"), (-0.6, "PE")):
+            bars, days = self._bars(trend)
+            trades = backtest.run(m, bars, m.params, [days[-1]])
+            self.assertTrue(trades, trend)
+            self.assertTrue(all(t["option"].endswith(kind) for t in trades), [t["option"] for t in trades])
+            for t in trades:  # 0.5% rule: planned loss per trade within budget
+                self.assertLessEqual(t["features"]["risk_mult"], 1.0)
+            if trend > 0:
+                self.assertGreater(sum(t["pnl"] for t in trades), 0)
+
+    def test_live_tick_opens_option_and_summary(self):
+        m = self._market()
+        bars, days = self._bars(0.6)
+        from markets.india.market import IST
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(d, "indexopt")
+            t = dt.datetime.combine(days[-1], dt.time(9, 15), tzinfo=IST)
+            end = t + dt.timedelta(hours=6, minutes=20)
+            while t <= end:
+                engine.tick(m, store, t, log=lambda *_: None, bars=bars)
+                t += dt.timedelta(minutes=5)
+            trades = store.read_lines("trades.jsonl")
+            self.assertTrue(trades)
+            st = store.read_json("state.json")
+            self.assertEqual(st["positions"], {})  # nothing overnight
+            pos_risk = [x for x in trades if x["pnl"] < 0]
+            for x in pos_risk:
+                self.assertGreater(x["pnl"], -0.5 / 100 * 500000 * 1.6)
+            self.assertIn("CE", trades[0]["features"]["option"])
+            s = store.read_json("summary.json")
+            self.assertEqual(s["stats"]["trades"], len(trades))

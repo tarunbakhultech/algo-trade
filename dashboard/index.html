@@ -98,6 +98,7 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 <script>
 const MARKETS = [
   ["india", "India", "NSE stocks"],
+  ["indexopt", "Index F&O", "NIFTY · BANKNIFTY · SENSEX options"],
   ["us", "US", "US stocks"],
   ["forex", "Forex", "Currencies"],
 ];
@@ -145,7 +146,7 @@ function marketStatus(s) {
   return {open: false, text: "Closed", sub: "next session not known yet"};
 }
 function nextBotRun(k, st, s) {
-  const step = k === "forex" ? 60 : 15;
+  const step = k === "forex" ? 60 : k === "indexopt" ? 1 : 15;
   if (!st.open) return st.next ? `at market open (${istTime(st.next)} IST)` : "at next market open";
   if (s && s.updated && Date.now() - new Date(s.updated) < 9 * 60000) return "within 5 min (checks after every 5-minute candle)";
   const d = new Date(); const m = d.getUTCMinutes();
@@ -293,6 +294,7 @@ function planBlock(s, k) {
 
 // ---------- views ----------
 function brokerTxt(k, s) {
+  if (k === "indexopt") return "Upstox live index candles + option prices, fills on paper with F&O charges";
   if (k === "india") return "Live prices from your Upstox account, fills on paper";
   if (k === "us") return s.broker === "alpaca-paper" ? "Orders in your Alpaca paper account" : "Free Yahoo prices, fills on paper (Alpaca key not working yet)";
   return "Free live prices (Yahoo), fills on paper, spread charged";
@@ -350,8 +352,8 @@ function marketView(k, name) {
   const d = DATA[k];
   if (!d || !d.summary) return `<div class="card"><div class="empty">${LOADED ? "No data for this market yet. It appears after the bot's first run." : "Loading…"}</div></div>`;
   const s = d.summary, cur = s.currency, st = marketStatus(s);
-  const open = (s.open_positions || []).map(p => [esc(p.symbol.replace("=X", "")), sideTxt(p.side), p.qty, (+p.entry).toFixed(4), (+p.last_price || +p.entry).toFixed(4), (+p.stop).toFixed(4), (+p.target).toFixed(4), `<span class="${cls(p.unrealized)}">${signed(p.unrealized, cur)}</span>`, odds(p.mc), ist(p.opened_at)]);
-  const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc(x.symbol.replace("=X", "")), sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, setupTxt(x.features), MOOD[(x.features || {}).regime] || "–", ist(x.exit_time)]);
+  const open = (s.open_positions || []).map(p => [esc(p.option_name || p.symbol.replace("=X", "")), p.option ? "Bought " + p.option.kind + " (" + p.option.lots + " lot)" : sideTxt(p.side), p.qty, (+p.entry).toFixed(4), (+p.last_price || +p.entry).toFixed(4), (+p.stop).toFixed(4), (+p.target).toFixed(4), `<span class="${cls(p.unrealized)}">${signed(p.unrealized, cur)}</span>`, odds(p.mc), ist(p.opened_at)]);
+  const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc((x.features || {}).option || x.symbol.replace("=X", "")), (x.features || {}).option ? "Bought " + (x.features.option.endsWith("CE") ? "CE (bullish)" : "PE (bearish)") : sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, setupTxt(x.features), MOOD[(x.features || {}).regime] || "–", ist(x.exit_time)]);
   const learn = (s.learning || []).slice().reverse().map(e => [ist(e.t), "v" + e.version, esc((e.applied || []).join("; ") || "no change"), esc((e.notes || []).join(" | "))]);
   const today = s.today || {};
   return `
