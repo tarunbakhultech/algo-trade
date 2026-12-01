@@ -1,0 +1,27 @@
+# Manual research run: backtests a grid of settings and prints the results in
+# the log. Changes nothing (no state, no params, no dashboard).
+name: research
+on:
+  workflow_dispatch:
+    inputs:
+      market: {description: "india | us | forex", default: "india"}
+      days: {description: "sessions", default: "20"}
+      grid: {description: "JSON grid, e.g. {\"min_score\": [7, 8]}", default: "{\"min_score\": [7, 8, 9]}"}
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATA_DIR: /tmp/research-data
+      PYTHONUNBUFFERED: "1"
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
+      GRID: ${{ inputs.grid }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/run.py sweep "${{ inputs.market }}" --days "${{ inputs.days }}" --grid "$GRID"

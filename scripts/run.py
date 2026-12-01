@@ -17,6 +17,7 @@ import datetime as dt
 import os
 import subprocess
 import sys
+import signal
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -76,6 +77,10 @@ def cmd_tick(name):
         print("[%s] tick error: %r" % (name, e))
 
 
+def _tick_timeout(*_):
+    raise TimeoutError("tick took more than 240 s")
+
+
 def _sleep_to_next_bar(every):
     """every > 0: plain sleep. every == 0: wake 20 s after the next 5-minute bar closes."""
     if every > 0:
@@ -106,11 +111,21 @@ def cmd_loop(name, minutes, every, commit_every):
         if now < sess[0] - dt.timedelta(minutes=30):
             print("[%s] too early (opens %s), the schedule will start me again" % (name, sess[0].isoformat()))
             break
+        before = len(store.read_lines("trades.jsonl")), sorted((store.read_json("state.json", {}) or {}).get("positions", {}))
+        t0 = time.time()
+        signal.signal(signal.SIGALRM, _tick_timeout)
+        signal.alarm(240)  # a hung data feed must never freeze the whole session
         try:
             engine.tick(m, store, now)
         except Exception as e:
             print("[%s] tick error: %r" % (name, e))
-        if time.time() - last_commit >= commit_every * 60:
+        finally:
+            signal.alarm(0)
+        took = time.time() - t0
+        if took > 60:
+            print("[%s] slow tick: %.0f s" % (name, took))
+        after = len(store.read_lines("trades.jsonl")), sorted((store.read_json("state.json", {}) or {}).get("positions", {}))
+        if after != before or time.time() - last_commit >= commit_every * 60:
             git_commit("%s tick %s" % (name, now.isoformat(timespec="minutes")))
             try:
                 publish(name)
@@ -158,7 +173,7 @@ def cmd_auto(name, minutes):
         cmd_tick(name)
         return
     print("[auto] public repo: continuous mode for up to %d minutes" % minutes)
-    if cmd_loop(name, minutes, 0, 10):
+    if cmd_loop(name, minutes, 0, 5):
         try:
             _gh("POST", "/actions/workflows/%s.yml/dispatches" % name, {"ref": "main"})
             print("[auto] session still open: started the next run")
@@ -221,6 +236,36 @@ def cmd_backtest(name, days):
     out["by_setup"] = group(trades, lambda t: (t.get("features", {}).get("setup") or "") + "-" + t["side"])
     store.write_json("backtest.json", out)
     print("[%s] backtest %d sessions, %d symbols: %s" % (name, len(sessions), len(bars), s))
+
+
+def cmd_sweep(name, days, grid_json):
+    """Research only (changes nothing): backtests a small grid of settings on
+    the last `days` sessions, split 70/30 so you can see if a setting also
+    holds up on the newer days it was not picked on."""
+    import itertools
+    import json
+    m = get_market(name, DATA_DIR)
+    p = engine.effective_params(m, Store(DATA_DIR, name))
+    now = dt.datetime.now(UTC)
+    bars = m.fetch_all(m.symbols, now, days=days)
+    sessions = [d for d in backtest._days(m, bars) if m.session_for_day(d) and m.session_for_day(d)[1] <= now][-days:]
+    cut = int(len(sessions) * 0.7)
+    grid = json.loads(grid_json)
+    keys = sorted(grid)
+    for combo in itertools.product(*(grid[k] for k in keys)):
+        q = dict(p)
+        for k, v in zip(keys, combo):
+            if k.startswith("brain."):
+                q["brain"] = dict(q.get("brain") or {}, **{k[6:]: v})
+            else:
+                q[k] = v
+        res = []
+        for part in (sessions[:cut], sessions[cut:]):
+            tr = backtest.run(m, bars, q, part)
+            st_ = stats(tr)
+            res.append("n=%3d win=%4.0f%% ret=%6.2f%% avgR=%6.3f PF=%s" % (
+                st_["trades"], st_["win_rate"], sum(t["pnl"] for t in tr) / m.capital * 100, st_["avg_r"], st_["profit_factor"]))
+        print("[sweep %s] %s | old: %s | new: %s" % (name, " ".join("%s=%s" % kv for kv in zip(keys, combo)), res[0], res[1]))
 
 
 def publish(name, force=False):
@@ -312,12 +357,13 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish"])
+    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
     ap.add_argument("--commit-every", type=float, default=10)
     ap.add_argument("--days", type=int, default=20)
+    ap.add_argument("--grid", default="{}")
     a = ap.parse_args()
     if a.cmd == "verify":
         sys.exit(cmd_verify(a.market))
@@ -332,6 +378,8 @@ def main():
             cmd_review(n)
         elif a.cmd == "backtest":
             cmd_backtest(n, a.days)
+        elif a.cmd == "sweep":
+            cmd_sweep(n, a.days, a.grid)
         elif a.cmd == "publish":
             publish(n, force=True)
     if a.cmd in ("tick", "auto", "review", "backtest", "loop"):
