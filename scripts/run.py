@@ -99,6 +99,67 @@ def pool_members(name):
     return list(pool["markets"]) if pool else [name]
 
 
+_WATCH_MARKETS = {}
+
+
+def watchdog(running):
+    """GitHub's scheduler skips runs. Every running bot checks the OTHER pool
+    leads (india, us, forex): if that market is open and its bot has been
+    silent for 20+ minutes with no run queued, it starts that market's
+    workflow. Needs only the built-in GITHUB_TOKEN (actions: write)."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    now = dt.datetime.now(UTC)
+    for lead in ("india", "us", "forex"):
+        if lead in running:
+            continue
+        try:
+            if lead not in _WATCH_MARKETS:
+                _WATCH_MARKETS[lead] = get_market(lead, DATA_DIR)
+            sess = _WATCH_MARKETS[lead].session(now)
+            if not sess or not (sess[0] - dt.timedelta(minutes=5) <= now < sess[1] - dt.timedelta(minutes=10)):
+                continue
+            st = Store(DATA_DIR, lead).read_json("state.json", {}) or {}
+            last = st.get("last_tick")
+            if last and (now - dt.datetime.fromisoformat(last)).total_seconds() < 20 * 60:
+                continue
+            runs = (_gh("GET", "/actions/workflows/%s.yml/runs?per_page=5" % lead) or {}).get("workflow_runs", [])
+            if any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
+                continue
+            _gh("POST", "/actions/workflows/%s.yml/dispatches" % lead, {"ref": "main"})
+            print("[watchdog] %s is open but its bot was silent since %s: started it" % (lead, last))
+        except Exception as e:
+            print("[watchdog] %s: %r" % (lead, e))
+    if "keeper" not in running:
+        try:
+            runs = (_gh("GET", "/actions/workflows/keeper.yml/runs?per_page=5") or {}).get("workflow_runs", [])
+            if not any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
+                _gh("POST", "/actions/workflows/keeper.yml/dispatches", {"ref": "main"})
+                print("[watchdog] keeper was not running: started it")
+        except Exception as e:
+            print("[watchdog] keeper: %r" % (e,))
+
+
+def cmd_keeper(minutes):
+    """Always-on lightweight guard (public repo only): every 5 minutes it starts
+    any market that is open (or opens within 5 min) but whose bot is silent,
+    then hands over to a fresh keeper run before the 6-hour job limit. This is
+    what makes the bots independent of GitHub's unreliable cron."""
+    if not repo_is_public():
+        print("[keeper] private repo: not running (would use paid minutes)")
+        return
+    end = time.time() + minutes * 60
+    while time.time() + 300 < end:
+        subprocess.run(["git", "-C", DATA_DIR, "pull", "-q", "origin", "data"], capture_output=True)
+        watchdog({"keeper"})
+        time.sleep(300)
+    try:
+        _gh("POST", "/actions/workflows/keeper.yml/dispatches", {"ref": "main"})
+        print("[keeper] handed over to the next keeper run")
+    except Exception as e:
+        print("[keeper] could not chain: %r" % (e,))
+
+
 def cmd_loop(name, minutes, every, commit_every):
     """Runs ticks for up to `minutes` for `name` and every market in its capital
     pool (same process, so the shared cash is always consistent), publishing the
@@ -113,7 +174,11 @@ def cmd_loop(name, minutes, every, commit_every):
     last_commit = time.time()
     still_open = False
     first = True
+    last_watch = 0.0
     while True:
+        if time.time() - last_watch >= 15 * 60:
+            watchdog(names)
+            last_watch = time.time()
         now = dt.datetime.now(UTC)
         lead = ms[names[0]]
         sess = lead.session(now)
@@ -410,7 +475,7 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep"])
+    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
@@ -420,6 +485,9 @@ def main():
     a = ap.parse_args()
     if a.cmd == "verify":
         sys.exit(cmd_verify(a.market))
+    if a.cmd == "keeper":
+        cmd_keeper(a.minutes)
+        return
     for n in markets(a.market):
         if a.cmd == "tick":
             cmd_tick(n)

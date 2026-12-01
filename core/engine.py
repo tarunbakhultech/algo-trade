@@ -12,7 +12,7 @@ from __future__ import annotations
 import datetime as dt
 import uuid
 
-from . import analysis, brain, pool
+from . import analysis, brain, manage, pool
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
@@ -217,6 +217,20 @@ def tick(market, store, now=None, log=print, bars=None):
                 closed_trades.append(_close_position(market, store, state, sym, res["price"], res["fees"], reason,
                                                      (b.t + step).isoformat(), p))
                 break
+            lvl = manage.partial_check(pos, b, p)
+            if lvl is not None:
+                q = manage.apply_partial(pos, market.lot, market.min_qty)
+                if q:
+                    res = market.broker.close(dict(pos, qty=q), lvl)
+                    closed_trades.append(_close_position(market, store, state, sym, res["price"], res["fees"],
+                                                         "partial", (b.t + step).isoformat(), p, qty=q))
+                continue
+            eq_now = state["balance"]
+            used_now = sum(market.notional(s2, q2["qty"], q2["entry"]) for s2, q2 in state["positions"].items()) / p.get("leverage", 1.0)
+            o_pnl, o_used = pool.others(market, store)
+            add = manage.sweep_add(market, pos, allb[:idx + 1], a, p, eq_now + o_pnl, eq_now + o_pnl - used_now - o_used)
+            if add:
+                log("[%s] ADD %s %s: %s" % (market.name, sym, add[0], add[3]))
         else:
             # session over and still open (no bars came after the flatten time): flatten at last price
             if now >= close_dt and sym in state["positions"]:
@@ -322,7 +336,7 @@ def tick(market, store, now=None, log=print, bars=None):
                 "last_bar": sig["bar_time"],
                 "features": dict(sig["features"], regime=reg, mood=mood, risk_mult=dec["risk_mult"],
                                  **{k: v for k, v in regime_info.get(sym, {}).items()}),
-                "trail_atr": rp.get("trail_atr", 0.0),
+                "trail_atr": max(rp.get("trail_atr", 0.0), p.get("base_trail_atr", 0.0)),
                 "trail_start_r": rp.get("trail_start_r", 1.0),
                 "brain_notes": dec["notes"],
                 "mc": mc,

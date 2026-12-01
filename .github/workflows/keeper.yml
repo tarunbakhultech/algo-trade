@@ -1,0 +1,33 @@
+# Always-on guard (public repo): every 5 minutes it starts any market that is
+# open but whose bot is silent, so a skipped GitHub cron never stalls trading.
+# Each run lasts ~5.7 h and starts the next one; the cron below only revives
+# it if the chain ever breaks.
+name: keeper
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      DATA_DIR: ${{ github.workspace }}/data
+      PYTHONUNBUFFERED: "1"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - run: python3 scripts/run.py keeper all --minutes 340

@@ -18,6 +18,9 @@ def get_market(name, data_dir=None, **kw):
     if name == "us":
         from markets.us.market import USMarket
         return USMarket(**kw)
+    if name == "usopt":
+        from markets.usopt.market import USOptionsMarket
+        return USOptionsMarket(**kw)
     if name == "forex":
         from markets.forex.market import ForexMarket
         m = ForexMarket(**kw)
@@ -27,7 +30,7 @@ def get_market(name, data_dir=None, **kw):
             b.connect()
             m.broker = b
         return m
-    raise SystemExit("unknown market %r (india, indexopt, us, forex)" % name)
+    raise SystemExit("unknown market %r (india, indexopt, us, usopt, forex)" % name)
 
 
-MARKETS = ("india", "indexopt", "us", "forex")
+MARKETS = ("india", "indexopt", "us", "usopt", "forex")

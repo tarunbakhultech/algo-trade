@@ -172,7 +172,7 @@ def build_pool_summary(pool, parts, trades_by_market, backtests=None):
     equity = cap + sum(pnl.values())
     out = dict(lead)
     out.update({
-        "pool": {"label": pool.get("label"), "capital": cap,
+        "pool": {"label": pool.get("label"), "capital": cap, "markets": names,
                  "members": {n: {"pnl": round(pnl[n], 2), "trades": parts[n]["stats"]["trades"],
                                  "open": len(parts[n].get("open_positions", [])),
                                  "in_use": round(parts[n].get("margin_in_use", 0.0), 2)} for n in names}},

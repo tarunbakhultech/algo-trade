@@ -1,0 +1,108 @@
+{
+  "capital": 50000,
+  "symbols": [
+    "SPY",
+    "QQQ"
+  ],
+  "underlyings": {
+    "SPY": {
+      "lot": 100,
+      "step": 1,
+      "expiry": "daily",
+      "iv_x": 1.0
+    },
+    "QQQ": {
+      "lot": 100,
+      "step": 1,
+      "expiry": "daily",
+      "iv_x": 1.25
+    }
+  },
+  "_underlyings_note": "SPY/QQQ have an expiry every trading day; the bot buys the NEXT day's expiry (no 0DTE). Premiums are modelled from ^VIX (no free live option quotes).",
+  "context": {
+    "indices": {
+      "SPY": "SPY",
+      "QQQ": "QQQ"
+    },
+    "vix": "^VIX",
+    "map": {
+      "SPY": "QQQ",
+      "QQQ": "SPY"
+    }
+  },
+  "params": {
+    "setup": "smart",
+    "min_score": 6,
+    "allow_short": true,
+    "or_minutes": 15,
+    "breakout_lookback": 24,
+    "stop_atr": 2.0,
+    "min_stop_pct": 0.08,
+    "target_r": 2.0,
+    "max_hold_minutes": 120,
+    "no_entries_first_min": 15,
+    "no_entries_last_min": 90,
+    "flatten_last_min": 15,
+    "risk_per_trade_pct": 1.0,
+    "max_position_pct": 80,
+    "leverage": 1,
+    "max_open_positions": 2,
+    "max_trades_per_day": 3,
+    "daily_loss_limit_pct": 2.0,
+    "max_consecutive_losses": 2,
+    "signal_max_age_bars": 2,
+    "prem_stop_pct": 30,
+    "max_lots": 100,
+    "min_volume_x": 0,
+    "brain": {
+      "weekly_goal_pct": 10.0,
+      "daily_target_pct": 1.0,
+      "drawdown_cut_pct": [
+        6.0,
+        12.0
+      ]
+    },
+    "min_one_lot": true,
+    "max_trade_risk_pct": 2.0,
+    "partial_r": 1.0,
+    "opt_trail_atr": 1.5,
+    "opt_trail_start_r": 1.0,
+    "hedge_mode": "auto",
+    "hedge_iv": 0.2,
+    "hedge_days": 0,
+    "sweep_add": true,
+    "deploy_pct": 80,
+    "min_stop_atr": 0.75,
+    "deploy_target_r": 1.5,
+    "min_premium": 0.5,
+    "min_hedge_premium": 0.1
+  },
+  "tune_grid": {
+    "stop_atr": [
+      1.5,
+      2.0,
+      2.5
+    ],
+    "min_score": [
+      5,
+      6,
+      7
+    ]
+  },
+  "tune_days": 25,
+  "holidays": [
+    "2026-12-25",
+    "2027-01-01",
+    "2027-01-18",
+    "2027-02-15",
+    "2027-03-26",
+    "2027-05-31",
+    "2027-06-18",
+    "2027-07-05",
+    "2027-09-06",
+    "2027-11-25",
+    "2027-12-24"
+  ],
+  "schedule_text": "Runs together with US stocks in one process (8:00 PM - 2:30 AM IST in winter) and checks every minute. All options are sold 15 minutes before the close; nothing is held overnight.",
+  "about": "US index F&O, the twin of the India F&O book: bullish on SPY/QQQ -> buy the ATM call (CE), bearish -> buy the ATM put (PE), next-day expiry. Paper only. Premiums are MODELLED with Black-Scholes from the VIX (no free live option quotes), with bid/ask cost and US regulatory fees. Same rules as India: up to 80% of the shared $50,000 can be put to work, the stop is set so one trade loses at most 2%, at +1R half is booked and the stop moves to entry, then a trailing stop; after 2 losses in a row or -2% in a day it stops. Auto hedge (debit spread) when VIX is 20+; liquidity-sweep add once per trade within the risk cap. Futures (ES/NQ) are not used: one contract moves $50/$20 per point and needs ~$20k+ margin, too big for $50k."
+}

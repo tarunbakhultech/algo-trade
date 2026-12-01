@@ -513,3 +513,83 @@ class HedgeAndSweep(unittest.TestCase):
         self.assertLessEqual((pos["entry"] - x) * pos["qty"], 200000 * 0.03 + 50)
         # only once per trade
         self.assertIsNone(options.sweep_add(self.m, pos, bars, p, 12.0, bars[-1].t + dt.timedelta(minutes=5), 200000))
+
+
+class USOptionsAndManage(unittest.TestCase):
+    def test_daily_expiry_and_us_close(self):
+        from core import options
+        from markets.us.market import NY
+        self.assertEqual(options.expiry_for(dt.date(2026, 12, 4), {"expiry": "daily"}), dt.date(2026, 12, 7))  # Fri -> Mon
+        self.assertEqual(options.expiry_for(dt.date(2026, 12, 24), {"expiry": "daily"}, {"2026-12-25"}),
+                         dt.date(2026, 12, 28))
+        self.assertEqual(options.close_time(NY), dt.time(16, 0))
+        t = options.years_left(dt.datetime(2026, 12, 7, 15, 0, tzinfo=NY), dt.date(2026, 12, 7), NY)
+        self.assertAlmostEqual(t * 365 * 24, 1.0, delta=0.05)
+
+    def test_usopt_backtest_buys_calls_in_uptrend(self):
+        from markets.usopt.market import USOptionsMarket
+        from markets.us.market import NY
+        import random
+        m = USOptionsMarket()
+        self.assertEqual(m.capital, 50000)  # shared US pool
+        self.assertEqual(m.pool["markets"], ["us", "usopt"])
+        days, d = [], dt.date(2026, 11, 27)
+        while len(days) < 6:
+            if d.weekday() < 5:
+                days.append(d)
+            d -= dt.timedelta(days=1)
+        days = days[::-1]
+        rng = random.Random(5)
+        bars, px = {}, {"SPY": 680.0, "QQQ": 610.0, "@VIX": 15.0}
+        for k in px:
+            bl = []
+            for i, day in enumerate(days):
+                t0 = dt.datetime.combine(day, dt.time(9, 30), tzinfo=NY)
+                tr = 0.6 if i == len(days) - 1 else rng.uniform(-0.3, 0.3)
+                for j in range(78):
+                    o = px[k]
+                    c = o if k == "@VIX" else o * (1 + tr / 1000 + rng.uniform(-0.0004, 0.0004))
+                    bl.append(Bar(t0 + dt.timedelta(minutes=5 * j), o, max(o, c) * 1.0003, min(o, c) * 0.9997, c, 0))
+                    px[k] = c
+            bars[k] = bl
+        bars["@SPY"], bars["@QQQ"] = bars["SPY"], bars["QQQ"]
+        trades = backtest.run(m, bars, m.params, [days[-1]])
+        self.assertTrue(trades)
+        self.assertTrue(all(" CE" in t["option"] or t["option"].split(" (")[0].endswith("CE") for t in trades),
+                        [t["option"] for t in trades])
+        for t in trades:
+            self.assertGreater(t["pnl"], -50000 * 0.025)
+
+    def test_stock_partial_and_sweep_add(self):
+        from core import manage
+        m = FakeMarket({}, {})
+        pos = {"symbol": "X", "side": "long", "qty": 100, "entry": 100.0, "stop": 99.0, "initial_stop": 99.0,
+               "entry_fees": 1.0}
+        b = Bar(OPEN, 100.5, 101.2, 100.4, 101.0, 0)
+        lvl = manage.partial_check(pos, b, {"partial_r": 1.0})
+        self.assertEqual(lvl, 101.0)
+        self.assertEqual(manage.apply_partial(pos), 50)
+        self.assertEqual(pos["stop"], 100.0)
+        self.assertIsNone(manage.partial_check(pos, b, {"partial_r": 1.0}))
+        # sweep add on an under-water long
+        pos = {"symbol": "X", "side": "long", "qty": 100, "entry": 100.0, "stop": 98.0, "initial_stop": 98.0,
+               "entry_fees": 0.0}
+        bars = [Bar(OPEN + dt.timedelta(minutes=5 * i), 99.6, 99.8, 99.4, 99.6, 0) for i in range(14)]
+        bars.append(Bar(OPEN + dt.timedelta(minutes=70), 99.45, 99.7, 99.0, 99.65, 0))
+        p = {"sweep_add": True, "max_trade_risk_pct": 1.0, "leverage": 4}
+        add = manage.sweep_add(m, pos, bars, 0.4, p, 100000, 100000)
+        self.assertIsNotNone(add)
+        self.assertEqual(pos["qty"], 100 + add[0])
+        self.assertLess(pos["stop"], 99.0)
+        self.assertLessEqual((pos["entry"] - pos["stop"]) * pos["qty"], 1000 + 5)
+        self.assertIsNone(manage.sweep_add(m, pos, bars, 0.4, p, 100000, 100000))
+
+    def test_backtest_books_partial_and_keeps_rest(self):
+        ds = BacktestAndLearn().days(10)
+        bars = {"AAA": history(ds, trend=0.1, breakout_at=6)}
+        m = FakeMarket(bars, {"require_trend": False, "min_volume_x": 0}, symbols=("AAA",))
+        base = backtest.run(m, bars, m.params)
+        tr = backtest.run(m, bars, dict(merged(m.params), partial_r=1.0))
+        reasons = [t["reason"] for t in tr]
+        self.assertIn("partial", reasons)
+        self.assertEqual(len([r for r in reasons if r != "partial"]), len(base))  # the rest still closes once

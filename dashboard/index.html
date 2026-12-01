@@ -98,7 +98,7 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 <script>
 const MARKETS = [
   ["india", "India", "Stocks + NIFTY/BANKNIFTY/SENSEX options"],
-  ["us", "US", "US stocks"],
+  ["us", "US", "Stocks + SPY/QQQ options"],
   ["forex", "Forex", "Currencies"],
 ];
 const IST = "Asia/Kolkata";
@@ -145,7 +145,7 @@ function marketStatus(s) {
   return {open: false, text: "Closed", sub: "next session not known yet"};
 }
 function nextBotRun(k, st, s) {
-  const step = k === "forex" ? 60 : k === "indexopt" ? 1 : 15;
+  const step = k === "forex" ? 60 : (k === "indexopt" || (DATA[k] && DATA[k].summary && DATA[k].summary.pool)) ? 1 : 15;
   if (!st.open) return st.next ? `at market open (${istTime(st.next)} IST)` : "at next market open";
   if (s && s.updated && Date.now() - new Date(s.updated) < 9 * 60000) return "within 5 min (checks after every 5-minute candle)";
   const d = new Date(); const m = d.getUTCMinutes();
@@ -296,14 +296,16 @@ function poolBlock(s) {
   const P = s.pool, cur = s.currency, m = P.members || {};
   const row = (k, label) => m[k] ? stat(label, `<span class="${cls(m[k].pnl)}">${signed(m[k].pnl, cur)}</span>`, `${m[k].trades} closed · ${m[k].open} open · ${money(m[k].in_use, cur, 0)} in use`) : "";
   const ip = s.index_params || {};
+  const names = P.markets || Object.keys(m), stk = names[0], opt = names[1];
   return `<div class="card"><div class="sec-title"><h2>One shared pool: ${money(P.capital, cur, 0)}</h2><span class="tiny">stocks + index F&amp;O</span></div>
     <p class="small muted" style="margin:0 0 10px">Stocks and index options use the <b>same</b> paper money. Whichever setup comes first gets the free cash; the bot checks options every minute and stocks after every 5-minute candle.</p>
-    <div class="stats">${stat("Pool worth now", money(s.equity, cur, 0), pct(s.return_pct) + " since start", cls(s.equity - P.capital))}${row("india", "Stocks P&L")}${row("indexopt", "Index F&O P&L")}</div>
+    <div class="stats">${stat("Pool worth now", money(s.equity, cur, 0), pct(s.return_pct) + " since start", cls(s.equity - P.capital))}${row(stk, "Stocks P&L")}${row(opt, "Index F&O P&L")}</div>
     ${ip.deploy_pct ? `<p class="tiny" style="margin:10px 0 0"><b>Index options sizing:</b> up to ${ip.deploy_pct}% of the pool in one trade (many lots), with a tight stop so the whole trade loses at most ${ip.max_trade_risk_pct}% (${money(P.capital * ip.max_trade_risk_pct / 100, cur, 0)}). The stop is never tighter than ${ip.min_stop_atr}x normal 5-min movement, so lots are reduced when needed. Target ${ip.deploy_target_r}x the stop; half booked at +1R, rest trailed. Stops for the day after 2 losses in a row or −${ip.daily_loss_limit_pct}%.</p>` : ""}</div>`;
 }
 
 // ---------- views ----------
 function brokerTxt(k, s) {
+  if (k === "usopt") return "Yahoo index candles + VIX, option premiums modelled (Black-Scholes), fills on paper with US option fees";
   if (k === "indexopt") return "Upstox live index candles + option prices, fills on paper with F&O charges";
   if (k === "india") return "Live prices from your Upstox account, fills on paper";
   if (k === "us") return s.broker === "alpaca-paper" ? "Orders in your Alpaca paper account" : "Free Yahoo prices, fills on paper (Alpaca key not working yet)";
@@ -378,7 +380,7 @@ function marketView(k, name) {
   <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
   ${s.pool ? poolBlock(s) : ""}
   ${planBlock(s, k, s.pool ? "Aaj ka plan: stocks" : "Aaj ka plan")}
-  ${s.pool ? planBlock({plan: s.index_plan}, "indexopt", "Aaj ka plan: index options (NIFTY / BANKNIFTY / SENSEX)") : ""}
+  ${s.pool ? planBlock({plan: s.index_plan}, (s.pool.markets || [])[1] || "indexopt", k === "us" ? "Aaj ka plan: index options (SPY / QQQ)" : "Aaj ka plan: index options (NIFTY / BANKNIFTY / SENSEX)") : ""}
   ${brainBlock(s, d.backtest)}
   ${moneyBlock(s)}
   <div class="grid2">
@@ -388,7 +390,7 @@ function marketView(k, name) {
   <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">"Odds" = Time Machine chance of hitting target before stop-loss</span></div>${table(["Symbol", "Direction", "Qty", "Bought/sold at", "Price now", "Stop-loss", "Target", "Profit now", "Odds", "Opened"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   ${perfBlock(s)}
   <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Why it entered", "Mood", "Closed"], trades, "No closed trades yet.")}</div>
-  ${s.pool ? backtestBlock(d.backtest, cur, "Backtest (stocks)") + backtestBlock(d.backtest_index, cur, "Backtest (index options, premiums modelled from India VIX)") : backtestBlock(d.backtest, cur)}
+  ${s.pool ? backtestBlock(d.backtest, cur, "Backtest (stocks)") + backtestBlock(d.backtest_index, cur, k === "us" ? "Backtest (SPY/QQQ options, premiums modelled from VIX)" : "Backtest (index options, premiums modelled from India VIX)") : backtestBlock(d.backtest, cur)}
   <div class="grid3">
     <div class="card"><h2>By symbol</h2>${s.by_book ? groupTable(s.by_book, cur, "Book") + "<br>" : ""}${groupTable(s.by_symbol, cur, "Symbol")}</div>
     <div class="card"><h2>By market mood</h2>${groupTable(Object.fromEntries(Object.entries(s.by_regime || {}).map(([k, v]) => [MOOD[k] || k, v])), cur, "Mood")}</div>
@@ -420,7 +422,7 @@ function overview() {
   return `${caps ? `<div class="info small"><b>Paper capital per market</b> · ${caps}</div>` : ""}<div class="grid3">${cards}</div>
   <details open><summary>New here? How this works (2 minutes)</summary>
     <ol class="small">
-      <li><b>Fake money, real prices.</b> Each market gets virtual capital: <b>India ₹2,00,000 shared by stocks and NIFTY/BANKNIFTY/SENSEX options</b>, $50,000 US, $50,000 forex. Stocks can use margin like a real broker (5x India, 4x US, 30x forex) with at most 0.5% risk per trade; an index option trade can use up to 80% of the India pool but loses at most 2% if its tight stop is hit. No real order is ever placed.</li>
+      <li><b>Fake money, real prices.</b> Each market gets virtual capital: <b>India ₹2,00,000 shared by stocks and NIFTY/BANKNIFTY/SENSEX options</b>, <b>US $50,000 shared by stocks and SPY/QQQ options</b>, $50,000 forex. Stocks can use margin like a real broker (5x India, 4x US, 30x forex) with at most 0.5% risk per trade; an index option trade can use up to 80% of its pool but loses at most 2% if its tight stop is hit. Every market books half at +1R (stop to entry), then trails the rest. No real order is ever placed.</li>
       <li><b>It runs by itself.</b> GitHub's free servers keep the bot on for the whole session and it checks after every 5-minute candle (if the repo is private, it checks every 15 minutes instead). Your laptop can stay off.</li>
       <li><b>It reads the indices first.</b> India: NIFTY, BANKNIFTY, SENSEX and India VIX. US: SPY, QQQ and VIX. Forex: the US Dollar Index (DXY). Each gets a bullish / bearish / flat call. Bank stocks follow BANKNIFTY, tech stocks follow QQQ.</li>
       <li><b>What it looks for.</b> A 5-minute candle closing through a key level (first 15 minutes' range, yesterday's high/low, VWAP, CPR pivot, 2-hour high/low), plus a score of chart checks: index direction, strength vs the index, EMA trend, Supertrend, MACD, RSI and volume vs normal. Only high scores are traded, and never against the index.</li>

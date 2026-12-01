@@ -84,6 +84,11 @@ def expiry_for(today, rule, holidays=()):
     """Nearest expiry strictly AFTER today (no same-day expiry trading: gamma
     and theta are brutal on expiry day). rule: {"expiry": weekly|monthly, "weekday": 0-6}."""
     wd = rule.get("weekday", 1)
+    if rule.get("expiry") == "daily":  # SPY / QQQ list an expiry every trading day
+        d = today + dt.timedelta(days=1)
+        while d.weekday() >= 5 or d.isoformat() in holidays:
+            d += dt.timedelta(days=1)
+        return d
     if rule.get("expiry") == "monthly":
         y, m = today.year, today.month
         for _ in range(3):
@@ -104,8 +109,13 @@ def expiry_for(today, rule, holidays=()):
     return today + dt.timedelta(days=7)
 
 
+def close_time(tz):
+    """Exchange close in the market's own time zone (options expire then)."""
+    return dt.time(16, 0) if "New_York" in str(tz) else dt.time(15, 30)
+
+
 def years_left(now, expiry, tz):
-    end = dt.datetime.combine(expiry, dt.time(15, 30), tzinfo=tz)
+    end = dt.datetime.combine(expiry, close_time(tz), tzinfo=tz)
     return max((end - now).total_seconds(), 300) / YEAR
 
 
@@ -140,7 +150,7 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
             iv_use = implied_vol(prem, spot, strike, t, kind)
         else:
             iv_use = iv
-        if prem < 5:
+        if prem < p.get("min_premium", 5):
             tried.append("%s%d premium too small" % (kind, strike))
             continue
         hedge = hedge_leg(market, sym, kind, strike, sig, spot, t, iv_use, expiry, step, p, quote, now)
@@ -271,7 +281,7 @@ def hedge_leg(market, sym, kind, strike, sig, spot, t, iv, expiry, step, p, quot
     hs = strike + k * step if kind == "CE" else strike - k * step
     hq = quote(sym, kind, hs, expiry) if quote else None
     hp = hq["ltp"] if hq and hq.get("ltp") else bs(spot, hs, t, iv, kind)
-    if hp < 2:
+    if hp < p.get("min_hedge_premium", 2):
         return None
     return {"strike": hs, "premium": hp, "key": (hq or {}).get("key"), "why": ", ".join(why) or "always"}
 
@@ -347,7 +357,8 @@ def sweep_add(market, pos, bars, p, a, when, equity):
         new_stop = b.h + 0.25 * a
         in_loss = b.c > sp["entry"]
     lw = when.astimezone(market.tz)
-    close_dt = lw.replace(hour=15, minute=30, second=0, microsecond=0)
+    ct = close_time(market.tz)
+    close_dt = lw.replace(hour=ct.hour, minute=ct.minute, second=0, microsecond=0)
     when = lw
     if not (swept and in_loss) or (close_dt - when).total_seconds() < 75 * 60:
         return None

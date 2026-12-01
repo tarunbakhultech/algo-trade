@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import datetime as dt
 
-from . import analysis, brain
+from . import analysis, brain, manage
 from .exits import step_exit
 from .indicators import atr
 from .risk import allow_entry, position_size, update_halts
@@ -74,19 +74,36 @@ def run(market, bars_by_sym, params, days=None, capital=None):
                 allb = hist + today[:i + 1]
                 a = atr(allb[-(p["atr_n"] + 1):], p["atr_n"])
                 hit = step_exit(pos, today[i], p, a, close_dt)
+                part_q = 0
+                if not hit:
+                    lvl = manage.partial_check(pos, today[i], p)
+                    if lvl is not None:
+                        part_q = manage.apply_partial(pos, market.lot, market.min_qty)
+                        if part_q:
+                            hit = (lvl, "partial")
+                    elif p.get("sweep_add"):
+                        used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items()) / p.get("leverage", 1.0)
+                        pos["symbol"] = sym
+                        manage.sweep_add(market, pos, allb, a, p, balance, balance - used)
                 if hit:
                     price, reason = hit
                     action = "sell" if pos["side"] == "long" else "buy"
                     px = market.fill_price(sym, action, price)
-                    fees = pos["entry_fees"] + market.fees(action, pos["qty"], px, sym)
-                    net = market.pnl(sym, pos["side"], pos["qty"], pos["entry"], px) - fees
-                    risk_amt = abs(market.pnl(sym, pos["side"], pos["qty"], pos["entry"], pos["initial_stop"]))
+                    q = part_q or pos["qty"]
+                    efee = pos["entry_fees"] * q / pos["qty"]
+                    fees = efee + market.fees(action, q, px, sym)
+                    net = market.pnl(sym, pos["side"], q, pos["entry"], px) - fees
+                    risk_amt = abs(market.pnl(sym, pos["side"], q, pos["entry"], pos["initial_stop"]))
                     trades.append({"symbol": sym, "side": pos["side"], "entry_time": pos["opened_at"],
                                    "exit_time": (t + step).isoformat(), "reason": reason, "pnl": net,
                                    "r": net / risk_amt if risk_amt else 0.0, "features": pos["features"]})
-                    del state["positions"][sym]
                     balance += net
                     state["day"]["realized"] += net
+                    if part_q:
+                        pos["qty"] -= q
+                        pos["entry_fees"] -= efee
+                        continue
+                    del state["positions"][sym]
                     brain.after_close(state, net)
                     state["day"]["consecutive_losses"] = state["day"]["consecutive_losses"] + 1 if net < 0 else 0
                     update_halts(state, p)
@@ -125,7 +142,7 @@ def run(market, bars_by_sym, params, days=None, capital=None):
                     "side": sig["side"], "qty": qty, "entry": px, "entry_fees": market.fees(action, qty, px, sym),
                     "stop": sig["stop"] + shift, "initial_stop": sig["stop"] + shift, "target": sig["target"] + shift,
                     "opened_at": sig["bar_time"], "features": dict(sig["features"], regime=reg, risk_mult=dec["risk_mult"], **info),
-                    "trail_atr": rp.get("trail_atr", 0.0), "trail_start_r": rp.get("trail_start_r", 1.0),
+                    "trail_atr": max(rp.get("trail_atr", 0.0), p.get("base_trail_atr", 0.0)), "trail_start_r": rp.get("trail_start_r", 1.0),
                 }
                 state["day"]["trades"] += 1
                 state["day"]["traded_symbols"].append(sym)
