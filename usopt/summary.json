@@ -2,20 +2,21 @@
  "about": "US index F&O, the twin of the India F&O book: bullish on SPY/QQQ -> buy the ATM call (CE), bearish -> buy the ATM put (PE), next-day expiry. Paper only. Premiums are MODELLED with Black-Scholes from the VIX (no free live option quotes), with bid/ask cost and US regulatory fees. Risk-based sizing (not 80% deploy, which lost money in the 40-day test): each trade risks about 1% ($500), max 2%, up to 80% of the pool as a cap, at +1R half is booked and the stop moves to entry, then a trailing stop; after 2 losses in a row or -2% in a day it stops. Auto hedge (debit spread) when VIX is 20+; liquidity-sweep add once per trade within the risk cap. Futures (ES/NQ) are not used: one contract moves $50/$20 per point and needs ~$20k+ margin, too big for $50k.",
  "balance": 50152.290024174785,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "range": 2
+   "choppy": 1,
+   "range": 1
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
    "QQQ": "range",
-   "SPY": "range"
+   "SPY": "choppy"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-01T17:37:20.000121+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-01T17:43:20.000138+00:00"
  },
  "broker": "sim",
  "by_hour": {
@@ -876,6 +877,30 @@
   {
    "equity": 50152.29,
    "t": "2026-12-01T17:37:20.000121+00:00"
+  },
+  {
+   "equity": 50152.29,
+   "t": "2026-12-01T17:38:20.000136+00:00"
+  },
+  {
+   "equity": 50152.29,
+   "t": "2026-12-01T17:39:20.000116+00:00"
+  },
+  {
+   "equity": 50152.29,
+   "t": "2026-12-01T17:40:20.000105+00:00"
+  },
+  {
+   "equity": 50152.29,
+   "t": "2026-12-01T17:41:20.000100+00:00"
+  },
+  {
+   "equity": 50152.29,
+   "t": "2026-12-01T17:42:20.000108+00:00"
+  },
+  {
+   "equity": 50152.29,
+   "t": "2026-12-01T17:43:20.000138+00:00"
   }
  ],
  "learning": [],
@@ -962,16 +987,16 @@
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": 1.34,
+    "chg_pct": 1.42,
     "for": [
      "SPY bullish",
-     "stronger than SPY (+0.52%)",
+     "stronger than SPY (+0.56%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 53 healthy",
-     "volume 9.2x normal"
+     "RSI 50 healthy",
+     "volume 9.1x normal"
     ],
     "levels": {
      "orh": 662.51,
@@ -979,11 +1004,11 @@
      "pdh": 661.76,
      "pdl": 653.39,
      "pivot": 657.7067,
-     "st_line": 663.8804,
-     "vwap": 665.9626
+     "st_line": 664.1997,
+     "vwap": 665.9646
     },
     "max": 10,
-    "price": 666.8,
+    "price": 667.33,
     "regime": "range",
     "score": 9,
     "side": "long",
@@ -992,18 +1017,18 @@
    },
    {
     "against": [
-     "weaker than QQQ (-0.52%)",
-     "MACD momentum against"
+     "weaker than QQQ (-0.56%)",
+     "MACD momentum against",
+     "RSI 48 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.82,
+    "chg_pct": 0.86,
     "for": [
      "QQQ bullish",
      "EMA trend agrees",
      "Supertrend agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 53 healthy",
      "volume 2.3x normal"
     ],
     "levels": {
@@ -1012,13 +1037,13 @@
      "pdh": 735.74,
      "pdl": 728.83,
      "pivot": 732.2167,
-     "st_line": 736.0506,
-     "vwap": 737.7776
+     "st_line": 736.203,
+     "vwap": 737.7785
     },
     "max": 10,
-    "price": 738.11,
-    "regime": "range",
-    "score": 8,
+    "price": 738.383,
+    "regime": "choppy",
+    "score": 7,
     "side": "long",
     "symbol": "SPY",
     "watch": "buy SPY 738 CE on a 5-min close above 739.62"
@@ -1028,14 +1053,14 @@
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.824,
+    "chg_pct": 0.861,
     "name": "SPY",
     "pdh": 735.739990234375,
     "pdl": 728.8300170898438,
     "pivot": 732.2167,
-    "price": 738.11,
+    "price": 738.383,
     "reasons": [
-     "up 0.82% vs yesterday",
+     "up 0.86% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -1047,14 +1072,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 1.342,
+    "chg_pct": 1.423,
     "name": "QQQ",
     "pdh": 661.760009765625,
     "pdl": 653.3900146484375,
     "pivot": 657.7067,
-    "price": 666.8,
+    "price": 667.33,
     "reasons": [
-     "up 1.34% vs yesterday",
+     "up 1.42% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -1066,14 +1091,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -4.99,
+    "chg_pct": -5.846,
     "name": "VIX",
     "pdh": 21.40999984741211,
     "pdl": 20.280000686645508,
     "pivot": 20.91,
-    "price": 19.99,
+    "price": 19.81,
     "reasons": [
-     "down -4.99% vs yesterday",
+     "down -5.85% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -1083,9 +1108,9 @@
     "score": -4
    }
   ],
-  "iv_pct": 19.99,
+  "iv_pct": 19.81,
   "min_score": 6,
-  "updated": "2026-12-01T17:37:20.000121+00:00",
+  "updated": "2026-12-01T17:43:20.000138+00:00",
   "vix_note": null
  },
  "realized_total": 152.29,
@@ -1344,7 +1369,7 @@
   "trades": 2
  },
  "unrealized": 0.0,
- "updated": "2026-12-01T17:37:20.000121+00:00",
+ "updated": "2026-12-01T17:43:20.000138+00:00",
  "week": {
   "id": "2026-W49",
   "realized": 152.29002417478318,
