@@ -1,21 +1,21 @@
 {
- "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 50,000; up to 90% can go into one option trade (1 lot at a time). HIGHER RISK than stocks: one lot can lose about 5-12% of the capital on a single trade (the bot skips any trade that would risk more than 12%). After one losing day of 2% the bot stops for the day. Time decay (theta) eats premium every minute, so trades are short and nothing is held overnight.",
- "balance": 50000.0,
+ "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 2,00,000. Risk rules: each trade is sized so that if the index hits the stop the loss is about 1% (Rs 2,000), never more than 1.5% (Rs 3,000); up to 80% of the capital may be used, but only as many lots as that loss limit allows. At +1R half the lots are sold (profit booked) and the stop on the rest moves to entry; then a trailing stop follows the index. After 2 losses in a row or a 2% loss in a day the bot stops for the day. Nothing is held overnight; time decay (theta) eats premium every minute. Futures are not used: 1 NIFTY futures lot needs about Rs 1.3-1.5 lakh margin and has no premium cap on the loss.",
+ "balance": 200000.0,
  "brain": {
   "allow": true,
   "counts": {
-   "range": 1,
+   "choppy": 1,
    "trend": 2
   },
   "mood": "trend",
   "notes": [],
   "regimes": {
-   "BANKNIFTY": "range",
+   "BANKNIFTY": "choppy",
    "NIFTY": "trend",
    "SENSEX": "trend"
   },
   "risk_mult": 1.0,
-  "updated": "2026-12-01T06:02:20.000115+00:00"
+  "updated": "2026-12-01T06:14:20.000108+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -23,51 +23,75 @@
  "by_regime": {},
  "by_setup": {},
  "by_symbol": {},
- "capital": 50000.0,
+ "capital": 200000.0,
  "capital_in_use": 9942.74,
  "currency": "INR",
  "daily_pnl": [],
  "daily_target_pct": 1.0,
- "equity": 50050.261,
+ "equity": 200086.261,
  "equity_curve": [
   {
-   "equity": 50000.0,
+   "equity": 200000.0,
    "t": "2026-12-01T05:56:17.524245+00:00"
   },
   {
-   "equity": 50000.0,
+   "equity": 200000.0,
    "t": "2026-12-01T05:56:17.524245+00:00"
   },
   {
-   "equity": 50102.261,
+   "equity": 200102.261,
    "t": "2026-12-01T05:57:20.000103+00:00"
   },
   {
-   "equity": 50294.261,
+   "equity": 200294.261,
    "t": "2026-12-01T05:58:20.000110+00:00"
   },
   {
-   "equity": 50427.261,
+   "equity": 200427.261,
    "t": "2026-12-01T05:59:20.000125+00:00"
   },
   {
-   "equity": 50554.261,
+   "equity": 200554.261,
    "t": "2026-12-01T06:00:20.000117+00:00"
   },
   {
-   "equity": 50005.261,
+   "equity": 200005.261,
    "t": "2026-12-01T06:01:20.000119+00:00"
   },
   {
-   "equity": 50050.261,
+   "equity": 200050.261,
    "t": "2026-12-01T06:02:20.000115+00:00"
+  },
+  {
+   "equity": 199534.261,
+   "t": "2026-12-01T06:09:16.851070+00:00"
+  },
+  {
+   "equity": 199584.261,
+   "t": "2026-12-01T06:10:20.000118+00:00"
+  },
+  {
+   "equity": 200019.261,
+   "t": "2026-12-01T06:11:20.000122+00:00"
+  },
+  {
+   "equity": 200188.261,
+   "t": "2026-12-01T06:12:20.000113+00:00"
+  },
+  {
+   "equity": 200264.261,
+   "t": "2026-12-01T06:13:20.000127+00:00"
+  },
+  {
+   "equity": 200086.261,
+   "t": "2026-12-01T06:14:20.000108+00:00"
   }
  ],
  "learning": [],
  "leverage": 1.0,
  "margin_in_use": 9942.74,
  "market": "indexopt",
- "max_drawdown_pct": 1.086,
+ "max_drawdown_pct": 0.509,
  "open_positions": [
   {
    "brain_notes": [
@@ -118,9 +142,9 @@
    "floor": 322.1725,
    "id": "8ae496232c3c",
    "initial_stop": 431.06992954017187,
-   "iv": 0.19883259463673203,
-   "last_bar": "2026-12-01T11:30:00+05:30",
-   "last_price": 499.65,
+   "iv": 0.19368338637432336,
+   "last_bar": "2026-12-01T11:40:00+05:30",
+   "last_price": 501.45,
    "mc": null,
    "notional": 9942.74,
    "opened_at": "2026-12-01T11:25:00+05:30",
@@ -152,7 +176,7 @@
    "stop": 431.06992954017187,
    "symbol": "SENSEX",
    "target": 592.145110484511,
-   "unrealized": 50.26
+   "unrealized": 86.26
   }
  ],
  "params": {
@@ -162,6 +186,10 @@
   "blocked_symbols": [],
   "brain": {
    "daily_target_pct": 1.0,
+   "drawdown_cut_pct": [
+    6.0,
+    12.0
+   ],
    "weekly_goal_pct": 10.0
   },
   "breakout_lookback": 24,
@@ -173,30 +201,33 @@
   "interval_min": 5,
   "leverage": 1,
   "max_atr_pct": 100.0,
-  "max_consecutive_losses": 3,
+  "max_consecutive_losses": 2,
   "max_hold_minutes": 120,
-  "max_lots": 10,
-  "max_open_positions": 1,
-  "max_position_pct": 90,
-  "max_trade_risk_pct": 12,
+  "max_lots": 20,
+  "max_open_positions": 2,
+  "max_position_pct": 80,
+  "max_trade_risk_pct": 1.5,
   "max_trades_per_day": 3,
   "min_atr_pct": 0.0,
   "min_mc_prob": 0.0,
   "min_one_lot": true,
   "min_rvol_day": 1.0,
-  "min_score": 7,
+  "min_score": 6,
   "min_stop_pct": 0.12,
   "min_stop_spread_x": 0.0,
   "min_volume_x": 0,
   "no_entries_first_min": 15,
   "no_entries_last_min": 90,
+  "opt_trail_atr": 1.5,
+  "opt_trail_start_r": 1.0,
   "or_minutes": 15,
-  "prem_stop_pct": 35,
+  "partial_r": 1.0,
+  "prem_stop_pct": 30,
   "require_trend": true,
-  "risk_per_trade_pct": 0.5,
+  "risk_per_trade_pct": 1.0,
   "setup": "smart",
   "signal_max_age_bars": 2,
-  "stop_atr": 1.5,
+  "stop_atr": 2.0,
   "target_r": 2.0,
   "trail_atr": 0.0,
   "trail_start_r": 1.0,
@@ -213,18 +244,17 @@
  "plan": {
   "candidates": [
    {
-    "against": [
-     "RSI 19 not ideal"
-    ],
+    "against": [],
     "blocked": null,
-    "chg_pct": -0.88,
+    "chg_pct": -0.79,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.51%)",
+     "weaker than NIFTY (-0.50%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "below CPR pivot"
+     "below CPR pivot",
+     "RSI 40 healthy"
     ],
     "levels": {
      "orh": 84908.93,
@@ -235,56 +265,26 @@
      "st_line": 84532.045
     },
     "max": 8,
-    "price": 84270.1,
+    "price": 84350.54,
     "regime": "trend",
-    "score": 7,
+    "score": 8,
     "side": "short",
     "symbol": "SENSEX",
-    "watch": "buy SENSEX 84300 PE on a 5-min close below 84232.81"
+    "watch": "buy SENSEX 84400 PE on a 5-min close below 84232.81"
    },
    {
     "against": [
-     "stronger than NIFTY (+0.51%)",
+     "weaker than BANKNIFTY (-0.65%)",
+     "EMA trend against",
      "Supertrend against",
-     "not below CPR pivot"
+     "MACD momentum against",
+     "not above CPR pivot",
+     "RSI 39 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.13,
+    "chg_pct": -0.29,
     "for": [
-     "NIFTY bearish",
-     "EMA trend agrees",
-     "MACD momentum agrees",
-     "RSI 42 healthy"
-    ],
-    "levels": {
-     "orh": 64477.4,
-     "orl": 64015.15,
-     "pdh": 64229.4,
-     "pdl": 63478.75,
-     "pivot": 63933.25,
-     "st_line": 64096.37
-    },
-    "max": 8,
-    "price": 64176.85,
-    "regime": "range",
-    "score": 5,
-    "side": "short",
-    "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 64200 PE on a 5-min close below 64015.15"
-   },
-   {
-    "against": [
-     "BANKNIFTY neutral",
-     "not below CPR pivot",
-     "RSI 20 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": -0.38,
-    "for": [
-     "weaker than BANKNIFTY (-0.51%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees"
+     "BANKNIFTY bullish"
     ],
     "levels": {
      "orh": 26044.4,
@@ -295,26 +295,56 @@
      "st_line": 25957.55
     },
     "max": 8,
-    "price": 25873.5,
+    "price": 25895.55,
     "regime": "trend",
-    "score": 4,
-    "side": "short",
+    "score": 2,
+    "side": "long",
     "symbol": "NIFTY",
-    "watch": "buy NIFTY 25850 PE on a 5-min close below 25866.20"
+    "watch": "buy NIFTY 25900 CE on a 5-min close above 25986.80"
+   },
+   {
+    "against": [
+     "stronger than NIFTY (+0.65%)",
+     "EMA trend against",
+     "Supertrend against",
+     "MACD momentum against",
+     "not below CPR pivot",
+     "RSI 68 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.36,
+    "for": [
+     "NIFTY bearish"
+    ],
+    "levels": {
+     "orh": 64477.4,
+     "orl": 64015.15,
+     "pdh": 64229.4,
+     "pdl": 63478.75,
+     "pivot": 63933.25,
+     "st_line": 64096.37
+    },
+    "max": 8,
+    "price": 64321.55,
+    "regime": "choppy",
+    "score": 2,
+    "side": "short",
+    "symbol": "BANKNIFTY",
+    "watch": "buy BANKNIFTY 64300 PE on a 5-min close below 64015.15"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.378,
+    "chg_pct": -0.293,
     "name": "NIFTY",
     "pdh": 25986.8,
     "pdl": 25729.65,
     "pivot": 25896.0,
-    "price": 25873.5,
+    "price": 25895.55,
     "reasons": [
-     "down -0.38% vs yesterday",
+     "down -0.29% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -323,33 +353,33 @@
     "score": -5
    },
    {
-    "bias": "neutral",
-    "chg_pct": 0.133,
+    "bias": "bullish",
+    "chg_pct": 0.359,
     "name": "BANKNIFTY",
     "pdh": 64229.4,
     "pdl": 63478.75,
     "pivot": 63933.25,
-    "price": 64176.85,
+    "price": 64321.55,
     "reasons": [
-     "up 0.13% vs yesterday",
+     "up 0.36% vs yesterday",
      "below today's open",
-     "EMA 9 below 21",
+     "EMA 9 above 21",
      "Supertrend up",
-     "MACD falling",
+     "MACD rising",
      "above CPR pivot"
     ],
-    "score": 0
+    "score": 4
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.883,
+    "chg_pct": -0.789,
     "name": "SENSEX",
     "pdh": 85021.02,
     "pdl": 83767.0,
     "pivot": 84603.0133,
-    "price": 84270.1,
+    "price": 84350.54,
     "reasons": [
-     "down -0.88% vs yesterday",
+     "down -0.79% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -360,14 +390,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.666,
+    "chg_pct": -1.295,
     "name": "VIX",
     "pdh": 16.69,
     "pdl": 15.65,
     "pivot": 16.1833,
-    "price": 15.94,
+    "price": 16.0,
     "reasons": [
-     "down -1.67% vs yesterday",
+     "down -1.30% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -377,14 +407,14 @@
     "score": -6
    }
   ],
-  "iv_pct": 15.94,
-  "min_score": 7,
-  "updated": "2026-12-01T06:02:20.000115+00:00",
+  "iv_pct": 16.0,
+  "min_score": 6,
+  "updated": "2026-12-01T06:14:20.000108+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
  "recent_trades": [],
- "return_pct": 0.101,
+ "return_pct": 0.043,
  "schedule": "Bot stays on from 9:15 AM to 3:30 PM IST (Mon-Fri) and checks every minute: index candles every 5 minutes for entries, live option price every minute for exits. All options are sold by 3:15 PM, nothing is held overnight.",
  "sessions": [
   {
@@ -439,18 +469,18 @@
   "signals_skipped": {
    "already in position": 1
   },
-  "start_equity": 50000.0,
+  "start_equity": 200000.0,
   "traded_symbols": [
    "SENSEX"
   ],
   "trades": 1
  },
- "unrealized": 50.26,
- "updated": "2026-12-01T06:02:20.000115+00:00",
+ "unrealized": 86.26,
+ "updated": "2026-12-01T06:14:20.000108+00:00",
  "week": {
   "id": "2026-W49",
   "realized": 0.0,
-  "start_equity": 50000.0
+  "start_equity": 200000.0
  },
  "weekly_goal_pct": 10.0
 }
