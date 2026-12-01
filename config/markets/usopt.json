@@ -71,7 +71,7 @@
     "hedge_iv": 0.2,
     "hedge_days": 0,
     "sweep_add": true,
-    "deploy_pct": 80,
+    "deploy_pct": 0,
     "min_stop_atr": 0.75,
     "deploy_target_r": 1.5,
     "min_premium": 0.5,
@@ -104,5 +104,5 @@
     "2027-12-24"
   ],
   "schedule_text": "Runs together with US stocks in one process (8:00 PM - 2:30 AM IST in winter) and checks every minute. All options are sold 15 minutes before the close; nothing is held overnight.",
-  "about": "US index F&O, the twin of the India F&O book: bullish on SPY/QQQ -> buy the ATM call (CE), bearish -> buy the ATM put (PE), next-day expiry. Paper only. Premiums are MODELLED with Black-Scholes from the VIX (no free live option quotes), with bid/ask cost and US regulatory fees. Same rules as India: up to 80% of the shared $50,000 can be put to work, the stop is set so one trade loses at most 2%, at +1R half is booked and the stop moves to entry, then a trailing stop; after 2 losses in a row or -2% in a day it stops. Auto hedge (debit spread) when VIX is 20+; liquidity-sweep add once per trade within the risk cap. Futures (ES/NQ) are not used: one contract moves $50/$20 per point and needs ~$20k+ margin, too big for $50k."
+  "about": "US index F&O, the twin of the India F&O book: bullish on SPY/QQQ -> buy the ATM call (CE), bearish -> buy the ATM put (PE), next-day expiry. Paper only. Premiums are MODELLED with Black-Scholes from the VIX (no free live option quotes), with bid/ask cost and US regulatory fees. Risk-based sizing (not 80% deploy, which lost money in the 40-day test): each trade risks about 1% ($500), max 2%, up to 80% of the pool as a cap, at +1R half is booked and the stop moves to entry, then a trailing stop; after 2 losses in a row or -2% in a day it stops. Auto hedge (debit spread) when VIX is 20+; liquidity-sweep add once per trade within the risk cap. Futures (ES/NQ) are not used: one contract moves $50/$20 per point and needs ~$20k+ margin, too big for $50k."
 }
