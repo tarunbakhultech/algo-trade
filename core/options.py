@@ -206,14 +206,15 @@ def check_bar(pos, bar, p, a, close_dt, tz, step):
 def partial_level(pos, p):
     """Index level where half the lots are booked (+partial_r x risk), or None."""
     sp = pos["spot"]
-    if pos.get("partial_done") or not p.get("partial_r") or pos["option"].get("lots", 1) < 2:
+    if pos.get("partial_done") or not p.get("partial_r"):
         return None
     r = abs(sp["entry"] - sp["initial_stop"])
     return sp["entry"] + p["partial_r"] * r if sp["side"] == "long" else sp["entry"] - p["partial_r"] * r
 
 
 def after_partial(pos):
-    """Half booked: the rest can no longer turn into a loss on the index stop."""
+    """Half the lots booked (with 1 lot: nothing sold) and the stop moved to entry,
+    so the rest can no longer turn into a loss on the index stop. Returns qty sold."""
     sold = pos["option"]["lots"] // 2
     pos["option"]["lots"] -= sold
     pos["partial_done"] = True
@@ -287,8 +288,9 @@ def tick(market, store, now=None, log=print, bars=None):
             if hit and hit[1] == "partial":
                 fill = market.fill_price(sym, "sell", hit[0])
                 q = after_partial(pos)
-                closed.append(_close_position(market, store, state, sym, fill, market.fees("sell", q, fill),
-                                              "partial", (b.t + step).isoformat(), p, qty=q))
+                if q:
+                    closed.append(_close_position(market, store, state, sym, fill, market.fees("sell", q, fill),
+                                                  "partial", (b.t + step).isoformat(), p, qty=q))
                 hit = None
                 continue
             if hit:
@@ -303,8 +305,9 @@ def tick(market, store, now=None, log=print, bars=None):
             if s is not None and lvl is not None and ((up and s >= lvl) or (not up and s <= lvl)):
                 fill = market.fill_price(sym, "sell", px)
                 q = after_partial(pos)
-                closed.append(_close_position(market, store, state, sym, fill, market.fees("sell", q, fill),
-                                              "partial", now.isoformat(), p, qty=q))
+                if q:
+                    closed.append(_close_position(market, store, state, sym, fill, market.fees("sell", q, fill),
+                                                  "partial", now.isoformat(), p, qty=q))
             if s is not None and ((up and s <= sp["stop"]) or (not up and s >= sp["stop"])):
                 hit = (px, "stop", now.isoformat())
             elif s is not None and ((up and s >= sp["target"]) or (not up and s <= sp["target"])):
@@ -479,6 +482,8 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                 part_q = None
                 if hit and hit[1] == "partial":
                     part_q = after_partial(pos)
+                    if not part_q:
+                        hit = None  # 1 lot: only the stop moved to entry
                 if hit:
                     q = part_q or pos["qty"]
                     px = market.fill_price(sym, "sell", hit[0])
