@@ -5,9 +5,12 @@ on:
   schedule:
     - cron: "0 11 * * 1-5"
   workflow_dispatch:
+    inputs:
+      days: {description: "sessions to replay", default: "20"}
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: backtest
@@ -24,5 +27,5 @@ jobs:
     with:
       cmd: backtest
       market: ${{ matrix.market }}
-      args: "--days 20"
+      args: "--days ${{ inputs.days || '20' }}"
       timeout: 30

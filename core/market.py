@@ -48,6 +48,26 @@ class Market:
         """{symbol: [Bar, ...]} with at least `days` sessions of history."""
         raise NotImplementedError
 
+    def fetch_context(self, now, days=5):
+        """Index / DXY / VIX bars as {"@NAME": [Bar...]} (config "context")."""
+        spec = self.config.get("context") or {}
+        want = dict(spec.get("indices") or {})
+        if spec.get("vix"):
+            want["VIX"] = spec["vix"]
+        if not want:
+            return {}
+        try:
+            raw = self.fetch_bars(list(want.values()), now, days)
+        except Exception as e:  # context is a bonus; never block trading on it
+            print("[%s] context fetch failed: %s" % (self.name, e))
+            return {}
+        return {"@" + n: raw[c] for n, c in want.items() if raw.get(c)}
+
+    def fetch_all(self, symbols, now, days=5):
+        out = self.fetch_bars(symbols, now, days)
+        out.update(self.fetch_context(now, days))
+        return out
+
     # --- costs ----------------------------------------------------------
     def spread(self, symbol, price):
         return 0.0

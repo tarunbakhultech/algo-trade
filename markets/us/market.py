@@ -182,6 +182,15 @@ class USMarket(Market):
         return dt.time(9, 30) <= t < dt.time(16, 0)
 
     def fetch_bars(self, symbols, now, days=5):
+        idx = [s for s in symbols if s.startswith("^")]  # ^VIX etc. only on Yahoo
+        if idx and self.api is not None:
+            out = self.fetch_bars([s for s in symbols if s not in idx], now, days) if len(idx) < len(symbols) else {}
+            for s in idx:
+                try:
+                    out[s] = yahoo.chart(s, yahoo.range_for_days(days), "5m")
+                except Exception as e:
+                    print("[us] yahoo %s: %s" % (s, e))
+            return out
         if self.api is None:
             out = {}
             for s in symbols:

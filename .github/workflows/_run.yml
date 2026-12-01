@@ -4,13 +4,14 @@ name: _run
 on:
   workflow_call:
     inputs:
-      cmd: {type: string, required: true}       # loop | tick | review | verify | backtest
+      cmd: {type: string, required: true}       # auto | loop | tick | review | verify | backtest
       market: {type: string, required: true}    # india | us | forex | all
       args: {type: string, default: ""}
       timeout: {type: number, default: 60}
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   run:
@@ -19,6 +20,7 @@ jobs:
     env:
       DATA_DIR: ${{ github.workspace }}/data
       PYTHONUNBUFFERED: "1"
+      GH_TOKEN: ${{ github.token }}
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
       ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
       ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}

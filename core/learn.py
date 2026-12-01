@@ -139,7 +139,7 @@ def review(market, store, now=None, bars=None, log=print):
 
     if bars is None:
         try:
-            bars = market.fetch_bars(market.symbols, now, days=int(market.config.get("tune_days", 25)))
+            bars = market.fetch_all(market.symbols, now, days=int(market.config.get("tune_days", 25)))
         except Exception as e:  # network trouble must not kill the review
             bars = {}
             notes.append("tuning skipped: could not fetch history (%s)" % e)

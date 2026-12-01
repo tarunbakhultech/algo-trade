@@ -58,6 +58,7 @@ def day_bars(day, base=100.0, breakout_at=6, seed=1, trend=0.0, n=78):
 
 def history(days, **kw):
     bars = []
+    kw.setdefault("breakout_at", 999)  # quiet earlier days, so relative volume is measured vs normal days
     for i, d in enumerate(days):
         bars += day_bars(d, seed=i + 10, **kw)
     return bars

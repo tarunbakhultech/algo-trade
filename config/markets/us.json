@@ -23,14 +23,14 @@
     "INTC"
   ],
   "params": {
-    "setup": "orb",
+    "setup": "smart",
     "or_minutes": 15,
     "min_volume_x": 1.2,
     "stop_atr": 1.5,
     "no_entries_first_min": 15,
     "no_entries_last_min": 60,
     "flatten_last_min": 10,
-    "allow_short": false,
+    "allow_short": true,
     "risk_per_trade_pct": 0.5,
     "max_position_pct": 50,
     "max_open_positions": 3,
@@ -42,7 +42,8 @@
     "brain": {
       "weekly_goal_pct": 10.0,
       "daily_target_pct": 1.0
-    }
+    },
+    "min_score": 7
   },
   "tune_days": 25,
   "holidays": [
@@ -59,6 +60,32 @@
     "2027-12-24"
   ],
   "_holidays_note": "Only used when Alpaca keys are missing; with Alpaca the official calendar is used.",
-  "schedule_text": "Bot checks every 15 minutes while the US market is open (8:00 PM - 2:30 AM IST in winter, 7:00 PM - 1:30 AM in summer, Mon-Fri).",
-  "about": "US stocks. With working Alpaca paper keys the orders go to your Alpaca PAPER account; until then the bot uses free Yahoo prices and fills on paper itself. Virtual capital $50,000 with 4x intraday margin (standard US day-trading margin). Each trade still risks only 0.5% ($250)."
+  "schedule_text": "Bot stays on while the US market is open (8:00 PM - 2:30 AM IST in winter, 7:00 PM - 1:30 AM in summer, Mon-Fri) and checks after every 5-minute candle. (If the GitHub repo is private it checks every 15 min instead.)",
+  "about": "US stocks. With working Alpaca paper keys the orders go to your Alpaca PAPER account; until then the bot uses free Yahoo prices and fills on paper itself. Virtual capital $50,000 with 4x intraday margin (standard US day-trading margin). Each trade still risks only 0.5% ($250).",
+  "context": {
+    "indices": {
+      "SPY": "SPY",
+      "QQQ": "QQQ"
+    },
+    "vix": "^VIX",
+    "default": "SPY",
+    "map": {
+      "QQQ": "QQQ",
+      "AAPL": "QQQ",
+      "MSFT": "QQQ",
+      "NVDA": "QQQ",
+      "AMZN": "QQQ",
+      "META": "QQQ",
+      "GOOGL": "QQQ",
+      "TSLA": "QQQ",
+      "AMD": "QQQ",
+      "AVGO": "QQQ",
+      "NFLX": "QQQ",
+      "PLTR": "QQQ",
+      "SMCI": "QQQ",
+      "INTC": "QQQ",
+      "COIN": "QQQ",
+      "UBER": "QQQ"
+    }
+  }
 }

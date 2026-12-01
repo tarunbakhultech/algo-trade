@@ -144,9 +144,10 @@ function marketStatus(s) {
   }
   return {open: false, text: "Closed", sub: "next session not known yet"};
 }
-function nextBotRun(k, st) {
+function nextBotRun(k, st, s) {
   const step = k === "forex" ? 60 : 15;
   if (!st.open) return st.next ? `at market open (${istTime(st.next)} IST)` : "at next market open";
+  if (s && s.updated && Date.now() - new Date(s.updated) < 9 * 60000) return "within 5 min (checks after every 5-minute candle)";
   const d = new Date(); const m = d.getUTCMinutes();
   const add = k === "forex" ? ((65 - m) % 60 || 60) : (step - m % step);
   return `in about ${add} min (GitHub may start it a few minutes late)`;
@@ -264,6 +265,32 @@ function brainBlock(s, b) {
     ${weeklyGoal(s, b)}</div>`;
 }
 
+const BIAS = {bullish: ["Bullish", "pos"], bearish: ["Bearish", "neg"], neutral: ["Flat / mixed", ""]};
+const nm = x => esc(String(x || "").replace("=X", ""));
+function setupTxt(f) {
+  f = f || {};
+  if (!f.setup) return "–";
+  const sc = f.score != null ? ` · score ${f.score}/${f.score_max}` : "";
+  return esc(f.trigger ? "Broke " + f.trigger : f.setup) + sc;
+}
+function planBlock(s, k) {
+  const pl = s.plan;
+  if (!pl) return `<div class="card"><h2>Aaj ka plan</h2><div class="empty">The plan appears once the market opens and the bot has read the indices.</div></div>`;
+  const idx = (pl.indices || []).map(r => {
+    const [t, c] = BIAS[r.bias] || [r.bias, ""];
+    return stat(nm(r.name), `<span class="${c}">${t}</span>`, `${pct(r.chg_pct)} today · ${esc((r.reasons || []).slice(0, 3).join(", "))}`);
+  }).join("");
+  const rows = (pl.candidates || []).map(c => [nm(c.symbol), c.side === "long" ? "Buy" : "Sell",
+    `<b>${c.score}</b>/${c.max}`, `<span class="${cls(c.chg_pct)}">${pct(c.chg_pct)}</span>`,
+    c.blocked ? `<span class="neg">blocked: ${esc(c.blocked)}</span>` : esc(c.watch || ""),
+    `<span class="tiny" style="white-space:normal">${esc((c.for || []).slice(0, 4).join(", "))}</span>`]);
+  return `<div class="card"><div class="sec-title"><h2>Aaj ka plan</h2><span class="tiny">updated ${ago(pl.updated)}</span></div>
+    <p class="small" style="margin:0 0 10px"><b>${esc(pl.headline)}</b>${pl.vix_note ? ` <span class="neg">${esc(pl.vix_note)}</span>` : ""}</p>
+    <div class="stats" style="margin-bottom:12px">${idx || stat("Index", "–", "no index data yet")}</div>
+    ${table(["Watchlist", "Idea", "Score", "Today", "Trigger", "What agrees"], rows, "No candidates yet.")}
+    <p class="tiny" style="margin:8px 0 0">Score = how many checks agree: index direction (counts double), strength vs index, EMA trend, Supertrend, MACD, VWAP, CPR pivot, RSI, volume vs normal for this time of day. The bot only trades when a 5-minute candle <b>closes</b> through a key level (opening range, yesterday's high/low, VWAP, CPR, 2-hour high/low) <b>and</b> the score is about ${pl.min_score || 7}/11 or better. It never buys against a falling index or shorts against a rising one.</p></div>`;
+}
+
 // ---------- views ----------
 function brokerTxt(k, s) {
   if (k === "india") return "Live prices from your Upstox account, fills on paper";
@@ -312,6 +339,10 @@ function backtestBlock(b, cur) {
       ${stat("Worst drop", b.max_drawdown_pct.toFixed(2) + "%", "")}
     </div>
     <div class="grid2"><div>${lineChart(b.equity_curve, cur, 200, "Backtest account value")}</div><div>${groupTable(b.by_symbol, cur, "Symbol")}</div></div>
+    ${b.compare ? `<h3 class="small" style="margin:14px 0 4px">Strategy comparison on the same ${b.sessions} days</h3>` + table(["Strategy", "Trades", "Won", "Profit factor", "Result"],
+      Object.entries(b.compare).map(([k2, v]) => [k2 === "smart" ? "Smart (index + chart analysis)" : k2 === "orb" ? "Opening-range breakout" : "2-hour breakout",
+        v.trades, v.trades ? v.win_rate.toFixed(0) + "%" : "–", v.profit_factor ?? "–", `<span class="${cls(v.return_pct)}">${pct(v.return_pct)}</span>`]), "") +
+      `<p class="tiny">The bot uses the strategy set in its config; this table is here so you can see honestly which one did better.${(b.context || []).length ? " Index data used: " + esc(b.context.join(", ")) + "." : ""}</p>` : ""}
   </div>`;
 }
 
@@ -320,7 +351,7 @@ function marketView(k, name) {
   if (!d || !d.summary) return `<div class="card"><div class="empty">${LOADED ? "No data for this market yet. It appears after the bot's first run." : "Loading…"}</div></div>`;
   const s = d.summary, cur = s.currency, st = marketStatus(s);
   const open = (s.open_positions || []).map(p => [esc(p.symbol.replace("=X", "")), sideTxt(p.side), p.qty, (+p.entry).toFixed(4), (+p.last_price || +p.entry).toFixed(4), (+p.stop).toFixed(4), (+p.target).toFixed(4), `<span class="${cls(p.unrealized)}">${signed(p.unrealized, cur)}</span>`, odds(p.mc), ist(p.opened_at)]);
-  const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc(x.symbol.replace("=X", "")), sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, odds(x.mc), MOOD[(x.features || {}).regime] || "–", ist(x.exit_time)]);
+  const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc(x.symbol.replace("=X", "")), sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, setupTxt(x.features), MOOD[(x.features || {}).regime] || "–", ist(x.exit_time)]);
   const learn = (s.learning || []).slice().reverse().map(e => [ist(e.t), "v" + e.version, esc((e.applied || []).join("; ") || "no change"), esc((e.notes || []).join(" | "))]);
   const today = s.today || {};
   return `
@@ -328,10 +359,11 @@ function marketView(k, name) {
     <div>${pillFor(st)}</div>
     <div><div class="tiny">Market</div><div class="big">${st.sub}</div></div>
     <div><div class="tiny">Bot last ran</div><div class="big">${ago(s.updated)}</div></div>
-    <div><div class="tiny">Bot runs next</div><div class="big" style="font-size:15px">${nextBotRun(k, st)}</div></div>
+    <div><div class="tiny">Bot runs next</div><div class="big" style="font-size:15px">${nextBotRun(k, st, s)}</div></div>
   </div>
   <p class="small muted" style="margin:10px 0 0">${esc(s.schedule)}</p></div>
   <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
+  ${planBlock(s, k)}
   ${brainBlock(s, d.backtest)}
   ${moneyBlock(s)}
   <div class="grid2">
@@ -340,7 +372,7 @@ function marketView(k, name) {
   </div>
   <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">"Odds" = Time Machine chance of hitting target before stop-loss</span></div>${table(["Symbol", "Direction", "Qty", "Bought/sold at", "Price now", "Stop-loss", "Target", "Profit now", "Odds", "Opened"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   ${perfBlock(s)}
-  <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Odds", "Mood", "Closed"], trades, "No closed trades yet.")}</div>
+  <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Why it entered", "Mood", "Closed"], trades, "No closed trades yet.")}</div>
   ${backtestBlock(d.backtest, cur)}
   <div class="grid3">
     <div class="card"><h2>By symbol</h2>${groupTable(s.by_symbol, cur, "Symbol")}</div>
@@ -373,8 +405,9 @@ function overview() {
   <details open><summary>New here? How this works (2 minutes)</summary>
     <ol class="small">
       <li><b>Fake money, real prices.</b> Each market gets virtual capital: ₹50,000 India, $50,000 US, $50,000 forex. It can use margin like a real broker (5x India, 4x US, 30x forex), but every trade risks at most 0.5% of capital. No real order is ever placed.</li>
-      <li><b>It runs by itself.</b> GitHub's free servers start the bot every 15 minutes while a market is open (forex every hour). Your laptop can stay off.</li>
-      <li><b>What it looks for.</b> In stocks: the price breaking above (or below) the first 15 minutes' range with strong volume. In forex: the price breaking out of the last 2 hours' range in the direction of the trend.</li>
+      <li><b>It runs by itself.</b> GitHub's free servers keep the bot on for the whole session and it checks after every 5-minute candle (if the repo is private, it checks every 15 minutes instead). Your laptop can stay off.</li>
+      <li><b>It reads the indices first.</b> India: NIFTY, BANKNIFTY, SENSEX and India VIX. US: SPY, QQQ and VIX. Forex: the US Dollar Index (DXY). Each gets a bullish / bearish / flat call. Bank stocks follow BANKNIFTY, tech stocks follow QQQ.</li>
+      <li><b>What it looks for.</b> A 5-minute candle closing through a key level (first 15 minutes' range, yesterday's high/low, VWAP, CPR pivot, 2-hour high/low), plus a score of chart checks: index direction, strength vs the index, EMA trend, Supertrend, MACD, RSI and volume vs normal. Only high scores are traded, and never against the index.</li>
       <li><b>Every trade has a plan.</b> A stop-loss (where it gives up) and a target (where it books profit, 2x the risk). It risks only 0.5% of capital per trade and closes everything before the market closes.</li>
       <li><b>It reads the market's mood first.</b> Every run it checks each stock/pair: trending, sideways, very jumpy or choppy. Choppy = no trade. Trending = bigger target and a trailing stop so winners can run. Sideways = small target, quick profit.</li>
       <li><b>It adjusts its own risk.</b> Risk goes down (never up) after a weak run of trades, during a drawdown, on jumpy markets, or once the weekly goal is reached. Good days: it lets profit run. Bad days: it takes a small profit or stops early.</li>

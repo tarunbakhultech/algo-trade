@@ -1,19 +1,21 @@
-# india paper trading. NSE 09:15-15:30 IST = 03:45-10:00 UTC, every 15 min
-# PRIVATE-REPO MODE: one short tick per run so the month stays inside the free
-# 2,000 Actions minutes (~1,500 min/month for all three markets). Exits still
-# walk every 5-minute bar since the last run, and US stops/targets sit on
-# Alpaca's servers, so late runs do not change exit prices.
-# If the repo is ever made public (unlimited minutes), switch to:
-#   cron "*/30 ..." with cmd: loop, args "--minutes 34 --every 60 --commit-every 10"
+# india paper trading. NSE 09:15-15:30 IST = 03:45-10:00 UTC.
+# cmd "auto" checks the repo's visibility on every run:
+#   PUBLIC repo  -> stays on for the whole session (one check per 5-minute bar,
+#                   up to 170 min per run) and starts the next run itself, so
+#                   GitHub's late or skipped cron runs no longer matter.
+#   PRIVATE repo -> one quick tick per run (fits the free 2,000 min/month).
+# The schedule below is only a safety net / the private-mode tick rate.
+# Minutes are off the hour on purpose: GitHub delays ":00" crons the most.
 name: india
 on:
   schedule:
-    - cron: "*/15 4-9 * * 1-5"
-    - cron: "45 3 * * 1-5"
+    - cron: "40,52 3 * * 1-5"
+    - cron: "7,22,37,52 4-9 * * 1-5"
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: market-india
@@ -24,6 +26,7 @@ jobs:
     uses: ./.github/workflows/_run.yml
     secrets: inherit
     with:
-      cmd: tick
+      cmd: auto
       market: india
-      timeout: 10
+      args: "--minutes 170"
+      timeout: 185

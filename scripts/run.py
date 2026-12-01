@@ -2,6 +2,7 @@
 """Entry point for every job.
 
     python scripts/run.py tick   india            # one tick
+    python scripts/run.py auto   india --minutes 170  # public repo: whole session; private: one tick
     python scripts/run.py loop   india --minutes 350 --every 60 --commit-every 10
     python scripts/run.py review us               # weekly learning review
     python scripts/run.py verify all              # check keys / data access (prints no secrets)
@@ -75,19 +76,35 @@ def cmd_tick(name):
         print("[%s] tick error: %r" % (name, e))
 
 
+def _sleep_to_next_bar(every):
+    """every > 0: plain sleep. every == 0: wake 20 s after the next 5-minute bar closes."""
+    if every > 0:
+        time.sleep(every)
+        return
+    now = time.time()
+    nxt = (int(now // 300) + 1) * 300 + 20
+    time.sleep(max(5, nxt - now))
+
+
 def cmd_loop(name, minutes, every, commit_every):
+    """Runs ticks for up to `minutes`, publishing the dashboard as it goes.
+    Returns True when the session is still running (so the caller can chain)."""
     m = get_market(name, DATA_DIR)
     store = Store(DATA_DIR, name)
     end = time.time() + minutes * 60
     last_commit = time.time()
+    still_open = False
     while True:
         now = dt.datetime.now(UTC)
         sess = m.session(now)
-        if sess and now > sess[1] + dt.timedelta(minutes=5) and not store.read_json("state.json", {}).get("positions"):
-            print("[%s] session over" % name)
-            break
         if sess is None:
             print("[%s] closed today" % name)
+            break
+        if now > sess[1] + dt.timedelta(minutes=5) and not store.read_json("state.json", {}).get("positions"):
+            print("[%s] session over" % name)
+            break
+        if now < sess[0] - dt.timedelta(minutes=30):
+            print("[%s] too early (opens %s), the schedule will start me again" % (name, sess[0].isoformat()))
             break
         try:
             engine.tick(m, store, now)
@@ -95,12 +112,58 @@ def cmd_loop(name, minutes, every, commit_every):
             print("[%s] tick error: %r" % (name, e))
         if time.time() - last_commit >= commit_every * 60:
             git_commit("%s tick %s" % (name, now.isoformat(timespec="minutes")))
+            try:
+                publish(name)
+            except Exception as e:
+                print("[publish] %r" % (e,))
             last_commit = time.time()
-        if time.time() + every > end:
+        if time.time() + max(every, 300) > end:
+            still_open = True
             break
-        # wake a few seconds after the next bar boundary when every >= 60
-        time.sleep(every)
+        _sleep_to_next_bar(every)
     git_commit("%s loop end %s" % (name, dt.datetime.now(UTC).isoformat(timespec="minutes")))
+    return still_open
+
+
+def _gh(method, path, body=None):
+    import json
+    import urllib.request
+    tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not tok or not repo:
+        return None
+    req = urllib.request.Request("https://api.github.com/repos/%s%s" % (repo, path), method=method,
+                                 data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        raw = r.read()
+        return json.loads(raw) if raw else {}
+
+
+def repo_is_public():
+    try:
+        info = _gh("GET", "")
+        return info is not None and info.get("private") is False
+    except Exception as e:
+        print("[auto] could not read repo visibility: %r" % (e,))
+        return False
+
+
+def cmd_auto(name, minutes):
+    """Public repo (unlimited Actions minutes): stay on for the whole session,
+    one tick per 5-minute bar, and start the next run before this one times
+    out. Private repo: one tick (keeps inside the free 2,000 minutes)."""
+    if not repo_is_public():
+        print("[auto] private repo: single tick")
+        cmd_tick(name)
+        return
+    print("[auto] public repo: continuous mode for up to %d minutes" % minutes)
+    if cmd_loop(name, minutes, 0, 10):
+        try:
+            _gh("POST", "/actions/workflows/%s.yml/dispatches" % name, {"ref": "main"})
+            print("[auto] session still open: started the next run")
+        except Exception as e:
+            print("[auto] could not start the next run: %r (the schedule will)" % (e,))
 
 
 def cmd_review(name):
@@ -116,7 +179,7 @@ def cmd_backtest(name, days):
     store = Store(DATA_DIR, name)
     p = engine.effective_params(m, store)
     now = dt.datetime.now(UTC)
-    bars = m.fetch_bars(m.symbols, now, days=days)
+    bars = m.fetch_all(m.symbols, now, days=days)
     sessions = [d for d in backtest._days(m, bars) if m.session_for_day(d)]
     sessions = [d for d in sessions if m.session_for_day(d)[1] <= now][-days:]
     trades = backtest.run(m, bars, p, sessions)
@@ -133,7 +196,7 @@ def cmd_backtest(name, days):
         "sessions": len(sessions),
         "from": sessions[0].isoformat() if sessions else None,
         "to": sessions[-1].isoformat() if sessions else None,
-        "symbols": len(bars),
+        "symbols": len([k for k in bars if not k.startswith("@")]),
         "capital": m.capital,
         "stats": s,
         "return_pct": round((eq / m.capital - 1) * 100, 3),
@@ -145,6 +208,17 @@ def cmd_backtest(name, days):
         "by_regime": group(trades, lambda t: t.get("features", {}).get("regime")),
         "trades": [dict(t, pnl=round(t["pnl"], 2), r=round(t["r"], 3)) for t in trades[-60:][::-1]],
     }
+    cmp = {}
+    for setup in ("smart", "orb", "breakout"):
+        alt = trades if setup == p.get("setup") else backtest.run(m, bars, dict(p, setup=setup), sessions)
+        st_ = stats(alt)
+        st_["return_pct"] = round(sum(t["pnl"] for t in alt) / m.capital * 100, 3)
+        cmp[setup] = st_
+        print("[%s] compare %-8s trades %3d win %5.1f%% pnl %10.2f ret %6.2f%% avgR %.3f PF %s" % (
+            name, setup, st_["trades"], st_["win_rate"], st_["pnl"], st_["return_pct"], st_["avg_r"], st_["profit_factor"]))
+    out["compare"] = cmp
+    out["context"] = sorted(k[1:] for k in bars if k.startswith("@"))
+    out["by_setup"] = group(trades, lambda t: (t.get("features", {}).get("setup") or "") + "-" + t["side"])
     store.write_json("backtest.json", out)
     print("[%s] backtest %d sessions, %d symbols: %s" % (name, len(sessions), len(bars), s))
 
@@ -228,6 +302,8 @@ def cmd_verify(name):
             if not bars:
                 ok = False
                 print("[%s] NO DATA" % n)
+            for s, b in m.fetch_context(now, days=3).items():
+                print("[%s] context %s: %d bars, last %s close %s" % (n, s, len(b), b[-1].t.isoformat(), b[-1].c))
         except Exception as e:
             ok = False
             print("[%s] FAILED: %r" % (n, e))
@@ -236,7 +312,7 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "loop", "review", "backtest", "verify", "publish"])
+    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
@@ -248,6 +324,8 @@ def main():
     for n in markets(a.market):
         if a.cmd == "tick":
             cmd_tick(n)
+        elif a.cmd == "auto":
+            cmd_auto(n, a.minutes)
         elif a.cmd == "loop":
             cmd_loop(n, a.minutes, a.every, a.commit_every)
         elif a.cmd == "review":
@@ -256,11 +334,11 @@ def main():
             cmd_backtest(n, a.days)
         elif a.cmd == "publish":
             publish(n, force=True)
-    if a.cmd in ("tick", "review", "backtest", "loop"):
+    if a.cmd in ("tick", "auto", "review", "backtest", "loop"):
         git_commit("%s %s %s" % (a.market, a.cmd, dt.datetime.now(UTC).isoformat(timespec="minutes")))
         for n in markets(a.market):
             try:
-                publish(n, force=a.cmd != "tick")
+                publish(n, force=a.cmd not in ("tick", "auto"))
             except Exception as e:
                 print("[publish] %s failed: %r" % (n, e))
 

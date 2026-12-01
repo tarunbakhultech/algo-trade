@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import datetime as dt
 
-from . import brain
+from . import analysis, brain
 from .exits import step_exit
 from .indicators import atr
 from .risk import allow_entry, position_size, update_halts
@@ -27,6 +27,9 @@ def run(market, bars_by_sym, params, days=None, capital=None):
     balance = capital or market.capital
     trades = []
     carry = {"week": {}, "peak_equity": balance}
+    spec = market.config.get("context") or {}
+    ctx_bars = {k: v for k, v in bars_by_sym.items() if k.startswith("@")}
+    bars_by_sym = {k: v for k, v in bars_by_sym.items() if not k.startswith("@")}
     all_days = _days(market, bars_by_sym)
     wanted = set(days) if days else None
     for day in all_days:
@@ -39,7 +42,7 @@ def run(market, bars_by_sym, params, days=None, capital=None):
         per = {}
         times = set()
         for sym, bl in bars_by_sym.items():
-            hist = [b for b in bl if b.t < open_dt and market.regular_hours(b)][-300:]
+            hist = [b for b in bl if b.t < open_dt and market.regular_hours(b)][-800:]
             today = [b for b in bl if open_dt <= b.t < close_dt]
             if today:
                 per[sym] = (hist, today)
@@ -49,8 +52,11 @@ def run(market, bars_by_sym, params, days=None, capital=None):
                  "week": carry["week"]}
         brain.roll_week(state, open_dt.astimezone(market.tz), balance)
         carry["peak_equity"] = max(carry["peak_equity"], balance)
+        csplit = analysis.ctx_split(ctx_bars, open_dt, close_dt, market.regular_hours)
         idx = {sym: 0 for sym in per}
         for t in sorted(times):
+            reads = analysis.reads_at(csplit, t, market.tz) if csplit else {}
+            vmult, _ = analysis.vix_mult(reads, p)
             # exits on the bar starting at t
             for sym in list(state["positions"]):
                 hist, today = per[sym]
@@ -97,7 +103,7 @@ def run(market, bars_by_sym, params, days=None, capital=None):
                 if rp is None:
                     continue
                 sig = find_signal(sym, today[:i + 1], hist, rp, open_dt, close_dt, market.tz,
-                                  market.spread(sym, today[i].c))
+                                  market.spread(sym, today[i].c), analysis.ctx_for(spec, sym, reads))
                 if not sig:
                     continue
                 dec = brain.decide(state, p, reg, trades[-20:], balance, carry["peak_equity"])
@@ -105,7 +111,7 @@ def run(market, bars_by_sym, params, days=None, capital=None):
                     continue
                 used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items()) / p.get("leverage", 1.0)
                 sp = dict(rp)
-                sp["risk_per_trade_pct"] = p["risk_per_trade_pct"] * dec["risk_mult"]
+                sp["risk_per_trade_pct"] = p["risk_per_trade_pct"] * dec["risk_mult"] * vmult
                 qty = position_size(balance, balance - used, sig["entry"], sig["stop"], sp, market.lot, market.min_qty)
                 if qty <= 0:
                     continue

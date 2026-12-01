@@ -104,6 +104,7 @@ def build_summary(market, store, state, params):
     return {
         "sessions": upcoming_sessions(market, state.get("last_tick")),
         "brain": state.get("brain"),
+        "plan": state.get("plan"),
         "week": state.get("week"),
         "weekly_goal_pct": _bp(params).get("weekly_goal_pct"),
         "daily_target_pct": _bp(params).get("daily_target_pct"),

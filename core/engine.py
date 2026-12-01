@@ -12,7 +12,7 @@ from __future__ import annotations
 import datetime as dt
 import uuid
 
-from . import brain
+from . import analysis, brain
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
@@ -121,12 +121,14 @@ def tick(market, store, now=None, log=print, bars=None):
 
     want = sorted(set(market.symbols) | set(state["positions"]))
     if bars is None:
-        bars = market.fetch_bars(want, now)
+        bars = market.fetch_all(want, now)
     interval = p["interval_min"]
     step = dt.timedelta(minutes=interval)
     last_px = {}
     split = {}
     for sym, bl in bars.items():
+        if sym.startswith("@"):
+            continue
         bl = completed(bl, now, interval)
         if not bl:
             continue
@@ -135,6 +137,9 @@ def tick(market, store, now=None, log=print, bars=None):
         history = [b for b in bl if b.t < open_dt and market.regular_hours(b)]
         split[sym] = (day_bars, history)
 
+    spec = market.config.get("context") or {}
+    cbars = {k: completed(v, now, interval) for k, v in bars.items() if k.startswith("@")}
+    csplit = analysis.ctx_split(cbars, open_dt, close_dt, market.regular_hours)
     equity = state["balance"] + unrealized(market, state, last_px)
     _roll_day(state, open_dt.astimezone(market.tz).date().isoformat(), equity)
     brain.roll_week(state, open_dt.astimezone(market.tz), equity)
@@ -192,6 +197,13 @@ def tick(market, store, now=None, log=print, bars=None):
     probe = brain.decide(state, p, mood if mood != "unknown" else "range", recent, equity, state.get("peak_equity"), mood)
     state["brain"] = {"mood": mood, "counts": counts, "regimes": regimes, "updated": now.isoformat(),
                       "allow": probe["allow"], "risk_mult": probe["risk_mult"], "notes": probe["notes"]}
+    reads_now = analysis.reads_at(csplit, now, market.tz)
+    try:
+        state["plan"] = dict(analysis.build_plan(market, p, split, reads_now, spec, open_dt, regimes),
+                             updated=now.isoformat())
+    except Exception as e:  # the plan is for humans; never let it stop trading
+        log("[%s] plan error: %r" % (market.name, e))
+    vmult, vnote = analysis.vix_mult(reads_now, p)
     if now < close_dt:
         for sym in market.symbols:
             if sym not in split:
@@ -212,7 +224,8 @@ def tick(market, store, now=None, log=print, bars=None):
             for j in range(len(day_bars)):
                 if now - (day_bars[j].t + step) > max_age:
                     continue
-                s = find_signal(sym, day_bars[:j + 1], history, rp, open_dt, close_dt, market.tz, spread)
+                ctx = analysis.ctx_for(spec, sym, analysis.reads_at(csplit, day_bars[j].t, market.tz))
+                s = find_signal(sym, day_bars[:j + 1], history, rp, open_dt, close_dt, market.tz, spread, ctx)
                 if s and (s["bar_time"] + "|" + sym) not in state["day"].get("seen_signals", []):
                     sig = s
                     break
@@ -244,6 +257,9 @@ def tick(market, store, now=None, log=print, bars=None):
             used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items()) / p.get("leverage", 1.0)
             cash = state["balance"] - used
             sp = dict(rp)
+            if vnote:
+                dec["risk_mult"] = round(dec["risk_mult"] * vmult, 3)
+                dec["notes"] = dec["notes"] + [vnote]
             sp["risk_per_trade_pct"] = p["risk_per_trade_pct"] * dec["risk_mult"]
             qty = position_size(equity, cash, sig["entry"], sig["stop"], sp, market.lot, market.min_qty)
             if qty <= 0:

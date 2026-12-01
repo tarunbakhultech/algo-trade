@@ -160,8 +160,8 @@ class BacktestAndLearn(unittest.TestCase):
 
     def test_backtest_matches_engine_rules(self):
         ds = self.days(10)
-        bars = {"AAA": history(ds, trend=0.1), "BBB": history(ds, trend=-0.1, base=50)}
-        m = FakeMarket(bars, {"require_trend": False}, symbols=("AAA", "BBB"))
+        bars = {"AAA": history(ds, trend=0.1, breakout_at=6), "BBB": history(ds, trend=-0.1, base=50, breakout_at=6)}
+        m = FakeMarket(bars, {"require_trend": False, "min_volume_x": 0}, symbols=("AAA", "BBB"))
         trades = backtest.run(m, bars, m.params)
         self.assertGreater(len(trades), 5)
         aaa = [t for t in trades if t["symbol"] == "AAA"]
@@ -290,3 +290,77 @@ class Brain(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def chain(days, base, trend, last_kw=None):
+    """Continuous sessions (each opens at the previous close) drifting by `trend`
+    per bar with small wiggles; the last day can use day_bars kwargs instead."""
+    import random
+    rng = random.Random(7)
+    out = []
+    for i, d in enumerate(days):
+        px = out[-1].c if out else base
+        if i == len(days) - 1 and last_kw:
+            out += day_bars(d, base=px, seed=i + 3, **last_kw)
+            continue
+        t0 = dt.datetime.combine(d, dt.time(14, 30), tzinfo=UTC)
+        for k in range(78):
+            o = px
+            c = o + trend + rng.uniform(-0.6, 0.6) * abs(trend or 0.1)
+            out.append(Bar(t0 + dt.timedelta(minutes=5 * k), o, max(o, c) + abs(trend) / 2 + 0.05,
+                           min(o, c) - abs(trend) / 2 - 0.05, c, 900 if base < 500 else 0))
+            px = c
+    return out
+
+
+class SmartAnalysis(unittest.TestCase):
+    """Index context + confluence setup (core/analysis.py, setup "smart")."""
+
+    def _market(self, idx_trend):
+        from core import analysis  # noqa: F401
+        days = [DAY - dt.timedelta(days=k) for k in (6, 5, 2, 1)]
+        aaa = chain(days, 100.0, 0.0) + day_bars(DAY, trend=0.12)
+        idx = chain(days + [DAY], 1000.0, idx_trend)
+        m = FakeMarket({"AAA": aaa, "@IDX": idx}, {"setup": "smart", "require_trend": False, "min_score": 6,
+                                                  "allow_short": True}, symbols=("AAA",))
+        m.config["context"] = {"indices": {"IDX": "@IDX"}, "default": "IDX"}
+        m.fetch_context = lambda now, days=5: {"@IDX": m.bars["@IDX"]}
+        return m, aaa, idx
+
+    def test_supertrend_and_index_read(self):
+        from core import analysis
+        up = chain([DAY - dt.timedelta(days=1), DAY], 100.0, 0.2)
+        self.assertEqual(analysis.supertrend(up)[0], 1)
+        cut = len(up) - 78
+        r = analysis.index_read(up[cut:], up[:cut], UTC, "IDX")
+        self.assertEqual(r["bias"], "bullish")
+        dn = [Bar(b.t, 200 - b.o, 200 - b.l, 200 - b.h, 200 - b.c, b.v) for b in up]
+        self.assertEqual(analysis.index_read(dn[cut:], dn[:cut], UTC, "IDX")["bias"], "bearish")
+
+    def test_smart_trades_with_index_and_skips_against_it(self):
+        for trend, want in ((0.4, True), (-0.4, False)):
+            m, aaa, idx = self._market(trend)
+            with tempfile.TemporaryDirectory() as d:
+                store = Store(d, "fake")
+                t = OPEN
+                while t <= OPEN + dt.timedelta(hours=2):
+                    engine.tick(m, store, t, log=lambda *_: None)
+                    t += dt.timedelta(minutes=5)
+                st = store.read_json("state.json")
+                opened = bool(st["positions"]) or bool(store.read_lines("trades.jsonl"))
+                self.assertEqual(opened, want, (trend, st.get("plan")))
+                plan = st["plan"]
+                self.assertEqual(plan["indices"][0]["name"], "IDX")
+                self.assertTrue(plan["candidates"])
+                if want:
+                    pos = list(st["positions"].values()) or store.read_lines("trades.jsonl")
+                    self.assertTrue(pos[0]["features"]["setup"].startswith("smart:"))
+                    self.assertEqual(pos[0]["features"]["index_bias"], "bullish")
+
+    def test_backtest_uses_context(self):
+        m, aaa, idx = self._market(0.4)
+        trades = backtest.run(m, {"AAA": aaa, "@IDX": idx}, m.params)
+        self.assertTrue(trades)
+        self.assertTrue(all(not t["symbol"].startswith("@") for t in trades))
+        m2, aaa2, idx2 = self._market(-0.4)
+        self.assertEqual([t for t in backtest.run(m2, {"AAA": aaa2, "@IDX": idx2}, m2.params) if t["side"] == "long"], [])

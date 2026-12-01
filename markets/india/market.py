@@ -103,7 +103,7 @@ class IndiaMarket(Market):
         from_d = today - dt.timedelta(days=int(days * 1.6) + 4)
         out = {}
         for sym in symbols:
-            k = keys.get(sym)
+            k = keys.get(sym) or (sym if "|" in sym else None)  # "NSE_INDEX|Nifty 50" etc. are keys already
             if not k:
                 continue
             ek = urllib.parse.quote(k, safe="")

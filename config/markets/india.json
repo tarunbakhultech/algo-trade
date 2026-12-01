@@ -23,7 +23,7 @@
     "ADANIENT"
   ],
   "params": {
-    "setup": "orb",
+    "setup": "smart",
     "or_minutes": 15,
     "min_volume_x": 1.2,
     "stop_atr": 1.5,
@@ -42,7 +42,8 @@
     "brain": {
       "weekly_goal_pct": 10.0,
       "daily_target_pct": 1.0
-    }
+    },
+    "min_score": 7
   },
   "tune_days": 25,
   "holidays": [
@@ -57,6 +58,22 @@
     "2027-12-25"
   ],
   "_holidays_note": "Check the official NSE holiday list each year; a day with no candles is also treated as closed.",
-  "schedule_text": "Bot checks every 15 minutes while NSE is open (9:15 AM - 3:30 PM IST, Mon-Fri). All trades close by 3:15 PM.",
-  "about": "Live NSE prices come from your Upstox account. Orders are NOT sent to Upstox: the bot fills them on paper at the live price and deducts Upstox's real intraday charges (brokerage, STT, GST...). Virtual capital Rs 50,000 with 5x intraday (MIS) margin, like Upstox gives. Each trade still risks only 0.5% (Rs 250)."
+  "schedule_text": "Bot stays on from 9:15 AM to 3:30 PM IST (Mon-Fri) and checks after every 5-minute candle. All trades close by 3:15 PM. (If the GitHub repo is private it checks every 15 min instead.)",
+  "about": "Live NSE prices come from your Upstox account. Orders are NOT sent to Upstox: the bot fills them on paper at the live price and deducts Upstox's real intraday charges (brokerage, STT, GST...). Virtual capital Rs 50,000 with 5x intraday (MIS) margin, like Upstox gives. Each trade still risks only 0.5% (Rs 250).",
+  "context": {
+    "indices": {
+      "NIFTY": "NSE_INDEX|Nifty 50",
+      "BANKNIFTY": "NSE_INDEX|Nifty Bank",
+      "SENSEX": "BSE_INDEX|SENSEX"
+    },
+    "vix": "NSE_INDEX|India VIX",
+    "default": "NIFTY",
+    "map": {
+      "HDFCBANK": "BANKNIFTY",
+      "ICICIBANK": "BANKNIFTY",
+      "SBIN": "BANKNIFTY",
+      "AXISBANK": "BANKNIFTY",
+      "KOTAKBANK": "BANKNIFTY"
+    }
+  }
 }

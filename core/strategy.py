@@ -12,10 +12,16 @@ from __future__ import annotations
 
 import datetime as dt
 
+from . import analysis
 from .indicators import atr, ema, rsi, vwap
 
 DEFAULT_PARAMS = {
-    "setup": "orb",              # orb | breakout
+    "setup": "orb",              # smart | orb | breakout (markets pick theirs in config)
+    "min_score": 7,              # smart: confluence points needed (see core/analysis.score)
+    "index_gate": True,          # never buy against a bearish index / short against a bullish one
+    "triggers": ["orb", "pdh", "vwap", "cpr", "donchian"],
+    "min_rvol_day": 1.0,
+    "vix_spike_pct": 8.0,        # fear index up this much today -> half risk
     "interval_min": 5,
     "or_minutes": 15,            # opening range length (orb)
     "breakout_lookback": 24,     # bars (breakout)
@@ -61,7 +67,7 @@ def _hour_local(t, tz):
     return t.astimezone(tz).hour
 
 
-def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0):
+def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0, ctx=None):
     """day_bars: today's completed bars (oldest first). history: completed bars
     from earlier sessions. Returns a signal dict or None."""
     if len(day_bars) < 2:
@@ -92,6 +98,10 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0)
 
     side = None
     feats = {}
+    avg_v = 0.0
+    if p["setup"] == "smart":
+        return _smart(symbol, day_bars, history, p, open_dt, tz, spread, ctx, a, bar_close, hour,
+                      mins_from_open, combined)
     if p["setup"] == "orb":
         or_end = open_dt + dt.timedelta(minutes=p["or_minutes"])
         or_bars = [b for b in day_bars if b.t < or_end]
@@ -126,8 +136,18 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0)
         raise ValueError("unknown setup %r" % p["setup"])
     if not side:
         return None
+    idx = (ctx or {}).get("index")
+    if idx and p.get("index_gate", True):
+        bias = idx["bias"]
+        if (ctx or {}).get("invert"):
+            bias = {"bullish": "bearish", "bearish": "bullish"}.get(bias, bias)
+        if (side == "long" and bias == "bearish") or (side == "short" and bias == "bullish"):
+            return None
 
-    vol_x = (last.v / avg_v) if avg_v > 0 else None
+    # volume vs the SAME time of day on earlier sessions (the opening auction
+    # bar no longer makes every later bar look quiet); fall back to the window average
+    _, bar_r = analysis.rel_volume(day_bars, history, tz)
+    vol_x = bar_r if bar_r is not None else ((last.v / avg_v) if avg_v > 0 else None)
     if vol_x is not None and vol_x < p["min_volume_x"]:
         return None
 
@@ -164,3 +184,66 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0)
         "bar_time": bar_close.isoformat(),
         "features": feats,
     }
+
+
+def _smart(symbol, day_bars, history, p, open_dt, tz, spread, ctx, a, bar_close, hour, mins_from_open, combined):
+    """Confluence setup: the last bar closes through a key level (opening range,
+    yesterday's high/low, VWAP, CPR pivot or a Donchian high/low) AND enough of
+    index bias, relative strength, EMA, Supertrend, MACD, VWAP, CPR, RSI and
+    relative volume agree. Index against the trade = no trade."""
+    f = analysis.facts(day_bars, history, tz, p, open_dt)
+    prev_close = day_bars[-2].c
+    n = p["breakout_lookback"]
+    best = None
+    for side in (("long", "short") if p["allow_short"] else ("long",)):
+        hits = analysis.triggers(side, f, prev_close, p)
+        if "donchian" in (p.get("triggers") or ["donchian"]) and len(combined) >= n + 2:
+            w = combined[-(n + 1):-1]
+            lv = max(b.h for b in w) if side == "long" else min(b.l for b in w)
+            if (side == "long" and f["price"] > lv >= prev_close) or (side == "short" and f["price"] < lv <= prev_close):
+                hits.append(("donchian", lv, "%d-bar %s" % (n, "high" if side == "long" else "low")))
+        if not hits:
+            continue
+        pts, mx, pro, con, block = analysis.score(side, f, ctx, p)
+        if block:
+            continue
+        need = p.get("min_score", 7) * mx / 11.0  # 11 = all checks available; fewer feeds, fewer points needed
+        if pts < need:
+            continue
+        if f["rvol_bar"] is not None and f["rvol_bar"] < p.get("min_volume_x", 0) * 0.6:
+            continue  # breakout on a dead bar
+        if best is None or pts > best[1]:
+            best = (side, pts, mx, pro, con, hits)
+    if not best:
+        return None
+    side, pts, mx, pro, con, hits = best
+    entry = f["price"]
+    dist = max(p["stop_atr"] * a, entry * p.get("min_stop_pct", 0.0) / 100.0, spread * p.get("min_stop_spread_x", 0.0))
+    if side == "long":
+        stop, target = entry - dist, entry + p["target_r"] * dist
+    else:
+        stop, target = entry + dist, entry - p["target_r"] * dist
+    idx = (ctx or {}).get("index") or {}
+    feats = {
+        "setup": "smart:" + hits[0][0],
+        "trigger": ", ".join(h[2] for h in hits),
+        "side": side,
+        "hour": hour,
+        "weekday": bar_close.astimezone(tz).weekday(),
+        "mins_from_open": round(mins_from_open),
+        "score": pts,
+        "score_max": mx,
+        "why": pro[:6],
+        "against": con[:4],
+        "index": idx.get("name"),
+        "index_bias": idx.get("bias"),
+        "vol_x": round(f["rvol_bar"], 3) if f["rvol_bar"] is not None else None,
+        "rvol_day": round(f["rvol_day"], 3) if f["rvol_day"] is not None else None,
+        "atr_pct": round(a / entry * 100, 4),
+        "rsi": round(f["rsi"], 2),
+        "chg_pct": round(f["chg_pct"], 3),
+        "stop_pct": round(dist / entry * 100, 4),
+        "dist_vwap_pct": round((entry - f["vwap"]) / f["vwap"] * 100, 4) if f["vwap"] else 0.0,
+    }
+    return {"symbol": symbol, "side": side, "entry": entry, "stop": stop, "target": target, "atr": a,
+            "bar_time": bar_close.isoformat(), "features": feats}
