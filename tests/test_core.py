@@ -483,14 +483,15 @@ class HedgeAndSweep(unittest.TestCase):
         self.assertIsNotNone(o, why)
         self.assertGreater(o["hedge_strike"], 26100)
         self.assertLess(o["premium"], o["long_premium"])  # net debit cheaper than the naked call
-        self.assertLessEqual(o["est_loss"], 200000 * 0.015 + 1)
+        self.assertLessEqual(o["est_loss"], 200000 * 0.02 + 1)
+        self.assertGreater(o["capital_pct"], 40)  # deploy mode puts most of the capital to work
         o2, _ = options.plan_trade(self.m, "NIFTY", sig, now, 0.12, 200000, 200000, p, 1.0)
         self.assertIsNone(o2["hedge_strike"])  # cheap options: no hedge
 
     def test_sweep_and_reclaim_adds_within_cap(self):
         from core import options
         from markets.india.market import IST
-        p = merged(dict(self.m.params, sweep_add=True, max_trade_risk_pct=3.0))
+        p = merged(dict(self.m.params, sweep_add=True, max_trade_risk_pct=3.0, deploy_pct=0))
         t0 = dt.datetime(2026, 11, 30, 10, 0, tzinfo=IST)
         bars = [Bar(t0 + dt.timedelta(minutes=5 * i), 26000, 26010, 25990, 26000, 0) for i in range(14)]
         # sweep: dips to 25975 (below the 25990 lows) and closes back up at 26002 with a long wick

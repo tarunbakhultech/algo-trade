@@ -27,7 +27,7 @@ import datetime as dt
 import math
 import uuid
 
-from . import analysis, brain
+from . import analysis, brain, pool
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
@@ -156,6 +156,19 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
         x_net, x_fees = exit_cost(market, shape, lot, stop_prem, spot_stop, stop_at)
         loss_lot = (e_net - x_net) * lot + e_fees + x_fees
         prem = net_mid
+        if p.get("deploy_pct"):
+            dep = deploy_size(market, shape, sig, spot, now, lot, e_net, equity, cash, p, risk_mult,
+                              prem + (hedge["premium"] if hedge else 0.0), hedge and hedge["premium"])
+            if not dep:
+                tried.append("%s%d: no lot count keeps the stop outside normal noise" % (kind, strike))
+                continue
+            dep.update({"kind": kind, "strike": strike, "expiry": expiry.isoformat(), "lot": lot, "premium": net_mid,
+                        "iv": iv_use, "view": view, "long_premium": prem + (hedge["premium"] if hedge else 0.0),
+                        "hedge_strike": hedge and hedge["strike"], "hedge_premium": hedge and hedge["premium"],
+                        "hedge_key": hedge and hedge.get("key"), "hedge_why": hedge and hedge["why"],
+                        "key": (q or {}).get("key"), "equity": equity, "real_quote": bool(q and q.get("ltp")),
+                        "delta": round(delta(spot, strike, t, iv_use, kind), 3)})
+            return dep, None
         lots = int(budget // loss_lot) if loss_lot > 0 else 0
         # owner's choice (small account): allow ONE lot even when it risks more than
         # the per-trade budget, but never above max_trade_risk_pct, and not while the
@@ -182,6 +195,45 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
             "risk_pct": round(loss_lot * lots / equity * 100, 2),
         }, None
     return None, "; ".join(tried) or "no strike fits"
+
+
+def deploy_size(market, shape, sig, spot, now, lot, e_net, equity, cash, p, risk_mult, long_px, short_px):
+    """Owner's mode: put ~deploy_pct of the capital to work (many lots) and make
+    the stop TIGHT enough that the whole trade still loses at most
+    max_trade_risk_pct. A stop tighter than min_stop_atr x ATR sits inside
+    normal noise and gets hit for nothing, so lots are reduced until the stop
+    is at least that wide. Target = deploy_target_r x the stop distance."""
+    o = shape["option"]
+    t = years_left(now, dt.date.fromisoformat(o["expiry"]), market.tz)
+    dl = abs(delta(spot, o["strike"], t, shape["iv"], o["kind"]))
+    if o.get("hedge_strike"):
+        dl -= abs(delta(spot, o["hedge_strike"], t, shape["iv"], o["kind"]))
+    dl = max(dl, 0.05)
+    a = sig.get("atr") or abs(sig["entry"] - sig["stop"]) / max(p.get("stop_atr", 1.5), 0.1)
+    cap = min(cash, equity * p["deploy_pct"] / 100.0) * 0.98
+    lots = min(int(cap // (e_net * lot)), int(p.get("max_lots", 50)))
+    budget = equity * p.get("max_trade_risk_pct", 2.0) / 100.0 * min(1.0, risk_mult)
+    while lots >= 1:
+        qty = lots * lot
+        _, ef = entry_cost(market, qty, long_px, short_px)
+        _, xf = exit_cost(market, shape, qty, e_net * 0.9, spot, now)
+        per_unit = (budget - ef - xf) / qty
+        if per_unit > 0:
+            d_spot = 0.85 * per_unit / dl  # 15% kept for theta / IV drift
+            if d_spot >= p.get("min_stop_atr", 0.75) * a:
+                break
+        lots -= 1
+    if lots < 1:
+        return None
+    up = sig["side"] == "long"
+    stop_spot = sig["entry"] - d_spot if up else sig["entry"] + d_spot
+    tgt = sig["entry"] + p.get("deploy_target_r", 1.5) * d_spot * (1 if up else -1)
+    stop_prem = e_net - per_unit
+    hold = now + dt.timedelta(minutes=p.get("max_hold_minutes", 120) / 3)
+    return {"lots": lots, "qty": qty, "stop_prem": stop_prem, "floor": max(0.05, e_net - per_unit * 1.25),
+            "target_prem": prem_now(shape, tgt, hold, market.tz), "spot_stop": stop_spot, "spot_target": tgt,
+            "est_loss": per_unit * qty + ef + xf, "risk_pct": round((per_unit * qty + ef + xf) / equity * 100, 2),
+            "capital_pct": round(e_net * qty / equity * 100, 1)}
 
 
 def legs_now(pos, spot, when, tz):
@@ -526,8 +578,9 @@ def tick(market, store, now=None, log=print, bars=None):
                 sk[why] = sk.get(why, 0) + 1
                 continue
             used = sum(pp["entry"] * pp["qty"] for pp in state["positions"].values())
-            order, why = plan_trade(market, sym, sig, now, iv_at(reads, market.underlyings[sym]), equity,
-                                    state["balance"] - used, p, dec["risk_mult"] * vmult,
+            o_pnl, o_used = pool.others(market, store)  # shared capital pool (stocks + F&O)
+            order, why = plan_trade(market, sym, sig, now, iv_at(reads, market.underlyings[sym]), equity + o_pnl,
+                                    state["balance"] + o_pnl - used - o_used, p, dec["risk_mult"] * vmult,
                                     getattr(market, "option_quote", None))
             if not order:
                 sk["1 lot too risky"] = sk.get("1 lot too risky", 0) + 1
@@ -572,8 +625,9 @@ def _new_position(market, sym, sig, o, reg, mood, dec, p, when, info, vnote=None
         "iv": o["iv"], "option": {k: o.get(k) for k in ("kind", "strike", "expiry", "lot", "lots", "key", "view", "delta",
                                                 "hedge_strike", "hedge_key")},
         "option_name": name, "price_source": "upstox" if o["real_quote"] else "model",
-        "spot": {"side": sig["side"], "entry": sig["entry"], "stop": sig["stop"], "initial_stop": sig["stop"],
-                 "target": sig["target"], "opened_at": sig["bar_time"],
+        "spot": {"side": sig["side"], "entry": sig["entry"], "stop": o.get("spot_stop", sig["stop"]),
+                 "initial_stop": o.get("spot_stop", sig["stop"]),
+                 "target": o.get("spot_target", sig["target"]), "opened_at": sig["bar_time"],
                  "trail_atr": max(rp.get("trail_atr", 0.0), p.get("opt_trail_atr", 0.0)),
                  "trail_start_r": min(rp.get("trail_start_r", 1.0), p.get("opt_trail_start_r", 1.0))},
         "opened_at": sig["bar_time"], "last_bar": sig["bar_time"], "last_price": fill,

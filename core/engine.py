@@ -12,7 +12,7 @@ from __future__ import annotations
 import datetime as dt
 import uuid
 
-from . import analysis, brain
+from . import analysis, brain, pool
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
@@ -294,13 +294,14 @@ def tick(market, store, now=None, log=print, bars=None):
                 sk["time machine odds"] = sk.get("time machine odds", 0) + 1
                 continue
             used = sum(market.notional(s, q["qty"], q["entry"]) for s, q in state["positions"].items()) / p.get("leverage", 1.0)
-            cash = state["balance"] - used
+            o_pnl, o_used = pool.others(market, store)  # shared capital pool (stocks + F&O)
+            cash = state["balance"] + o_pnl - used - o_used
             sp = dict(rp)
             if vnote:
                 dec["risk_mult"] = round(dec["risk_mult"] * vmult, 3)
                 dec["notes"] = dec["notes"] + [vnote]
             sp["risk_per_trade_pct"] = p["risk_per_trade_pct"] * dec["risk_mult"]
-            qty = position_size(equity, cash, sig["entry"], sig["stop"], sp, market.lot, market.min_qty)
+            qty = position_size(equity + o_pnl, cash, sig["entry"], sig["stop"], sp, market.lot, market.min_qty)
             if qty <= 0:
                 continue
             fill = market.broker.open(sym, sig["side"], qty, sig["entry"], sig["stop"], sig["target"])

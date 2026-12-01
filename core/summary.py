@@ -139,3 +139,69 @@ def build_summary(market, store, state, params):
         "params": {k: v for k, v in params.items() if not k.startswith("_")},
         "learning": learning,
     }
+
+
+def build_pool_summary(pool, parts, trades_by_market, backtests=None):
+    """One dashboard view for a shared capital pool (e.g. India stocks + index
+    F&O). parts: {market: its own build_summary()}, trades_by_market: {market: [trades]}."""
+    names = [n for n in pool["markets"] if n in parts]
+    lead = parts[names[0]]
+    cap = float(pool["capital"])
+    pnl = {n: parts[n]["equity"] - parts[n]["capital"] for n in names}
+    trades = sorted((dict(t, book=n) for n in names for t in trades_by_market.get(n, [])), key=lambda t: t["exit_time"])
+    # merged equity curve: capital + each member's last known P&L at every time point
+    pts = sorted({p["t"] for n in names for p in parts[n].get("equity_curve", [])})
+    last = {n: 0.0 for n in names}
+    curves = {n: sorted(parts[n].get("equity_curve", []), key=lambda p: p["t"]) for n in names}
+    idx = {n: 0 for n in names}
+    curve = []
+    for t in pts:
+        for n in names:
+            c = curves[n]
+            while idx[n] < len(c) and c[idx[n]]["t"] <= t:
+                last[n] = c[idx[n]]["equity"] - parts[n]["capital"]
+                idx[n] += 1
+        curve.append({"t": t, "equity": round(cap + sum(last.values()), 2)})
+    daily = {}
+    for t in trades:
+        daily[t["exit_time"][:10]] = daily.get(t["exit_time"][:10], 0.0) + t["pnl"]
+    opens = []
+    for n in names:
+        for pos in parts[n].get("open_positions", []):
+            opens.append(dict(pos, book=n))
+    equity = cap + sum(pnl.values())
+    out = dict(lead)
+    out.update({
+        "pool": {"label": pool.get("label"), "capital": cap,
+                 "members": {n: {"pnl": round(pnl[n], 2), "trades": parts[n]["stats"]["trades"],
+                                 "open": len(parts[n].get("open_positions", [])),
+                                 "in_use": round(parts[n].get("margin_in_use", 0.0), 2)} for n in names}},
+        "capital": cap,
+        "equity": round(equity, 2),
+        "balance": round(cap + sum(parts[n]["balance"] - parts[n]["capital"] for n in names), 2),
+        "return_pct": round((equity / cap - 1) * 100, 3) if cap else 0.0,
+        "unrealized": round(sum(parts[n].get("unrealized", 0.0) for n in names), 2),
+        "capital_in_use": round(sum(parts[n].get("capital_in_use", 0.0) for n in names), 2),
+        "margin_in_use": round(sum(parts[n].get("margin_in_use", 0.0) for n in names), 2),
+        "realized_total": round(sum(parts[n].get("realized_total", 0.0) for n in names), 2),
+        "stats": stats(trades),
+        "by_symbol": group(trades, lambda t: (t.get("features") or {}).get("option", t["symbol"]).split(" ")[0]),
+        "by_reason": group(trades, lambda t: t["reason"]),
+        "by_regime": group(trades, lambda t: (t.get("features") or {}).get("regime")),
+        "by_book": group(trades, lambda t: "Index F&O" if t["book"] != names[0] else "Stocks"),
+        "daily_pnl": [{"date": k, "pnl": round(v, 2)} for k, v in sorted(daily.items())],
+        "equity_curve": _downsample(curve),
+        "max_drawdown_pct": max_drawdown([c["equity"] for c in curve]),
+        "open_positions": opens,
+        "recent_trades": trades[-50:][::-1],
+        "updated": max(filter(None, [parts[n].get("updated") for n in names]), default=None),
+        "learning": sorted(sum([parts[n].get("learning", []) for n in names], []), key=lambda e: e.get("t", "")),
+        "today": {"trades": sum((parts[n].get("today") or {}).get("trades", 0) for n in names),
+                  "halted": "; ".join(filter(None, [(parts[n].get("today") or {}).get("halted") for n in names])) or None},
+    })
+    for n in names[1:]:
+        out["index_plan"] = parts[n].get("plan")
+        out["index_brain"] = parts[n].get("brain")
+        out["index_params"] = parts[n].get("params")
+        out["index_about"] = parts[n].get("about")
+    return out

@@ -92,46 +92,70 @@ def _sleep_to_next_bar(every):
     time.sleep(max(5, nxt - now))
 
 
+def pool_members(name):
+    """Markets that must run in the same process as `name` (shared capital pool)."""
+    from core.market import load_pool
+    pool = load_pool(name)
+    return list(pool["markets"]) if pool else [name]
+
+
 def cmd_loop(name, minutes, every, commit_every):
-    """Runs ticks for up to `minutes`, publishing the dashboard as it goes.
-    Returns True when the session is still running (so the caller can chain)."""
-    m = get_market(name, DATA_DIR)
-    store = Store(DATA_DIR, name)
+    """Runs ticks for up to `minutes` for `name` and every market in its capital
+    pool (same process, so the shared cash is always consistent), publishing the
+    dashboard as it goes. Options markets tick every minute, stocks after each
+    5-minute bar. Returns True when the session is still running."""
+    names = pool_members(name)
+    ms = {n: get_market(n, DATA_DIR) for n in names}
+    stores = {n: Store(DATA_DIR, n) for n in names}
+    fast = any(getattr(m, "options_engine", False) for m in ms.values())
+    every = 60 if fast and every == 0 else every
     end = time.time() + minutes * 60
     last_commit = time.time()
     still_open = False
+    first = True
     while True:
         now = dt.datetime.now(UTC)
-        sess = m.session(now)
+        lead = ms[names[0]]
+        sess = lead.session(now)
         if sess is None:
             print("[%s] closed today" % name)
             break
-        if now > sess[1] + dt.timedelta(minutes=5) and not store.read_json("state.json", {}).get("positions"):
+        if now > sess[1] + dt.timedelta(minutes=5) and not any(
+                stores[n].read_json("state.json", {}).get("positions") for n in names):
             print("[%s] session over" % name)
             break
         if now < sess[0] - dt.timedelta(minutes=30):
             print("[%s] too early (opens %s), the schedule will start me again" % (name, sess[0].isoformat()))
             break
-        before = len(store.read_lines("trades.jsonl")), sorted((store.read_json("state.json", {}) or {}).get("positions", {}))
-        t0 = time.time()
-        signal.signal(signal.SIGALRM, _tick_timeout)
-        signal.alarm(240)  # a hung data feed must never freeze the whole session
-        try:
-            engine.tick(m, store, now)
-        except Exception as e:
-            print("[%s] tick error: %r" % (name, e))
-        finally:
-            signal.alarm(0)
-        took = time.time() - t0
-        if took > 60:
-            print("[%s] slow tick: %.0f s" % (name, took))
-        after = len(store.read_lines("trades.jsonl")), sorted((store.read_json("state.json", {}) or {}).get("positions", {}))
-        if after != before or time.time() - last_commit >= commit_every * 60:
-            git_commit("%s tick %s" % (name, now.isoformat(timespec="minutes")))
+        changed = False
+        for n in names:
+            m, store = ms[n], stores[n]
+            if not getattr(m, "options_engine", False) and not first and now.minute % 5 != 0 \
+                    and not store.read_json("state.json", {}).get("positions"):
+                continue  # stocks: entries only on 5-minute closes
+            before = len(store.read_lines("trades.jsonl")), sorted((store.read_json("state.json", {}) or {}).get("positions", {}))
+            t0 = time.time()
+            signal.signal(signal.SIGALRM, _tick_timeout)
+            signal.alarm(240)  # a hung data feed must never freeze the whole session
             try:
-                publish(name)
+                engine.tick(m, store, now)
             except Exception as e:
-                print("[publish] %r" % (e,))
+                print("[%s] tick error: %r" % (n, e))
+            finally:
+                signal.alarm(0)
+            took = time.time() - t0
+            if took > 60:
+                print("[%s] slow tick: %.0f s" % (n, took))
+            after = len(store.read_lines("trades.jsonl")), sorted((store.read_json("state.json", {}) or {}).get("positions", {}))
+            changed = changed or after != before
+        first = False
+        if changed or time.time() - last_commit >= commit_every * 60:
+            git_commit("%s tick %s" % (name, now.isoformat(timespec="minutes")))
+            for n in names:
+                try:
+                    publish(n, force=changed)
+                except Exception as e:
+                    print("[publish] %r" % (e,))
             last_commit = time.time()
         if time.time() + max(every, 300) > end:
             still_open = True
@@ -167,15 +191,15 @@ def repo_is_public():
 
 def cmd_auto(name, minutes):
     """Public repo (unlimited Actions minutes): stay on for the whole session,
-    one tick per 5-minute bar, and start the next run before this one times
-    out. Private repo: one tick (keeps inside the free 2,000 minutes)."""
+    one check per minute (options) / 5-minute bar (stocks), and start the next
+    run before this one times out. Private repo: one tick (free 2,000 minutes)."""
     if not repo_is_public():
         print("[auto] private repo: single tick")
-        cmd_tick(name)
+        for n in pool_members(name):
+            cmd_tick(n)
         return
     print("[auto] public repo: continuous mode for up to %d minutes" % minutes)
-    every = 60 if name == "indexopt" else 0  # index options: check every minute
-    if cmd_loop(name, minutes, every, 5):
+    if cmd_loop(name, minutes, 0, 5):
         try:
             _gh("POST", "/actions/workflows/%s.yml/dispatches" % name, {"ref": "main"})
             print("[auto] session still open: started the next run")
@@ -296,6 +320,19 @@ def publish(name, force=False):
     except Exception:
         pass
     doc = {"published_at": now.isoformat(), "summary": summ, "backtest": store.read_json("backtest.json")}
+    if m.pool and m.pool["markets"][0] == name:  # shared pool: the lead market's file shows the whole pool
+        from core.summary import build_pool_summary
+        parts, trades = {name: summ}, {name: store.read_lines("trades.jsonl")}
+        for o in m.pool["markets"][1:]:
+            om, ost = get_market(o, DATA_DIR), Store(DATA_DIR, o)
+            s2 = ost.read_json("state.json")
+            if not s2:
+                continue
+            parts[o] = build_summary(om, ost, s2, engine.effective_params(om, ost))
+            parts[o]["about"] = om.config.get("about", "")
+            trades[o] = ost.read_lines("trades.jsonl")
+            doc["backtest_index"] = ost.read_json("backtest.json")
+        doc["summary"] = summ = build_pool_summary(m.pool, parts, trades)
     if old and not force:
         os_ = old.get("summary", {})
         changed = (os_.get("stats", {}).get("trades") != summ.get("stats", {}).get("trades")
@@ -400,7 +437,12 @@ def main():
             publish(n, force=True)
     if a.cmd in ("tick", "auto", "review", "backtest", "loop"):
         git_commit("%s %s %s" % (a.market, a.cmd, dt.datetime.now(UTC).isoformat(timespec="minutes")))
+        pubs = []
         for n in markets(a.market):
+            for x in pool_members(n):
+                if x not in pubs:
+                    pubs.append(x)
+        for n in pubs[::-1]:  # pool lead last, so it merges the members' fresh files
             try:
                 publish(n, force=a.cmd not in ("tick", "auto"))
             except Exception as e:

@@ -9,6 +9,19 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def load_pool(name):
+    """The capital pool this market belongs to (config/pools.json), or None."""
+    try:
+        with open(os.path.join(ROOT, "config", "pools.json")) as f:
+            pools = json.load(f)
+    except (FileNotFoundError, ValueError):
+        return None
+    for pid, pool in pools.items():
+        if not pid.startswith("_") and name in pool.get("markets", []):
+            return dict(pool, id=pid)
+    return None
+
+
 def load_config(name):
     with open(os.path.join(ROOT, "config", "markets", name + ".json")) as f:
         return json.load(f)
@@ -27,6 +40,9 @@ class Market:
         self.symbols = list(self.config["symbols"])
         self.params = dict(self.config.get("params", {}))
         self.capital = float(self.config.get("capital", 100000))
+        self.pool = load_pool(self.name) if config is None else None
+        if self.pool:
+            self.capital = float(self.pool["capital"])
         self.broker = SimBroker(self)
 
     # --- calendar -------------------------------------------------------
