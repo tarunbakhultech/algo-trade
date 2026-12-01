@@ -424,7 +424,7 @@ class IndexOptions(unittest.TestCase):
             bars, days = self._bars(trend)
             trades = backtest.run(m, bars, m.params, [days[-1]])
             self.assertTrue(trades, trend)
-            self.assertTrue(all(t["option"].endswith(kind) for t in trades), [t["option"] for t in trades])
+            self.assertTrue(all(t["option"].split(" (")[0].endswith(kind) for t in trades), [t["option"] for t in trades])
             for t in trades:  # 0.5% rule: planned loss per trade within budget
                 self.assertLessEqual(t["features"]["risk_mult"], 1.0)
             if trend > 0:
