@@ -152,19 +152,27 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
             lot * prem * market.slippage_bps / 1e4 * 2
         loss_lot = (prem - stop_prem) * lot + cost_lot
         lots = int(budget // loss_lot) if loss_lot > 0 else 0
+        # owner's choice (small account): allow ONE lot even when it risks more than
+        # the per-trade budget, but never above max_trade_risk_pct, and not while the
+        # brain has cut risk hard (drawdown / losing streak)
+        if lots < 1 and p.get("min_one_lot") and risk_mult >= 0.5 and \
+                loss_lot <= equity * p.get("max_trade_risk_pct", 0) / 100.0:
+            lots = 1
         lots = min(lots, int(p.get("max_lots", 10)))
         cap = min(cash, equity * p["max_position_pct"] / 100.0)
         lots = min(lots, int(cap * 0.98 // (prem * lot)))
         if lots < 1:
-            tried.append("%s%d: 1 lot risks %.0f > budget %.0f" % (kind, strike, loss_lot, budget))
+            tried.append("%s%d: 1 lot needs %.0f premium / risks %.0f (budget %.0f)" % (
+                kind, strike, prem * lot, loss_lot, budget))
             continue
         t_tgt = years_left(now + dt.timedelta(minutes=hold_min / 3), expiry, market.tz)
         return {
             "kind": kind, "strike": strike, "expiry": expiry.isoformat(), "lot": lot, "lots": lots,
             "qty": lots * lot, "premium": prem, "iv": iv_use, "stop_prem": stop_prem, "floor": floor,
             "target_prem": bs(sig["target"], strike, t_tgt, iv_use, kind), "view": view,
-            "key": (q or {}).get("key"), "real_quote": bool(q and q.get("ltp")), "est_loss": loss_lot * lots,
+            "key": (q or {}).get("key"), "equity": equity, "real_quote": bool(q and q.get("ltp")), "est_loss": loss_lot * lots,
             "delta": round(delta(spot, strike, t, iv_use, kind), 3),
+            "risk_pct": round(loss_lot * lots / equity * 100, 2),
         }, None
     return None, "; ".join(tried) or "no strike fits"
 
@@ -381,7 +389,8 @@ def _new_position(market, sym, sig, o, reg, mood, dec, p, when, info, vnote=None
                  "trail_atr": rp.get("trail_atr", 0.0), "trail_start_r": rp.get("trail_start_r", 1.0)},
         "opened_at": sig["bar_time"], "last_bar": sig["bar_time"], "last_price": fill,
         "features": dict(sig["features"], regime=reg, mood=mood, risk_mult=dec["risk_mult"], option=name,
-                         view=o["view"], iv=round(o["iv"] * 100, 2), **info),
+                         view=o["view"], iv=round(o["iv"] * 100, 2), risk_pct=o["risk_pct"],
+                         capital_used_pct=round(o["premium"] * o["qty"] / max(1.0, o.get("equity", 1.0)) * 100, 1), **info),
         "brain_notes": dec["notes"] + ([vnote] if vnote else []), "mc": None, "broker": "sim",
         "params_version": p.get("_version", 0),
     }
