@@ -593,3 +593,16 @@ class USOptionsAndManage(unittest.TestCase):
         reasons = [t["reason"] for t in tr]
         self.assertIn("partial", reasons)
         self.assertEqual(len([r for r in reasons if r != "partial"]), len(base))  # the rest still closes once
+
+
+class ProfitLock(unittest.TestCase):
+    def test_stop_moves_to_entry_after_be_r(self):
+        p = merged({"be_r": 0.6})
+        pos = {"side": "long", "entry": 100.0, "stop": 99.0, "initial_stop": 99.0, "target": 102.0,
+               "opened_at": OPEN.isoformat()}
+        step_exit(pos, Bar(OPEN, 100.0, 100.5, 99.9, 100.4, 0), p, 0.5, CLOSE)
+        self.assertEqual(pos["stop"], 99.0)
+        step_exit(pos, Bar(OPEN + dt.timedelta(minutes=5), 100.4, 100.7, 100.3, 100.5, 0), p, 0.5, CLOSE)
+        self.assertAlmostEqual(pos["stop"], 100.1)
+        hit = step_exit(pos, Bar(OPEN + dt.timedelta(minutes=10), 100.5, 100.5, 99.5, 99.6, 0), p, 0.5, CLOSE)
+        self.assertEqual(hit, (100.1, "stop"))

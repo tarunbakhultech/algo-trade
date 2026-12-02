@@ -519,7 +519,9 @@ def tick(market, store, now=None, log=print, bars=None):
                 hit = (px, "stop", now.isoformat(), s_use)
             elif s is not None and ((up and s >= sp["target"]) or (not up and s <= sp["target"])):
                 hit = (px, "target", now.isoformat(), s_use)
-            elif px <= pos["floor"]:
+            elif px <= pos["floor"] or (real and px <= pos["stop"]):
+                # hard money stop on the REAL premium: the planned max loss is honoured even
+                # when the option falls faster than the index (IV drop, wide bid/ask, hedge leg)
                 hit = (px, "stop", now.isoformat(), s_use)
             elif now >= close_dt - dt.timedelta(minutes=p["flatten_last_min"]):
                 hit = (px, "eod", now.isoformat(), s_use)

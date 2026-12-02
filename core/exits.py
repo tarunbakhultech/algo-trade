@@ -44,6 +44,17 @@ def step_exit(pos, bar, p, atr_val, close_dt):
     if (end - opened).total_seconds() / 60 >= p["max_hold_minutes"]:
         return bar.c, "time"
 
+    # profit lock: once the trade has run be_r x R in our favour, the stop goes
+    # to entry (+ a small cushion for costs), so a good trade cannot turn into a loss
+    be = p.get("be_r", 0)
+    if be > 0:
+        r = abs(pos["entry"] - pos["initial_stop"])
+        cush = r * p.get("be_cushion_r", 0.1)
+        if long and bar.h - pos["entry"] >= be * r:
+            pos["stop"] = max(pos["stop"], pos["entry"] + cush)
+        elif not long and pos["entry"] - bar.l >= be * r:
+            pos["stop"] = min(pos["stop"], pos["entry"] - cush)
+
     trail = pos.get("trail_atr", p.get("trail_atr", 0))
     start_r = pos.get("trail_start_r", p.get("trail_start_r", 1.0))
     if trail > 0 and atr_val > 0:
