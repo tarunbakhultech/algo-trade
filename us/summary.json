@@ -2,40 +2,40 @@
  "about": "US stocks, one shared $50,000 paper pool with the SPY/QQQ options book (whichever setup comes first gets the free cash). With working Alpaca paper keys stock orders go to your Alpaca PAPER account; until then free Yahoo prices and paper fills. 4x intraday margin. Each stock trade risks 0.5% ($250). Management like India: at +1R half is booked and the stop moves to entry, then a trailing stop (1.5x ATR); liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. FOCUS MODE (owner's choice, 2 Dec 2026): new entries are PAUSED here because no setting made money in the 40-day test; the bot still reads the market, shows the plan and manages any open trade.",
  "balance": 49476.126017953684,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 9,
-   "range": 8,
-   "trend": 3
+   "choppy": 7,
+   "range": 12,
+   "trend": 1
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
-   "AAPL": "choppy",
-   "AMD": "choppy",
+   "AAPL": "range",
+   "AMD": "range",
    "AMZN": "choppy",
    "AVGO": "choppy",
    "BAC": "range",
-   "COIN": "range",
+   "COIN": "choppy",
    "GOOGL": "range",
    "INTC": "range",
    "JPM": "choppy",
-   "META": "trend",
+   "META": "range",
    "MSFT": "range",
-   "NFLX": "choppy",
-   "NVDA": "choppy",
-   "PLTR": "trend",
+   "NFLX": "range",
+   "NVDA": "range",
+   "PLTR": "range",
    "QQQ": "choppy",
    "SMCI": "choppy",
-   "SPY": "range",
+   "SPY": "choppy",
    "TSLA": "range",
    "UBER": "range",
    "XOM": "trend"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-02T19:45:20.530255+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-02T19:50:20.000086+00:00"
  },
  "broker": "sim",
  "by_hour": {
@@ -1515,6 +1515,10 @@
   {
    "equity": 49476.126,
    "t": "2026-12-02T19:45:20.530255+00:00"
+  },
+  {
+   "equity": 49476.126,
+   "t": "2026-12-02T19:50:20.000086+00:00"
   }
  ],
  "learning": [],
@@ -1582,52 +1586,20 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
-    "blocked": null,
-    "chg_pct": 0.26,
-    "for": [
-     "QQQ bullish",
-     "stronger than QQQ (+0.58%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "above VWAP",
-     "above CPR pivot",
-     "RSI 74 healthy",
-     "volume 2.0x normal"
-    ],
-    "levels": {
-     "orh": 422.0,
-     "orl": 415.48,
-     "pdh": 425.66,
-     "pdl": 413.13,
-     "pivot": 421.2567,
-     "st_line": 424.1439,
-     "vwap": 422.6615
-    },
-    "max": 10,
-    "price": 426.1,
-    "regime": "range",
-    "score": 10,
-    "side": "long",
-    "symbol": "TSLA",
-    "watch": "buy on a 5-min close above 426.88"
-   },
-   {
     "against": [
      "low volume today (0.4x)"
     ],
     "blocked": null,
-    "chg_pct": 0.19,
+    "chg_pct": 0.23,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+0.50%)",
+     "stronger than QQQ (+0.49%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 60 healthy"
+     "RSI 64 healthy"
     ],
     "levels": {
      "orh": 352.305,
@@ -1636,11 +1608,11 @@
      "pdl": 348.45,
      "pivot": 350.46,
      "st_line": 351.0563,
-     "vwap": 351.2068
+     "vwap": 351.2142
     },
     "max": 10,
-    "price": 351.88,
-    "regime": "choppy",
+    "price": 352.02,
+    "regime": "range",
     "score": 9,
     "side": "long",
     "symbol": "AAPL",
@@ -1648,18 +1620,51 @@
    },
    {
     "against": [
+     "RSI 82 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.44,
+    "for": [
+     "QQQ bullish",
+     "stronger than QQQ (+0.71%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above VWAP",
+     "above CPR pivot",
+     "volume 2.0x normal"
+    ],
+    "levels": {
+     "orh": 422.0,
+     "orl": 415.48,
+     "pdh": 425.66,
+     "pdl": 413.13,
+     "pivot": 421.2567,
+     "st_line": 424.1621,
+     "vwap": 422.6752
+    },
+    "max": 10,
+    "price": 426.86,
+    "regime": "range",
+    "score": 9,
+    "side": "long",
+    "symbol": "TSLA",
+    "watch": "buy on a 5-min close above 426.96"
+   },
+   {
+    "against": [
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.02,
+    "chg_pct": 0.16,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+0.29%)",
+     "stronger than QQQ (+0.42%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 56 healthy",
+     "RSI 58 healthy",
      "volume 1.0x normal"
     ],
     "levels": {
@@ -1669,11 +1674,11 @@
      "pdl": 434.77,
      "pivot": 455.4066,
      "st_line": 460.4636,
-     "vwap": 459.1816
+     "vwap": 459.2064
     },
     "max": 10,
-    "price": 463.7,
-    "regime": "choppy",
+    "price": 464.54,
+    "regime": "range",
     "score": 9,
     "side": "long",
     "symbol": "AMD",
@@ -1684,15 +1689,15 @@
      "below VWAP"
     ],
     "blocked": null,
-    "chg_pct": 0.53,
+    "chg_pct": 0.57,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+0.84%)",
+     "stronger than QQQ (+0.83%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above CPR pivot",
-     "RSI 64 healthy",
+     "RSI 65 healthy",
      "volume 1.3x normal"
     ],
     "levels": {
@@ -1701,16 +1706,16 @@
      "pdh": 66.325,
      "pdl": 64.645,
      "pivot": 65.6467,
-     "st_line": 65.9115,
-     "vwap": 66.3635
+     "st_line": 65.9718,
+     "vwap": 66.3634
     },
     "max": 10,
-    "price": 66.32,
+    "price": 66.3428,
     "regime": "range",
     "score": 9,
     "side": "long",
     "symbol": "UBER",
-    "watch": "buy on a 5-min close above 66.32"
+    "watch": "buy on a 5-min close above 67.09"
    },
    {
     "against": [
@@ -1718,14 +1723,14 @@
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": 0.11,
+    "chg_pct": 0.15,
     "for": [
      "SPY bullish",
      "EMA trend agrees",
      "Supertrend agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 52 healthy",
+     "RSI 61 healthy",
      "volume 3.1x normal"
     ],
     "levels": {
@@ -1735,11 +1740,11 @@
      "pdl": 733.44,
      "pivot": 737.6067,
      "st_line": 739.06,
-     "vwap": 738.9824
+     "vwap": 738.984
     },
     "max": 10,
-    "price": 739.96,
-    "regime": "range",
+    "price": 740.24,
+    "regime": "choppy",
     "score": 8,
     "side": "long",
     "symbol": "SPY",
@@ -1748,13 +1753,13 @@
    {
     "against": [
      "not above CPR pivot",
-     "RSI 87 not ideal"
+     "RSI 77 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.21,
+    "chg_pct": 0.06,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+0.52%)",
+     "stronger than QQQ (+0.32%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
@@ -1768,29 +1773,29 @@
      "pdl": 471.96,
      "pivot": 477.44,
      "st_line": 474.7157,
-     "vwap": 472.1346
+     "vwap": 472.162
     },
     "max": 10,
-    "price": 476.535,
+    "price": 475.84,
     "regime": "range",
     "score": 8,
     "side": "long",
     "symbol": "MSFT",
-    "watch": "buy on a 5-min close above 477.09"
+    "watch": "buy on a 5-min close above 476.18"
    }
   ],
   "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.111,
+    "chg_pct": 0.149,
     "name": "SPY",
     "pdh": 740.239990234375,
     "pdl": 733.4400024414062,
     "pivot": 737.6067,
-    "price": 739.96,
+    "price": 740.24,
     "reasons": [
-     "up 0.11% vs yesterday",
+     "up 0.15% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -1802,14 +1807,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": -0.314,
+    "chg_pct": -0.263,
     "name": "QQQ",
     "pdh": 671.0,
     "pdl": 659.5,
     "pivot": 666.835,
-    "price": 667.9,
+    "price": 668.24,
     "reasons": [
-     "down -0.31% vs yesterday",
+     "down -0.26% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -1820,14 +1825,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -4.152,
+    "chg_pct": -4.1,
     "name": "VIX",
     "pdh": 21.030000686645508,
     "pdl": 19.209999084472656,
     "pivot": 19.8367,
-    "price": 18.47,
+    "price": 18.48,
     "reasons": [
-     "down -4.15% vs yesterday",
+     "down -4.10% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend up",
@@ -1838,7 +1843,7 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-02T19:45:20.530255+00:00",
+  "updated": "2026-12-02T19:50:20.000086+00:00",
   "vix_note": null
  },
  "realized_total": -523.87,
@@ -2555,7 +2560,7 @@
   "trades": 2
  },
  "unrealized": 0.0,
- "updated": "2026-12-02T19:45:20.530255+00:00",
+ "updated": "2026-12-02T19:50:20.000086+00:00",
  "week": {
   "id": "2026-W49",
   "realized": -523.8739820463122,
