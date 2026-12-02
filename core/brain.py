@@ -101,7 +101,7 @@ def regime_params(p, regime):
     if not r.get("trade", True):
         return None
     q = dict(p)
-    q["target_r"] = r.get("target_r", p["target_r"])
+    q["target_r"] = min(r.get("target_r", p["target_r"]), p.get("max_target_r") or 99.0)
     q["trail_atr"] = r.get("trail_atr", p.get("trail_atr", 0.0))
     q["trail_start_r"] = r.get("trail_start_r", p.get("trail_start_r", 1.0))
     q["stop_atr"] = p["stop_atr"] * r.get("stop_mult", 1.0)
