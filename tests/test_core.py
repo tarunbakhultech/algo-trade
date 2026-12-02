@@ -476,7 +476,7 @@ class HedgeAndSweep(unittest.TestCase):
     def test_auto_hedge_when_iv_high_and_risk_capped(self):
         from core import options
         from markets.india.market import IST
-        p = merged(dict(self.m.params, hedge_mode="auto", hedge_iv=0.17))
+        p = merged(dict(self.m.params, hedge_mode="auto", hedge_iv=0.17, deploy_pct=80))
         now = dt.datetime(2026, 11, 25, 11, 0, tzinfo=IST)  # Wednesday: next NIFTY expiry 6 days away
         sig = {"side": "long", "entry": 26000.0, "stop": 25950.0, "target": 26100.0}
         o, why = options.plan_trade(self.m, "NIFTY", sig, now, 0.20, 200000, 200000, p, 1.0)
@@ -606,3 +606,11 @@ class ProfitLock(unittest.TestCase):
         self.assertAlmostEqual(pos["stop"], 100.1)
         hit = step_exit(pos, Bar(OPEN + dt.timedelta(minutes=10), 100.5, 100.5, 99.5, 99.6, 0), p, 0.5, CLOSE)
         self.assertEqual(hit, (100.1, "stop"))
+
+
+class FocusMode(unittest.TestCase):
+    def test_paused_market_takes_no_new_entries(self):
+        st = {"day": {}, "positions": {}}
+        ok, why = allow_entry(st, "X", merged({"entries_paused": True}))
+        self.assertFalse(ok)
+        self.assertIn("paused", why)

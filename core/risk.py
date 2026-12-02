@@ -23,6 +23,8 @@ def position_size(equity, cash, entry, stop, p, lot=1, min_qty=1):
 def allow_entry(state, symbol, p):
     """Returns (ok, reason)."""
     day = state["day"]
+    if p.get("entries_paused"):
+        return False, "paused: watch only (owner's focus mode)"
     if day.get("halted"):
         return False, "halted: " + day["halted"]
     if symbol in state["positions"]:

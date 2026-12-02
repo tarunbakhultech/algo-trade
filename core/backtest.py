@@ -27,6 +27,7 @@ def run(market, bars_by_sym, params, days=None, capital=None):
         return options_backtest(market, bars_by_sym, params, days, capital)
     p = merged(params)
     step = dt.timedelta(minutes=p["interval_min"])
+    p = dict(p, entries_paused=False)  # the backtest still shows what the paused setup would do
     balance = capital or market.capital
     trades = []
     carry = {"week": {}, "peak_equity": balance}
