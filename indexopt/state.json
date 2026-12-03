@@ -1,22 +1,21 @@
 {
  "balance": 192390.55815539137,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 2,
-   "range": 1
+   "range": 3
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
    "BANKNIFTY": "range",
-   "NIFTY": "choppy",
-   "SENSEX": "choppy"
+   "NIFTY": "range",
+   "SENSEX": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-03T05:49:20.337799+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-03T05:55:20.000134+00:00"
  },
  "capital": 200000.0,
  "capital_changes": [
@@ -47,23 +46,24 @@
   "trades": 1
  },
  "equity": 192390.5582,
- "last_tick": "2026-12-03T05:49:20.337799+00:00",
+ "last_tick": "2026-12-03T05:55:20.000134+00:00",
  "market": "indexopt",
  "peak_equity": 202942.04927756079,
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "NIFTY neutral",
+     "MACD momentum against"
+    ],
     "blocked": null,
-    "chg_pct": -0.55,
+    "chg_pct": -0.49,
     "for": [
-     "NIFTY bearish",
-     "weaker than NIFTY (-0.43%)",
+     "weaker than NIFTY (-0.42%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "MACD momentum agrees",
      "below CPR pivot",
-     "RSI 46 healthy"
+     "RSI 50 healthy"
     ],
     "levels": {
      "orh": 64086.95,
@@ -74,24 +74,24 @@
      "st_line": 63581.755
     },
     "max": 8,
-    "price": 63436.8,
+    "price": 63475.9,
     "regime": "range",
-    "score": 8,
+    "score": 5,
     "side": "short",
     "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 63400 PE on a 5-min close below 63273.55"
+    "watch": "buy BANKNIFTY 63500 PE on a 5-min close below 63273.55"
    },
    {
     "against": [
-     "stronger than BANKNIFTY (+0.43%)",
+     "stronger than BANKNIFTY (+0.42%)",
+     "EMA trend against",
      "MACD momentum against",
-     "RSI 59 not ideal"
+     "RSI 65 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.12,
+    "chg_pct": -0.06,
     "for": [
      "BANKNIFTY bearish",
-     "EMA trend agrees",
      "Supertrend agrees",
      "below CPR pivot"
     ],
@@ -104,26 +104,26 @@
      "st_line": 25653.735
     },
     "max": 8,
-    "price": 25640.2,
-    "regime": "choppy",
-    "score": 5,
+    "price": 25653.7,
+    "regime": "range",
+    "score": 4,
     "side": "short",
     "symbol": "NIFTY",
     "watch": "buy NIFTY 25650 PE on a 5-min close below 25563.50"
    },
    {
     "against": [
-     "stronger than NIFTY (+0.02%)",
-     "MACD momentum against",
-     "RSI 59 not ideal"
+     "NIFTY neutral",
+     "weaker than NIFTY (-0.00%)",
+     "EMA trend against",
+     "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": -0.1,
+    "chg_pct": -0.07,
     "for": [
-     "NIFTY bearish",
-     "EMA trend agrees",
      "Supertrend agrees",
-     "below CPR pivot"
+     "MACD momentum agrees",
+     "RSI 62 healthy"
     ],
     "levels": {
      "orh": 84176.95,
@@ -131,29 +131,46 @@
      "pdh": 84122.1,
      "pdl": 83215.06,
      "pivot": 83655.95,
-     "st_line": 83561.363
+     "st_line": 83272.758
     },
     "max": 8,
-    "price": 83548.33,
-    "regime": "choppy",
-    "score": 5,
-    "side": "short",
+    "price": 83575.84,
+    "regime": "range",
+    "score": 3,
+    "side": "long",
     "symbol": "SENSEX",
-    "watch": "buy SENSEX 83500 PE on a 5-min close below 83282.75"
+    "watch": "buy SENSEX 83600 CE on a 5-min close above 84122.10"
    }
   ],
-  "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
+  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
-    "bias": "bearish",
-    "chg_pct": -0.116,
+    "bias": "neutral",
+    "chg_pct": -0.063,
     "name": "NIFTY",
     "pdh": 25813.85,
     "pdl": 25536.8,
     "pivot": 25673.55,
-    "price": 25640.2,
+    "price": 25653.7,
     "reasons": [
-     "down -0.12% vs yesterday",
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend down",
+     "MACD rising",
+     "below CPR pivot"
+    ],
+    "score": -1
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": -0.485,
+    "name": "BANKNIFTY",
+    "pdh": 64019.85,
+    "pdl": 63239.25,
+    "pivot": 63681.55,
+    "price": 63475.9,
+    "reasons": [
+     "down -0.49% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -163,15 +180,32 @@
     "score": -4
    },
    {
-    "bias": "bearish",
-    "chg_pct": -0.547,
-    "name": "BANKNIFTY",
-    "pdh": 64019.85,
-    "pdl": 63239.25,
-    "pivot": 63681.55,
-    "price": 63436.8,
+    "bias": "neutral",
+    "chg_pct": -0.066,
+    "name": "SENSEX",
+    "pdh": 84122.1,
+    "pdl": 83215.06,
+    "pivot": 83655.95,
+    "price": 83575.84,
     "reasons": [
-     "down -0.55% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend up",
+     "MACD rising",
+     "below CPR pivot"
+    ],
+    "score": -1
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": -5.466,
+    "name": "VIX",
+    "pdh": 16.33,
+    "pdl": 14.49,
+    "pivot": 15.64,
+    "price": 15.22,
+    "reasons": [
+     "down -5.47% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -179,45 +213,11 @@
      "below CPR pivot"
     ],
     "score": -6
-   },
-   {
-    "bias": "bearish",
-    "chg_pct": -0.098,
-    "name": "SENSEX",
-    "pdh": 84122.1,
-    "pdl": 83215.06,
-    "pivot": 83655.95,
-    "price": 83548.33,
-    "reasons": [
-     "below today's open",
-     "EMA 9 below 21",
-     "Supertrend down",
-     "MACD rising",
-     "below CPR pivot"
-    ],
-    "score": -3
-   },
-   {
-    "bias": "bearish",
-    "chg_pct": -4.286,
-    "name": "VIX",
-    "pdh": 16.33,
-    "pdl": 14.49,
-    "pivot": 15.64,
-    "price": 15.41,
-    "reasons": [
-     "down -4.29% vs yesterday",
-     "below today's open",
-     "EMA 9 below 21",
-     "Supertrend down",
-     "MACD rising"
-    ],
-    "score": -3
    }
   ],
-  "iv_pct": 15.41,
+  "iv_pct": 15.22,
   "min_score": 6,
-  "updated": "2026-12-03T05:49:20.337799+00:00",
+  "updated": "2026-12-03T05:55:20.000134+00:00",
   "vix_note": null
  },
  "positions": {},
