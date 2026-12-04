@@ -80,6 +80,26 @@ summary { cursor: pointer; font-weight: 600; }
 ol, ul { margin: 8px 0 0; padding-left: 20px; }
 li { margin: 4px 0; }
 .sec-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.bot { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-top: 12px; }
+.bot svg { flex: 0 0 auto; width: 74px; height: 74px; }
+.bot .eye { transform-origin: center; animation: blink 5s infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+.bot .ant { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .bot .eye, .bot .ant { animation: none; } }
+.bubble { position: relative; flex: 1; min-width: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.bubble::before { content: ""; position: absolute; left: -7px; top: 22px; width: 12px; height: 12px; background: var(--surface-2); border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); transform: rotate(45deg); }
+.bubble b.name { font-size: 15px; }
+.bubble ul { margin: 6px 0 0; padding-left: 18px; }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 9px; }
+.chip.go { color: var(--ok); background: var(--ok-bg); } .chip.wait { color: var(--warn); background: var(--warn-bg); }
+.chip.stop { color: var(--loss); background: var(--warn-bg); } .chip.idle { color: var(--idle); background: var(--idle-bg); }
+.checks { list-style: none; padding: 0; margin: 6px 0 0; }
+.checks li { margin: 3px 0; font-size: 13.5px; }
+.checks li::before { content: attr(data-m); display: inline-block; width: 20px; font-weight: 700; }
+.checks li.ok::before { color: var(--ok); } .checks li.no::before { color: var(--loss); }
+.banner { border-radius: 12px; padding: 10px 14px; font-size: 14px; border: 1px solid var(--border); }
+.banner.go { background: var(--ok-bg); } .banner.wait { background: var(--warn-bg); } .banner.stop { background: var(--warn-bg); border-color: var(--loss); }
 footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 </style>
 </head>
@@ -90,6 +110,7 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
     <span class="pill paper"><span class="dot"></span>Paper money only</span>
     <span class="tiny" id="updated"></span>
   </header>
+  <div class="bot" id="bot"></div>
   <p class="muted small" style="margin:2px 0 0">A self-adjusting trading robot that practises in 3 markets with fake money. It reads the market's mood, decides when NOT to trade, and learns from every trade, so we can measure how good it is before any real money is used.</p>
   <nav id="tabs" role="tablist"></nav>
   <div id="view" class="stack"></div>
@@ -303,6 +324,78 @@ function poolBlock(s) {
     ${ip.deploy_pct ? `<p class="tiny" style="margin:10px 0 0"><b>Index options sizing:</b> up to ${ip.deploy_pct}% of the pool in one trade (many lots), with a tight stop so the whole trade loses at most ${ip.max_trade_risk_pct}% (${money(P.capital * ip.max_trade_risk_pct / 100, cur, 0)}). The stop is never tighter than ${ip.min_stop_atr}x normal 5-min movement, so lots are reduced when needed. Target ${ip.deploy_target_r}x the stop; half booked at +1R, rest trailed. Stops for the day after 2 losses in a row or −${ip.daily_loss_limit_pct}%.</p>` : ""}</div>`;
 }
 
+
+// ---------- TarunBot avatar ----------
+function gateOf(s) { return s ? (s.gate || null) : null; }
+function gateState(g) {
+  if (!g) return {k: "idle", t: "starting up"};
+  if (g.breaker) return {k: "stop", t: "circuit breaker"};
+  if (g.paused) return {k: "wait", t: "watch only"};
+  return {k: "go", t: "trading: " + (g.active || "lab pick")};
+}
+function robotSvg(mood) {
+  const eye = mood === "stop" ? "var(--loss)" : mood === "go" ? "var(--ok)" : mood === "wait" ? "var(--warn)" : "var(--s1)";
+  const mouth = mood === "go" ? "M28 50 Q37 57 46 50" : mood === "stop" ? "M28 54 Q37 47 46 54" : "M29 52 L45 52";
+  return `<svg viewBox="0 0 74 74" role="img" aria-label="TarunBot">
+    <line x1="37" y1="6" x2="37" y2="14" stroke="var(--text-3)" stroke-width="2"/>
+    <circle class="ant" cx="37" cy="5" r="3.5" fill="${eye}"/>
+    <rect x="12" y="14" width="50" height="46" rx="13" fill="var(--surface-2)" stroke="var(--text-2)" stroke-width="2"/>
+    <rect x="6" y="30" width="6" height="14" rx="3" fill="var(--text-3)"/><rect x="62" y="30" width="6" height="14" rx="3" fill="var(--text-3)"/>
+    <rect x="19" y="24" width="36" height="16" rx="8" fill="var(--text)"/>
+    <circle class="eye" cx="29" cy="32" r="4" fill="${eye}"/><circle class="eye" cx="45" cy="32" r="4" fill="${eye}"/>
+    <path d="${mouth}" stroke="var(--text-2)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="24" y="62" width="26" height="8" rx="3" fill="var(--text-3)"/></svg>`;
+}
+function botRender() {
+  const lines = [];
+  let worst = "go", any = false;
+  const rank = {go: 0, idle: 1, wait: 2, stop: 3};
+  for (const [k, name] of MARKETS) {
+    const s = DATA[k] && DATA[k].summary;
+    if (!s) continue;
+    const parts = [[name + (s.pool ? " stocks" : ""), gateOf(s)]];
+    if (s.pool) parts.push([name + " F&O", s.index_gate]);
+    for (const [n, g] of parts) {
+      const st = gateState(g); any = true;
+      if (rank[st.k] > rank[worst]) worst = st.k;
+      const why = g && g.paused ? ` <span class="tiny">${esc(g.why || "")}</span>` : "";
+      lines.push(`<li><b>${n}</b> <span class="chip ${st.k}">${esc(st.t)}</span>${why}</li>`);
+    }
+  }
+  const mood = any ? worst : "idle";
+  const say = {
+    go: "Lab ne kuch strategies pass ki hain, unhi par trade kar raha hoon. Har trade ka stop pehle se fix hai.",
+    wait: "Abhi koi strategy test pass nahi hui, isliye sirf market dekh raha hoon. Har raat naye backtest chalata hoon; jo strategy un dinon par bhi kamaye jo usne pehle nahi dekhe, wahi live jayegi.",
+    stop: "Capital bachane ke liye circuit breaker laga hai: pool apne peak se 6% gira. Nayi trade tabhi, jab naya Lab test pass ho.",
+    idle: "Data load ho raha hai…"}[mood];
+  document.getElementById("bot").innerHTML = robotSvg(mood) +
+    `<div class="bubble"><b class="name">TarunBot</b> <span class="tiny">· paper trading robot</span><p style="margin:4px 0 0">${say}</p>${lines.length ? `<ul class="small">${lines.join("")}</ul>` : ""}</div>`;
+}
+
+// ---------- Strategy Lab ----------
+function gateBanner(g, label) {
+  if (!g) return "";
+  const st = gateState(g);
+  const txt = st.k === "go" ? `<b>${label}: trading</b> with the Lab's pick <b>${esc(g.active || "")}</b>.`
+    : st.k === "stop" ? `<b>${label}: circuit breaker on.</b> ${esc(g.why || "")}`
+    : `<b>${label}: watch only.</b> ${esc(g.why || "")}`;
+  return `<div class="banner ${st.k}">${txt} <span class="tiny">Pool ${(g.dd_pct || 0).toFixed(1)}% below its peak.</span></div>`;
+}
+function labBlock(lab, cur, title) {
+  if (!lab) return `<div class="card"><h2>${title}</h2><div class="empty">The Strategy Lab has not run for this market yet. It runs every night after the close.</div></div>`;
+  const o = lab.oos || {};
+  const checks = Object.entries(lab.checks || {}).map(([k, v]) => `<li class="${v ? "ok" : "no"}" data-m="${v ? "✓" : "✗"}">${esc(k)}</li>`).join("");
+  const folds = (lab.folds || []).map(f => [esc(f.from) + " → " + esc(f.to), esc(f.pick || "no pick (nothing good)"),
+    f.test.trades, `<span class="${cls(f.test.pnl)}">${pct(f.test.return_pct)}</span>`]);
+  const board = (lab.leaderboard || []).slice(0, 8).map(r => [esc(r.name), r.trades, `<span class="${cls(r.return_pct)}">${pct(r.return_pct)}</span>`,
+    r.pf >= 99 ? "∞" : r.pf.toFixed(2), `<span class="${cls(r.recent.return_pct)}">${pct(r.recent.return_pct)}</span>`, r.max_dd_pct.toFixed(1) + "%"]);
+  return `<div class="card"><div class="sec-title"><h2>${title}</h2><span class="chip ${lab.passed ? "go" : "wait"}">${lab.passed ? "PASS · " + esc(lab.pick_label) : "FAIL · watch only"}</span></div>
+    <p class="small muted">Tested ${lab.candidates} strategy variants on ${lab.sessions} sessions (${esc(lab.from)} to ${esc(lab.to)}), ${ago(lab.ran_at)}. Walk-forward: pick the best on ${lab.train} days, then judge it only on the next ${lab.test} days it never saw.</p>
+    <div class="stats">${stat("Unseen-day return", pct(o.return_pct), (o.trades || 0) + " trades", cls(o.return_pct))}${stat("Profit factor", o.pf >= 99 ? "∞" : (o.pf || 0).toFixed(2), "above 1.2 needed")}${stat("Windows positive", `${o.folds_positive || 0}/${o.folds_traded || 0}`, "test windows with trades")}${stat("Max drawdown", (o.max_dd_pct || 0).toFixed(1) + "%", "on unseen days")}</div>
+    <div class="grid2" style="margin-top:12px"><div><h3>Leaderboard (all days)</h3>${table(["Strategy", "Trades", "Return", "PF", "Last 30% days", "Drawdown"], board, "No trades.")}</div>
+    <div><h3>Pass rules</h3><ul class="checks">${checks}</ul><h3 style="margin-top:12px">Walk-forward windows</h3>${table(["Test days", "Picked on earlier days", "Trades", "Return"], folds, "No windows.")}</div></div></div>`;
+}
+
 // ---------- views ----------
 function brokerTxt(k, s) {
   if (k === "usopt") return "Yahoo index candles + VIX, option premiums modelled (Black-Scholes), fills on paper with US option fees";
@@ -378,6 +471,8 @@ function marketView(k, name) {
   </div>
   <p class="small muted" style="margin:10px 0 0">${esc(s.schedule)}</p></div>
   <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
+  ${gateBanner(s.gate, s.pool ? name + " stocks" : name)}
+  ${s.pool ? gateBanner(s.index_gate, name + " F&O") : ""}
   ${s.pool ? poolBlock(s) : ""}
   ${planBlock(s, k, s.pool ? "Aaj ka plan: stocks" : "Aaj ka plan")}
   ${s.pool ? planBlock({plan: s.index_plan}, (s.pool.markets || [])[1] || "indexopt", k === "us" ? "Aaj ka plan: index options (SPY / QQQ)" : "Aaj ka plan: index options (NIFTY / BANKNIFTY / SENSEX)") : ""}
@@ -391,6 +486,8 @@ function marketView(k, name) {
   ${perfBlock(s)}
   <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Why it entered", "Mood", "Closed"], trades, "No closed trades yet.")}</div>
   ${s.pool ? backtestBlock(d.backtest, cur, "Backtest (stocks)") + backtestBlock(d.backtest_index, cur, k === "us" ? "Backtest (SPY/QQQ options, premiums modelled from VIX)" : "Backtest (index options, premiums modelled from India VIX)") : backtestBlock(d.backtest, cur)}
+  ${labBlock(s.lab, cur, s.pool ? "Strategy Lab: stocks" : "Strategy Lab")}
+  ${s.pool ? labBlock(s.index_lab, cur, "Strategy Lab: index options") : ""}
   <div class="grid3">
     <div class="card"><h2>By symbol</h2>${s.by_book ? groupTable(s.by_book, cur, "Book") + "<br>" : ""}${groupTable(s.by_symbol, cur, "Symbol")}</div>
     <div class="card"><h2>By market mood</h2>${groupTable(Object.fromEntries(Object.entries(s.by_regime || {}).map(([k, v]) => [MOOD[k] || k, v])), cur, "Mood")}</div>
@@ -408,7 +505,8 @@ function overview() {
     const pnl = s.equity - s.capital, stt = s.stats || {};
     return `<div class="card" style="cursor:pointer" data-go="${k}">
       <div class="sec-title"><h2>${name} <span class="tiny">${sub}</span></h2>${pillFor(st)}</div>
-      <p class="tiny" style="margin:-4px 0 10px">${st.sub}${s.brain && s.brain.updated ? ` · mood: <b>${MOOD[s.brain.mood] || s.brain.mood}</b>, ${s.brain.allow ? "trading" : "no trade"}` : ""}</p>
+      <p style="margin:-4px 0 6px">${(() => { const a = gateState(s.gate), b = s.pool ? gateState(s.index_gate) : null; return `<span class="chip ${a.k}">${s.pool ? "Stocks: " : ""}${esc(a.t)}</span>` + (b ? ` <span class="chip ${b.k}">F&amp;O: ${esc(b.t)}</span>` : ""); })()}</p>
+      <p class="tiny" style="margin:0 0 10px">${st.sub}${s.brain && s.brain.updated ? ` · mood: <b>${MOOD[s.brain.mood] || s.brain.mood}</b>, ${s.brain.allow ? "trading" : "no trade"}` : ""}</p>
       <div class="stats" style="grid-template-columns:1fr 1fr">
         ${stat("Worth now", money(s.equity, cur, 0), "started " + money(s.capital, cur, 0))}
         ${stat("Profit / loss", signed(pnl, cur), pct(s.return_pct), cls(pnl))}
@@ -422,7 +520,7 @@ function overview() {
   return `${caps ? `<div class="info small"><b>Paper capital per market</b> · ${caps}</div>` : ""}<div class="grid3">${cards}</div>
   <details open><summary>New here? How this works (2 minutes)</summary>
     <ol class="small">
-      <li><b>Fake money, real prices.</b> Each market gets virtual capital: <b>India ₹2,00,000 shared by stocks and NIFTY/BANKNIFTY/SENSEX options</b>, <b>US $50,000 shared by stocks and SPY/QQQ options</b>, $50,000 forex. Stocks can use margin like a real broker (5x India, 4x US, 30x forex) with at most 0.5% risk per trade; an index option trade can use up to 80% of its pool but loses at most 2% if its tight stop is hit. Every market books half at +1R (stop to entry), then trails the rest. No real order is ever placed.</li>
+      <li><b>Fake money, real prices.</b> Each market gets virtual capital: <b>India ₹2,00,000 shared by stocks and NIFTY/BANKNIFTY/SENSEX options</b>, <b>US $50,000 shared by stocks and SPY/QQQ options</b>, $50,000 forex. Stocks can use margin like a real broker (5x India, 4x US, 30x forex) with at most 0.5% risk per trade; an index option trade risks about 1% of its pool (never more than 2%), with a hard stop on the real option price, and only one option trade per direction at a time. Every market books half at +1R (stop to entry), then trails the rest. No real order is ever placed.</li>
       <li><b>It runs by itself.</b> GitHub's free servers keep the bot on for the whole session and it checks after every 5-minute candle (if the repo is private, it checks every 15 minutes instead). Your laptop can stay off.</li>
       <li><b>It reads the indices first.</b> India: NIFTY, BANKNIFTY, SENSEX and India VIX. US: SPY, QQQ and VIX. Forex: the US Dollar Index (DXY). Each gets a bullish / bearish / flat call. Bank stocks follow BANKNIFTY, tech stocks follow QQQ.</li>
       <li><b>What it looks for.</b> A 5-minute candle closing through a key level (first 15 minutes' range, yesterday's high/low, VWAP, CPR pivot, 2-hour high/low), plus a score of chart checks: index direction, strength vs the index, EMA trend, Supertrend, MACD, RSI and volume vs normal. Only high scores are traded, and never against the index.</li>
@@ -430,8 +528,10 @@ function overview() {
       <li><b>It reads the market's mood first.</b> Every run it checks each stock/pair: trending, sideways, very jumpy or choppy. Choppy = no trade. Trending = bigger target and a trailing stop so winners can run. Sideways = small target, quick profit.</li>
       <li><b>It adjusts its own risk.</b> Risk goes down (never up) after a weak run of trades, during a drawdown, on jumpy markets, or once the weekly goal is reached. Good days: it lets profit run. Bad days: it takes a small profit or stops early.</li>
       <li><b>Time Machine odds.</b> Before each trade it simulates the rest of the day 1,000 times using that stock's own recent moves, and records the chance of hitting the target first.</li>
-      <li><b>Backtest.</b> Every weekday at 4:30 PM IST it replays the same rules over the last 20 trading days to check them on more data.</li>
-      <li><b>Learning.</b> Every Saturday it studies its own journal: which symbols, hours, moods and directions lose money. It switches off what keeps losing and re-tunes its stop-loss settings, but only keeps a change if it also works on newer data it did not learn from.</li>
+      <li><b>Strategy Lab (every night).</b> When the market is closed it tests 28 well-known strategy variants (Opening Range Breakout, VWAP trend, VWAP band reversion, Connors RSI-2, EMA pullback, inside-bar breakout, engulfing/hammer candles at key levels, and its own confluence setup; each with and without candle confirmation) on the last 2-4 months of 5-minute charts, with real costs.</li>
+      <li><b>Walk-forward, not curve fitting.</b> It picks the best strategy on 15 days, then judges it only on the next 5 days it never saw, and rolls forward. A strategy goes live only if those unseen days show a profit factor of 1.2+, a profit, most windows positive and a small drawdown. Otherwise the market is <b>watch only</b>.</li>
+      <li><b>Circuit breaker.</b> If a pool falls 6% below its best level, no new trades until a fresh Lab run passes. Daily loss limit 2% counts the open trades' risk too.</li>
+      <li><b>Learning.</b> Every Saturday it also studies its own journal and switches off symbols and hours that keep losing, but only if the change also works on newer data.</li>
     </ol>
     <p class="tiny" style="margin-top:8px">Win rate alone can mislead: a bot that wins 40% of the time can still make money if its wins are bigger than its losses. Look at "Profit factor" (above 1 is good) and the account value chart.</p>
   </details>`;
@@ -445,7 +545,7 @@ function tabs() {
 }
 function go(k) { TAB = k; try { localStorage.setItem("tab", k); } catch (e) {} render(); window.scrollTo(0, 0); }
 function render() {
-  tabs(); CID = 0;
+  tabs(); CID = 0; botRender();
   const m = MARKETS.find(x => x[0] === TAB);
   document.getElementById("view").innerHTML = m ? marketView(m[0], m[1]) : overview();
   document.querySelectorAll("[data-go]").forEach(c => c.onclick = () => go(c.dataset.go));

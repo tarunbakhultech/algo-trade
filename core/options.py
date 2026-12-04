@@ -428,6 +428,8 @@ def tick(market, store, now=None, log=print, bars=None):
     p = effective_params(market, store)
     state = store.read_json("state.json") or new_state(market)
     apply_capital_change(state, market, log, store)
+    from .lab import gate
+    p = gate(market, store, state, p, log)
     sess = market.session(now)
     if sess is None:
         log("[%s] market closed today" % market.name)
@@ -590,6 +592,10 @@ def tick(market, store, now=None, log=print, bars=None):
             if not ok:
                 sk[why] = sk.get(why, 0) + 1
                 continue
+            g = risk_guard(state, sig, None, p)
+            if g:
+                sk[g] = sk.get(g, 0) + 1
+                continue
             used = sum(pp["entry"] * pp["qty"] for pp in state["positions"].values())
             o_pnl, o_used = pool.others(market, store)  # shared capital pool (stocks + F&O)
             order, why = plan_trade(market, sym, sig, now, iv_at(reads, market.underlyings[sym]), equity + o_pnl,
@@ -598,6 +604,11 @@ def tick(market, store, now=None, log=print, bars=None):
             if not order:
                 sk["1 lot too risky"] = sk.get("1 lot too risky", 0) + 1
                 log("[%s] skip %s: %s" % (market.name, sym, why))
+                continue
+            g = risk_guard(state, sig, order, p)
+            if g:
+                sk[g] = sk.get(g, 0) + 1
+                log("[%s] skip %s: %s" % (market.name, sym, g))
                 continue
             pos = _new_position(market, sym, sig, order, reg, mood, dec, p, now.isoformat(), info.get(sym, {}), vnote)
             state["positions"][sym] = pos
@@ -651,6 +662,24 @@ def _new_position(market, sym, sig, o, reg, mood, dec, p, when, info, vnote=None
         "brain_notes": dec["notes"] + ([vnote] if vnote else []), "mc": None, "broker": "sim",
         "params_version": p.get("_version", 0),
     }
+
+
+def risk_guard(state, sig, order, p):
+    """Pool-level guards a seasoned trader keeps: (1) NIFTY, BANKNIFTY and SENSEX
+    move together, so only max_same_side positions in one direction at a time;
+    (2) realised loss today + what the open trades can still lose + this trade's
+    planned loss must fit inside the daily loss limit. Returns why-not or None."""
+    same = sum(1 for pp in state["positions"].values() if pp["spot"]["side"] == sig["side"])
+    if same >= p.get("max_same_side", 1):
+        return "same direction already open (indices move together)"
+    if order is None:
+        return None
+    start = state["day"].get("start_equity") or 1
+    lost = max(0.0, -state["day"].get("realized", 0.0)) / start * 100
+    open_risk = sum((pp.get("features") or {}).get("risk_pct", 0) or 0 for pp in state["positions"].values())
+    if lost + open_risk + (order.get("risk_pct") or 0) > p.get("daily_loss_limit_pct", 2.0) + 1e-9:
+        return "daily loss budget used (%.1f%% lost + %.1f%% at risk)" % (lost, open_risk)
+    return None
 
 
 # --- backtest ----------------------------------------------------------------
@@ -744,7 +773,7 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                 when = t + step
                 order, _ = plan_trade(market, sym, sig, when, iv_at(reads, market.underlyings[sym]), balance,
                                       balance - used, p, dec["risk_mult"] * vm)
-                if not order:
+                if not order or risk_guard(state, sig, order, p):
                     continue
                 state["positions"][sym] = _new_position(market, sym, sig, order, reg, None, dec, p,
                                                         when.isoformat(), inf)

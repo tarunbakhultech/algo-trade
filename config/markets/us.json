@@ -50,7 +50,10 @@
     "max_trade_risk_pct": 1.0,
     "max_consecutive_losses": 2,
     "daily_loss_limit_pct": 2.0,
-    "entries_paused": true
+    "lab_gate": true,
+    "max_drawdown_pct": 6.0,
+    "skip_event_days": false,
+    "event_days": []
   },
   "tune_days": 25,
   "holidays": [
@@ -68,7 +71,7 @@
   ],
   "_holidays_note": "Only used when Alpaca keys are missing; with Alpaca the official calendar is used.",
   "schedule_text": "Bot stays on while the US market is open (8:00 PM - 2:30 AM IST in winter, 7:00 PM - 1:30 AM in summer, Mon-Fri): SPY/QQQ options every minute, stocks after every 5-minute candle.",
-  "about": "US stocks, one shared $50,000 paper pool with the SPY/QQQ options book (whichever setup comes first gets the free cash). With working Alpaca paper keys stock orders go to your Alpaca PAPER account; until then free Yahoo prices and paper fills. 4x intraday margin. Each stock trade risks 0.5% ($250). Management like India: at +1R half is booked and the stop moves to entry, then a trailing stop (1.5x ATR); liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. FOCUS MODE (owner's choice, 2 Dec 2026): new entries are PAUSED here because no setting made money in the 40-day test; the bot still reads the market, shows the plan and manages any open trade.",
+  "about": "US stocks, one shared $50,000 paper pool with the SPY/QQQ options book (whichever setup comes first gets the free cash). With working Alpaca paper keys stock orders go to your Alpaca PAPER account; until then free Yahoo prices and paper fills. 4x intraday margin. Each stock trade risks 0.5% ($250). Management like India: at +1R half is booked and the stop moves to entry, then a trailing stop (1.5x ATR); liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. STRATEGY LAB (since 4 Dec 2026): every night the bot walk-forward tests 28 well-known strategy variants (ORB, VWAP trend, VWAP band reversion, Connors RSI-2, EMA pullback, inside bar, engulfing/hammer at key levels, the smart confluence setup; with/without candle confirmation). It trades ONLY the one that also made money on days it had not seen; if none passes, it only watches. Circuit breaker: if the pool falls 6% below its peak, no new trades until a fresh lab run passes.",
   "context": {
     "indices": {
       "SPY": "SPY",

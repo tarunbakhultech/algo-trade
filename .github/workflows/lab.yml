@@ -1,0 +1,30 @@
+# Strategy Lab: walk-forward tests of documented strategies while markets are
+# closed. Writes <market>/lab.json on the data branch; live bots only trade a
+# strategy that passed (see core/lab.py). The keeper also starts this if a
+# market's lab result is older than 30 hours.
+name: lab
+on:
+  schedule:
+    - cron: "40 10 * * 1-5"   # after India closes (4:10 PM IST)
+    - cron: "40 21 * * 1-5"   # after US / forex close (3:10 AM IST)
+    - cron: "0 6 * * 6"       # Saturday morning, everything
+  workflow_dispatch:
+    inputs:
+      market: {description: "auto | all | india | indexopt | us | usopt | forex", default: "auto"}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: lab
+  cancel-in-progress: false
+
+jobs:
+  lab:
+    uses: ./.github/workflows/_run.yml
+    with:
+      cmd: lab
+      market: ${{ inputs.market || 'auto' }}
+      timeout: 120
+    secrets: inherit

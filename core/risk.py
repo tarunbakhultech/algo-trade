@@ -24,7 +24,7 @@ def allow_entry(state, symbol, p):
     """Returns (ok, reason)."""
     day = state["day"]
     if p.get("entries_paused"):
-        return False, "paused: watch only (owner's focus mode)"
+        return False, "paused: " + p.get("pause_why", "watch only")
     if day.get("halted"):
         return False, "halted: " + day["halted"]
     if symbol in state["positions"]:

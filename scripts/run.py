@@ -130,6 +130,15 @@ def watchdog(running):
             print("[watchdog] %s is open but its bot was silent since %s: started it" % (lead, last))
         except Exception as e:
             print("[watchdog] %s: %r" % (lead, e))
+    try:
+        due = [n for n in MARKETS if lab_due(n, 30)]
+        if due and "lab" not in running:
+            runs = (_gh("GET", "/actions/workflows/lab.yml/runs?per_page=5") or {}).get("workflow_runs", [])
+            if not any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
+                _gh("POST", "/actions/workflows/lab.yml/dispatches", {"ref": "main", "inputs": {"market": "auto"}})
+                print("[watchdog] strategy lab overdue for %s: started it" % ", ".join(due))
+    except Exception as e:
+        print("[watchdog] lab: %r" % (e,))
     if "keeper" not in running:
         try:
             runs = (_gh("GET", "/actions/workflows/keeper.yml/runs?per_page=5") or {}).get("workflow_runs", [])
@@ -329,6 +338,58 @@ def cmd_backtest(name, days):
     print("[%s] backtest %d sessions, %d symbols: %s" % (name, len(sessions), len(bars), s))
 
 
+LAB_DAYS = {"india": 80, "indexopt": 80}
+
+
+def cmd_lab(name, days=0):
+    """Strategy Lab (see core/lab.py): walk-forward test of every candidate
+    strategy on this market, writes <market>/lab.json. Live trading only uses a
+    strategy that passes; otherwise the market stays watch-only."""
+    from core import lab
+    m = get_market(name, DATA_DIR)
+    store = Store(DATA_DIR, name)
+    p = engine.effective_params(m, store)
+    now = dt.datetime.now(UTC)
+    days = days or LAB_DAYS.get(name, 55)
+    bars = m.fetch_all(m.symbols, now, days=days)
+    sessions = [d for d in backtest._days(m, bars) if m.session_for_day(d) and m.session_for_day(d)[1] <= now][-days:]
+    if len(sessions) < 25:
+        print("[lab %s] only %d sessions of data, need 25+" % (name, len(sessions)))
+        return
+    rep = lab.walk_forward(m, bars, p, sessions, backtest.run, rules=m.config.get("lab_rules"))
+    store.write_json("lab.json", rep)
+    o = rep["oos"]
+    print("[lab %s] unseen days: %d trades, return %.2f%%, PF %.2f, dd %.2f%%, %d/%d windows positive -> %s %s" % (
+        name, o["trades"], o["return_pct"], o["pf"], o["max_dd_pct"], o["folds_positive"], o["folds_traded"],
+        "PASS" if rep["passed"] else "FAIL", rep.get("pick_label") or ""))
+    for k, v in rep["checks"].items():
+        print("   [%s] %s" % ("ok" if v else "--", k))
+
+
+def lab_due(name, hours=20):
+    lab = Store(DATA_DIR, name).read_json("lab.json", {}) or {}
+    if not lab.get("ran_at"):
+        return True
+    return (dt.datetime.now(UTC) - dt.datetime.fromisoformat(lab["ran_at"])).total_seconds() > hours * 3600
+
+
+def lab_markets(arg):
+    """'auto' = markets that are closed now (no live run to disturb) and whose lab is due."""
+    if arg != "auto":
+        return markets(arg)
+    now = dt.datetime.now(UTC)
+    out = []
+    for n in MARKETS:
+        try:
+            sess = get_market(n, DATA_DIR).session(now)
+            open_now = sess and sess[0] - dt.timedelta(minutes=20) <= now < sess[1] + dt.timedelta(minutes=10)
+        except Exception:
+            open_now = False
+        if not open_now and lab_due(n):
+            out.append(n)
+    return out
+
+
 def cmd_sweep(name, days, grid_json):
     """Research only (changes nothing): backtests a small grid of settings on
     the last `days` sessions, split 70/30 so you can see if a setting also
@@ -475,7 +536,7 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper"])
+    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
@@ -487,6 +548,26 @@ def main():
         sys.exit(cmd_verify(a.market))
     if a.cmd == "keeper":
         cmd_keeper(a.minutes)
+        return
+    if a.cmd == "lab":
+        done = []
+        for n in lab_markets(a.market):
+            try:
+                cmd_lab(n, a.days if a.days != 20 else 0)
+                done.append(n)
+            except Exception as e:
+                print("[lab %s] failed: %r" % (n, e))
+            git_commit("lab %s %s" % (n, dt.datetime.now(UTC).isoformat(timespec="minutes")))
+        pubs = []
+        for n in done:
+            for x in pool_members(n):
+                if x not in pubs:
+                    pubs.append(x)
+        for n in pubs[::-1]:
+            try:
+                publish(n, force=True)
+            except Exception as e:
+                print("[publish] %s failed: %r" % (n, e))
         return
     for n in markets(a.market):
         if a.cmd == "tick":

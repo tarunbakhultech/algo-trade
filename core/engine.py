@@ -149,6 +149,8 @@ def tick(market, store, now=None, log=print, bars=None):
     p = effective_params(market, store)
     state = store.read_json("state.json") or new_state(market)
     apply_capital_change(state, market, log, store)
+    from .lab import gate
+    p = gate(market, store, state, p, log)
     sess = market.session(now)
     if sess is None:
         log("[%s] market closed today" % market.name)

@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 
 from . import analysis
+from . import candles
 from .indicators import atr, ema, rsi, vwap
 
 DEFAULT_PARAMS = {
@@ -132,6 +133,12 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0,
             if (side == "long" and ef < es) or (side == "short" and ef > es):
                 side = None
         feats["range_pct"] = round((hi - lo) / last.c * 100, 4)
+    elif p["setup"] in LAB_SETUPS:
+        res = _lab_setup(p["setup"], day_bars, combined, p, vw, ef, es, a, mins_from_open)
+        if not res:
+            return None
+        side, extra, avg_v = res
+        feats.update(extra)
     else:
         raise ValueError("unknown setup %r" % p["setup"])
     if not side:
@@ -151,6 +158,14 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0,
     if vol_x is not None and vol_x < p["min_volume_x"]:
         return None
 
+    if p.get("require_candle"):
+        pat = candles.confirms(day_bars, side)
+        if not pat:
+            return None
+        feats["candle"] = pat
+    if not _event_ok(p, bar_close, tz):
+        return None
+
     entry = last.c
     dist = max(p["stop_atr"] * a, entry * p.get("min_stop_pct", 0.0) / 100.0,
                spread * p.get("min_stop_spread_x", 0.0))
@@ -158,6 +173,11 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0,
         stop, target = entry - dist, entry + p["target_r"] * dist
     else:
         stop, target = entry + dist, entry - p["target_r"] * dist
+    if feats.get("revert_to"):  # mean reversion: the target is the mean (VWAP), not a fixed R
+        tgt = feats["revert_to"]
+        if abs(tgt - entry) < 0.8 * dist:
+            return None
+        target = tgt
 
     prev_close = history[-1].c if history else day_bars[0].o
     feats.update({
@@ -247,3 +267,107 @@ def _smart(symbol, day_bars, history, p, open_dt, tz, spread, ctx, a, bar_close,
     }
     return {"symbol": symbol, "side": side, "entry": entry, "stop": stop, "target": target, "atr": a,
             "bar_time": bar_close.isoformat(), "features": feats}
+
+
+# --- Strategy Lab setups (documented, well-known intraday systems) -----------
+LAB_SETUPS = ("vwap_trend", "vwap_revert", "rsi2", "ema_pullback", "inside_bar", "engulf_level")
+
+
+def _event_ok(p, bar_close, tz):
+    """News/event filter: no new entries on listed high-impact days (RBI / FOMC /
+    CPI / budget / results...) when skip_event_days is on."""
+    if not p.get("skip_event_days"):
+        return True
+    return bar_close.astimezone(tz).date().isoformat() not in set(p.get("event_days") or [])
+
+
+def _lab_setup(name, day, combined, p, vw, ef, es, a, mins_from_open):
+    """Returns (side, features, avg_volume) or None.
+
+    vwap_trend   - Zarattini & Aziz style: trade in the direction price crosses VWAP,
+                   only with the EMA trend.
+    vwap_revert  - price stretched beyond VWAP +/- k standard deviations, a reversal
+                   candle, target back at VWAP.
+    rsi2         - Larry Connors RSI(2): buy a sharp dip (RSI2 < 10) inside an uptrend
+                   (price above the 200-bar EMA), mirror for shorts.
+    ema_pullback - trend (EMA20 > EMA50) pulls back to EMA20 and closes back with a
+                   bullish candle.
+    inside_bar   - inside-bar breakout in the trend direction.
+    engulf_level - engulfing / hammer candle at yesterday's high/low or VWAP.
+    """
+    last, prev = day[-1], day[-2]
+    closes = [b.c for b in combined[-260:]]
+    avg_v = sum(b.v for b in day) / len(day)
+    up, down = ef > es, ef < es
+    side, f = None, {}
+    if name == "vwap_trend":
+        if last.c > vw >= prev.c and up:
+            side = "long"
+        elif last.c < vw <= prev.c and down:
+            side = "short"
+    elif name == "vwap_revert":
+        if len(day) < 6:
+            return None
+        tp = [(b.h + b.l + b.c) / 3 for b in day]
+        vol = [max(b.v, 1) for b in day]
+        tv = sum(vol)
+        var = sum(v * (x - vw) ** 2 for x, v in zip(tp, vol)) / tv
+        sd = var ** 0.5
+        k = p.get("band_k", 2.0)
+        if sd <= 0:
+            return None
+        if prev.l < vw - k * sd and last.c > last.o and last.c > prev.c:
+            side = "long"
+        elif prev.h > vw + k * sd and last.c < last.o and last.c < prev.c:
+            side = "short"
+        f["revert_to"] = vw
+        f["band_sd_pct"] = round(sd / vw * 100, 4)
+    elif name == "rsi2":
+        if len(closes) < 200:
+            return None
+        r2 = rsi(closes, 2)
+        trend = ema(closes, 200)[-1]
+        lo, hi = p.get("rsi2_lo", 10), 100 - p.get("rsi2_lo", 10)
+        if r2 < lo and last.c > trend:
+            side = "long"
+        elif r2 > hi and last.c < trend:
+            side = "short"
+        f["rsi2"] = round(r2, 1)
+        f["revert_to"] = vw if ((side == "long" and vw > last.c) or (side == "short" and vw < last.c)) else None
+        if not f["revert_to"]:
+            f.pop("revert_to")
+    elif name == "ema_pullback":
+        e20 = ema(closes, 20)[-1]
+        if up and last.l <= e20 * 1.0005 and last.c > e20 and last.c > last.o:
+            side = "long"
+        elif down and last.h >= e20 * 0.9995 and last.c < e20 and last.c < last.o:
+            side = "short"
+    elif name == "inside_bar":
+        if len(day) < 3:
+            return None
+        mother, ib = day[-3], day[-2]
+        if candles.inside(mother, ib):
+            if last.c > ib.h and up:
+                side = "long"
+            elif last.c < ib.l and down:
+                side = "short"
+    elif name == "engulf_level":
+        levels = [vw]
+        hist = combined[:-len(day)]
+        if hist:
+            # yesterday = bars of the last earlier date
+            d0 = hist[-1].t.date()
+            yd = [b for b in hist[-120:] if b.t.date() == d0]
+            if yd:
+                levels += [max(b.h for b in yd), min(b.l for b in yd)]
+        near = any(abs(last.l - lv) <= 0.5 * a or abs(last.h - lv) <= 0.5 * a for lv in levels)
+        if near:
+            if candles.bullish_engulfing(prev, last) or candles.hammer(last):
+                side = "long"
+            elif candles.bearish_engulfing(prev, last) or candles.shooting_star(last):
+                side = "short"
+    if side == "short" and not p["allow_short"]:
+        return None
+    if not side:
+        return None
+    return side, f, avg_v

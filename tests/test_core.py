@@ -374,6 +374,7 @@ class IndexOptions(unittest.TestCase):
         m.index_ltp = lambda: {}
         m.option_ltp = lambda pos: None
         m.option_quote = lambda *a, **k: None
+        m.params["lab_gate"] = False  # the gate has its own test
         return m
 
     def test_pricing_and_expiry(self):
@@ -614,3 +615,53 @@ class FocusMode(unittest.TestCase):
         ok, why = allow_entry(st, "X", merged({"entries_paused": True}))
         self.assertFalse(ok)
         self.assertIn("paused", why)
+
+
+class StrategyLab(unittest.TestCase):
+    def _setup(self):
+        ds = BacktestAndLearn().days(30)
+        bars = {"AAA": history(ds, trend=0.1, breakout_at=6), "BBB": history(ds, trend=-0.1, base=50, breakout_at=6)}
+        m = FakeMarket(bars, {"require_trend": False, "min_volume_x": 0}, symbols=("AAA", "BBB"))
+        return m, bars, ds
+
+    def test_walk_forward_report_and_gate(self):
+        from core import lab
+        m, bars, ds = self._setup()
+        rep = lab.walk_forward(m, bars, merged(m.params), ds, backtest.run, log=lambda *_: None)
+        self.assertEqual(rep["candidates"], len(lab.candidates({})))
+        self.assertTrue(rep["folds"])
+        for f in rep["folds"]:  # test windows never overlap the training window
+            self.assertGreaterEqual(dt.date.fromisoformat(f["from"]), ds[rep["train"]])
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(d, "fake")
+            st = engine.new_state(m)
+            p = lab.gate(m, store, st, dict(merged(m.params), lab_gate=True), log=lambda *_: None)
+            self.assertTrue(p["entries_paused"])  # no lab yet -> watch only
+            rep["passed"], rep["pick"], rep["pick_label"] = True, {"setup": "orb", "stop_atr": 1.0}, "orb"
+            store.write_json("lab.json", rep)
+            p = lab.gate(m, store, st, dict(merged(m.params), lab_gate=True), log=lambda *_: None)
+            self.assertFalse(p["entries_paused"])
+            self.assertEqual(p["setup"], "orb")
+            st["equity"] = m.capital * 0.93  # 7% drawdown -> breaker
+            st["pool_peak"] = m.capital
+            p = lab.gate(m, store, st, dict(merged(m.params), lab_gate=True), log=lambda *_: None)
+            self.assertTrue(p["entries_paused"])
+            self.assertIn("circuit breaker", p["pause_why"])
+
+    def test_candle_patterns(self):
+        from core import candles
+        prev = Bar(OPEN, 101, 101.2, 99.8, 100, 0)
+        b = Bar(OPEN, 99.9, 101.6, 99.8, 101.5, 0)
+        self.assertTrue(candles.bullish_engulfing(prev, b))
+        self.assertTrue(candles.hammer(Bar(OPEN, 100, 100.2, 98.5, 100.15, 0)))
+        self.assertEqual(candles.confirms([prev, b], "long"), "bullish engulfing")
+        self.assertIsNone(candles.confirms([prev, b], "short"))
+
+    def test_option_risk_guard(self):
+        from core import options
+        st = {"positions": {"NIFTY": {"spot": {"side": "short"}, "features": {"risk_pct": 1.0}}},
+              "day": {"start_equity": 100000, "realized": -1500}}
+        self.assertIn("same direction", options.risk_guard(st, {"side": "short"}, None, {"max_same_side": 1}))
+        self.assertIsNone(options.risk_guard(st, {"side": "long"}, None, {"max_same_side": 1}))
+        self.assertIn("daily loss", options.risk_guard(st, {"side": "long"}, {"risk_pct": 1.0},
+                                                        {"max_same_side": 1, "daily_loss_limit_pct": 2.0}))

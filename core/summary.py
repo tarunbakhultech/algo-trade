@@ -78,6 +78,17 @@ def upcoming_sessions(market, now_iso=None, n=8):
     return out
 
 
+def _lab_brief(store):
+    lab = store.read_json("lab.json", {}) or {}
+    if not lab:
+        return None
+    keep = ("ran_at", "sessions", "from", "to", "train", "test", "candidates", "oos", "checks", "passed",
+            "pick_label", "best_recent", "folds")
+    out = {k: lab.get(k) for k in keep}
+    out["leaderboard"] = (lab.get("leaderboard") or [])[:10]
+    return out
+
+
 def build_summary(market, store, state, params):
     trades = store.read_lines("trades.jsonl")
     eq = store.read_lines("equity.jsonl")
@@ -105,6 +116,8 @@ def build_summary(market, store, state, params):
         "sessions": upcoming_sessions(market, state.get("last_tick")),
         "brain": state.get("brain"),
         "plan": state.get("plan"),
+        "gate": state.get("gate"),
+        "lab": _lab_brief(store),
         "week": state.get("week"),
         "weekly_goal_pct": _bp(params).get("weekly_goal_pct"),
         "daily_target_pct": _bp(params).get("daily_target_pct"),
@@ -204,4 +217,6 @@ def build_pool_summary(pool, parts, trades_by_market, backtests=None):
         out["index_brain"] = parts[n].get("brain")
         out["index_params"] = parts[n].get("params")
         out["index_about"] = parts[n].get("about")
+        out["index_gate"] = parts[n].get("gate")
+        out["index_lab"] = parts[n].get("lab")
     return out
