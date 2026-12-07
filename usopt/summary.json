@@ -1,0 +1,755 @@
+{
+ "about": "US index F&O, the twin of the India F&O book: bullish on SPY/QQQ -> buy the ATM call (CE), bearish -> buy the ATM put (PE), next-day expiry. Paper only. Premiums are MODELLED with Black-Scholes from the VIX (no free live option quotes), with bid/ask cost and US regulatory fees. Risk-based sizing (not 80% deploy, which lost money in the 40-day test): each trade risks about 1% ($500), max 2%, up to 80% of the pool as a cap, at +1R half is booked and the stop moves to entry, then a trailing stop; after 2 losses in a row or -2% in a day it stops. Auto hedge (debit spread) when VIX is 20+; liquidity-sweep add once per trade within the risk cap. Futures (ES/NQ) are not used: one contract moves $50/$20 per point and needs ~$20k+ margin, too big for $50k. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
+ "balance": 50000.0,
+ "brain": {
+  "allow": true,
+  "counts": {},
+  "mood": "unknown",
+  "notes": [
+   "range: risk x0.75"
+  ],
+  "regimes": {},
+  "risk_mult": 0.75,
+  "updated": "2026-12-07T14:34:20.000108+00:00"
+ },
+ "broker": "sim",
+ "by_hour": {},
+ "by_reason": {},
+ "by_regime": {},
+ "by_setup": {},
+ "by_symbol": {},
+ "capital": 50000.0,
+ "capital_in_use": 0.0,
+ "currency": "USD",
+ "daily_pnl": [],
+ "daily_target_pct": 1.0,
+ "decisions": [],
+ "equity": 50000.0,
+ "equity_curve": [
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T14:30:20.000106+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T14:30:20.000106+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T14:31:20.000108+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T14:32:20.000103+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T14:33:20.000104+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T14:34:20.000108+00:00"
+  }
+ ],
+ "gate": {
+  "active": "inside_bar +structure (probation, half size)",
+  "breaker": null,
+  "dd_pct": 0.0,
+  "paused": true,
+  "why": "big news just now, waiting 20 min: Gold retreats from two-week high; Fed rate decision in focus - Reuters"
+ },
+ "lab": {
+  "best_recent": "inside_bar +structure",
+  "candidates": 20,
+  "checks": {
+   "60%+ of test windows positive": false,
+   "drawdown <= 6.0%": true,
+   "enough trades (>= 15)": true,
+   "made money on unseen days": false,
+   "profit factor >= 1.20": false
+  },
+  "folds": [
+   {
+    "from": "2026-10-12",
+    "pick": "ema_pullback",
+    "test": {
+     "max_dd_pct": 2.132,
+     "pf": 1.323,
+     "pnl": 406.63,
+     "return_pct": 0.813,
+     "trades": 14,
+     "win_rate": 64.3
+    },
+    "to": "2026-10-16"
+   },
+   {
+    "from": "2026-10-19",
+    "pick": "ema_pullback",
+    "test": {
+     "max_dd_pct": 3.777,
+     "pf": 0.382,
+     "pnl": -1888.32,
+     "return_pct": -3.777,
+     "trades": 13,
+     "win_rate": 38.5
+    },
+    "to": "2026-10-23"
+   },
+   {
+    "from": "2026-10-26",
+    "pick": "engulf_level",
+    "test": {
+     "max_dd_pct": 2.266,
+     "pf": 0.652,
+     "pnl": -526.5,
+     "return_pct": -1.053,
+     "trades": 9,
+     "win_rate": 44.4
+    },
+    "to": "2026-10-30"
+   },
+   {
+    "from": "2026-11-02",
+    "pick": "orb",
+    "test": {
+     "max_dd_pct": 1.82,
+     "pf": 0.663,
+     "pnl": -418.06,
+     "return_pct": -0.836,
+     "trades": 10,
+     "win_rate": 50.0
+    },
+    "to": "2026-11-06"
+   },
+   {
+    "from": "2026-11-09",
+    "pick": "smart",
+    "test": {
+     "max_dd_pct": 1.53,
+     "pf": 3.059,
+     "pnl": 2370.45,
+     "return_pct": 4.741,
+     "trades": 13,
+     "win_rate": 76.9
+    },
+    "to": "2026-11-13"
+   },
+   {
+    "from": "2026-11-16",
+    "pick": "smart",
+    "test": {
+     "max_dd_pct": 3.146,
+     "pf": 0.775,
+     "pnl": -449.64,
+     "return_pct": -0.899,
+     "trades": 13,
+     "win_rate": 53.8
+    },
+    "to": "2026-11-20"
+   },
+   {
+    "from": "2026-11-23",
+    "pick": "orb +structure",
+    "test": {
+     "max_dd_pct": 0.0,
+     "pf": 99.0,
+     "pnl": 8.05,
+     "return_pct": 0.016,
+     "trades": 1,
+     "win_rate": 100.0
+    },
+    "to": "2026-11-27"
+   },
+   {
+    "from": "2026-11-30",
+    "pick": "orb +structure",
+    "test": {
+     "max_dd_pct": 2.479,
+     "pf": 0.289,
+     "pnl": -1239.46,
+     "return_pct": -2.479,
+     "trades": 8,
+     "win_rate": 50.0
+    },
+    "to": "2026-12-04"
+   }
+  ],
+  "from": "2026-09-21",
+  "leaderboard": [
+   {
+    "last3": {
+     "max_dd_pct": 4.391,
+     "pf": 0.039,
+     "pnl": -2109.02,
+     "return_pct": -4.218,
+     "trades": 7,
+     "win_rate": 28.6
+    },
+    "max_dd_pct": 7.567,
+    "name": "smart",
+    "pf": 1.384,
+    "pnl": 6260.0,
+    "recent": {
+     "max_dd_pct": 7.567,
+     "pf": 0.727,
+     "pnl": -1790.82,
+     "return_pct": -3.582,
+     "trades": 39,
+     "win_rate": 53.8
+    },
+    "return_pct": 12.52,
+    "trades": 145,
+    "win_rate": 63.4
+   },
+   {
+    "last3": {
+     "max_dd_pct": 1.58,
+     "pf": 0.928,
+     "pnl": -56.94,
+     "return_pct": -0.114,
+     "trades": 6,
+     "win_rate": 66.7
+    },
+    "max_dd_pct": 2.48,
+    "name": "vwap_trend",
+    "pf": 1.559,
+    "pnl": 4807.45,
+    "recent": {
+     "max_dd_pct": 2.38,
+     "pf": 1.122,
+     "pnl": 409.49,
+     "return_pct": 0.819,
+     "trades": 33,
+     "win_rate": 63.6
+    },
+    "return_pct": 9.615,
+    "trades": 97,
+    "win_rate": 67.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 2.506,
+     "pf": 0.236,
+     "pnl": -1239.61,
+     "return_pct": -2.479,
+     "trades": 7,
+     "win_rate": 42.9
+    },
+    "max_dd_pct": 4.459,
+    "name": "ema_pullback",
+    "pf": 1.226,
+    "pnl": 3306.63,
+    "recent": {
+     "max_dd_pct": 3.857,
+     "pf": 0.892,
+     "pnl": -519.31,
+     "return_pct": -1.039,
+     "trades": 37,
+     "win_rate": 56.8
+    },
+    "return_pct": 6.613,
+    "trades": 136,
+    "win_rate": 62.5
+   },
+   {
+    "last3": {
+     "max_dd_pct": 1.581,
+     "pf": 0.9,
+     "pnl": -78.67,
+     "return_pct": -0.157,
+     "trades": 7,
+     "win_rate": 71.4
+    },
+    "max_dd_pct": 3.286,
+    "name": "inside_bar",
+    "pf": 1.277,
+    "pnl": 3038.6,
+    "recent": {
+     "max_dd_pct": 1.581,
+     "pf": 1.287,
+     "pnl": 632.04,
+     "return_pct": 1.264,
+     "trades": 26,
+     "win_rate": 65.4
+    },
+    "return_pct": 6.077,
+    "trades": 107,
+    "win_rate": 66.4
+   },
+   {
+    "last3": {
+     "max_dd_pct": 1.044,
+     "pf": 0.666,
+     "pnl": -330.96,
+     "return_pct": -0.662,
+     "trades": 6,
+     "win_rate": 66.7
+    },
+    "max_dd_pct": 3.224,
+    "name": "orb",
+    "pf": 1.277,
+    "pnl": 2799.97,
+    "recent": {
+     "max_dd_pct": 3.224,
+     "pf": 0.907,
+     "pnl": -288.55,
+     "return_pct": -0.577,
+     "trades": 24,
+     "win_rate": 62.5
+    },
+    "return_pct": 5.6,
+    "trades": 102,
+    "win_rate": 63.7
+   },
+   {
+    "last3": {
+     "max_dd_pct": 2.013,
+     "pf": 0.188,
+     "pnl": -1006.31,
+     "return_pct": -2.013,
+     "trades": 7,
+     "win_rate": 28.6
+    },
+    "max_dd_pct": 4.349,
+    "name": "rsi2",
+    "pf": 1.205,
+    "pnl": 2686.28,
+    "recent": {
+     "max_dd_pct": 4.173,
+     "pf": 0.742,
+     "pnl": -1122.07,
+     "return_pct": -2.244,
+     "trades": 36,
+     "win_rate": 47.2
+    },
+    "return_pct": 5.373,
+    "trades": 133,
+    "win_rate": 60.2
+   },
+   {
+    "last3": {
+     "max_dd_pct": 1.044,
+     "pf": 0.336,
+     "pnl": -346.26,
+     "return_pct": -0.693,
+     "trades": 3,
+     "win_rate": 66.7
+    },
+    "max_dd_pct": 2.479,
+    "name": "orb +structure",
+    "pf": 1.457,
+    "pnl": 2553.92,
+    "recent": {
+     "max_dd_pct": 2.479,
+     "pf": 1.354,
+     "pnl": 617.7,
+     "return_pct": 1.235,
+     "trades": 16,
+     "win_rate": 75.0
+    },
+    "return_pct": 5.108,
+    "trades": 66,
+    "win_rate": 66.7
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.721,
+     "pf": 1.206,
+     "pnl": 74.42,
+     "return_pct": 0.149,
+     "trades": 3,
+     "win_rate": 66.7
+    },
+    "max_dd_pct": 3.172,
+    "name": "vwap_trend +structure",
+    "pf": 1.373,
+    "pnl": 2363.49,
+    "recent": {
+     "max_dd_pct": 1.027,
+     "pf": 1.436,
+     "pnl": 804.29,
+     "return_pct": 1.609,
+     "trades": 20,
+     "win_rate": 65.0
+    },
+    "return_pct": 4.727,
+    "trades": 65,
+    "win_rate": 61.5
+   },
+   {
+    "last3": {
+     "max_dd_pct": 2.163,
+     "pf": 0.129,
+     "pnl": -954.02,
+     "return_pct": -1.908,
+     "trades": 7,
+     "win_rate": 28.6
+    },
+    "max_dd_pct": 4.685,
+    "name": "engulf_level",
+    "pf": 1.198,
+    "pnl": 2294.58,
+    "recent": {
+     "max_dd_pct": 4.685,
+     "pf": 0.718,
+     "pnl": -1224.32,
+     "return_pct": -2.449,
+     "trades": 30,
+     "win_rate": 53.3
+    },
+    "return_pct": 4.589,
+    "trades": 110,
+    "win_rate": 60.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.8,
+     "pf": 1.559,
+     "pnl": 223.36,
+     "return_pct": 0.447,
+     "trades": 5,
+     "win_rate": 80.0
+    },
+    "max_dd_pct": 5.8,
+    "name": "inside_bar +structure",
+    "pf": 1.24,
+    "pnl": 2026.27,
+    "recent": {
+     "max_dd_pct": 0.8,
+     "pf": 2.976,
+     "pnl": 2003.26,
+     "return_pct": 4.007,
+     "trades": 22,
+     "win_rate": 77.3
+    },
+    "return_pct": 4.053,
+    "trades": 82,
+    "win_rate": 64.6
+   }
+  ],
+  "oos": {
+   "folds": 8,
+   "folds_positive": 3,
+   "folds_traded": 8,
+   "max_dd_pct": 5.666,
+   "pf": 0.855,
+   "pnl": -1736.84,
+   "return_pct": -3.474,
+   "trades": 81,
+   "win_rate": 55.6
+  },
+  "passed": false,
+  "pick_label": null,
+  "probation": {
+   "label": "inside_bar +structure",
+   "last10": {
+    "max_dd_pct": 0.8,
+    "pf": 3.785,
+    "pnl": 1556.03,
+    "return_pct": 3.112,
+    "trades": 14,
+    "win_rate": 78.6
+   },
+   "last3": {
+    "max_dd_pct": 0.8,
+    "pf": 1.559,
+    "pnl": 223.36,
+    "return_pct": 0.447,
+    "trades": 5,
+    "win_rate": 80.0
+   },
+   "pick": {
+    "min_volume_x": 0,
+    "require_candle": false,
+    "require_structure": true,
+    "setup": "inside_bar",
+    "stop_atr": 1.5
+   }
+  },
+  "ran_at": "2026-12-07T13:43:20.281440+00:00",
+  "sessions": 55,
+  "test": 5,
+  "to": "2026-12-04",
+  "train": 15
+ },
+ "learning": [],
+ "leverage": 1.0,
+ "margin_in_use": 0.0,
+ "market": "usopt",
+ "max_drawdown_pct": 0.0,
+ "news": {
+  "at": "2026-12-07T14:30:23.623441+00:00",
+  "items": [
+   {
+    "high": false,
+    "source": "Finviz",
+    "t": "2026-12-07T14:25:48+00:00",
+    "title": "Nasdaq Futures Slide on Nvidia, Tesla Headlines - Finviz",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Reuters",
+    "t": "2026-12-07T14:22:57+00:00",
+    "title": "Gold retreats from two-week high; Fed rate decision in focus - Reuters",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "24/7 Wall St.",
+    "t": "2026-12-07T14:20:00+00:00",
+    "title": "S&P 500 Today: What Investors Need to Know Before the Stock Market Opens - 24/7 Wall St.",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "24/7 Wall St.",
+    "t": "2026-12-07T14:15:00+00:00",
+    "title": "Stock Market Today: Dow, S&P 500, and Nasdaq in Focus at the Opening Bell - 24/7 Wall St.",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-07T14:09:00+00:00",
+    "title": "PEDEVCO Corp. Publishes Updated Company Presentation - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "U.S. News & World Report",
+    "t": "2026-12-07T14:09:00+00:00",
+    "title": "Fed on the Hot Seat With Likely Interest Rate Hike | National News | U.S. News - U.S. News & World Report",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-07T14:08:00+00:00",
+    "title": "SM Energy Company to Divest South Texas Assets for $2.0 billion - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Bloomberg.com",
+    "t": "2026-12-07T14:04:40+00:00",
+    "title": "Stocks Fluctuate as Nvidia Keeps Traders Cautious: Markets Wrap - Bloomberg.com",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Reuters",
+    "t": "2026-12-07T14:00:24+00:00",
+    "title": "Dollar gives back some gains as traders look to the Fed - Reuters",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "Yahoo Finance",
+    "t": "2026-12-07T13:55:32+00:00",
+    "title": "Nasdaq, S&P 500 set for lower open on AI growth concerns; Tesla slides - Yahoo Finance",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Investing.com",
+    "t": "2026-12-07T13:53:49+00:00",
+    "title": "Dow Jones, Nasdaq, S&P 500 weekly preview: Fed decision looms after AI-led selloff - Investing.com",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-07T13:46:00+00:00",
+    "title": "Micron Technology Stock: Should You Buy It Before Dec. 17? - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-07T13:44:00+00:00",
+    "title": "Koppers Board Approves $100 Mln Share Buyback Program - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-07T13:43:00+00:00",
+    "title": "Cryoport Names Karl Schmidt CFO; Reaffirms FY26 Revenue Outlook - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Yahoo Finance",
+    "t": "2026-12-07T13:41:08+00:00",
+    "title": "Will the S&P 500 Survive the Fed\u2019s Next Surprise? - Yahoo Finance",
+    "tone": "neutral"
+   }
+  ],
+  "ok": true
+ },
+ "open_positions": [],
+ "params": {
+  "allow_short": true,
+  "atr_n": 14,
+  "blocked_hours": [],
+  "blocked_symbols": [],
+  "brain": {
+   "daily_target_pct": 1.0,
+   "drawdown_cut_pct": [
+    6.0,
+    12.0
+   ],
+   "weekly_goal_pct": 10.0
+  },
+  "breakout_lookback": 24,
+  "daily_loss_limit_pct": 2.0,
+  "deploy_pct": 0,
+  "deploy_target_r": 1.5,
+  "ema_fast": 9,
+  "ema_slow": 21,
+  "entries_paused": true,
+  "event_days": [],
+  "flatten_last_min": 15,
+  "hedge_days": 0,
+  "hedge_iv": 0.2,
+  "hedge_mode": "auto",
+  "index_gate": true,
+  "interval_min": 5,
+  "lab_active": "inside_bar +structure (probation, half size)",
+  "lab_gate": true,
+  "leverage": 1,
+  "max_atr_pct": 100.0,
+  "max_consecutive_losses": 2,
+  "max_drawdown_pct": 6.0,
+  "max_hold_minutes": 120,
+  "max_lots": 100,
+  "max_open_positions": 2,
+  "max_position_pct": 80,
+  "max_same_side": 1,
+  "max_trade_risk_pct": 2.0,
+  "max_trades_per_day": 3,
+  "min_atr_pct": 0.0,
+  "min_hedge_premium": 0.1,
+  "min_mc_prob": 0.0,
+  "min_one_lot": true,
+  "min_premium": 0.5,
+  "min_rvol_day": 1.0,
+  "min_score": 6,
+  "min_stop_atr": 0.75,
+  "min_stop_pct": 0.08,
+  "min_stop_spread_x": 0.0,
+  "min_volume_x": 0,
+  "news_monitor": true,
+  "news_pause_min": 20,
+  "no_entries_first_min": 15,
+  "no_entries_last_min": 90,
+  "opt_trail_atr": 1.5,
+  "opt_trail_start_r": 1.0,
+  "or_minutes": 15,
+  "partial_r": 1.0,
+  "pause_why": "big news just now, waiting 20 min: Gold retreats from two-week high; Fed rate decision in focus - Reuters",
+  "prem_stop_pct": 30,
+  "probation": true,
+  "probation_risk": 0.5,
+  "require_candle": false,
+  "require_structure": true,
+  "require_trend": true,
+  "risk_per_trade_pct": 0.5,
+  "setup": "inside_bar",
+  "signal_max_age_bars": 2,
+  "skip_event_days": false,
+  "skip_fake": true,
+  "stop_atr": 1.5,
+  "sweep_add": true,
+  "target_r": 2.0,
+  "trail_atr": 0.0,
+  "trail_start_r": 1.0,
+  "triggers": [
+   "orb",
+   "pdh",
+   "vwap",
+   "cpr",
+   "donchian"
+  ],
+  "vix_spike_pct": 8.0
+ },
+ "params_version": 0,
+ "plan": {
+  "candidates": [],
+  "headline": "No index data right now; trading each chart on its own signals.",
+  "indices": [],
+  "iv_pct": 14.0,
+  "min_score": 6,
+  "updated": "2026-12-07T14:34:20.000108+00:00",
+  "vix_note": null
+ },
+ "realized_total": 0.0,
+ "recent_trades": [],
+ "return_pct": 0.0,
+ "schedule": "Runs together with US stocks in one process (8:00 PM - 2:30 AM IST in winter) and checks every minute. All options are sold 15 minutes before the close; nothing is held overnight.",
+ "sessions": [
+  {
+   "close": "2026-12-07T16:00:00-05:00",
+   "open": "2026-12-07T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-08T16:00:00-05:00",
+   "open": "2026-12-08T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-09T16:00:00-05:00",
+   "open": "2026-12-09T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-10T16:00:00-05:00",
+   "open": "2026-12-10T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-11T16:00:00-05:00",
+   "open": "2026-12-11T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-14T16:00:00-05:00",
+   "open": "2026-12-14T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-15T16:00:00-05:00",
+   "open": "2026-12-15T09:30:00-05:00"
+  },
+  {
+   "close": "2026-12-16T16:00:00-05:00",
+   "open": "2026-12-16T09:30:00-05:00"
+  }
+ ],
+ "shadow": {},
+ "stats": {
+  "avg_loss": 0.0,
+  "avg_r": 0.0,
+  "avg_win": 0.0,
+  "expectancy": 0.0,
+  "pnl": 0.0,
+  "profit_factor": null,
+  "trades": 0,
+  "win_rate": 0.0,
+  "wins": 0
+ },
+ "today": {
+  "consecutive_losses": 0,
+  "date": "2026-12-07",
+  "halted": null,
+  "realized": 0.0,
+  "signals_skipped": {},
+  "start_equity": 50000.0,
+  "traded_symbols": [],
+  "trades": 0
+ },
+ "unrealized": 0.0,
+ "updated": "2026-12-07T14:34:20.000108+00:00",
+ "week": {
+  "id": "2026-W50",
+  "realized": 0.0,
+  "start_equity": 50000.0
+ },
+ "weekly_goal_pct": 10.0
+}
