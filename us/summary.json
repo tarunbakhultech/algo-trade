@@ -2,20 +2,20 @@
  "about": "US stocks, one shared $50,000 paper pool with the SPY/QQQ options book (whichever setup comes first gets the free cash). With working Alpaca paper keys stock orders go to your Alpaca PAPER account; until then free Yahoo prices and paper fills. 4x intraday margin. Each stock trade risks 0.5% ($250). Management like India: at +1R half is booked and the stop moves to entry, then a trailing stop (1.5x ATR); liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 50000.0,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "choppy": 8,
-   "range": 9,
+   "choppy": 9,
+   "range": 8,
    "trend": 3
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
    "AAPL": "trend",
-   "AMD": "range",
-   "AMZN": "range",
+   "AMD": "choppy",
+   "AMZN": "choppy",
    "AVGO": "range",
    "BAC": "choppy",
    "COIN": "range",
@@ -24,18 +24,18 @@
    "JPM": "choppy",
    "META": "range",
    "MSFT": "trend",
-   "NFLX": "choppy",
-   "NVDA": "range",
-   "PLTR": "choppy",
-   "QQQ": "choppy",
+   "NFLX": "range",
+   "NVDA": "choppy",
+   "PLTR": "trend",
+   "QQQ": "range",
    "SMCI": "choppy",
    "SPY": "range",
    "TSLA": "range",
-   "UBER": "trend",
-   "XOM": "range"
+   "UBER": "range",
+   "XOM": "choppy"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-07T17:00:20.000149+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-07T17:10:20.000116+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -102,6 +102,28 @@
    "structure": null,
    "symbol": "AVGO",
    "t": "2026-12-07T17:00:00+00:00",
+   "why": "paused: big news just now, waiting 20 min: Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance"
+  },
+  {
+   "candle": "pin bar (liquidity sweep)",
+   "decision": "skipped",
+   "score": null,
+   "setup": "sweep_reversal",
+   "side": "short",
+   "structure": null,
+   "symbol": "XOM",
+   "t": "2026-12-07T17:05:00+00:00",
+   "why": "paused: big news just now, waiting 20 min: Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance"
+  },
+  {
+   "candle": "pin bar (liquidity sweep)",
+   "decision": "skipped",
+   "score": null,
+   "setup": "sweep_reversal",
+   "side": "short",
+   "structure": null,
+   "symbol": "PLTR",
+   "t": "2026-12-07T17:05:00+00:00",
    "why": "paused: big news just now, waiting 20 min: Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance"
   }
  ],
@@ -234,6 +256,14 @@
   {
    "equity": 50000.0,
    "t": "2026-12-07T17:00:20.000149+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T17:05:20.000136+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T17:10:20.000116+00:00"
   }
  ],
  "gate": {
@@ -241,7 +271,7 @@
   "breaker": null,
   "dd_pct": 0.0,
   "paused": true,
-  "why": "big news just now, waiting 20 min: Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance"
+  "why": "big news just now, waiting 20 min: AI worries pull down stocks again ahead of Fed meeting - AFP.com"
  },
  "lab": {
   "best_recent": "sweep_reversal",
@@ -663,14 +693,28 @@
  "market": "us",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-07T17:00:20.001266+00:00",
+  "at": "2026-12-07T17:10:20.001301+00:00",
   "items": [
    {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-07T17:05:00+00:00",
+    "title": "Stocks Pressured as Nvidia Woes Weigh on Tech Stocks - Nasdaq",
+    "tone": "neutral"
+   },
+   {
     "high": true,
-    "source": "Yahoo Finance",
-    "t": "2026-12-07T16:46:17+00:00",
-    "title": "Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance",
-    "tone": "bearish"
+    "source": "AFP.com",
+    "t": "2026-12-07T17:04:49+00:00",
+    "title": "AI worries pull down stocks again ahead of Fed meeting - AFP.com",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "www.mpamag.com",
+    "t": "2026-12-07T17:02:44+00:00",
+    "title": "Fed preview: Fed considers oversized hike as Trump presses for 'giant' cut - www.mpamag.com",
+    "tone": "neutral"
    },
    {
     "high": false,
@@ -688,9 +732,9 @@
    },
    {
     "high": true,
-    "source": "Bloomberg.com",
+    "source": "Bloomberg",
     "t": "2026-12-07T16:15:51+00:00",
-    "title": "Morgan Stanley\u2019s Wilson Sees Fed Adding Fuel to Stocks Rebound - Bloomberg.com",
+    "title": "Morgan Stanley\u2019s Wilson Sees Fed Adding Fuel to Stocks Rebound - Bloomberg",
     "tone": "bullish"
    },
    {
@@ -716,13 +760,6 @@
    },
    {
     "high": true,
-    "source": "CBS News",
-    "t": "2026-12-07T16:04:43+00:00",
-    "title": "Should you open a CD account before the next Fed meeting? - CBS News",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
     "source": "The Motley Fool",
     "t": "2026-12-07T16:00:02+00:00",
     "title": "Inflation Is Nearly 4%. Here's How Far the S&P 500 Has Outrun It Since 2016. - The Motley Fool",
@@ -734,13 +771,6 @@
     "t": "2026-12-07T16:00:00+00:00",
     "title": "Consumers\u2019 Inflation Expectations Dip, New York Fed Survey Finds - Bloomberg",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Boston Herald",
-    "t": "2026-12-07T15:58:54+00:00",
-    "title": "Market turmoil hits tech again as Nasdaq slides 1.5% and Tesla tumbles 10% - Boston Herald",
-    "tone": "bearish"
    },
    {
     "high": false,
@@ -817,7 +847,7 @@
   "no_entries_last_min": 60,
   "or_minutes": 15,
   "partial_r": 1.0,
-  "pause_why": "big news just now, waiting 20 min: Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance",
+  "pause_why": "big news just now, waiting 20 min: AI worries pull down stocks again ahead of Fed meeting - AFP.com",
   "probation": true,
   "probation_risk": 0.5,
   "require_candle": false,
@@ -850,142 +880,10 @@
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -1.59,
-    "for": [
-     "QQQ bearish",
-     "weaker than QQQ (-0.00%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 48 healthy",
-     "volume 10.0x normal"
-    ],
-    "levels": {
-     "orh": 647.53,
-     "orl": 642.1507,
-     "pdh": 663.9,
-     "pdl": 652.0605,
-     "pivot": 656.8368,
-     "st_line": 646.5592,
-     "vwap": 644.4885
-    },
-    "max": 10,
-    "price": 644.14,
-    "regime": "choppy",
-    "score": 9,
-    "side": "short",
-    "symbol": "QQQ",
-    "watch": "short on a 5-min close below 642.15"
-   },
-   {
-    "against": [
-     "MACD momentum against"
-    ],
-    "blocked": null,
-    "chg_pct": -5.33,
-    "for": [
-     "QQQ bearish",
-     "weaker than QQQ (-3.74%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 48 healthy",
-     "volume 1.4x normal"
-    ],
-    "levels": {
-     "orh": 427.3,
-     "orl": 417.7201,
-     "pdh": 465.248,
-     "pdl": 441.35,
-     "pivot": 452.4093,
-     "st_line": 432.7477,
-     "vwap": 426.7291
-    },
-    "max": 10,
-    "price": 426.625,
-    "regime": "range",
-    "score": 9,
-    "side": "short",
-    "symbol": "AMD",
-    "watch": "short on a 5-min close below 417.72"
-   },
-   {
-    "against": [
-     "stronger than QQQ (+0.74%)"
-    ],
-    "blocked": null,
-    "chg_pct": -0.85,
-    "for": [
-     "QQQ bearish",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 33 healthy",
-     "volume 1.4x normal"
-    ],
-    "levels": {
-     "orh": 65.627,
-     "orl": 64.62,
-     "pdh": 66.21,
-     "pdl": 64.45,
-     "pivot": 65.0733,
-     "st_line": 64.3413,
-     "vwap": 64.6565
-    },
-    "max": 10,
-    "price": 64.01,
-    "regime": "trend",
-    "score": 9,
-    "side": "short",
-    "symbol": "UBER",
-    "watch": "short on a 5-min close below 63.85"
-   },
-   {
-    "against": [
-     "MACD momentum against"
-    ],
-    "blocked": null,
-    "chg_pct": -5.84,
-    "for": [
-     "QQQ bearish",
-     "weaker than QQQ (-4.25%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 42 healthy",
-     "volume 1.2x normal"
-    ],
-    "levels": {
-     "orh": 56.1,
-     "orl": 54.7,
-     "pdh": 60.19,
-     "pdl": 57.6832,
-     "pivot": 58.7794,
-     "st_line": 55.63,
-     "vwap": 55.1306
-    },
-    "max": 10,
-    "price": 55.05,
-    "regime": "choppy",
-    "score": 9,
-    "side": "short",
-    "symbol": "INTC",
-    "watch": "short on a 5-min close below 54.70"
-   },
-   {
-    "against": [
-     "stronger than SPY (+0.00%)",
-     "MACD momentum against"
-    ],
-    "blocked": null,
-    "chg_pct": -0.92,
+    "chg_pct": -0.94,
     "for": [
      "SPY bearish",
+     "weaker than SPY (-0.00%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "below VWAP",
@@ -1000,31 +898,163 @@
      "pdl": 725.665,
      "pivot": 730.0083,
      "st_line": 722.9235,
-     "vwap": 722.3274
+     "vwap": 722.3121
     },
     "max": 10,
-    "price": 721.47,
+    "price": 721.32,
     "regime": "range",
-    "score": 8,
+    "score": 9,
     "side": "short",
     "symbol": "SPY",
     "watch": "short on a 5-min close below 719.62"
    },
    {
     "against": [
-     "stronger than QQQ (+1.85%)",
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -1.62,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-0.00%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 48 healthy",
+     "volume 7.7x normal"
+    ],
+    "levels": {
+     "orh": 647.53,
+     "orl": 642.1507,
+     "pdh": 663.9,
+     "pdl": 652.0605,
+     "pivot": 656.8368,
+     "st_line": 646.5592,
+     "vwap": 644.443
+    },
+    "max": 10,
+    "price": 643.97,
+    "regime": "range",
+    "score": 9,
+    "side": "short",
+    "symbol": "QQQ",
+    "watch": "short on a 5-min close below 642.15"
+   },
+   {
+    "against": [
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -5.78,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-4.16%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 36 healthy",
+     "volume 15.7x normal"
+    ],
+    "levels": {
+     "orh": 130.282,
+     "orl": 126.54,
+     "pdh": 141.18,
+     "pdl": 136.51,
+     "pivot": 138.7733,
+     "st_line": 132.4747,
+     "vwap": 130.811
+    },
+    "max": 10,
+    "price": 130.62,
+    "regime": "choppy",
+    "score": 9,
+    "side": "short",
+    "symbol": "NVDA",
+    "watch": "short on a 5-min close below 126.54"
+   },
+   {
+    "against": [
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -10.88,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-9.26%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 42 healthy",
+     "volume 25.0x normal"
+    ],
+    "levels": {
+     "orh": 371.4307,
+     "orl": 357.695,
+     "pdh": 424.57,
+     "pdl": 408.36,
+     "pivot": 414.4767,
+     "st_line": 370.3223,
+     "vwap": 366.3844
+    },
+    "max": 10,
+    "price": 365.845,
+    "regime": "range",
+    "score": 9,
+    "side": "short",
+    "symbol": "TSLA",
+    "watch": "short on a 5-min close below 357.70"
+   },
+   {
+    "against": [
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -5.73,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-4.11%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 41 healthy",
+     "volume 1.2x normal"
+    ],
+    "levels": {
+     "orh": 56.1,
+     "orl": 54.7,
+     "pdh": 60.19,
+     "pdl": 57.6832,
+     "pivot": 58.7794,
+     "st_line": 55.63,
+     "vwap": 55.1285
+    },
+    "max": 10,
+    "price": 55.115,
+    "regime": "choppy",
+    "score": 9,
+    "side": "short",
+    "symbol": "INTC",
+    "watch": "short on a 5-min close below 54.70"
+   },
+   {
+    "against": [
+     "stronger than QQQ (+1.80%)",
      "not below CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.26,
+    "chg_pct": 0.19,
     "for": [
      "QQQ bearish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
-     "RSI 40 healthy",
-     "volume 3.6x normal"
+     "RSI 35 healthy",
+     "volume 4.4x normal"
     ],
     "levels": {
      "orh": 352.16,
@@ -1033,10 +1063,10 @@
      "pdl": 344.27,
      "pivot": 346.96,
      "st_line": 347.6677,
-     "vwap": 348.2735
+     "vwap": 347.8932
     },
     "max": 10,
-    "price": 346.575,
+    "price": 346.341,
     "regime": "trend",
     "score": 8,
     "side": "short",
@@ -1048,14 +1078,14 @@
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.919,
+    "chg_pct": -0.939,
     "name": "SPY",
     "pdh": 736.2000122070312,
     "pdl": 725.6649780273438,
     "pivot": 730.0083,
-    "price": 721.47,
+    "price": 721.32,
     "reasons": [
-     "down -0.92% vs yesterday",
+     "down -0.94% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -1067,14 +1097,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.59,
+    "chg_pct": -1.616,
     "name": "QQQ",
     "pdh": 663.9000244140625,
     "pdl": 652.0604858398438,
     "pivot": 656.8368,
-    "price": 644.14,
+    "price": 643.97,
     "reasons": [
-     "down -1.59% vs yesterday",
+     "down -1.62% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -1086,26 +1116,26 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 10.335,
+    "chg_pct": 7.35,
     "name": "VIX",
     "pdh": 22.420000076293945,
     "pdl": 19.299999237060547,
     "pivot": 21.1633,
-    "price": 24.02,
+    "price": 23.37,
     "reasons": [
-     "up 10.34% vs yesterday",
+     "up 7.35% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
-     "MACD rising",
+     "MACD falling",
      "above CPR pivot"
     ],
-    "score": 6
+    "score": 4
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-07T17:00:20.000149+00:00",
-  "vix_note": "fear index up 10.3% today: half risk"
+  "updated": "2026-12-07T17:10:20.000116+00:00",
+  "vix_note": null
  },
  "realized_total": 0.0,
  "recent_trades": [],
@@ -1436,12 +1466,34 @@
     "symbol": "AVGO",
     "t": "2026-12-07T17:00:00+00:00",
     "why": "paused: big news just now, waiting 20 min: Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance"
+   },
+   {
+    "candle": "pin bar (liquidity sweep)",
+    "decision": "skipped",
+    "score": null,
+    "setup": "sweep_reversal",
+    "side": "short",
+    "structure": null,
+    "symbol": "XOM",
+    "t": "2026-12-07T17:05:00+00:00",
+    "why": "paused: big news just now, waiting 20 min: Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance"
+   },
+   {
+    "candle": "pin bar (liquidity sweep)",
+    "decision": "skipped",
+    "score": null,
+    "setup": "sweep_reversal",
+    "side": "short",
+    "structure": null,
+    "symbol": "PLTR",
+    "t": "2026-12-07T17:05:00+00:00",
+    "why": "paused: big news just now, waiting 20 min: Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance"
    }
   ],
   "halted": null,
   "realized": 0.0,
   "signals_skipped": {
-   "paused: big news just now, waiting 20 min: Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance": 1,
+   "paused: big news just now, waiting 20 min: Bond investors brace for Fed hike, but some wonder if it's warranted - Yahoo Finance": 3,
    "paused: big news just now, waiting 20 min: Morning Call Sheet: Nvidia scrutiny, AI security risks and Fed rate outlook - CNBC": 1,
    "paused: big news just now, waiting 20 min: Nasdaq futures fall as traders eye tech trade and wait for Fed rate decision - CNBC": 2,
    "paused: big news just now, waiting 20 min: S&P 500 Forecast: SPX falls as AI worries weigh ahead of Fed rate decisions. - FOREX.com": 1
@@ -1451,7 +1503,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-07T17:00:20.000149+00:00",
+ "updated": "2026-12-07T17:10:20.000116+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
