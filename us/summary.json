@@ -4,7 +4,10 @@
  "brain": {
   "allow": true,
   "counts": {
-   "volatile": 20
+   "choppy": 1,
+   "range": 1,
+   "trend": 2,
+   "volatile": 16
   },
   "mood": "volatile",
   "notes": [
@@ -13,12 +16,12 @@
   "regimes": {
    "AAPL": "volatile",
    "AMD": "volatile",
-   "AMZN": "volatile",
+   "AMZN": "range",
    "AVGO": "volatile",
-   "BAC": "volatile",
+   "BAC": "choppy",
    "COIN": "volatile",
    "GOOGL": "volatile",
-   "INTC": "volatile",
+   "INTC": "trend",
    "JPM": "volatile",
    "META": "volatile",
    "MSFT": "volatile",
@@ -27,13 +30,13 @@
    "PLTR": "volatile",
    "QQQ": "volatile",
    "SMCI": "volatile",
-   "SPY": "volatile",
+   "SPY": "trend",
    "TSLA": "volatile",
    "UBER": "volatile",
    "XOM": "volatile"
   },
   "risk_mult": 0.5,
-  "updated": "2026-12-07T15:45:20.000092+00:00"
+  "updated": "2026-12-07T15:50:20.000164+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -150,6 +153,10 @@
   {
    "equity": 50000.0,
    "t": "2026-12-07T15:45:20.000092+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T15:50:20.000164+00:00"
   }
  ],
  "gate": {
@@ -157,7 +164,7 @@
   "breaker": null,
   "dd_pct": 0.0,
   "paused": true,
-  "why": "big news just now, waiting 20 min: Fed rate hike looms as advisors tell clients to stay the course - InvestmentNews"
+  "why": "big news just now, waiting 20 min: A Fed tightening cycle could be bigger risk to stocks, AI trade - Yahoo Finance"
  },
  "lab": {
   "best_recent": "sweep_reversal",
@@ -579,8 +586,22 @@
  "market": "us",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-07T15:40:20.001076+00:00",
+  "at": "2026-12-07T15:50:20.001120+00:00",
   "items": [
+   {
+    "high": true,
+    "source": "Yahoo Finance",
+    "t": "2026-12-07T15:41:03+00:00",
+    "title": "A Fed tightening cycle could be bigger risk to stocks, AI trade - Yahoo Finance",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "qz.com",
+    "t": "2026-12-07T15:40:33+00:00",
+    "title": "S&P 500 is up about 8% for 2026 despite three losing months - qz.com",
+    "tone": "neutral"
+   },
    {
     "high": true,
     "source": "InvestmentNews",
@@ -671,20 +692,6 @@
     "t": "2026-12-07T15:08:00+00:00",
     "title": "Pineapple Financial Inc. Announces Executive Resignations and Leadership Changes - Nasdaq",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "The Motley Fool",
-    "t": "2026-12-07T15:06:34+00:00",
-    "title": "Prediction: Dec. 15 Will Be a Massive Day for the Stock Market (Hint: Anthropic Is Why) - The Motley Fool",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "WTVB",
-    "t": "2026-12-07T15:01:13+00:00",
-    "title": "Nasdaq falls 1% at open as AI jitters linger; Tesla drops - WTVB",
-    "tone": "bearish"
    }
   ],
   "ok": true
@@ -733,7 +740,7 @@
   "no_entries_last_min": 60,
   "or_minutes": 15,
   "partial_r": 1.0,
-  "pause_why": "big news just now, waiting 20 min: Fed rate hike looms as advisors tell clients to stay the course - InvestmentNews",
+  "pause_why": "big news just now, waiting 20 min: A Fed tightening cycle could be bigger risk to stocks, AI trade - Yahoo Finance",
   "probation": true,
   "probation_risk": 0.5,
   "require_candle": false,
@@ -763,52 +770,19 @@
   "candidates": [
    {
     "against": [
-     "stronger than QQQ (+1.18%)"
+     "low volume today (0.9x)"
     ],
     "blocked": null,
-    "chg_pct": -0.17,
+    "chg_pct": -0.88,
     "for": [
-     "QQQ bearish",
+     "SPY bearish",
+     "weaker than SPY (-0.00%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 26 healthy",
-     "volume 1.6x normal"
-    ],
-    "levels": {
-     "orh": 65.627,
-     "orl": 64.62,
-     "pdh": 66.21,
-     "pdl": 64.45,
-     "pivot": 65.0733,
-     "st_line": 65.3157,
-     "vwap": 64.8318
-    },
-    "max": 10,
-    "price": 64.45,
-    "regime": "volatile",
-    "score": 9,
-    "side": "short",
-    "symbol": "UBER",
-    "watch": "short on a 5-min close below 64.45"
-   },
-   {
-    "against": [
-     "stronger than SPY (+0.00%)",
-     "MACD momentum against",
-     "low volume today (0.9x)"
-    ],
-    "blocked": null,
-    "chg_pct": -0.74,
-    "for": [
-     "SPY bearish",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 38 healthy"
+     "RSI 41 healthy"
     ],
     "levels": {
      "orh": 725.64,
@@ -816,32 +790,65 @@
      "pdh": 736.2,
      "pdl": 725.665,
      "pivot": 730.0083,
-     "st_line": 726.5804,
-     "vwap": 723.6868
+     "st_line": 726.0773,
+     "vwap": 723.6124
     },
     "max": 10,
-    "price": 722.75,
-    "regime": "volatile",
-    "score": 7,
+    "price": 721.7573,
+    "regime": "trend",
+    "score": 9,
     "side": "short",
     "symbol": "SPY",
-    "watch": "short on a 5-min close below 722.08"
+    "watch": "short on a 5-min close below 721.66"
    },
    {
     "against": [
-     "stronger than QQQ (+0.00%)",
-     "MACD momentum against",
-     "RSI 54 not ideal"
+     "stronger than QQQ (+1.24%)"
     ],
     "blocked": null,
-    "chg_pct": -1.35,
+    "chg_pct": -0.29,
     "for": [
      "QQQ bearish",
      "EMA trend agrees",
      "Supertrend agrees",
+     "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "volume 4.0x normal"
+     "RSI 25 healthy",
+     "volume 1.5x normal"
+    ],
+    "levels": {
+     "orh": 65.627,
+     "orl": 64.62,
+     "pdh": 66.21,
+     "pdl": 64.45,
+     "pivot": 65.0733,
+     "st_line": 65.2567,
+     "vwap": 64.8197
+    },
+    "max": 10,
+    "price": 64.37,
+    "regime": "volatile",
+    "score": 9,
+    "side": "short",
+    "symbol": "UBER",
+    "watch": "short on a 5-min close below 64.32"
+   },
+   {
+    "against": [
+     "MACD momentum against",
+     "RSI 53 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -1.54,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-0.00%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "volume 5.7x normal"
     ],
     "levels": {
      "orh": 647.53,
@@ -849,13 +856,13 @@
      "pdh": 663.9,
      "pdl": 652.0605,
      "pivot": 656.8368,
-     "st_line": 651.6407,
-     "vwap": 646.2578
+     "st_line": 650.7262,
+     "vwap": 645.8619
     },
     "max": 10,
-    "price": 645.6825,
+    "price": 644.48,
     "regime": "volatile",
-    "score": 7,
+    "score": 8,
     "side": "short",
     "symbol": "QQQ",
     "watch": "short on a 5-min close below 642.15"
@@ -863,82 +870,16 @@
    {
     "against": [
      "MACD momentum against",
-     "above VWAP",
-     "RSI 73 not ideal"
+     "RSI 66 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -5.54,
+    "chg_pct": -2.88,
     "for": [
      "QQQ bearish",
-     "weaker than QQQ (-4.18%)",
+     "weaker than QQQ (-1.34%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "below CPR pivot",
-     "volume 9.3x normal"
-    ],
-    "levels": {
-     "orh": 130.282,
-     "orl": 126.54,
-     "pdh": 141.18,
-     "pdl": 136.51,
-     "pivot": 138.7733,
-     "st_line": 133.3429,
-     "vwap": 130.367
-    },
-    "max": 10,
-    "price": 130.9501,
-    "regime": "volatile",
-    "score": 7,
-    "side": "short",
-    "symbol": "NVDA",
-    "watch": "short on a 5-min close below 126.54"
-   },
-   {
-    "against": [
-     "MACD momentum against",
-     "above VWAP",
-     "RSI 68 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": -10.15,
-    "for": [
-     "QQQ bearish",
-     "weaker than QQQ (-8.80%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "below CPR pivot",
-     "volume 15.6x normal"
-    ],
-    "levels": {
-     "orh": 371.4307,
-     "orl": 357.695,
-     "pdh": 424.57,
-     "pdl": 408.36,
-     "pivot": 414.4767,
-     "st_line": 373.3795,
-     "vwap": 363.482
-    },
-    "max": 10,
-    "price": 368.8294,
-    "regime": "volatile",
-    "score": 7,
-    "side": "short",
-    "symbol": "TSLA",
-    "watch": "short on a 5-min close below 357.70"
-   },
-   {
-    "against": [
-     "MACD momentum against",
-     "above VWAP",
-     "RSI 81 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": -2.3,
-    "for": [
-     "QQQ bearish",
-     "weaker than QQQ (-0.94%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
+     "below VWAP",
      "below CPR pivot",
      "volume 3.1x normal"
     ],
@@ -949,48 +890,114 @@
      "pdl": 312.8051,
      "pivot": 319.5465,
      "st_line": 312.8765,
-     "vwap": 308.55
+     "vwap": 308.5482
     },
     "max": 10,
-    "price": 309.63,
+    "price": 307.795,
     "regime": "volatile",
-    "score": 7,
+    "score": 8,
     "side": "short",
     "symbol": "AVGO",
     "watch": "short on a 5-min close below 300.75"
+   },
+   {
+    "against": [
+     "MACD momentum against",
+     "above VWAP",
+     "RSI 78 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -5.71,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-4.18%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below CPR pivot",
+     "volume 7.5x normal"
+    ],
+    "levels": {
+     "orh": 130.282,
+     "orl": 126.54,
+     "pdh": 141.18,
+     "pdl": 136.51,
+     "pivot": 138.7733,
+     "st_line": 133.3429,
+     "vwap": 130.3686
+    },
+    "max": 10,
+    "price": 130.71,
+    "regime": "volatile",
+    "score": 7,
+    "side": "short",
+    "symbol": "NVDA",
+    "watch": "short on a 5-min close below 126.54"
+   },
+   {
+    "against": [
+     "MACD momentum against",
+     "above VWAP",
+     "RSI 72 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -10.4,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-8.86%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below CPR pivot",
+     "volume 15.4x normal"
+    ],
+    "levels": {
+     "orh": 371.4307,
+     "orl": 357.695,
+     "pdh": 424.57,
+     "pdl": 408.36,
+     "pivot": 414.4767,
+     "st_line": 373.3795,
+     "vwap": 363.5054
+    },
+    "max": 10,
+    "price": 367.8201,
+    "regime": "volatile",
+    "score": 7,
+    "side": "short",
+    "symbol": "TSLA",
+    "watch": "short on a 5-min close below 357.70"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.743,
+    "chg_pct": -0.879,
     "name": "SPY",
     "pdh": 736.2000122070312,
     "pdl": 725.6649780273438,
     "pivot": 730.0083,
-    "price": 722.75,
+    "price": 721.7573,
     "reasons": [
-     "down -0.74% vs yesterday",
+     "down -0.88% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD rising",
+     "MACD falling",
      "below CPR pivot",
      "below VWAP"
     ],
-    "score": -5
+    "score": -7
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.355,
+    "chg_pct": -1.538,
     "name": "QQQ",
     "pdh": 663.9000244140625,
     "pdl": 652.0604858398438,
     "pivot": 656.8368,
-    "price": 645.6825,
+    "price": 644.48,
     "reasons": [
-     "down -1.35% vs yesterday",
+     "down -1.54% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -1002,14 +1009,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 3.721,
+    "chg_pct": 4.226,
     "name": "VIX",
     "pdh": 22.420000076293945,
     "pdl": 19.299999237060547,
     "pivot": 21.1633,
-    "price": 22.58,
+    "price": 22.69,
     "reasons": [
-     "up 3.72% vs yesterday",
+     "up 4.23% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -1020,7 +1027,7 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-07T15:45:20.000092+00:00",
+  "updated": "2026-12-07T15:50:20.000164+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -1255,7 +1262,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-07T15:45:20.000092+00:00",
+ "updated": "2026-12-07T15:50:20.000164+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
