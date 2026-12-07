@@ -665,3 +665,50 @@ class StrategyLab(unittest.TestCase):
         self.assertIsNone(options.risk_guard(st, {"side": "long"}, None, {"max_same_side": 1}))
         self.assertIn("daily loss", options.risk_guard(st, {"side": "long"}, {"risk_pct": 1.0},
                                                         {"max_same_side": 1, "daily_loss_limit_pct": 2.0}))
+
+
+class PriceActionNewsShadow(unittest.TestCase):
+    def test_structure_fake_sweep(self):
+        from core import pa
+        up, px = [], 100.0
+        for i in range(40):  # zig-zag up: higher highs and higher lows
+            px += 0.5 if (i // 3) % 2 == 0 else -0.25
+            up.append(Bar(OPEN + dt.timedelta(minutes=5 * i), px, px + 0.1, px - 0.1, px, 0))
+        self.assertEqual(pa.structure(up), "up")
+        self.assertTrue(pa.fake_breakout(Bar(OPEN, 100, 102, 99.9, 100.4, 0), "long"))
+        self.assertFalse(pa.fake_breakout(Bar(OPEN, 100, 101, 99.9, 100.95, 0), "long"))
+        bars = [Bar(OPEN + dt.timedelta(minutes=5 * i), 100, 100.3, 99.8, 100, 0) for i in range(14)]
+        bars.append(Bar(OPEN + dt.timedelta(minutes=70), 100.0, 100.2, 99.0, 100.1, 0))
+        r = pa.sweep_reversal(bars, bars, 0.5)
+        self.assertEqual(r[0], "long")
+
+    def test_news_tagging_and_shock(self):
+        from core import news
+        it = news.tag({"title": "RBI holds repo rate, Sensex jumps", "t": OPEN.isoformat()})
+        self.assertTrue(it["high"])
+        self.assertEqual(it["tone"], "bullish")
+        st = {"news": {"items": [it]}}
+        self.assertIsNotNone(news.shock(st, OPEN + dt.timedelta(minutes=5), {}))
+        self.assertIsNone(news.shock(st, OPEN + dt.timedelta(minutes=60), {}))
+
+    def test_shadow_records_virtual_trades(self):
+        from core import shadow
+        ds = BacktestAndLearn().days(6)
+        bars = {"AAA": history(ds, trend=0.1, breakout_at=6)}
+        m = FakeMarket(bars, {"require_trend": False, "min_volume_x": 0}, symbols=("AAA",))
+        p = merged(m.params)
+        day = ds[-1]
+        open_dt = dt.datetime.combine(day, dt.time(14, 30), tzinfo=UTC)
+        close_dt = open_dt + dt.timedelta(hours=6, minutes=30)
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(d, "fake")
+            st = engine.new_state(m)
+            bl = bars["AAA"]
+            for k in range(5, 78):
+                now = open_dt + dt.timedelta(minutes=5 * k)
+                done = [b for b in bl if b.t + dt.timedelta(minutes=5) <= now]
+                split = {"AAA": ([b for b in done if b.t >= open_dt], [b for b in done if b.t < open_dt])}
+                shadow.update(m, store, st, split, p, None, {}, open_dt, close_dt, now, log=lambda *_: None)
+            rows = store.read_lines("shadow.jsonl")
+            self.assertTrue(rows)
+            self.assertTrue(shadow.stats(store))

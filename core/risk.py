@@ -45,3 +45,13 @@ def update_halts(state, p):
         day["halted"] = "daily loss limit"
     elif day.get("consecutive_losses", 0) >= p["max_consecutive_losses"]:
         day["halted"] = "%d losses in a row" % day["consecutive_losses"]
+
+
+def note_decision(state, sym, sig, decision, why):
+    """Last 40 signals of the day with what the bot did and why (for the dashboard)."""
+    f = sig.get("features") or {}
+    log = state["day"].setdefault("decisions", [])
+    log.append({"t": sig.get("bar_time"), "symbol": sym, "side": sig.get("side"),
+                "setup": f.get("setup"), "score": f.get("score"), "candle": f.get("candle"),
+                "structure": f.get("structure"), "decision": decision, "why": why})
+    del log[:-40]

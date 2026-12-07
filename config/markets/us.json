@@ -53,7 +53,12 @@
     "lab_gate": true,
     "max_drawdown_pct": 6.0,
     "skip_event_days": false,
-    "event_days": []
+    "event_days": [],
+    "probation": true,
+    "probation_risk": 0.5,
+    "news_monitor": true,
+    "news_pause_min": 20,
+    "skip_fake": true
   },
   "tune_days": 25,
   "holidays": [
@@ -71,7 +76,7 @@
   ],
   "_holidays_note": "Only used when Alpaca keys are missing; with Alpaca the official calendar is used.",
   "schedule_text": "Bot stays on while the US market is open (8:00 PM - 2:30 AM IST in winter, 7:00 PM - 1:30 AM in summer, Mon-Fri): SPY/QQQ options every minute, stocks after every 5-minute candle.",
-  "about": "US stocks, one shared $50,000 paper pool with the SPY/QQQ options book (whichever setup comes first gets the free cash). With working Alpaca paper keys stock orders go to your Alpaca PAPER account; until then free Yahoo prices and paper fills. 4x intraday margin. Each stock trade risks 0.5% ($250). Management like India: at +1R half is booked and the stop moves to entry, then a trailing stop (1.5x ATR); liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. STRATEGY LAB (since 4 Dec 2026): every night the bot walk-forward tests 28 well-known strategy variants (ORB, VWAP trend, VWAP band reversion, Connors RSI-2, EMA pullback, inside bar, engulfing/hammer at key levels, the smart confluence setup; with/without candle confirmation). It trades ONLY the one that also made money on days it had not seen; if none passes, it only watches. Circuit breaker: if the pool falls 6% below its peak, no new trades until a fresh lab run passes.",
+  "about": "US stocks, one shared $50,000 paper pool with the SPY/QQQ options book (whichever setup comes first gets the free cash). With working Alpaca paper keys stock orders go to your Alpaca PAPER account; until then free Yahoo prices and paper fills. 4x intraday margin. Each stock trade risks 0.5% ($250). Management like India: at +1R half is booked and the stop moves to entry, then a trailing stop (1.5x ATR); liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
   "context": {
     "indices": {
       "SPY": "SPY",

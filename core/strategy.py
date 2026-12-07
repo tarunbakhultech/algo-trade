@@ -13,7 +13,7 @@ from __future__ import annotations
 import datetime as dt
 
 from . import analysis
-from . import candles
+from . import candles, pa
 from .indicators import atr, ema, rsi, vwap
 
 DEFAULT_PARAMS = {
@@ -101,8 +101,16 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0,
     feats = {}
     avg_v = 0.0
     if p["setup"] == "smart":
-        return _smart(symbol, day_bars, history, p, open_dt, tz, spread, ctx, a, bar_close, hour,
-                      mins_from_open, combined)
+        res = _smart(symbol, day_bars, history, p, open_dt, tz, spread, ctx, a, bar_close, hour,
+                     mins_from_open, combined)
+        if res and p.get("require_structure"):
+            st = pa.mtf_structure(combined)
+            if not pa.structure_ok(res["side"], st):
+                return None
+            res["features"]["structure"] = "5m %s, 15m %s, 1h %s" % (st["5m"], st["15m"], st["1h"])
+        if res and p.get("skip_fake", True) and pa.fake_breakout(last, res["side"]):
+            return None
+        return res
     if p["setup"] == "orb":
         or_end = open_dt + dt.timedelta(minutes=p["or_minutes"])
         or_bars = [b for b in day_bars if b.t < or_end]
@@ -158,6 +166,14 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0,
     if vol_x is not None and vol_x < p["min_volume_x"]:
         return None
 
+    if p.get("skip_fake", True) and p["setup"] not in ("sweep_reversal", "engulf_level", "vwap_revert", "rsi2", "gap_fill") \
+            and pa.fake_breakout(last, side):
+        return None  # breakout candle with a long rejection wick = fake move
+    if p.get("require_structure"):
+        st = pa.mtf_structure(combined)
+        if not pa.structure_ok(side, st):
+            return None
+        feats["structure"] = "5m %s, 15m %s, 1h %s" % (st["5m"], st["15m"], st["1h"])
     if p.get("require_candle"):
         pat = candles.confirms(day_bars, side)
         if not pat:
@@ -169,6 +185,10 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0,
     entry = last.c
     dist = max(p["stop_atr"] * a, entry * p.get("min_stop_pct", 0.0) / 100.0,
                spread * p.get("min_stop_spread_x", 0.0))
+    if feats.get("stop_at") is not None:  # stop just beyond the swept wick
+        sa = feats.pop("stop_at")
+        if (side == "long" and sa < entry) or (side == "short" and sa > entry):
+            dist = max(abs(entry - sa), spread * p.get("min_stop_spread_x", 0.0))
     if side == "long":
         stop, target = entry - dist, entry + p["target_r"] * dist
     else:
@@ -270,7 +290,8 @@ def _smart(symbol, day_bars, history, p, open_dt, tz, spread, ctx, a, bar_close,
 
 
 # --- Strategy Lab setups (documented, well-known intraday systems) -----------
-LAB_SETUPS = ("vwap_trend", "vwap_revert", "rsi2", "ema_pullback", "inside_bar", "engulf_level")
+LAB_SETUPS = ("vwap_trend", "vwap_revert", "rsi2", "ema_pullback", "inside_bar", "engulf_level",
+              "sweep_reversal", "gap_fill")
 
 
 def _event_ok(p, bar_close, tz):
@@ -366,6 +387,22 @@ def _lab_setup(name, day, combined, p, vw, ef, es, a, mins_from_open):
                 side = "long"
             elif candles.bearish_engulfing(prev, last) or candles.shooting_star(last):
                 side = "short"
+    elif name == "sweep_reversal":
+        r = pa.sweep_reversal(day, combined, a)
+        if r:
+            side = r[0]
+            f["swept"] = round(r[1], 6)
+            f["stop_at"] = r[2] - 0.2 * a if side == "long" else r[2] + 0.2 * a
+            f["candle"] = "pin bar (liquidity sweep)"
+    elif name == "gap_fill":
+        hist = combined[:-len(day)]
+        pc = hist[-1].c if hist else None
+        n_or = max(1, p.get("or_minutes", 15) // p.get("interval_min", 5))
+        r = pa.gap_fill(day, pc, day[:n_or], p.get("min_gap_pct", 0.4))
+        if r:
+            side = r[0]
+            f["revert_to"] = r[1]
+            f["gap_pct"] = round((day[0].o - pc) / pc * 100, 3)
     if side == "short" and not p["allow_short"]:
         return None
     if not side:

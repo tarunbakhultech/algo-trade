@@ -78,12 +78,20 @@ def upcoming_sessions(market, now_iso=None, n=8):
     return out
 
 
+def _shadow(store):
+    from .shadow import stats
+    try:
+        return stats(store, days=10)
+    except Exception:
+        return {}
+
+
 def _lab_brief(store):
     lab = store.read_json("lab.json", {}) or {}
     if not lab:
         return None
     keep = ("ran_at", "sessions", "from", "to", "train", "test", "candidates", "oos", "checks", "passed",
-            "pick_label", "best_recent", "folds")
+            "pick_label", "best_recent", "folds", "probation")
     out = {k: lab.get(k) for k in keep}
     out["leaderboard"] = (lab.get("leaderboard") or [])[:10]
     return out
@@ -117,6 +125,9 @@ def build_summary(market, store, state, params):
         "brain": state.get("brain"),
         "plan": state.get("plan"),
         "gate": state.get("gate"),
+        "news": state.get("news"),
+        "decisions": (state.get("day") or {}).get("decisions", []),
+        "shadow": _shadow(store),
         "lab": _lab_brief(store),
         "week": state.get("week"),
         "weekly_goal_pct": _bp(params).get("weekly_goal_pct"),
@@ -219,4 +230,6 @@ def build_pool_summary(pool, parts, trades_by_market, backtests=None):
         out["index_about"] = parts[n].get("about")
         out["index_gate"] = parts[n].get("gate")
         out["index_lab"] = parts[n].get("lab")
+        out["index_decisions"] = parts[n].get("decisions")
+        out["index_shadow"] = parts[n].get("shadow")
     return out

@@ -22,26 +22,28 @@ from __future__ import annotations
 
 import datetime as dt
 
-SETUPS = ("smart", "orb", "vwap_trend", "vwap_revert", "rsi2", "ema_pullback", "inside_bar", "engulf_level")
+SETUPS = ("smart", "orb", "vwap_trend", "vwap_revert", "rsi2", "ema_pullback", "inside_bar", "engulf_level",
+          "sweep_reversal", "gap_fill")  # the 10 strategies
 
 
 def candidates(base):
+    """10 strategies x (with / without the multi-timeframe structure filter)."""
     out = []
     for s in SETUPS:
-        for rc in ((False,) if s in ("engulf_level", "vwap_revert") else (False, True)):
-            for st in (1.0, 1.5):
-                c = {"setup": s, "require_candle": rc, "stop_atr": st}
-                if s not in ("smart", "orb"):
-                    c["min_volume_x"] = 0
-                out.append(c)
+        for ms in (False, True):
+            c = {"setup": s, "require_structure": ms, "require_candle": False, "stop_atr": 1.5}
+            if s not in ("smart", "orb"):
+                c["min_volume_x"] = 0
+            out.append(c)
     return out
 
 
 def label(c):
     parts = [c["setup"]]
+    if c.get("require_structure"):
+        parts.append("+structure")
     if c.get("require_candle"):
         parts.append("+candle")
-    parts.append("stop %.1fATR" % c["stop_atr"])
     return " ".join(parts)
 
 
@@ -131,11 +133,22 @@ def walk_forward(market, bars, base_p, sessions, run, train=15, test=5, rules=No
         sc = _score(_stats(window(dm, last), cap), r["min_train_trades"])
         if sc is not None and sc > 0 and (pick is None or sc > pick[0]):
             pick = (sc, c)
+    # probation: best on the most recent days ("today's market"), smaller size
+    prob = None
+    rec10, rec3 = sessions[-10:], sessions[-3:]
+    for c, _, dm in by_cand:
+        s10, s3 = _stats(window(dm, rec10), cap), _stats(window(dm, rec3), cap)
+        if s10["trades"] >= r.get("prob_min_trades", 5) and s10["pf"] >= r.get("prob_min_pf", 1.15) \
+                and s10["pnl"] > 0 and s3["pnl"] >= 0:
+            sc = s10["return_pct"] * min(s10["pf"], 3.0)
+            if prob is None or sc > prob[0]:
+                prob = (sc, c, s10, s3)
     cut = int(len(sessions) * 0.7)
     board = []
     for c, tr, dm in by_cand:
         st = _stats(tr, cap)
         st["recent"] = _stats(window(dm, sessions[cut:]), cap)
+        st["last3"] = _stats(window(dm, sessions[-3:]), cap)
         board.append(dict(st, name=label(c)))
     board.sort(key=lambda x: -x["return_pct"])
     return {
@@ -147,6 +160,7 @@ def walk_forward(market, bars, base_p, sessions, run, train=15, test=5, rules=No
         "pick": pick[1] if (passed and pick) else None, "pick_label": label(pick[1]) if (passed and pick) else None,
         "best_recent": label(pick[1]) if pick else None,
         "folds": folds, "leaderboard": board[:20],
+        "probation": ({"pick": prob[1], "label": label(prob[1]), "last10": prob[2], "last3": prob[3]} if prob else None),
     }
 
 
@@ -168,8 +182,8 @@ def gate(market, store, state, p, log=print):
     cap = float(getattr(market, "capital", 0) or state.get("capital") or 1)
     eq = state.get("equity", state.get("balance", cap)) + o_pnl
     br = state.get("breaker")
-    if br and lab.get("passed") and fresh and lab["ran_at"] > br["at"]:
-        log("[%s] breaker reset: a new lab run passed" % market.name)
+    if br and fresh and lab["ran_at"] > br["at"] and (lab.get("passed") or lab.get("probation")):
+        log("[%s] breaker reset: a newer lab run found a working strategy" % market.name)
         state.pop("breaker", None)
         state["pool_peak"] = eq
         br = None
@@ -189,12 +203,41 @@ def gate(market, store, state, p, log=print):
         p["entries_paused"] = True
         p["pause_why"] = "Strategy Lab result is old; waiting for tonight's run"
     elif not lab.get("passed"):
-        p["entries_paused"] = True
-        p["pause_why"] = "no strategy passed the walk-forward test (watch only)"
+        pr = lab.get("probation") or _shadow_pick(store, p)
+        if pr and p.get("probation", True):
+            p.update(pr["pick"])
+            p["entries_paused"] = False
+            p["risk_per_trade_pct"] = p["risk_per_trade_pct"] * p.get("probation_risk", 0.5)
+            p["lab_active"] = pr["label"] + " (probation, half size)"
+        else:
+            p["entries_paused"] = True
+            p["pause_why"] = "no strategy is working in the recent market (backtest + live shadow), watch only"
     else:
         p.update(lab["pick"])
         p["entries_paused"] = False
         p["lab_active"] = lab.get("pick_label")
+    if p.get("news_monitor", True):
+        from . import news
+        news.refresh(market, state, now, p, log)
+        hit = news.shock(state, now, p)
+        if hit and not p.get("entries_paused"):
+            p["entries_paused"] = True
+            p["pause_why"] = "big news just now, waiting %d min: %s" % (p.get("news_pause_min", 20), hit[:90])
     state["gate"] = {"paused": bool(p.get("entries_paused")), "why": p.get("pause_why"),
                      "active": p.get("lab_active"), "dd_pct": round(dd, 2), "breaker": br}
     return p
+
+
+def _shadow_pick(store, p):
+    """A strategy that works LIVE: shadow-tracked (virtual, no money) on the last
+    10 sessions with >= 8 trades, avg R >= 0.15 and win-rate-adjusted profit."""
+    from . import shadow
+    best = None
+    for name, st in (shadow.stats(store, days=10) or {}).items():
+        if st["trades"] >= 8 and st["avg_r"] >= 0.15 and st["pf"] >= 1.2:
+            if best is None or st["avg_r"] > best[0]:
+                best = (st["avg_r"], name, st)
+    if not best:
+        return None
+    c = next((c for c in candidates({}) if label(c) == best[1]), None)
+    return {"pick": c, "label": best[1] + " [live shadow]"} if c else None

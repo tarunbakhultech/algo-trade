@@ -31,7 +31,7 @@ from . import analysis, brain, pool
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
-from .risk import allow_entry, update_halts
+from .risk import allow_entry, note_decision, update_halts
 from .strategy import find_signal, merged
 
 R_FREE = 0.065
@@ -557,6 +557,12 @@ def tick(market, store, now=None, log=print, bars=None):
         state["plan"] = dict(plan, updated=now.isoformat(), iv_pct=round(iv_at(reads, {}) * 100, 2))
     except Exception as e:
         log("[%s] plan error: %r" % (market.name, e))
+    try:
+        from . import shadow
+        shadow.update(market, store, state, {k: (d, h) for k, (d, h) in split.items()}, p, csplit, spec,
+                      open_dt, close_dt, now, log)
+    except Exception as e:
+        log("[%s] shadow error: %r" % (market.name, e))
     vmult, vnote = analysis.vix_mult(reads, p)
     if now < close_dt:
         for sym, (day, hist) in split.items():
@@ -591,10 +597,12 @@ def tick(market, store, now=None, log=print, bars=None):
             sk = state["day"].setdefault("signals_skipped", {})
             if not ok:
                 sk[why] = sk.get(why, 0) + 1
+                note_decision(state, sym, sig, "skipped", why)
                 continue
             g = risk_guard(state, sig, None, p)
             if g:
                 sk[g] = sk.get(g, 0) + 1
+                note_decision(state, sym, sig, "skipped", g)
                 continue
             used = sum(pp["entry"] * pp["qty"] for pp in state["positions"].values())
             o_pnl, o_used = pool.others(market, store)  # shared capital pool (stocks + F&O)
@@ -603,6 +611,7 @@ def tick(market, store, now=None, log=print, bars=None):
                                     getattr(market, "option_quote", None))
             if not order:
                 sk["1 lot too risky"] = sk.get("1 lot too risky", 0) + 1
+                note_decision(state, sym, sig, "skipped", "no strike fits the risk limit")
                 log("[%s] skip %s: %s" % (market.name, sym, why))
                 continue
             g = risk_guard(state, sig, order, p)
@@ -615,6 +624,7 @@ def tick(market, store, now=None, log=print, bars=None):
             state["day"]["trades"] += 1
             state["day"]["traded_symbols"].append(sym)
             opened.append(pos)
+            note_decision(state, sym, sig, "TRADE", "%s: %s" % (p.get("lab_active") or p["setup"], pos["option_name"]))
 
     equity = state["balance"] + sum((pp.get("last_price", pp["entry"]) - pp["entry"]) * pp["qty"]
                                     for pp in state["positions"].values())

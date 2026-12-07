@@ -81,12 +81,16 @@ ol, ul { margin: 8px 0 0; padding-left: 20px; }
 li { margin: 4px 0; }
 .sec-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .bot { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-top: 12px; }
-.bot svg { flex: 0 0 auto; width: 74px; height: 74px; }
+.bot svg { flex: 0 0 auto; width: 104px; height: 114px; }
+.bot .arm { transform-origin: 94px 68px; animation: wave 3.5s ease-in-out infinite; }
+@keyframes wave { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-18deg); } 90% { transform: rotate(8deg); } }
+.bot { background: linear-gradient(135deg, var(--accent-bg), var(--surface) 60%); }
 .bot .eye { transform-origin: center; animation: blink 5s infinite; }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 .bot .ant { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .bot .eye, .bot .ant { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bot .eye, .bot .ant, .bot .arm { animation: none; } }
+@media (max-width: 520px) { .bot svg { width: 72px; height: 80px; } }
 .bubble { position: relative; flex: 1; min-width: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
 .bubble::before { content: ""; position: absolute; left: -7px; top: 22px; width: 12px; height: 12px; background: var(--surface-2); border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); transform: rotate(45deg); }
 .bubble b.name { font-size: 15px; }
@@ -334,17 +338,25 @@ function gateState(g) {
   return {k: "go", t: "trading: " + (g.active || "lab pick")};
 }
 function robotSvg(mood) {
-  const eye = mood === "stop" ? "var(--loss)" : mood === "go" ? "var(--ok)" : mood === "wait" ? "var(--warn)" : "var(--s1)";
-  const mouth = mood === "go" ? "M28 50 Q37 57 46 50" : mood === "stop" ? "M28 54 Q37 47 46 54" : "M29 52 L45 52";
-  return `<svg viewBox="0 0 74 74" role="img" aria-label="TarunBot">
-    <line x1="37" y1="6" x2="37" y2="14" stroke="var(--text-3)" stroke-width="2"/>
-    <circle class="ant" cx="37" cy="5" r="3.5" fill="${eye}"/>
-    <rect x="12" y="14" width="50" height="46" rx="13" fill="var(--surface-2)" stroke="var(--text-2)" stroke-width="2"/>
-    <rect x="6" y="30" width="6" height="14" rx="3" fill="var(--text-3)"/><rect x="62" y="30" width="6" height="14" rx="3" fill="var(--text-3)"/>
-    <rect x="19" y="24" width="36" height="16" rx="8" fill="var(--text)"/>
-    <circle class="eye" cx="29" cy="32" r="4" fill="${eye}"/><circle class="eye" cx="45" cy="32" r="4" fill="${eye}"/>
-    <path d="${mouth}" stroke="var(--text-2)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <rect x="24" y="62" width="26" height="8" rx="3" fill="var(--text-3)"/></svg>`;
+  const eye = mood === "stop" ? "#ff5a5f" : mood === "go" ? "#34d36b" : mood === "wait" ? "#ffc247" : "#5aa9ff";
+  const mouth = mood === "go" ? "M44 72 Q55 82 66 72" : mood === "stop" ? "M44 78 Q55 69 66 78" : "M45 75 L65 75";
+  return `<svg viewBox="0 0 110 120" role="img" aria-label="TarunBot robot">
+    <defs><linearGradient id="rbBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cb8ff"/><stop offset="1" stop-color="#2f6fd6"/></linearGradient>
+    <linearGradient id="rbFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2433"/><stop offset="1" stop-color="#0d1118"/></linearGradient>
+    <radialGradient id="rbGlow"><stop offset="0" stop-color="${eye}" stop-opacity=".55"/><stop offset="1" stop-color="${eye}" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="55" cy="114" rx="30" ry="4" fill="#000" opacity=".12"/>
+    <line x1="55" y1="10" x2="55" y2="24" stroke="#2f6fd6" stroke-width="3"/>
+    <circle cx="55" cy="10" r="9" fill="url(#rbGlow)"/><circle class="ant" cx="55" cy="10" r="5" fill="${eye}"/>
+    <rect x="14" y="42" width="8" height="22" rx="4" fill="#2f6fd6"/><rect x="88" y="42" width="8" height="22" rx="4" fill="#2f6fd6"/>
+    <rect x="20" y="22" width="70" height="66" rx="22" fill="url(#rbBody)"/>
+    <rect x="28" y="36" width="54" height="46" rx="15" fill="url(#rbFace)"/>
+    <circle cx="44" cy="54" r="10" fill="url(#rbGlow)"/><circle cx="66" cy="54" r="10" fill="url(#rbGlow)"/>
+    <ellipse class="eye" cx="44" cy="54" rx="5.5" ry="6.5" fill="${eye}"/><ellipse class="eye" cx="66" cy="54" rx="5.5" ry="6.5" fill="${eye}"/>
+    <circle cx="46" cy="51.5" r="1.6" fill="#fff"/><circle cx="68" cy="51.5" r="1.6" fill="#fff"/>
+    <path d="${mouth}" stroke="${eye}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="38" y="90" width="34" height="18" rx="7" fill="#2f6fd6"/>
+    <polyline points="43,103 50,97 56,100 66,93" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="arm"><rect x="90" y="66" width="8" height="24" rx="4" fill="#2f6fd6" transform="rotate(-35 94 68)"/></g></svg>`;
 }
 function botRender() {
   const lines = [];
@@ -362,9 +374,10 @@ function botRender() {
       lines.push(`<li><b>${n}</b> <span class="chip ${st.k}">${esc(st.t)}</span>${why}</li>`);
     }
   }
-  const mood = any ? worst : "idle";
+  const anyGo = lines.some(l => l.includes('chip go'));
+  const mood = !any ? "idle" : anyGo ? "go" : worst;
   const say = {
-    go: "Lab ne kuch strategies pass ki hain, unhi par trade kar raha hoon. Har trade ka stop pehle se fix hai.",
+    go: "Jo strategy haal ke market mein kaam kar rahi hai, usi se trade kar raha hoon (naye test wali half size par). Har trade ka stop pehle se fix hai.",
     wait: "Abhi koi strategy test pass nahi hui, isliye sirf market dekh raha hoon. Har raat naye backtest chalata hoon; jo strategy un dinon par bhi kamaye jo usne pehle nahi dekhe, wahi live jayegi.",
     stop: "Capital bachane ke liye circuit breaker laga hai: pool apne peak se 6% gira. Nayi trade tabhi, jab naya Lab test pass ho.",
     idle: "Data load ho raha hai…"}[mood];
@@ -389,11 +402,35 @@ function labBlock(lab, cur, title) {
     f.test.trades, `<span class="${cls(f.test.pnl)}">${pct(f.test.return_pct)}</span>`]);
   const board = (lab.leaderboard || []).slice(0, 8).map(r => [esc(r.name), r.trades, `<span class="${cls(r.return_pct)}">${pct(r.return_pct)}</span>`,
     r.pf >= 99 ? "∞" : r.pf.toFixed(2), `<span class="${cls(r.recent.return_pct)}">${pct(r.recent.return_pct)}</span>`, r.max_dd_pct.toFixed(1) + "%"]);
-  return `<div class="card"><div class="sec-title"><h2>${title}</h2><span class="chip ${lab.passed ? "go" : "wait"}">${lab.passed ? "PASS · " + esc(lab.pick_label) : "FAIL · watch only"}</span></div>
+  return `<div class="card"><div class="sec-title"><h2>${title}</h2><span class="chip ${lab.passed ? "go" : lab.probation ? "wait" : "idle"}">${lab.passed ? "PASS · " + esc(lab.pick_label) : lab.probation ? "PROBATION · " + esc(lab.probation.label) : "FAIL · watch only"}</span></div>
     <p class="small muted">Tested ${lab.candidates} strategy variants on ${lab.sessions} sessions (${esc(lab.from)} to ${esc(lab.to)}), ${ago(lab.ran_at)}. Walk-forward: pick the best on ${lab.train} days, then judge it only on the next ${lab.test} days it never saw.</p>
     <div class="stats">${stat("Unseen-day return", pct(o.return_pct), (o.trades || 0) + " trades", cls(o.return_pct))}${stat("Profit factor", o.pf >= 99 ? "∞" : (o.pf || 0).toFixed(2), "above 1.2 needed")}${stat("Windows positive", `${o.folds_positive || 0}/${o.folds_traded || 0}`, "test windows with trades")}${stat("Max drawdown", (o.max_dd_pct || 0).toFixed(1) + "%", "on unseen days")}</div>
     <div class="grid2" style="margin-top:12px"><div><h3>Leaderboard (all days)</h3>${table(["Strategy", "Trades", "Return", "PF", "Last 30% days", "Drawdown"], board, "No trades.")}</div>
     <div><h3>Pass rules</h3><ul class="checks">${checks}</ul><h3 style="margin-top:12px">Walk-forward windows</h3>${table(["Test days", "Picked on earlier days", "Trades", "Return"], folds, "No windows.")}</div></div></div>`;
+}
+
+
+function decisionsBlock(list, title) {
+  const rows = (list || []).slice().reverse().slice(0, 15).map(d => [ist(d.t), esc(d.symbol), d.side === "long" ? "Buy / CE" : "Sell / PE",
+    esc(d.setup || ""), `<span class="chip ${d.decision === "TRADE" ? "go" : "idle"}">${d.decision === "TRADE" ? "TRADE liya" : "skip"}</span>`,
+    `<span class="small" style="white-space:normal;display:block;text-align:left">${esc(d.why || "")}${d.candle ? " · candle: " + esc(d.candle) : ""}${d.structure ? " · " + esc(d.structure) : ""}</span>`]);
+  return `<div class="card"><div class="sec-title"><h2>${title}</h2><span class="tiny">every setup the bot saw today and what it did</span></div>
+    ${table(["Time", "Symbol", "Side", "Strategy", "Decision", "Why"], rows, "No setup seen yet today.")}</div>`;
+}
+function shadowBlock(sh, title) {
+  const rows = Object.entries(sh || {}).sort((a, b) => b[1].avg_r - a[1].avg_r).slice(0, 20).map(([k, v]) => [esc(k), v.trades,
+    v.win_rate.toFixed(0) + "%", `<span class="${cls(v.avg_r)}">${v.avg_r > 0 ? "+" : ""}${v.avg_r.toFixed(2)}R</span>`,
+    v.pf >= 99 ? "∞" : v.pf.toFixed(2), `<span class="${cls(v.today_r)}">${v.today_r > 0 ? "+" : ""}${v.today_r.toFixed(1)}R</span>`]);
+  return `<div class="card"><div class="sec-title"><h2>${title}</h2><span class="tiny">live market, virtual trades, last 10 days</span></div>
+    <p class="small muted">Har strategy asli live market par bina paise ke chalti hai. 1R = stop jitna risk. Avg R 0 se upar aur PF 1.2+ = kaam kar rahi hai; aisi strategy probation par live jaati hai.</p>
+    ${table(["Strategy", "Trades", "Win rate", "Avg per trade", "PF", "Latest day"], rows, "Shadow testing starts with the next market session.")}</div>`;
+}
+function newsBlock(n) {
+  if (!n) return "";
+  const rows = (n.items || []).slice(0, 8).map(it => `<li class="small">${it.high ? `<span class="chip stop">HIGH IMPACT</span> ` : ""}<span class="chip ${it.tone === "bullish" ? "go" : it.tone === "bearish" ? "stop" : "idle"}">${esc(it.tone)}</span> ${esc(it.title)} <span class="tiny">${ago(it.t)}</span></li>`).join("");
+  return `<div class="card"><div class="sec-title"><h2>News monitor</h2><span class="tiny">${n.ok === false ? "feed error, retrying" : "checked " + ago(n.at)}</span></div>
+    <p class="small muted">Headline scanner (keywords, not an AI reading the news). A high-impact headline (RBI/Fed, inflation, war, crash…) pauses new trades for 20 minutes.</p>
+    <ul style="list-style:none;padding:0">${rows || '<li class="empty">No headlines yet.</li>'}</ul></div>`;
 }
 
 // ---------- views ----------
@@ -486,6 +523,11 @@ function marketView(k, name) {
   ${perfBlock(s)}
   <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Why it entered", "Mood", "Closed"], trades, "No closed trades yet.")}</div>
   ${s.pool ? backtestBlock(d.backtest, cur, "Backtest (stocks)") + backtestBlock(d.backtest_index, cur, k === "us" ? "Backtest (SPY/QQQ options, premiums modelled from VIX)" : "Backtest (index options, premiums modelled from India VIX)") : backtestBlock(d.backtest, cur)}
+  ${decisionsBlock(s.decisions, s.pool ? "Today's decisions: stocks" : "Today's decisions")}
+  ${s.pool ? decisionsBlock(s.index_decisions, "Today's decisions: index options") : ""}
+  ${newsBlock(s.news)}
+  ${shadowBlock(s.shadow, s.pool ? "Strategy accuracy live: stocks" : "Strategy accuracy live")}
+  ${s.pool ? shadowBlock(s.index_shadow, "Strategy accuracy live: index (spot)") : ""}
   ${labBlock(s.lab, cur, s.pool ? "Strategy Lab: stocks" : "Strategy Lab")}
   ${s.pool ? labBlock(s.index_lab, cur, "Strategy Lab: index options") : ""}
   <div class="grid3">
@@ -528,8 +570,10 @@ function overview() {
       <li><b>It reads the market's mood first.</b> Every run it checks each stock/pair: trending, sideways, very jumpy or choppy. Choppy = no trade. Trending = bigger target and a trailing stop so winners can run. Sideways = small target, quick profit.</li>
       <li><b>It adjusts its own risk.</b> Risk goes down (never up) after a weak run of trades, during a drawdown, on jumpy markets, or once the weekly goal is reached. Good days: it lets profit run. Bad days: it takes a small profit or stops early.</li>
       <li><b>Time Machine odds.</b> Before each trade it simulates the rest of the day 1,000 times using that stock's own recent moves, and records the chance of hitting the target first.</li>
-      <li><b>Strategy Lab (every night).</b> When the market is closed it tests 28 well-known strategy variants (Opening Range Breakout, VWAP trend, VWAP band reversion, Connors RSI-2, EMA pullback, inside-bar breakout, engulfing/hammer candles at key levels, and its own confluence setup; each with and without candle confirmation) on the last 2-4 months of 5-minute charts, with real costs.</li>
-      <li><b>Walk-forward, not curve fitting.</b> It picks the best strategy on 15 days, then judges it only on the next 5 days it never saw, and rolls forward. A strategy goes live only if those unseen days show a profit factor of 1.2+, a profit, most windows positive and a small drawdown. Otherwise the market is <b>watch only</b>.</li>
+      <li><b>10 strategies, tested every night.</b> Opening Range Breakout, VWAP trend, VWAP band reversion, Connors RSI-2, EMA pullback, inside-bar breakout, engulfing/hammer at key levels, liquidity-sweep pin bar (fake breakdown), gap fill, and the confluence setup. Each one with and without a 5m/15m/1h market-structure filter (higher highs + higher lows for buys, lower highs + lower lows for sells). Breakout candles with a long rejection wick are treated as fake and skipped.</li>
+      <li><b>Three levels of trust.</b> <b>PASS</b>: works on unseen days in a 15-day/5-day walk-forward → full size. <b>Probation</b>: works on the last 10 days and was not losing in the last 3 (or works in live shadow testing) → half size. Otherwise <b>watch only</b>.</li>
+      <li><b>Live shadow testing.</b> All 10 strategies also run live on every symbol with virtual trades, so you can see which one is working in today's market (table "Strategy accuracy live").</li>
+      <li><b>News monitor.</b> Latest headlines every 10 minutes; a high-impact one pauses new trades for 20 minutes.</li>
       <li><b>Circuit breaker.</b> If a pool falls 6% below its best level, no new trades until a fresh Lab run passes. Daily loss limit 2% counts the open trades' risk too.</li>
       <li><b>Learning.</b> Every Saturday it also studies its own journal and switches off symbols and hours that keep losing, but only if the change also works on newer data.</li>
     </ol>

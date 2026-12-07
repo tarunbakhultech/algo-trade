@@ -16,7 +16,7 @@ from . import analysis, brain, manage, pool
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
-from .risk import allow_entry, position_size, update_halts
+from .risk import allow_entry, note_decision, position_size, update_halts
 from .strategy import find_signal, merged
 from .summary import build_summary
 from .timemachine import p_target_first
@@ -258,6 +258,12 @@ def tick(market, store, now=None, log=print, bars=None):
                              updated=now.isoformat())
     except Exception as e:  # the plan is for humans; never let it stop trading
         log("[%s] plan error: %r" % (market.name, e))
+    try:
+        from . import shadow
+        shadow.update(market, store, state, {k: v for k, v in split.items() if k in market.symbols}, p, csplit, spec,
+                      open_dt, close_dt, now, log)
+    except Exception as e:
+        log("[%s] shadow error: %r" % (market.name, e))
     vmult, vnote = analysis.vix_mult(reads_now, p)
     if now < close_dt:
         for sym in market.symbols:
@@ -301,6 +307,7 @@ def tick(market, store, now=None, log=print, bars=None):
             if not ok:
                 sk = state["day"].setdefault("signals_skipped", {})
                 sk[why] = sk.get(why, 0) + 1
+                note_decision(state, sym, sig, "skipped", why)
                 continue
             steps_left = int((close_dt - now).total_seconds() // 60 // interval)
             steps = min(steps_left, int(p["max_hold_minutes"] // interval))
@@ -350,6 +357,7 @@ def tick(market, store, now=None, log=print, bars=None):
             state["day"]["trades"] += 1
             state["day"]["traded_symbols"].append(sym)
             opened.append(pos)
+            note_decision(state, sym, sig, "TRADE", "%s, risk %.2f%%" % (p.get("lab_active") or p["setup"], sp["risk_per_trade_pct"]))
 
     for sym, pos in state["positions"].items():
         if sym in last_px:
