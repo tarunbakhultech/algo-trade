@@ -3,14 +3,39 @@
  "balance": 50000.0,
  "brain": {
   "allow": true,
-  "counts": {},
-  "mood": "unknown",
+  "counts": {
+   "choppy": 2,
+   "range": 4,
+   "volatile": 14
+  },
+  "mood": "volatile",
   "notes": [
-   "range: risk x0.75"
+   "volatile: risk x0.50"
   ],
-  "regimes": {},
-  "risk_mult": 0.75,
-  "updated": "2026-12-07T14:30:20.000106+00:00"
+  "regimes": {
+   "AAPL": "volatile",
+   "AMD": "volatile",
+   "AMZN": "range",
+   "AVGO": "volatile",
+   "BAC": "volatile",
+   "COIN": "choppy",
+   "GOOGL": "volatile",
+   "INTC": "volatile",
+   "JPM": "range",
+   "META": "volatile",
+   "MSFT": "volatile",
+   "NFLX": "choppy",
+   "NVDA": "volatile",
+   "PLTR": "range",
+   "QQQ": "volatile",
+   "SMCI": "volatile",
+   "SPY": "volatile",
+   "TSLA": "volatile",
+   "UBER": "range",
+   "XOM": "volatile"
+  },
+  "risk_mult": 0.5,
+  "updated": "2026-12-07T14:40:20.000161+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -33,6 +58,14 @@
   {
    "equity": 50000.0,
    "t": "2026-12-07T14:30:20.000106+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T14:35:20.000142+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T14:40:20.000161+00:00"
   }
  ],
  "gate": {
@@ -462,8 +495,36 @@
  "market": "us",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-07T14:30:20.000526+00:00",
+  "at": "2026-12-07T14:40:20.000702+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Business Insider",
+    "t": "2026-12-07T14:32:55+00:00",
+    "title": "S&P 500 Index - Business Insider",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Business Insider",
+    "t": "2026-12-07T14:32:55+00:00",
+    "title": "Nasdaq 100 Index - Business Insider",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Business Insider",
+    "t": "2026-12-07T14:32:54+00:00",
+    "title": "Nasdaq Composite price chart - Business Insider",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Morningstar",
+    "t": "2026-12-07T14:27:59+00:00",
+    "title": "2027 Stock Market Outlook: How to Position Your Portfolio As Stock Selection Gets Trickier - Morningstar",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "Finviz",
@@ -490,6 +551,13 @@
     "source": "24/7 Wall St.",
     "t": "2026-12-07T14:15:00+00:00",
     "title": "Stock Market Today: Dow, S&P 500, and Nasdaq in Focus at the Opening Bell - 24/7 Wall St.",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-07T14:13:00+00:00",
+    "title": "REPAY Unveils 2027 Outlook And 2027-2029 Financial Targets - Nasdaq",
     "tone": "neutral"
    },
    {
@@ -532,41 +600,6 @@
     "source": "Yahoo Finance",
     "t": "2026-12-07T13:55:32+00:00",
     "title": "Nasdaq, S&P 500 set for lower open on AI growth concerns; Tesla slides - Yahoo Finance",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Investing.com",
-    "t": "2026-12-07T13:53:49+00:00",
-    "title": "Dow Jones, Nasdaq, S&P 500 weekly preview: Fed decision looms after AI-led selloff - Investing.com",
-    "tone": "bearish"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-07T13:46:00+00:00",
-    "title": "Micron Technology Stock: Should You Buy It Before Dec. 17? - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-07T13:44:00+00:00",
-    "title": "Koppers Board Approves $100 Mln Share Buyback Program - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Benzinga",
-    "t": "2026-12-07T13:43:02+00:00",
-    "title": "Wall Street's 2027 Stock Market Outlook - Benzinga",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-07T13:43:00+00:00",
-    "title": "Cryoport Names Karl Schmidt CFO; Reaffirms FY26 Revenue Outlook - Nasdaq",
     "tone": "neutral"
    }
   ],
@@ -643,11 +676,249 @@
  },
  "params_version": 0,
  "plan": {
-  "candidates": [],
-  "headline": "No index data right now; trading each chart on its own signals.",
-  "indices": [],
+  "candidates": [
+   {
+    "against": [
+     "RSI 25 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -0.73,
+    "for": [
+     "SPY bearish",
+     "weaker than SPY (-0.00%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "volume 1.2x normal"
+    ],
+    "levels": {
+     "orh": 725.64,
+     "orl": 722.081,
+     "pdh": 736.2,
+     "pdl": 725.665,
+     "pivot": 730.0083,
+     "st_line": 728.6587,
+     "vwap": 723.9136
+    },
+    "max": 10,
+    "price": 722.88,
+    "regime": "volatile",
+    "score": 9,
+    "side": "short",
+    "symbol": "SPY",
+    "watch": "short on a 5-min close below 722.08"
+   },
+   {
+    "against": [
+     "RSI 11 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -8.04,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-6.43%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "volume 3.3x normal"
+    ],
+    "levels": {
+     "orh": 130.282,
+     "orl": 126.54,
+     "pdh": 141.18,
+     "pdl": 136.51,
+     "pivot": 138.7733,
+     "st_line": 133.3429,
+     "vwap": 128.4953
+    },
+    "max": 10,
+    "price": 127.48,
+    "regime": "volatile",
+    "score": 9,
+    "side": "short",
+    "symbol": "NVDA",
+    "watch": "short on a 5-min close below 126.54"
+   },
+   {
+    "against": [
+     "RSI 6 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -12.45,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-10.83%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "volume 5.6x normal"
+    ],
+    "levels": {
+     "orh": 371.4307,
+     "orl": 357.695,
+     "pdh": 424.57,
+     "pdl": 408.36,
+     "pivot": 414.4767,
+     "st_line": 382.3519,
+     "vwap": 363.4043
+    },
+    "max": 10,
+    "price": 359.41,
+    "regime": "volatile",
+    "score": 9,
+    "side": "short",
+    "symbol": "TSLA",
+    "watch": "short on a 5-min close below 357.70"
+   },
+   {
+    "against": [
+     "RSI 13 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -6.62,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-5.01%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "volume 1.1x normal"
+    ],
+    "levels": {
+     "orh": 427.3,
+     "orl": 417.7201,
+     "pdh": 465.248,
+     "pdl": 441.35,
+     "pivot": 452.4093,
+     "st_line": 440.22,
+     "vwap": 423.5508
+    },
+    "max": 10,
+    "price": 420.8,
+    "regime": "volatile",
+    "score": 9,
+    "side": "short",
+    "symbol": "AMD",
+    "watch": "short on a 5-min close below 417.72"
+   },
+   {
+    "against": [
+     "RSI 17 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -6.6,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-4.99%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "volume 1.5x normal"
+    ],
+    "levels": {
+     "orh": 23.54,
+     "orl": 22.74,
+     "pdh": 25.07,
+     "pdl": 23.73,
+     "pivot": 24.4433,
+     "st_line": 23.9946,
+     "vwap": 23.1466
+    },
+    "max": 10,
+    "price": 22.91,
+    "regime": "volatile",
+    "score": 9,
+    "side": "short",
+    "symbol": "SMCI",
+    "watch": "short on a 5-min close below 22.74"
+   },
+   {
+    "against": [
+     "stronger than QQQ (+0.00%)",
+     "RSI 18 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -1.61,
+    "for": [
+     "QQQ bearish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "volume 1.2x normal"
+    ],
+    "levels": {
+     "orh": 647.53,
+     "orl": 642.1507,
+     "pdh": 663.9,
+     "pdl": 652.0605,
+     "pivot": 656.8368,
+     "st_line": 652.3766,
+     "vwap": 644.8167
+    },
+    "max": 10,
+    "price": 644.0005,
+    "regime": "volatile",
+    "score": 8,
+    "side": "short",
+    "symbol": "QQQ",
+    "watch": "short on a 5-min close below 642.15"
+   }
+  ],
+  "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
+  "indices": [
+   {
+    "bias": "bearish",
+    "chg_pct": -0.725,
+    "name": "SPY",
+    "pdh": 736.2000122070312,
+    "pdl": 725.6649780273438,
+    "pivot": 730.0083,
+    "price": 722.88,
+    "reasons": [
+     "down -0.73% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD falling",
+     "below CPR pivot",
+     "below VWAP"
+    ],
+    "score": -7
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": -1.612,
+    "name": "QQQ",
+    "pdh": 663.9000244140625,
+    "pdl": 652.0604858398438,
+    "pivot": 656.8368,
+    "price": 644.0005,
+    "reasons": [
+     "down -1.61% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD falling",
+     "below CPR pivot",
+     "below VWAP"
+    ],
+    "score": -7
+   }
+  ],
   "min_score": 7,
-  "updated": "2026-12-07T14:30:20.000106+00:00",
+  "updated": "2026-12-07T14:40:20.000161+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -711,7 +982,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-07T14:30:20.000106+00:00",
+ "updated": "2026-12-07T14:40:20.000161+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
