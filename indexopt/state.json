@@ -1,21 +1,24 @@
 {
  "balance": 185961.03134194866,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 3
+   "choppy": 1,
+   "range": 2
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75",
+   "recent trades weak: risk x0.5",
+   "drawdown 8.4%: risk x0.5"
   ],
   "regimes": {
    "BANKNIFTY": "choppy",
-   "NIFTY": "choppy",
-   "SENSEX": "choppy"
+   "NIFTY": "range",
+   "SENSEX": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-07T07:38:20.000112+00:00"
+  "risk_mult": 0.188,
+  "updated": "2026-12-07T07:44:20.000110+00:00"
  },
  "breaker": {
   "at": "2026-12-04T05:35:24.349898+00:00",
@@ -58,24 +61,24 @@
   "paused": true,
   "why": "circuit breaker: pool 7.1% below its peak; waiting for a new Strategy Lab pass"
  },
- "last_tick": "2026-12-07T07:38:20.000112+00:00",
+ "last_tick": "2026-12-07T07:44:20.000110+00:00",
  "market": "indexopt",
  "peak_equity": 202942.04927756079,
  "plan": {
   "candidates": [
    {
     "against": [
-     "weaker than NIFTY (-0.04%)"
+     "weaker than NIFTY (-0.05%)"
     ],
     "blocked": null,
-    "chg_pct": 0.2,
+    "chg_pct": 0.15,
     "for": [
      "NIFTY bullish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above CPR pivot",
-     "RSI 58 healthy"
+     "RSI 55 healthy"
     ],
     "levels": {
      "orh": 84082.51,
@@ -86,23 +89,23 @@
      "st_line": 83737.675
     },
     "max": 8,
-    "price": 83963.23,
-    "regime": "choppy",
+    "price": 83924.54,
+    "regime": "range",
     "score": 7,
     "side": "long",
     "symbol": "SENSEX",
-    "watch": "buy SENSEX 84000 CE on a 5-min close above 84082.51"
+    "watch": "buy SENSEX 83900 CE on a 5-min close above 84082.51"
    },
    {
     "against": [
-     "weaker than NIFTY (-0.67%)",
+     "weaker than NIFTY (-0.62%)",
      "EMA trend against",
      "Supertrend against",
      "not above CPR pivot",
-     "RSI 46 not ideal"
+     "RSI 49 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.44,
+    "chg_pct": -0.41,
     "for": [
      "NIFTY bullish",
      "MACD momentum agrees"
@@ -116,24 +119,24 @@
      "st_line": 63950.0
     },
     "max": 8,
-    "price": 63838.9,
+    "price": 63853.65,
     "regime": "choppy",
     "score": 3,
     "side": "long",
     "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 63800 CE on a 5-min close above 64251.30"
+    "watch": "buy BANKNIFTY 63900 CE on a 5-min close above 64251.30"
    },
    {
     "against": [
-     "stronger than BANKNIFTY (+0.67%)",
+     "stronger than BANKNIFTY (+0.62%)",
      "EMA trend against",
      "Supertrend against",
      "MACD momentum against",
      "not below CPR pivot",
-     "RSI 56 not ideal"
+     "RSI 54 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.24,
+    "chg_pct": 0.2,
     "for": [
      "BANKNIFTY bearish"
     ],
@@ -146,8 +149,8 @@
      "st_line": 25687.04
     },
     "max": 8,
-    "price": 25760.0,
-    "regime": "choppy",
+    "price": 25751.15,
+    "regime": "range",
     "score": 2,
     "side": "short",
     "symbol": "NIFTY",
@@ -158,47 +161,12 @@
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.238,
+    "chg_pct": 0.203,
     "name": "NIFTY",
     "pdh": 25802.65,
     "pdl": 25457.15,
     "pivot": 25652.9,
-    "price": 25760.0,
-    "reasons": [
-     "up 0.24% vs yesterday",
-     "above today's open",
-     "EMA 9 above 21",
-     "Supertrend up",
-     "MACD rising",
-     "above CPR pivot"
-    ],
-    "score": 6
-   },
-   {
-    "bias": "bearish",
-    "chg_pct": -0.436,
-    "name": "BANKNIFTY",
-    "pdh": 64379.7,
-    "pdl": 62616.0,
-    "pivot": 63704.8167,
-    "price": 63838.9,
-    "reasons": [
-     "down -0.44% vs yesterday",
-     "below today's open",
-     "EMA 9 below 21",
-     "Supertrend down",
-     "MACD rising"
-    ],
-    "score": -3
-   },
-   {
-    "bias": "bullish",
-    "chg_pct": 0.198,
-    "name": "SENSEX",
-    "pdh": 84178.36,
-    "pdl": 82962.25,
-    "pivot": 83645.85,
-    "price": 83963.23,
+    "price": 25751.15,
     "reasons": [
      "up 0.20% vs yesterday",
      "above today's open",
@@ -210,26 +178,62 @@
     "score": 6
    },
    {
+    "bias": "bearish",
+    "chg_pct": -0.413,
+    "name": "BANKNIFTY",
+    "pdh": 64379.7,
+    "pdl": 62616.0,
+    "pivot": 63704.8167,
+    "price": 63853.65,
+    "reasons": [
+     "down -0.41% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD rising"
+    ],
+    "score": -3
+   },
+   {
     "bias": "bullish",
-    "chg_pct": 0.464,
+    "chg_pct": 0.152,
+    "name": "SENSEX",
+    "pdh": 84178.36,
+    "pdl": 82962.25,
+    "pivot": 83645.85,
+    "price": 83924.54,
+    "reasons": [
+     "up 0.15% vs yesterday",
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 4
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": 0.795,
     "name": "VIX",
     "pdh": 16.03,
     "pdl": 14.34,
     "pivot": 15.1567,
-    "price": 15.17,
+    "price": 15.22,
     "reasons": [
-     "up 0.46% vs yesterday",
+     "up 0.79% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
-     "Supertrend down",
-     "MACD rising"
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
     ],
-    "score": 3
+    "score": 6
    }
   ],
-  "iv_pct": 15.17,
+  "iv_pct": 15.22,
   "min_score": 6,
-  "updated": "2026-12-07T07:38:20.000112+00:00",
+  "updated": "2026-12-07T07:44:20.000110+00:00",
   "vix_note": null
  },
  "pool_peak": 200000.0,
