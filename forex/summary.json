@@ -1,0 +1,832 @@
+{
+ "about": "No forex account is needed. Free live prices (Yahoo), paper fills with a realistic spread per pair. Paper capital $50,000 with 30x margin (like a forex demo account; margin used = position value / 30). Each trade risks 0.5% ($250). Same management as India: DXY (dollar index) context, never trades against the dollar trend, half booked at +1R with the stop to entry, then a 2x ATR trailing stop; liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. Forex has no index futures/options here: the margin itself is the leverage. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
+ "balance": 50000.0,
+ "brain": {
+  "allow": true,
+  "counts": {
+   "choppy": 1,
+   "range": 4,
+   "trend": 1
+  },
+  "mood": "range",
+  "notes": [
+   "range: risk x0.75"
+  ],
+  "regimes": {
+   "AUDUSD=X": "trend",
+   "EURUSD=X": "range",
+   "GBPUSD=X": "range",
+   "USDCAD=X": "choppy",
+   "USDCHF=X": "range",
+   "USDJPY=X": "range"
+  },
+  "risk_mult": 0.75,
+  "updated": "2026-12-07T13:30:20.000095+00:00"
+ },
+ "broker": "sim",
+ "by_hour": {},
+ "by_reason": {},
+ "by_regime": {},
+ "by_setup": {},
+ "by_symbol": {},
+ "capital": 50000.0,
+ "capital_in_use": 0.0,
+ "currency": "USD",
+ "daily_pnl": [],
+ "daily_target_pct": 1.0,
+ "decisions": [],
+ "equity": 50000.0,
+ "equity_curve": [
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T13:23:33.481693+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T13:23:33.481693+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T13:25:20.000125+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T13:30:20.000095+00:00"
+  }
+ ],
+ "gate": {
+  "active": null,
+  "breaker": null,
+  "dd_pct": 0.0,
+  "paused": true,
+  "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
+ },
+ "lab": {
+  "best_recent": null,
+  "candidates": 28,
+  "checks": {
+   "60%+ of test windows positive": false,
+   "drawdown <= 6.0%": false,
+   "enough trades (>= 15)": true,
+   "made money on unseen days": false,
+   "profit factor >= 1.20": false
+  },
+  "folds": [
+   {
+    "from": "2026-10-12",
+    "pick": "inside_bar +candle stop 1.5ATR",
+    "test": {
+     "max_dd_pct": 1.109,
+     "pf": 2.784,
+     "pnl": 1766.93,
+     "return_pct": 3.534,
+     "trades": 28,
+     "win_rate": 78.6
+    },
+    "to": "2026-10-16"
+   },
+   {
+    "from": "2026-10-19",
+    "pick": "inside_bar stop 1.0ATR",
+    "test": {
+     "max_dd_pct": 4.537,
+     "pf": 0.301,
+     "pnl": -1964.18,
+     "return_pct": -3.928,
+     "trades": 25,
+     "win_rate": 36.0
+    },
+    "to": "2026-10-23"
+   },
+   {
+    "from": "2026-10-26",
+    "pick": "orb +candle stop 1.0ATR",
+    "test": {
+     "max_dd_pct": 0.921,
+     "pf": 1.12,
+     "pnl": 126.68,
+     "return_pct": 0.253,
+     "trades": 22,
+     "win_rate": 54.5
+    },
+    "to": "2026-10-30"
+   },
+   {
+    "from": "2026-11-02",
+    "pick": "orb +candle stop 1.0ATR",
+    "test": {
+     "max_dd_pct": 1.676,
+     "pf": 1.167,
+     "pnl": 193.97,
+     "return_pct": 0.388,
+     "trades": 22,
+     "win_rate": 68.2
+    },
+    "to": "2026-11-06"
+   },
+   {
+    "from": "2026-11-09",
+    "pick": "orb +candle stop 1.0ATR",
+    "test": {
+     "max_dd_pct": 1.784,
+     "pf": 0.463,
+     "pnl": -719.63,
+     "return_pct": -1.439,
+     "trades": 20,
+     "win_rate": 55.0
+    },
+    "to": "2026-11-13"
+   },
+   {
+    "from": "2026-11-16",
+    "pick": "ema_pullback +candle stop 1.0ATR",
+    "test": {
+     "max_dd_pct": 2.064,
+     "pf": 1.001,
+     "pnl": 2.81,
+     "return_pct": 0.006,
+     "trades": 35,
+     "win_rate": 62.9
+    },
+    "to": "2026-11-20"
+   },
+   {
+    "from": "2026-11-23",
+    "pick": "ema_pullback +candle stop 1.0ATR",
+    "test": {
+     "max_dd_pct": 2.49,
+     "pf": 0.368,
+     "pnl": -1085.51,
+     "return_pct": -2.171,
+     "trades": 30,
+     "win_rate": 43.3
+    },
+    "to": "2026-11-27"
+   },
+   {
+    "from": "2026-11-30",
+    "pick": "rsi2 +candle stop 1.5ATR",
+    "test": {
+     "max_dd_pct": 1.858,
+     "pf": 0.371,
+     "pnl": -707.63,
+     "return_pct": -1.415,
+     "trades": 21,
+     "win_rate": 33.3
+    },
+    "to": "2026-12-04"
+   }
+  ],
+  "from": "2026-09-21",
+  "leaderboard": [
+   {
+    "max_dd_pct": 6.771,
+    "name": "inside_bar +candle stop 1.5ATR",
+    "pf": 1.023,
+    "pnl": 416.2,
+    "recent": {
+     "max_dd_pct": 4.964,
+     "pf": 0.608,
+     "pnl": -2482.2,
+     "return_pct": -4.964,
+     "trades": 98,
+     "win_rate": 59.2
+    },
+    "return_pct": 0.832,
+    "trades": 337,
+    "win_rate": 64.1
+   },
+   {
+    "max_dd_pct": 6.748,
+    "name": "inside_bar +candle stop 1.0ATR",
+    "pf": 1.021,
+    "pnl": 376.43,
+    "recent": {
+     "max_dd_pct": 4.956,
+     "pf": 0.608,
+     "pnl": -2478.22,
+     "return_pct": -4.956,
+     "trades": 98,
+     "win_rate": 59.2
+    },
+    "return_pct": 0.753,
+    "trades": 338,
+    "win_rate": 63.9
+   },
+   {
+    "max_dd_pct": 0.0,
+    "name": "vwap_trend stop 1.0ATR",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "max_dd_pct": 0.0,
+    "name": "vwap_trend stop 1.5ATR",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "max_dd_pct": 0.0,
+    "name": "vwap_trend +candle stop 1.0ATR",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "max_dd_pct": 0.0,
+    "name": "vwap_trend +candle stop 1.5ATR",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "max_dd_pct": 0.0,
+    "name": "vwap_revert stop 1.0ATR",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "max_dd_pct": 0.0,
+    "name": "vwap_revert stop 1.5ATR",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "max_dd_pct": 7.155,
+    "name": "orb +candle stop 1.0ATR",
+    "pf": 0.973,
+    "pnl": -390.95,
+    "recent": {
+     "max_dd_pct": 6.476,
+     "pf": 0.391,
+     "pnl": -3237.89,
+     "return_pct": -6.476,
+     "trades": 73,
+     "win_rate": 47.9
+    },
+    "return_pct": -0.782,
+    "trades": 266,
+    "win_rate": 62.0
+   },
+   {
+    "max_dd_pct": 5.809,
+    "name": "ema_pullback +candle stop 1.0ATR",
+    "pf": 0.972,
+    "pnl": -530.36,
+    "recent": {
+     "max_dd_pct": 5.697,
+     "pf": 0.801,
+     "pnl": -1162.46,
+     "return_pct": -2.325,
+     "trades": 103,
+     "win_rate": 55.3
+    },
+    "return_pct": -1.061,
+    "trades": 366,
+    "win_rate": 62.0
+   }
+  ],
+  "oos": {
+   "folds": 8,
+   "folds_positive": 4,
+   "folds_traded": 8,
+   "max_dd_pct": 8.915,
+   "pf": 0.803,
+   "pnl": -2386.56,
+   "return_pct": -4.773,
+   "trades": 203,
+   "win_rate": 54.7
+  },
+  "passed": false,
+  "pick_label": null,
+  "probation": null,
+  "ran_at": "2026-12-06T09:34:41.620005+00:00",
+  "sessions": 55,
+  "test": 5,
+  "to": "2026-12-04",
+  "train": 15
+ },
+ "learning": [],
+ "leverage": 30.0,
+ "margin_in_use": 0.0,
+ "market": "forex",
+ "max_drawdown_pct": 0.0,
+ "news": {
+  "at": "2026-12-07T13:23:33.485753+00:00",
+  "items": [
+   {
+    "high": true,
+    "source": "www.marketscreener.com",
+    "t": "2026-12-07T13:13:35+00:00",
+    "title": "US Dollar Falls Early Monday, Focus on FOMC Meeting This Week - www.marketscreener.com",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "FXStreet",
+    "t": "2026-12-07T13:03:38+00:00",
+    "title": "Japanese Yen finds some breathing room as US Dollar retreats - FXStreet",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "FXStreet",
+    "t": "2026-12-07T13:02:22+00:00",
+    "title": "Australian Dollar faces an RBA hold at 4.85%, an 18-year record high - FXStreet",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "Candid",
+    "t": "2026-12-07T13:01:17+00:00",
+    "title": "Dollar a Day: Opening doors for Indigenous grassroots organizations - Candid",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "WSJ",
+    "t": "2026-12-07T13:00:00+00:00",
+    "title": "U.S. Treasury, Eurozone Government Bond Yields Turn Lower - WSJ",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "\u0634\u0628\u0643\u0629 \u062a\u0648\u0627\u0635\u0644 \u0627\u0644\u0625\u062e\u0628\u0627\u0631\u064a\u0629",
+    "t": "2026-12-07T12:58:45+00:00",
+    "title": "Wall Street Federal Reserve Data Critique: Waller Sees January Follow-Up - \u0634\u0628\u0643\u0629 \u062a\u0648\u0627\u0635\u0644 \u0627\u0644\u0625\u062e\u0628\u0627\u0631\u064a\u0629",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "FXStreet",
+    "t": "2026-12-07T12:55:08+00:00",
+    "title": "Australian Dollar: RBA stance offers limited support against US Dollar \u2013 ING - FXStreet",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "FXStreet",
+    "t": "2026-12-07T12:44:29+00:00",
+    "title": "US Dollar: Fed path and CPI guide cyclical trend \u2013 BBH - FXStreet",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "The National Law Review",
+    "t": "2026-12-07T12:43:51+00:00",
+    "title": "Argumont Brings Penetration Testing to Million-Dollar Decisions at Financial Organizations - The National Law Review",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "FOREX.com",
+    "t": "2026-12-07T12:41:40+00:00",
+    "title": "Bitcoin forecast: BTC relief rally follows brutal quantum-fuelled sell-off - FOREX.com",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "TradingPedia",
+    "t": "2026-12-07T12:35:50+00:00",
+    "title": "DBS Sees Rupee Entering Calm Phase vs Dollar in 2027 - TradingPedia",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "investingLive",
+    "t": "2026-12-07T12:33:49+00:00",
+    "title": "investingLive European markets wrap: Dollar retreats but equities find little comfort - investingLive",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "FXStreet",
+    "t": "2026-12-07T12:31:20+00:00",
+    "title": "Japanese Yen: Intervention risk limits losses against US Dollar - OCBC - FXStreet",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Moomoo",
+    "t": "2026-12-07T12:14:55+00:00",
+    "title": "The Dollar Is Breaking Out Ahead of the Fed and Key Inflation Data. Should the Stock Market Worry? - Moomoo",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "ECB Publishing, Inc.",
+    "t": "2026-12-07T12:08:19+00:00",
+    "title": "The Lambs are breathing new life into the T.T. Turnbull House - ECB Publishing, Inc.",
+    "tone": "neutral"
+   }
+  ],
+  "ok": true
+ },
+ "open_positions": [],
+ "params": {
+  "allow_short": true,
+  "atr_n": 14,
+  "base_trail_atr": 2.0,
+  "blocked_hours": [],
+  "blocked_symbols": [],
+  "brain": {
+   "daily_target_pct": 1.0,
+   "weekly_goal_pct": 10.0
+  },
+  "breakout_lookback": 24,
+  "daily_loss_limit_pct": 2.0,
+  "ema_fast": 9,
+  "ema_slow": 21,
+  "entries_paused": true,
+  "event_days": [],
+  "flatten_last_min": 10,
+  "index_gate": true,
+  "interval_min": 5,
+  "lab_gate": true,
+  "leverage": 30,
+  "max_atr_pct": 100.0,
+  "max_consecutive_losses": 2,
+  "max_drawdown_pct": 6.0,
+  "max_hold_minutes": 360,
+  "max_open_positions": 3,
+  "max_position_pct": 30,
+  "max_trade_risk_pct": 1.0,
+  "max_trades_per_day": 6,
+  "min_atr_pct": 0.0,
+  "min_mc_prob": 0.0,
+  "min_rvol_day": 1.0,
+  "min_score": 7,
+  "min_stop_pct": 0.18,
+  "min_stop_spread_x": 8,
+  "min_volume_x": 0,
+  "news_monitor": true,
+  "news_pause_min": 20,
+  "no_entries_first_min": 60,
+  "no_entries_last_min": 120,
+  "or_minutes": 15,
+  "partial_r": 1.0,
+  "pause_why": "no strategy is working in the recent market (backtest + live shadow), watch only",
+  "probation": true,
+  "probation_risk": 0.5,
+  "require_trend": true,
+  "risk_per_trade_pct": 0.5,
+  "setup": "smart",
+  "signal_max_age_bars": 12,
+  "skip_event_days": false,
+  "skip_fake": true,
+  "stop_atr": 2.0,
+  "sweep_add": true,
+  "target_r": 2.0,
+  "trail_atr": 0.0,
+  "trail_start_r": 1.0,
+  "triggers": [
+   "orb",
+   "pdh",
+   "vwap",
+   "cpr",
+   "donchian"
+  ],
+  "vix_spike_pct": 8.0
+ },
+ "params_version": 0,
+ "plan": {
+  "candidates": [
+   {
+    "against": [
+     "DXY neutral",
+     "not above CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": -0.12,
+    "for": [
+     "stronger than DXY (+0.21%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "RSI 54 healthy"
+    ],
+    "levels": {
+     "orh": 1.4232,
+     "orl": 1.4223,
+     "pdh": 1.4238,
+     "pdl": 1.4214,
+     "pivot": 1.4228,
+     "st_line": 1.4194
+    },
+    "max": 8,
+    "price": 1.4215,
+    "regime": "choppy",
+    "score": 5,
+    "side": "long",
+    "symbol": "USDCAD=X",
+    "watch": "buy on a 5-min close above 1.42319"
+   },
+   {
+    "against": [
+     "DXY neutral",
+     "not above CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": -0.14,
+    "for": [
+     "stronger than DXY (+0.19%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "RSI 68 healthy"
+    ],
+    "levels": {
+     "orh": 0.8535,
+     "orl": 0.8532,
+     "pdh": 0.8538,
+     "pdl": 0.8513,
+     "pivot": 0.8529,
+     "st_line": 0.8509
+    },
+    "max": 8,
+    "price": 0.8523,
+    "regime": "range",
+    "score": 5,
+    "side": "long",
+    "symbol": "USDCHF=X",
+    "watch": "buy on a 5-min close above 0.85348"
+   },
+   {
+    "against": [
+     "DXY neutral",
+     "stronger than DXY (+0.11%)",
+     "not below CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": 0.43,
+    "for": [
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "RSI 50 healthy"
+    ],
+    "levels": {
+     "orh": 1.0828,
+     "orl": 1.0825,
+     "pdh": 1.0838,
+     "pdl": 1.0819,
+     "pivot": 1.0827,
+     "st_line": 1.0874
+    },
+    "max": 8,
+    "price": 1.0871,
+    "regime": "range",
+    "score": 4,
+    "side": "short",
+    "symbol": "EURUSD=X",
+    "watch": "short on a 5-min close below 1.08249"
+   },
+   {
+    "against": [
+     "DXY neutral",
+     "Supertrend against",
+     "not above CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": -0.25,
+    "for": [
+     "stronger than DXY (+0.07%)",
+     "EMA trend agrees",
+     "MACD momentum agrees",
+     "RSI 54 healthy"
+    ],
+    "levels": {
+     "orh": 160.841,
+     "orl": 160.792,
+     "pdh": 160.985,
+     "pdl": 160.619,
+     "pivot": 160.8057,
+     "st_line": 160.466
+    },
+    "max": 8,
+    "price": 160.405,
+    "regime": "range",
+    "score": 4,
+    "side": "long",
+    "symbol": "USDJPY=X",
+    "watch": "buy on a 5-min close above 160.84"
+   },
+   {
+    "against": [
+     "DXY neutral",
+     "not below CPR pivot",
+     "RSI 23 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.11,
+    "for": [
+     "weaker than DXY (-0.22%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees"
+    ],
+    "levels": {
+     "orh": 0.6588,
+     "orl": 0.6584,
+     "pdh": 0.6593,
+     "pdl": 0.6574,
+     "pivot": 0.6584,
+     "st_line": 0.6596
+    },
+    "max": 8,
+    "price": 0.6592,
+    "regime": "trend",
+    "score": 4,
+    "side": "short",
+    "symbol": "AUDUSD=X",
+    "watch": "short on a 5-min close below 0.65837"
+   },
+   {
+    "against": [
+     "DXY neutral",
+     "weaker than DXY (-0.29%)",
+     "EMA trend against",
+     "RSI 41 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.03,
+    "for": [
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above CPR pivot"
+    ],
+    "levels": {
+     "orh": 1.2989,
+     "orl": 1.2987,
+     "pdh": 1.2994,
+     "pdl": 1.2977,
+     "pivot": 1.2986,
+     "st_line": 1.2981
+    },
+    "max": 8,
+    "price": 1.2991,
+    "regime": "range",
+    "score": 3,
+    "side": "long",
+    "symbol": "GBPUSD=X",
+    "watch": "buy on a 5-min close above 1.29944"
+   }
+  ],
+  "headline": "Indices flat / mixed: only taking A+ setups where almost everything agrees.",
+  "indices": [
+   {
+    "bias": "neutral",
+    "chg_pct": -0.328,
+    "name": "DXY",
+    "pdh": 105.05599975585938,
+    "pdl": 104.87799835205078,
+    "pivot": 104.9777,
+    "price": 104.655,
+    "reasons": [
+     "down -0.33% vs yesterday",
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "below CPR pivot"
+    ],
+    "score": 0
+   }
+  ],
+  "min_score": 7,
+  "updated": "2026-12-07T13:30:20.000095+00:00",
+  "vix_note": null
+ },
+ "realized_total": 0.0,
+ "recent_trades": [],
+ "return_pct": 0.0,
+ "schedule": "Bot stays on from 11:30 AM to 1:30 AM IST (06:00-20:00 UTC), Mon-Fri, and checks after every 5-minute candle. All trades close by 1:20 AM IST. (If the GitHub repo is private it checks every 15 min instead.)",
+ "sessions": [
+  {
+   "close": "2026-12-07T20:00:00+00:00",
+   "open": "2026-12-07T06:00:00+00:00"
+  },
+  {
+   "close": "2026-12-08T20:00:00+00:00",
+   "open": "2026-12-08T06:00:00+00:00"
+  },
+  {
+   "close": "2026-12-09T20:00:00+00:00",
+   "open": "2026-12-09T06:00:00+00:00"
+  },
+  {
+   "close": "2026-12-10T20:00:00+00:00",
+   "open": "2026-12-10T06:00:00+00:00"
+  },
+  {
+   "close": "2026-12-11T20:00:00+00:00",
+   "open": "2026-12-11T06:00:00+00:00"
+  },
+  {
+   "close": "2026-12-14T20:00:00+00:00",
+   "open": "2026-12-14T06:00:00+00:00"
+  },
+  {
+   "close": "2026-12-15T20:00:00+00:00",
+   "open": "2026-12-15T06:00:00+00:00"
+  },
+  {
+   "close": "2026-12-16T20:00:00+00:00",
+   "open": "2026-12-16T06:00:00+00:00"
+  }
+ ],
+ "shadow": {},
+ "stats": {
+  "avg_loss": 0.0,
+  "avg_r": 0.0,
+  "avg_win": 0.0,
+  "expectancy": 0.0,
+  "pnl": 0.0,
+  "profit_factor": null,
+  "trades": 0,
+  "win_rate": 0.0,
+  "wins": 0
+ },
+ "today": {
+  "consecutive_losses": 0,
+  "date": "2026-12-07",
+  "halted": null,
+  "realized": 0.0,
+  "signals_skipped": {},
+  "start_equity": 50000.0,
+  "traded_symbols": [],
+  "trades": 0
+ },
+ "unrealized": 0.0,
+ "updated": "2026-12-07T13:30:20.000095+00:00",
+ "week": {
+  "id": "2026-W50",
+  "realized": 0.0,
+  "start_equity": 50000.0
+ },
+ "weekly_goal_pct": 10.0
+}
