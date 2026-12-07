@@ -2,16 +2,23 @@
  "balance": 185961.03134194866,
  "brain": {
   "allow": true,
-  "counts": {},
-  "mood": "unknown",
+  "counts": {
+   "choppy": 1,
+   "range": 2
+  },
+  "mood": "range",
   "notes": [
    "range: risk x0.75",
    "recent trades weak: risk x0.5",
    "drawdown 8.4%: risk x0.5"
   ],
-  "regimes": {},
+  "regimes": {
+   "BANKNIFTY": "choppy",
+   "NIFTY": "range",
+   "SENSEX": "range"
+  },
   "risk_mult": 0.188,
-  "updated": "2026-12-07T03:45:20.000134+00:00"
+  "updated": "2026-12-07T03:51:20.000102+00:00"
  },
  "breaker": {
   "at": "2026-12-04T05:35:24.349898+00:00",
@@ -47,16 +54,88 @@
   "paused": true,
   "why": "circuit breaker: pool 7.1% below its peak; waiting for a new Strategy Lab pass"
  },
- "last_tick": "2026-12-07T03:45:20.000134+00:00",
+ "last_tick": "2026-12-07T03:51:20.000102+00:00",
  "market": "indexopt",
  "peak_equity": 202942.04927756079,
  "plan": {
   "candidates": [],
-  "headline": "No index data right now; trading each chart on its own signals.",
-  "indices": [],
-  "iv_pct": 14.0,
+  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
+  "indices": [
+   {
+    "bias": "bullish",
+    "chg_pct": 0.285,
+    "name": "NIFTY",
+    "pdh": 25802.65,
+    "pdl": 25457.15,
+    "pivot": 25652.9,
+    "price": 25772.05,
+    "reasons": [
+     "up 0.28% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 6
+   },
+   {
+    "bias": "neutral",
+    "chg_pct": -0.008,
+    "name": "BANKNIFTY",
+    "pdh": 64379.7,
+    "pdl": 62616.0,
+    "pivot": 63704.8167,
+    "price": 64113.35,
+    "reasons": [
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD falling",
+     "above CPR pivot"
+    ],
+    "score": 1
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": 0.304,
+    "name": "SENSEX",
+    "pdh": 84178.36,
+    "pdl": 82962.25,
+    "pivot": 83645.85,
+    "price": 84051.99,
+    "reasons": [
+     "up 0.30% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 6
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": 0.596,
+    "name": "VIX",
+    "pdh": 16.03,
+    "pdl": 14.34,
+    "pivot": 15.1567,
+    "price": 15.19,
+    "reasons": [
+     "up 0.60% vs yesterday",
+     "above today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 2
+   }
+  ],
+  "iv_pct": 15.19,
   "min_score": 6,
-  "updated": "2026-12-07T03:45:20.000134+00:00",
+  "updated": "2026-12-07T03:51:20.000102+00:00",
   "vix_note": null
  },
  "pool_peak": 200000.0,
