@@ -1,24 +1,25 @@
 {
  "balance": 50000.0,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 6
+   "choppy": 3,
+   "range": 3
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
    "AUDUSD=X": "choppy",
-   "EURUSD=X": "choppy",
-   "GBPUSD=X": "choppy",
-   "USDCAD=X": "choppy",
+   "EURUSD=X": "range",
+   "GBPUSD=X": "range",
+   "USDCAD=X": "range",
    "USDCHF=X": "choppy",
    "USDJPY=X": "choppy"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-07T18:20:20.000080+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-07T18:30:20.424497+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -153,11 +154,32 @@
   "paused": true,
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
- "last_tick": "2026-12-07T18:20:20.000080+00:00",
+ "last_tick": "2026-12-07T18:30:20.424497+00:00",
  "market": "forex",
  "news": {
-  "at": "2026-12-07T18:10:20.413686+00:00",
+  "at": "2026-12-07T18:25:20.000848+00:00",
   "items": [
+   {
+    "high": true,
+    "source": "FXStreet",
+    "t": "2026-12-07T18:15:42+00:00",
+    "title": "Will a BoC rate hike extend the Canadian Dollar rally? - FXStreet",
+    "tone": "bullish"
+   },
+   {
+    "high": true,
+    "source": "Investing.com",
+    "t": "2026-12-07T18:00:00+00:00",
+    "title": "ECB\u2019s next chief economist calls for \"worry-free inflation\" - Investing.com",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Forex Factory",
+    "t": "2026-12-07T17:56:30+00:00",
+    "title": "ECB President nominee De Cos: Must monitor inflation situation very closely - Forex Factory",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "London Business School",
@@ -188,9 +210,9 @@
    },
    {
     "high": false,
-    "source": "Fresno Bee",
+    "source": "Merced Sun-Star",
     "t": "2026-12-07T17:28:00+00:00",
-    "title": "How Michigan's culture of arrogance fueled a multimillion-dollar mess - Fresno Bee",
+    "title": "How Michigan's culture of arrogance fueled a multimillion-dollar mess - Merced Sun-Star",
     "tone": "neutral"
    },
    {
@@ -241,27 +263,6 @@
     "t": "2026-12-07T16:58:48+00:00",
     "title": "Trade wars, energy shocks, AI hopes: ECB chief nominee maps out Europe\u2019s economic crossroads - EU Perspectives",
     "tone": "bearish"
-   },
-   {
-    "high": true,
-    "source": "FXEmpire",
-    "t": "2026-12-07T16:54:35+00:00",
-    "title": "U.S. Dollar Retreats At The Start Of Fed Week: Analysis For EUR/USD, GBP/USD, USD/CAD, USD/JPY - FXEmpire",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Investor's Business Daily",
-    "t": "2026-12-07T16:53:00+00:00",
-    "title": "The Fed Is About To Make A 'Big Mistake.' Trump Isn't The Only Critic. - Investor's Business Daily",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Reuters",
-    "t": "2026-12-07T16:51:21+00:00",
-    "title": "Bond investors brace for Fed hike, but some wonder if it's warranted - Reuters",
-    "tone": "bearish"
    }
   ],
   "ok": true
@@ -270,18 +271,17 @@
  "plan": {
   "candidates": [
    {
-    "against": [
-     "RSI 46 not ideal"
-    ],
+    "against": [],
     "blocked": null,
-    "chg_pct": 0.46,
+    "chg_pct": 0.49,
     "for": [
      "DXY bearish",
-     "stronger than DXY (+0.11%)",
+     "stronger than DXY (+0.14%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "above CPR pivot"
+     "above CPR pivot",
+     "RSI 64 healthy"
     ],
     "levels": {
      "orh": 1.0828,
@@ -289,29 +289,59 @@
      "pdh": 1.0838,
      "pdl": 1.0819,
      "pivot": 1.0827,
-     "st_line": 1.087
+     "st_line": 1.0871
     },
     "max": 8,
-    "price": 1.0873,
-    "regime": "choppy",
-    "score": 7,
+    "price": 1.0877,
+    "regime": "range",
+    "score": 8,
     "side": "long",
     "symbol": "EURUSD=X",
     "watch": "buy on a 5-min close above 1.08802"
    },
    {
     "against": [
-     "weaker than DXY (-0.24%)",
-     "Supertrend against",
-     "RSI 43 not ideal"
+     "weaker than DXY (-0.22%)"
     ],
     "blocked": null,
-    "chg_pct": 0.11,
+    "chg_pct": 0.13,
+    "for": [
+     "DXY bearish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above CPR pivot",
+     "RSI 54 healthy"
+    ],
+    "levels": {
+     "orh": 0.6588,
+     "orl": 0.6584,
+     "pdh": 0.6593,
+     "pdl": 0.6574,
+     "pivot": 0.6584,
+     "st_line": 0.6589
+    },
+    "max": 8,
+    "price": 0.6593,
+    "regime": "choppy",
+    "score": 7,
+    "side": "long",
+    "symbol": "AUDUSD=X",
+    "watch": "buy on a 5-min close above 0.65933"
+   },
+   {
+    "against": [
+     "weaker than DXY (-0.22%)",
+     "Supertrend against"
+    ],
+    "blocked": null,
+    "chg_pct": 0.12,
     "for": [
      "DXY bearish",
      "EMA trend agrees",
      "MACD momentum agrees",
-     "above CPR pivot"
+     "above CPR pivot",
+     "RSI 56 healthy"
     ],
     "levels": {
      "orh": 1.2989,
@@ -322,26 +352,26 @@
      "st_line": 1.3003
     },
     "max": 8,
-    "price": 1.3,
-    "regime": "choppy",
-    "score": 5,
+    "price": 1.3002,
+    "regime": "range",
+    "score": 6,
     "side": "long",
     "symbol": "GBPUSD=X",
     "watch": "buy on a 5-min close above 1.30210"
    },
    {
     "against": [
-     "stronger than DXY (+0.03%)",
-     "MACD momentum against",
-     "RSI 53 not ideal"
+     "stronger than DXY (+0.02%)",
+     "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.31,
+    "chg_pct": -0.33,
     "for": [
      "DXY bearish",
      "EMA trend agrees",
      "Supertrend agrees",
-     "below CPR pivot"
+     "below CPR pivot",
+     "RSI 44 healthy"
     ],
     "levels": {
      "orh": 160.841,
@@ -352,26 +382,26 @@
      "st_line": 160.3662
     },
     "max": 8,
-    "price": 160.311,
+    "price": 160.287,
     "regime": "choppy",
-    "score": 5,
+    "score": 6,
     "side": "short",
     "symbol": "USDJPY=X",
     "watch": "short on a 5-min close below 160.21"
    },
    {
     "against": [
-     "stronger than DXY (+0.22%)",
-     "EMA trend against",
-     "RSI 58 not ideal"
+     "stronger than DXY (+0.19%)",
+     "EMA trend against"
     ],
     "blocked": null,
-    "chg_pct": -0.12,
+    "chg_pct": -0.15,
     "for": [
      "DXY bearish",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "below CPR pivot"
+     "below CPR pivot",
+     "RSI 43 healthy"
     ],
     "levels": {
      "orh": 0.8535,
@@ -382,56 +412,26 @@
      "st_line": 0.8529
     },
     "max": 8,
-    "price": 0.8524,
+    "price": 0.8522,
     "regime": "choppy",
-    "score": 5,
+    "score": 6,
     "side": "short",
     "symbol": "USDCHF=X",
     "watch": "short on a 5-min close below 0.85131"
    },
    {
     "against": [
-     "weaker than DXY (-0.25%)",
-     "EMA trend against",
+     "stronger than DXY (+0.40%)",
      "Supertrend against",
-     "RSI 35 not ideal"
+     "not below CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.09,
+    "chg_pct": 0.05,
     "for": [
      "DXY bearish",
+     "EMA trend agrees",
      "MACD momentum agrees",
-     "above CPR pivot"
-    ],
-    "levels": {
-     "orh": 0.6588,
-     "orl": 0.6584,
-     "pdh": 0.6593,
-     "pdl": 0.6574,
-     "pivot": 0.6584,
-     "st_line": 0.6591
-    },
-    "max": 8,
-    "price": 0.6591,
-    "regime": "choppy",
-    "score": 4,
-    "side": "long",
-    "symbol": "AUDUSD=X",
-    "watch": "buy on a 5-min close above 0.65933"
-   },
-   {
-    "against": [
-     "stronger than DXY (+0.44%)",
-     "EMA trend against",
-     "Supertrend against",
-     "not below CPR pivot",
-     "RSI 54 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": 0.09,
-    "for": [
-     "DXY bearish",
-     "MACD momentum agrees"
+     "RSI 45 healthy"
     ],
     "levels": {
      "orh": 1.4232,
@@ -442,9 +442,9 @@
      "st_line": 1.423
     },
     "max": 8,
-    "price": 1.4245,
-    "regime": "choppy",
-    "score": 3,
+    "price": 1.4239,
+    "regime": "range",
+    "score": 5,
     "side": "short",
     "symbol": "USDCAD=X",
     "watch": "short on a 5-min close below 1.42230"
@@ -454,14 +454,14 @@
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.343,
+    "chg_pct": -0.347,
     "name": "DXY",
     "pdh": 105.05599975585938,
     "pdl": 104.87799835205078,
     "pivot": 104.9777,
-    "price": 104.639,
+    "price": 104.635,
     "reasons": [
-     "down -0.34% vs yesterday",
+     "down -0.35% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -472,14 +472,14 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-07T18:20:20.000080+00:00",
+  "updated": "2026-12-07T18:30:20.424497+00:00",
   "vix_note": null
  },
  "pool_peak": 50000.0,
  "positions": {},
  "shadow": {
   "date": "2026-12-07",
-  "last_bar": "2026-12-07T18:20:00+00:00",
+  "last_bar": "2026-12-07T18:30:00+00:00",
   "open": {
    "ema_pullback +structure|AUDUSD=X": {
     "cost_r": 0.1317,
