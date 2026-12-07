@@ -2,25 +2,25 @@
  "about": "No forex account is needed. Free live prices (Yahoo), paper fills with a realistic spread per pair. Paper capital $50,000 with 30x margin (like a forex demo account; margin used = position value / 30). Each trade risks 0.5% ($250). Same management as India: DXY (dollar index) context, never trades against the dollar trend, half booked at +1R with the stop to entry, then a 2x ATR trailing stop; liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. Forex has no index futures/options here: the margin itself is the leverage. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 50000.0,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 4,
-   "range": 2
+   "choppy": 2,
+   "range": 4
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
-   "AUDUSD=X": "choppy",
-   "EURUSD=X": "choppy",
+   "AUDUSD=X": "range",
+   "EURUSD=X": "range",
    "GBPUSD=X": "choppy",
    "USDCAD=X": "range",
    "USDCHF=X": "choppy",
    "USDJPY=X": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-07T17:50:20.413851+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-07T18:00:20.000114+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -120,6 +120,17 @@
    "structure": null,
    "symbol": "AUDUSD=X",
    "t": "2026-12-07T17:10:00+00:00",
+   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 8,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "USDJPY=X",
+   "t": "2026-12-07T17:55:00+00:00",
    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
   }
  ],
@@ -352,6 +363,14 @@
   {
    "equity": 50000.0,
    "t": "2026-12-07T17:50:20.413851+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T17:55:20.000128+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T18:00:20.000114+00:00"
   }
  ],
  "gate": {
@@ -756,8 +775,15 @@
  "market": "forex",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-07T17:45:20.000827+00:00",
+  "at": "2026-12-07T17:55:20.000849+00:00",
   "items": [
+   {
+    "high": true,
+    "source": "FXStreet",
+    "t": "2026-12-07T17:49:01+00:00",
+    "title": "Canadian Dollar slips ahead of a double BoC-Fed policy showdown - FXStreet",
+    "tone": "neutral"
+   },
    {
     "high": true,
     "source": "Bloomberg",
@@ -777,6 +803,13 @@
     "source": "EUobserver",
     "t": "2026-12-07T17:16:33+00:00",
     "title": "Next ECB chief backs joint debt for EU projects, tells debt-laden member states to fix their own finances - EUobserver",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Yahoo News UK",
+    "t": "2026-12-07T17:16:07+00:00",
+    "title": "I started grocery shopping at Dollar Tree to save money. Now, I swear by these 10 items I've found for under $1.50. - Yahoo News UK",
     "tone": "neutral"
    },
    {
@@ -823,13 +856,6 @@
    },
    {
     "high": false,
-    "source": "Barchart.com",
-    "t": "2026-12-07T16:50:53+00:00",
-    "title": "Arabica Coffee Prices Recover as the Dollar Weakens - Barchart.com",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
     "source": "FXStreet",
     "t": "2026-12-07T16:47:57+00:00",
     "title": "Chinese Yuan: Limited downside against US Dollar \u2013 UOB - FXStreet",
@@ -854,13 +880,6 @@
     "source": "WV News",
     "t": "2026-12-07T16:45:32+00:00",
     "title": "Federal Reserve - WV News",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Goshen News",
-    "t": "2026-12-07T16:45:32+00:00",
-    "title": "Federal Reserve - Goshen News",
     "tone": "neutral"
    }
   ],
@@ -938,43 +957,13 @@
    {
     "against": [],
     "blocked": null,
-    "chg_pct": -0.34,
-    "for": [
-     "DXY bearish",
-     "weaker than DXY (-0.03%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 49 healthy"
-    ],
-    "levels": {
-     "orh": 160.841,
-     "orl": 160.792,
-     "pdh": 160.985,
-     "pdl": 160.619,
-     "pivot": 160.8057,
-     "st_line": 160.4308
-    },
-    "max": 8,
-    "price": 160.27,
-    "regime": "range",
-    "score": 8,
-    "side": "short",
-    "symbol": "USDJPY=X",
-    "watch": "short on a 5-min close below 160.21"
-   },
-   {
-    "against": [
-     "MACD momentum against"
-    ],
-    "blocked": null,
     "chg_pct": 0.46,
     "for": [
      "DXY bearish",
-     "stronger than DXY (+0.15%)",
+     "stronger than DXY (+0.12%)",
      "EMA trend agrees",
      "Supertrend agrees",
+     "MACD momentum agrees",
      "above CPR pivot",
      "RSI 60 healthy"
     ],
@@ -984,29 +973,58 @@
      "pdh": 1.0838,
      "pdl": 1.0819,
      "pivot": 1.0827,
-     "st_line": 1.0868
+     "st_line": 1.0869
     },
     "max": 8,
     "price": 1.0873,
-    "regime": "choppy",
-    "score": 7,
+    "regime": "range",
+    "score": 8,
     "side": "long",
     "symbol": "EURUSD=X",
     "watch": "buy on a 5-min close above 1.08802"
    },
    {
-    "against": [
-     "stronger than DXY (+0.13%)",
-     "EMA trend against"
-    ],
+    "against": [],
     "blocked": null,
-    "chg_pct": -0.17,
+    "chg_pct": -0.35,
     "for": [
      "DXY bearish",
+     "weaker than DXY (-0.01%)",
+     "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below CPR pivot",
-     "RSI 44 healthy"
+     "RSI 39 healthy"
+    ],
+    "levels": {
+     "orh": 160.841,
+     "orl": 160.792,
+     "pdh": 160.985,
+     "pdl": 160.619,
+     "pivot": 160.8057,
+     "st_line": 160.3763
+    },
+    "max": 8,
+    "price": 160.254,
+    "regime": "range",
+    "score": 8,
+    "side": "short",
+    "symbol": "USDJPY=X",
+    "watch": "short on a 5-min close below 160.21"
+   },
+   {
+    "against": [
+     "stronger than DXY (+0.18%)"
+    ],
+    "blocked": null,
+    "chg_pct": -0.16,
+    "for": [
+     "DXY bearish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below CPR pivot",
+     "RSI 48 healthy"
     ],
     "levels": {
      "orh": 0.8535,
@@ -1017,26 +1035,26 @@
      "st_line": 0.8529
     },
     "max": 8,
-    "price": 0.852,
+    "price": 0.8521,
     "regime": "choppy",
-    "score": 6,
+    "score": 7,
     "side": "short",
     "symbol": "USDCHF=X",
     "watch": "short on a 5-min close below 0.85131"
    },
    {
     "against": [
-     "weaker than DXY (-0.21%)",
+     "weaker than DXY (-0.25%)",
      "Supertrend against",
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": 0.1,
+    "chg_pct": 0.09,
     "for": [
      "DXY bearish",
      "EMA trend agrees",
      "above CPR pivot",
-     "RSI 60 healthy"
+     "RSI 59 healthy"
     ],
     "levels": {
      "orh": 1.2989,
@@ -1047,7 +1065,7 @@
      "st_line": 1.3003
     },
     "max": 8,
-    "price": 1.2999,
+    "price": 1.2998,
     "regime": "choppy",
     "score": 5,
     "side": "long",
@@ -1056,17 +1074,17 @@
    },
    {
     "against": [
-     "weaker than DXY (-0.25%)",
+     "weaker than DXY (-0.28%)",
      "EMA trend against",
      "Supertrend against",
-     "MACD momentum against",
-     "RSI 49 not ideal"
+     "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": 0.05,
+    "chg_pct": 0.06,
     "for": [
      "DXY bearish",
-     "above CPR pivot"
+     "above CPR pivot",
+     "RSI 50 healthy"
     ],
     "levels": {
      "orh": 0.6588,
@@ -1078,25 +1096,25 @@
     },
     "max": 8,
     "price": 0.6588,
-    "regime": "choppy",
-    "score": 3,
+    "regime": "range",
+    "score": 4,
     "side": "long",
     "symbol": "AUDUSD=X",
     "watch": "buy on a 5-min close above 0.65885"
    },
    {
     "against": [
-     "stronger than DXY (+0.45%)",
+     "stronger than DXY (+0.50%)",
      "EMA trend against",
      "Supertrend against",
-     "MACD momentum against",
      "not below CPR pivot",
-     "RSI 55 not ideal"
+     "RSI 53 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.14,
+    "chg_pct": 0.16,
     "for": [
-     "DXY bearish"
+     "DXY bearish",
+     "MACD momentum agrees"
     ],
     "levels": {
      "orh": 1.4232,
@@ -1107,9 +1125,9 @@
      "st_line": 1.423
     },
     "max": 8,
-    "price": 1.4252,
+    "price": 1.4254,
     "regime": "range",
-    "score": 2,
+    "score": 3,
     "side": "short",
     "symbol": "USDCAD=X",
     "watch": "short on a 5-min close below 1.42230"
@@ -1119,25 +1137,25 @@
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.304,
+    "chg_pct": -0.341,
     "name": "DXY",
     "pdh": 105.05599975585938,
     "pdl": 104.87799835205078,
     "pivot": 104.9777,
-    "price": 104.68,
+    "price": 104.641,
     "reasons": [
-     "down -0.30% vs yesterday",
+     "down -0.34% vs yesterday",
      "below today's open",
-     "EMA 9 above 21",
+     "EMA 9 below 21",
      "Supertrend down",
-     "MACD rising",
+     "MACD falling",
      "below CPR pivot"
     ],
-    "score": -2
+    "score": -6
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-07T17:50:20.413851+00:00",
+  "updated": "2026-12-07T18:00:20.000114+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -1326,19 +1344,30 @@
     "symbol": "AUDUSD=X",
     "t": "2026-12-07T17:10:00+00:00",
     "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 8,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "USDJPY=X",
+    "t": "2026-12-07T17:55:00+00:00",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
    }
   ],
   "halted": null,
   "realized": 0.0,
   "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 8
+   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 9
   },
   "start_equity": 50000.0,
   "traded_symbols": [],
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-07T17:50:20.413851+00:00",
+ "updated": "2026-12-07T18:00:20.000114+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
