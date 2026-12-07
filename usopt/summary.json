@@ -2,20 +2,21 @@
  "about": "US index F&O, the twin of the India F&O book: bullish on SPY/QQQ -> buy the ATM call (CE), bearish -> buy the ATM put (PE), next-day expiry. Paper only. Premiums are MODELLED with Black-Scholes from the VIX (no free live option quotes), with bid/ask cost and US regulatory fees. Risk-based sizing (not 80% deploy, which lost money in the 40-day test): each trade risks about 1% ($500), max 2%, up to 80% of the pool as a cap, at +1R half is booked and the stop moves to entry, then a trailing stop; after 2 losses in a row or -2% in a day it stops. Auto hedge (debit spread) when VIX is 20+; liquidity-sweep add once per trade within the risk cap. Futures (ES/NQ) are not used: one contract moves $50/$20 per point and needs ~$20k+ margin, too big for $50k. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 50039.26213031235,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 2
+   "choppy": 1,
+   "range": 1
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
    "QQQ": "choppy",
-   "SPY": "choppy"
+   "SPY": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-07T18:50:20.506687+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-07T18:56:20.000137+00:00"
  },
  "broker": "sim",
  "by_hour": {
@@ -1203,12 +1204,36 @@
   {
    "equity": 50039.2621,
    "t": "2026-12-07T18:50:20.506687+00:00"
+  },
+  {
+   "equity": 50039.2621,
+   "t": "2026-12-07T18:51:20.000099+00:00"
+  },
+  {
+   "equity": 50039.2621,
+   "t": "2026-12-07T18:52:20.000153+00:00"
+  },
+  {
+   "equity": 50039.2621,
+   "t": "2026-12-07T18:53:20.000109+00:00"
+  },
+  {
+   "equity": 50039.2621,
+   "t": "2026-12-07T18:54:20.000107+00:00"
+  },
+  {
+   "equity": 50039.2621,
+   "t": "2026-12-07T18:55:20.000114+00:00"
+  },
+  {
+   "equity": 50039.2621,
+   "t": "2026-12-07T18:56:20.000137+00:00"
   }
  ],
  "gate": {
   "active": "inside_bar +structure (probation, half size)",
   "breaker": null,
-  "dd_pct": 0.18,
+  "dd_pct": 0.07,
   "paused": false,
   "why": null
  },
@@ -1632,7 +1657,7 @@
  "market": "usopt",
  "max_drawdown_pct": 0.148,
  "news": {
-  "at": "2026-12-07T18:41:20.001179+00:00",
+  "at": "2026-12-07T18:51:24.087794+00:00",
   "items": [
    {
     "high": false,
@@ -1832,48 +1857,15 @@
   "candidates": [
    {
     "against": [
-     "EMA trend against",
-     "MACD momentum against",
-     "RSI 58 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": -1.7,
-    "for": [
-     "SPY bearish",
-     "weaker than SPY (-0.66%)",
-     "Supertrend agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "volume 9.2x normal"
-    ],
-    "levels": {
-     "orh": 647.53,
-     "orl": 642.1507,
-     "pdh": 663.9,
-     "pdl": 652.0605,
-     "pivot": 656.8368,
-     "st_line": 644.8885,
-     "vwap": 643.9952
-    },
-    "max": 10,
-    "price": 643.42,
-    "regime": "choppy",
-    "score": 7,
-    "side": "short",
-    "symbol": "QQQ",
-    "watch": "buy QQQ 643 PE on a 5-min close below 642.15"
-   },
-   {
-    "against": [
      "stronger than QQQ (+0.66%)",
-     "EMA trend against",
      "MACD momentum against",
-     "RSI 58 not ideal"
+     "RSI 53 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -1.04,
+    "chg_pct": -1.08,
     "for": [
      "QQQ bearish",
+     "EMA trend agrees",
      "Supertrend agrees",
      "below VWAP",
      "below CPR pivot",
@@ -1886,48 +1878,81 @@
      "pdl": 725.665,
      "pivot": 730.0083,
      "st_line": 721.5955,
-     "vwap": 721.9267
+     "vwap": 721.9179
     },
     "max": 10,
-    "price": 720.615,
-    "regime": "choppy",
-    "score": 6,
+    "price": 720.28,
+    "regime": "range",
+    "score": 7,
     "side": "short",
     "symbol": "SPY",
-    "watch": "buy SPY 721 PE on a 5-min close below 718.98"
+    "watch": "buy SPY 720 PE on a 5-min close below 718.98"
+   },
+   {
+    "against": [
+     "EMA trend against",
+     "MACD momentum against",
+     "RSI 52 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -1.74,
+    "for": [
+     "SPY bearish",
+     "weaker than SPY (-0.66%)",
+     "Supertrend agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "volume 9.7x normal"
+    ],
+    "levels": {
+     "orh": 647.53,
+     "orl": 642.1507,
+     "pdh": 663.9,
+     "pdl": 652.0605,
+     "pivot": 656.8368,
+     "st_line": 644.8885,
+     "vwap": 643.9443
+    },
+    "max": 10,
+    "price": 643.14,
+    "regime": "choppy",
+    "score": 7,
+    "side": "short",
+    "symbol": "QQQ",
+    "watch": "buy QQQ 643 PE on a 5-min close below 642.15"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -1.036,
+    "chg_pct": -1.082,
     "name": "SPY",
     "pdh": 736.2000122070312,
     "pdl": 725.6649780273438,
     "pivot": 730.0083,
-    "price": 720.615,
+    "price": 720.28,
     "reasons": [
-     "down -1.04% vs yesterday",
+     "down -1.08% vs yesterday",
      "below today's open",
-     "EMA 9 above 21",
+     "EMA 9 below 21",
      "Supertrend down",
      "MACD rising",
      "below CPR pivot",
      "below VWAP"
     ],
-    "score": -3
+    "score": -5
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.7,
+    "chg_pct": -1.743,
     "name": "QQQ",
     "pdh": 663.9000244140625,
     "pdl": 652.0604858398438,
     "pivot": 656.8368,
-    "price": 643.42,
+    "price": 643.14,
     "reasons": [
-     "down -1.70% vs yesterday",
+     "down -1.74% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend down",
@@ -1958,7 +1983,7 @@
   ],
   "iv_pct": 23.51,
   "min_score": 6,
-  "updated": "2026-12-07T18:50:20.506687+00:00",
+  "updated": "2026-12-07T18:56:20.000137+00:00",
   "vix_note": null
  },
  "realized_total": 39.26,
@@ -2302,7 +2327,7 @@
   "trades": 1
  },
  "unrealized": 0.0,
- "updated": "2026-12-07T18:50:20.506687+00:00",
+ "updated": "2026-12-07T18:56:20.000137+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 39.26213031235114,
