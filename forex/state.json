@@ -1,25 +1,25 @@
 {
  "balance": 50000.0,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "choppy": 1,
-   "range": 5
+   "choppy": 3,
+   "range": 3
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
    "AUDUSD=X": "range",
-   "EURUSD=X": "range",
-   "GBPUSD=X": "range",
+   "EURUSD=X": "choppy",
+   "GBPUSD=X": "choppy",
    "USDCAD=X": "range",
    "USDCHF=X": "choppy",
    "USDJPY=X": "range"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-08T07:35:20.380538+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-08T07:45:20.000135+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -157,6 +157,17 @@
     "symbol": "AUDUSD=X",
     "t": "2026-12-08T07:35:00+00:00",
     "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 7,
+    "setup": "smart:orb",
+    "side": "short",
+    "structure": null,
+    "symbol": "USDCAD=X",
+    "t": "2026-12-08T07:45:00+00:00",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
    }
   ],
   "halted": null,
@@ -173,10 +184,11 @@
    "2026-12-08T07:20:00+00:00|AUDUSD=X",
    "2026-12-08T07:30:00+00:00|EURUSD=X",
    "2026-12-08T07:25:00+00:00|AUDUSD=X",
-   "2026-12-08T07:30:00+00:00|AUDUSD=X"
+   "2026-12-08T07:30:00+00:00|AUDUSD=X",
+   "2026-12-08T07:45:00+00:00|USDCAD=X"
   ],
   "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 12
+   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 13
   },
   "start_equity": 50000.0,
   "traded_symbols": [],
@@ -190,11 +202,18 @@
   "paused": true,
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
- "last_tick": "2026-12-08T07:35:20.380538+00:00",
+ "last_tick": "2026-12-08T07:45:20.000135+00:00",
  "market": "forex",
  "news": {
-  "at": "2026-12-08T07:30:20.000770+00:00",
+  "at": "2026-12-08T07:40:20.000837+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "FXStreet",
+    "t": "2026-12-08T07:30:25+00:00",
+    "title": "Forex Today: Major pairs hold steady as traders gear up for key central bank meetings - FXStreet",
+    "tone": "neutral"
+   },
    {
     "high": true,
     "source": "Morningstar",
@@ -217,17 +236,24 @@
     "tone": "neutral"
    },
    {
-    "high": true,
-    "source": "Moomoo",
-    "t": "2026-12-08T07:01:36+00:00",
-    "title": "As the Federal Reserve's decision coincides with NVIDIA's rush to file its 10-Q, is the market bracing for a \"Super Wednesday\"? - Moomoo",
+    "high": false,
+    "source": "TradingView",
+    "t": "2026-12-08T07:04:00+00:00",
+    "title": "Portfolio inflows, exporter dollar sales lift rupee to one-week high - TradingView",
     "tone": "neutral"
    },
    {
     "high": true,
-    "source": "EU Today",
-    "t": "2026-12-08T07:00:00+00:00",
-    "title": "ECB Leadership Change Puts Europe\u2019s Monetary Independence to the Test - EU Today",
+    "source": "KuCoin",
+    "t": "2026-12-08T07:03:10+00:00",
+    "title": "ECB Selects 36 Providers for Beta Digital Euro Pilot Starting 2027 - KuCoin",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Moomoo",
+    "t": "2026-12-08T07:01:36+00:00",
+    "title": "As the Federal Reserve's decision coincides with NVIDIA's rush to file its 10-Q, is the market bracing for a \"Super Wednesday\"? - Moomoo",
     "tone": "neutral"
    },
    {
@@ -285,20 +311,6 @@
     "t": "2026-12-08T06:23:47+00:00",
     "title": "Aussie dollar near one-year low after RBA hold, Fed looms - Reuters",
     "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "TradingView",
-    "t": "2026-12-08T06:22:00+00:00",
-    "title": "Aussie dollar near one-year low after RBA hold, Fed looms - TradingView",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "FXStreet",
-    "t": "2026-12-08T06:15:25+00:00",
-    "title": "Euro: Recovery against US Dollar likely to remain limited - UOB - FXStreet",
-    "tone": "neutral"
    }
   ],
   "ok": true
@@ -307,17 +319,18 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "MACD momentum against"
+    ],
     "blocked": null,
-    "chg_pct": 0.08,
+    "chg_pct": 0.05,
     "for": [
      "DXY bearish",
-     "stronger than DXY (+0.01%)",
+     "stronger than DXY (+0.00%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "MACD momentum agrees",
      "above CPR pivot",
-     "RSI 58 healthy"
+     "RSI 54 healthy"
     ],
     "levels": {
      "orh": 1.2994,
@@ -328,85 +341,26 @@
      "st_line": 1.299
     },
     "max": 8,
-    "price": 1.2997,
-    "regime": "range",
-    "score": 8,
+    "price": 1.2993,
+    "regime": "choppy",
+    "score": 7,
     "side": "long",
     "symbol": "GBPUSD=X",
-    "watch": "buy on a 5-min close above 1.29983"
-   },
-   {
-    "against": [],
-    "blocked": null,
-    "chg_pct": 0.07,
-    "for": [
-     "DXY bearish",
-     "stronger than DXY (+0.00%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "above CPR pivot",
-     "RSI 61 healthy"
-    ],
-    "levels": {
-     "orh": 0.6579,
-     "orl": 0.6574,
-     "pdh": 0.658,
-     "pdl": 0.6554,
-     "pivot": 0.657,
-     "st_line": 0.6578
-    },
-    "max": 8,
-    "price": 0.658,
-    "regime": "range",
-    "score": 8,
-    "side": "long",
-    "symbol": "AUDUSD=X",
-    "watch": "buy on a 5-min close above 0.65798"
+    "watch": "buy on a 5-min close above 1.29939"
    },
    {
     "against": [
-     "not below CPR pivot"
-    ],
-    "blocked": null,
-    "chg_pct": -0.12,
-    "for": [
-     "DXY bearish",
-     "weaker than DXY (-0.06%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "RSI 31 healthy"
-    ],
-    "levels": {
-     "orh": 160.625,
-     "orl": 160.511,
-     "pdh": 160.63,
-     "pdl": 160.142,
-     "pivot": 160.463,
-     "st_line": 160.5102
-    },
-    "max": 8,
-    "price": 160.419,
-    "regime": "range",
-    "score": 7,
-    "side": "short",
-    "symbol": "USDJPY=X",
-    "watch": "short on a 5-min close below 160.36"
-   },
-   {
-    "against": [
-     "stronger than DXY (+0.02%)",
      "Supertrend against"
     ],
     "blocked": null,
-    "chg_pct": -0.05,
+    "chg_pct": -0.07,
     "for": [
      "DXY bearish",
+     "weaker than DXY (-0.02%)",
      "EMA trend agrees",
      "MACD momentum agrees",
      "below CPR pivot",
-     "RSI 37 healthy"
+     "RSI 28 healthy"
     ],
     "levels": {
      "orh": 1.4264,
@@ -417,26 +371,86 @@
      "st_line": 1.4248
     },
     "max": 8,
-    "price": 1.4254,
+    "price": 1.4251,
     "regime": "range",
-    "score": 6,
+    "score": 7,
     "side": "short",
     "symbol": "USDCAD=X",
-    "watch": "short on a 5-min close below 1.42530"
+    "watch": "short on a 5-min close below 1.42470"
    },
    {
     "against": [
-     "weaker than DXY (-0.02%)",
      "MACD momentum against",
-     "RSI 44 not ideal"
+     "not below CPR pivot",
+     "RSI 53 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -0.09,
+    "for": [
+     "DXY bearish",
+     "weaker than DXY (-0.04%)",
+     "EMA trend agrees",
+     "Supertrend agrees"
+    ],
+    "levels": {
+     "orh": 160.625,
+     "orl": 160.511,
+     "pdh": 160.63,
+     "pdl": 160.142,
+     "pivot": 160.463,
+     "st_line": 160.5102
+    },
+    "max": 8,
+    "price": 160.466,
+    "regime": "range",
+    "score": 5,
+    "side": "short",
+    "symbol": "USDJPY=X",
+    "watch": "short on a 5-min close below 160.36"
+   },
+   {
+    "against": [
+     "weaker than DXY (-0.01%)",
+     "Supertrend against",
+     "MACD momentum against"
     ],
     "blocked": null,
     "chg_pct": 0.04,
     "for": [
      "DXY bearish",
      "EMA trend agrees",
-     "Supertrend agrees",
-     "above CPR pivot"
+     "above CPR pivot",
+     "RSI 54 healthy"
+    ],
+    "levels": {
+     "orh": 0.6579,
+     "orl": 0.6574,
+     "pdh": 0.658,
+     "pdl": 0.6554,
+     "pivot": 0.657,
+     "st_line": 0.6584
+    },
+    "max": 8,
+    "price": 0.6578,
+    "regime": "range",
+    "score": 5,
+    "side": "long",
+    "symbol": "AUDUSD=X",
+    "watch": "buy on a 5-min close above 0.65785"
+   },
+   {
+    "against": [
+     "weaker than DXY (-0.04%)",
+     "Supertrend against",
+     "MACD momentum against",
+     "not above CPR pivot",
+     "RSI 42 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.01,
+    "for": [
+     "DXY bearish",
+     "EMA trend agrees"
     ],
     "levels": {
      "orh": 1.0877,
@@ -444,29 +458,29 @@
      "pdh": 1.0879,
      "pdl": 1.0862,
      "pivot": 1.087,
-     "st_line": 1.0871
+     "st_line": 1.0878
     },
     "max": 8,
-    "price": 1.0874,
-    "regime": "range",
-    "score": 5,
+    "price": 1.0871,
+    "regime": "choppy",
+    "score": 3,
     "side": "long",
     "symbol": "EURUSD=X",
     "watch": "buy on a 5-min close above 1.08767"
    },
    {
     "against": [
-     "stronger than DXY (+0.04%)",
+     "stronger than DXY (+0.06%)",
+     "EMA trend against",
+     "Supertrend against",
      "MACD momentum against",
      "not below CPR pivot",
-     "RSI 62 not ideal"
+     "RSI 63 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.03,
+    "chg_pct": 0.01,
     "for": [
-     "DXY bearish",
-     "EMA trend agrees",
-     "Supertrend agrees"
+     "DXY bearish"
     ],
     "levels": {
      "orh": 0.8539,
@@ -474,12 +488,12 @@
      "pdh": 0.8541,
      "pdl": 0.8517,
      "pivot": 0.8532,
-     "st_line": 0.8537
+     "st_line": 0.8528
     },
     "max": 8,
-    "price": 0.8534,
+    "price": 0.8537,
     "regime": "choppy",
-    "score": 4,
+    "score": 2,
     "side": "short",
     "symbol": "USDCHF=X",
     "watch": "short on a 5-min close below 0.85295"
@@ -489,31 +503,31 @@
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.068,
+    "chg_pct": -0.052,
     "name": "DXY",
     "pdh": 104.77200317382812,
     "pdl": 104.61000061035156,
     "pivot": 104.701,
-    "price": 104.65,
+    "price": 104.667,
     "reasons": [
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD falling",
+     "MACD rising",
      "below CPR pivot"
     ],
-    "score": -5
+    "score": -3
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-08T07:35:20.380538+00:00",
+  "updated": "2026-12-08T07:45:20.000135+00:00",
   "vix_note": null
  },
  "pool_peak": 50000.0,
  "positions": {},
  "shadow": {
   "date": "2026-12-08",
-  "last_bar": "2026-12-08T07:35:00+00:00",
+  "last_bar": "2026-12-08T07:45:00+00:00",
   "open": {
    "ema_pullback +structure|EURUSD=X": {
     "cost_r": 0.0733,
@@ -524,6 +538,28 @@
     "stop": 1.0854719123363494,
     "strategy": "ema_pullback +structure",
     "target": 1.0913440304756163,
+    "trail_atr": 0.0
+   },
+   "ema_pullback +structure|USDCAD=X": {
+    "cost_r": 0.0846,
+    "entry": 1.4251099824905396,
+    "initial_stop": 1.4276751804590224,
+    "opened_at": "2026-12-08T07:45:00+00:00",
+    "side": "short",
+    "stop": 1.4276751804590224,
+    "strategy": "ema_pullback +structure",
+    "target": 1.4199795865535736,
+    "trail_atr": 0.0
+   },
+   "ema_pullback|AUDUSD=X": {
+    "cost_r": 0.132,
+    "entry": 0.6580246090888977,
+    "initial_stop": 0.6568401647925377,
+    "opened_at": "2026-12-08T07:40:00+00:00",
+    "side": "long",
+    "stop": 0.6568401647925377,
+    "strategy": "ema_pullback",
+    "target": 0.6603934976816177,
     "trail_atr": 0.0
    },
    "ema_pullback|EURUSD=X": {
@@ -546,6 +582,17 @@
     "stop": 1.296835200047493,
     "strategy": "ema_pullback",
     "target": 1.3038507380962372,
+    "trail_atr": 0.0
+   },
+   "ema_pullback|USDCAD=X": {
+    "cost_r": 0.0846,
+    "entry": 1.4251099824905396,
+    "initial_stop": 1.4276751804590224,
+    "opened_at": "2026-12-08T07:45:00+00:00",
+    "side": "short",
+    "stop": 1.4276751804590224,
+    "strategy": "ema_pullback",
+    "target": 1.4199795865535736,
     "trail_atr": 0.0
    },
    "ema_pullback|USDCHF=X": {
@@ -601,6 +648,17 @@
     "stop": 1.2972228848218919,
     "strategy": "engulf_level",
     "target": 1.304240520143509,
+    "trail_atr": 0.0
+   },
+   "engulf_level|USDCHF=X": {
+    "cost_r": 0.1263,
+    "entry": 0.8537099957466125,
+    "initial_stop": 0.8552466737389565,
+    "opened_at": "2026-12-08T07:45:00+00:00",
+    "side": "short",
+    "stop": 0.8552466737389565,
+    "strategy": "engulf_level",
+    "target": 0.8506366397619247,
     "trail_atr": 0.0
    },
    "engulf_level|USDJPY=X": {
@@ -680,6 +738,17 @@
     "target": 1.0917001941204072,
     "trail_atr": 0.0
    },
+   "orb +structure|USDCAD=X": {
+    "cost_r": 0.0846,
+    "entry": 1.4251099824905396,
+    "initial_stop": 1.4276751804590224,
+    "opened_at": "2026-12-08T07:45:00+00:00",
+    "side": "short",
+    "stop": 1.4276751804590224,
+    "strategy": "orb +structure",
+    "target": 1.4199795865535736,
+    "trail_atr": 0.0
+   },
    "orb|AUDUSD=X": {
     "cost_r": 0.132,
     "entry": 0.6580678820610046,
@@ -713,6 +782,17 @@
     "target": 1.3045116208553313,
     "trail_atr": 0.0
    },
+   "orb|USDCAD=X": {
+    "cost_r": 0.0846,
+    "entry": 1.4251099824905396,
+    "initial_stop": 1.4276751804590224,
+    "opened_at": "2026-12-08T07:45:00+00:00",
+    "side": "short",
+    "stop": 1.4276751804590224,
+    "strategy": "orb",
+    "target": 1.4199795865535736,
+    "trail_atr": 0.0
+   },
    "orb|USDCHF=X": {
     "cost_r": 0.1265,
     "entry": 0.852649986743927,
@@ -733,6 +813,17 @@
     "stop": 1.0857081168413163,
     "strategy": "rsi2 +structure",
     "target": 1.091581512784958,
+    "trail_atr": 0.0
+   },
+   "rsi2|AUDUSD=X": {
+    "cost_r": 0.132,
+    "entry": 0.6580246090888977,
+    "initial_stop": 0.6568401647925377,
+    "opened_at": "2026-12-08T07:40:00+00:00",
+    "side": "long",
+    "stop": 0.6568401647925377,
+    "strategy": "rsi2",
+    "target": 0.6603934976816177,
     "trail_atr": 0.0
    },
    "rsi2|EURUSD=X": {
@@ -768,6 +859,17 @@
     "target": 1.0917001941204072,
     "trail_atr": 0.0
    },
+   "smart +structure|USDCAD=X": {
+    "cost_r": 0.0846,
+    "entry": 1.4251099824905396,
+    "initial_stop": 1.4276751804590224,
+    "opened_at": "2026-12-08T07:45:00+00:00",
+    "side": "short",
+    "stop": 1.4276751804590224,
+    "strategy": "smart +structure",
+    "target": 1.4199795865535736,
+    "trail_atr": 0.0
+   },
    "smart|AUDUSD=X": {
     "cost_r": 0.132,
     "entry": 0.6580678820610046,
@@ -801,6 +903,17 @@
     "target": 1.3038507380962372,
     "trail_atr": 0.0
    },
+   "smart|USDCAD=X": {
+    "cost_r": 0.0846,
+    "entry": 1.4251099824905396,
+    "initial_stop": 1.4276751804590224,
+    "opened_at": "2026-12-08T07:45:00+00:00",
+    "side": "short",
+    "stop": 1.4276751804590224,
+    "strategy": "smart",
+    "target": 1.4199795865535736,
+    "trail_atr": 0.0
+   },
    "smart|USDCHF=X": {
     "cost_r": 0.1265,
     "entry": 0.852649986743927,
@@ -821,6 +934,17 @@
     "stop": 160.69573027648926,
     "strategy": "smart",
     "target": 159.82953248901367,
+    "trail_atr": 0.0
+   },
+   "sweep_reversal|USDCHF=X": {
+    "cost_r": 0.1517,
+    "entry": 0.8537099957466125,
+    "initial_stop": 0.8549899957466125,
+    "opened_at": "2026-12-08T07:45:00+00:00",
+    "side": "short",
+    "stop": 0.8549899957466125,
+    "strategy": "sweep_reversal",
+    "target": 0.8511499957466125,
     "trail_atr": 0.0
    }
   }
