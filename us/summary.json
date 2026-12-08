@@ -2,41 +2,41 @@
  "about": "US stocks, one shared $50,000 paper pool with the SPY/QQQ options book (whichever setup comes first gets the free cash). With working Alpaca paper keys stock orders go to your Alpaca PAPER account; until then free Yahoo prices and paper fills. 4x intraday margin. Each stock trade risks 0.5% ($250). Management like India: at +1R half is booked and the stop moves to entry, then a trailing stop (1.5x ATR); liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 49941.60363521318,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "choppy": 3,
-   "range": 13,
-   "trend": 2,
+   "choppy": 9,
+   "range": 8,
+   "trend": 1,
    "volatile": 2
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
-   "AAPL": "range",
-   "AMD": "range",
-   "AMZN": "choppy",
+   "AAPL": "choppy",
+   "AMD": "choppy",
+   "AMZN": "range",
    "AVGO": "range",
    "BAC": "range",
    "COIN": "range",
    "GOOGL": "range",
-   "INTC": "range",
+   "INTC": "choppy",
    "JPM": "volatile",
    "META": "choppy",
    "MSFT": "range",
    "NFLX": "trend",
    "NVDA": "range",
-   "PLTR": "range",
-   "QQQ": "range",
+   "PLTR": "choppy",
+   "QQQ": "choppy",
    "SMCI": "volatile",
-   "SPY": "range",
-   "TSLA": "range",
-   "UBER": "trend",
+   "SPY": "choppy",
+   "TSLA": "choppy",
+   "UBER": "range",
    "XOM": "choppy"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-08T16:55:20.000134+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-08T17:01:20.000093+00:00"
  },
  "broker": "sim",
  "by_hour": {
@@ -219,7 +219,7 @@
    "why": "sweep_reversal (probation, half size), risk 0.25%"
   }
  ],
- "equity": 49931.1926,
+ "equity": 49900.1931,
  "equity_curve": [
   {
    "equity": 50000.0,
@@ -924,14 +924,38 @@
   {
    "equity": 49931.1926,
    "t": "2026-12-08T16:55:20.000134+00:00"
+  },
+  {
+   "equity": 49931.1926,
+   "t": "2026-12-08T16:56:20.000104+00:00"
+  },
+  {
+   "equity": 49931.1926,
+   "t": "2026-12-08T16:57:20.000104+00:00"
+  },
+  {
+   "equity": 49931.1926,
+   "t": "2026-12-08T16:58:20.000115+00:00"
+  },
+  {
+   "equity": 49931.1926,
+   "t": "2026-12-08T16:59:20.000106+00:00"
+  },
+  {
+   "equity": 49900.1931,
+   "t": "2026-12-08T17:00:20.000427+00:00"
+  },
+  {
+   "equity": 49900.1931,
+   "t": "2026-12-08T17:01:20.000093+00:00"
   }
  ],
  "gate": {
   "active": "sweep_reversal (probation, half size)",
   "breaker": null,
-  "dd_pct": 0.27,
-  "paused": false,
-  "why": null
+  "dd_pct": 0.36,
+  "paused": true,
+  "why": "big news just now, waiting 20 min: S&P 500 Gains Ahead of Fed Meeting as Hyperscalers Rally Amid Nvidia Turmoil - Forth.News"
  },
  "lab": {
   "best_recent": "sweep_reversal",
@@ -1351,10 +1375,24 @@
  "leverage": 4.0,
  "margin_in_use": 9141.4,
  "market": "us",
- "max_drawdown_pct": 0.308,
+ "max_drawdown_pct": 0.355,
  "news": {
-  "at": "2026-12-08T16:50:20.001263+00:00",
+  "at": "2026-12-08T17:00:20.003725+00:00",
   "items": [
+   {
+    "high": true,
+    "source": "Forth.News",
+    "t": "2026-12-08T16:53:19+00:00",
+    "title": "S&P 500 Gains Ahead of Fed Meeting as Hyperscalers Rally Amid Nvidia Turmoil - Forth.News",
+    "tone": "bullish"
+   },
+   {
+    "high": true,
+    "source": "CBS News",
+    "t": "2026-12-08T16:47:26+00:00",
+    "title": "The Fed is expected to raise interest rates on Wednesday. How many more hikes could follow in 2027? - CBS News",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "O'Dwyer's PR News",
@@ -1398,6 +1436,13 @@
     "tone": "neutral"
    },
    {
+    "high": false,
+    "source": "Hanford Sentinel",
+    "t": "2026-12-08T16:00:00+00:00",
+    "title": "Hanford's Faraday Future faces NASDAQ delisting again | Around Kings County - Hanford Sentinel",
+    "tone": "neutral"
+   },
+   {
     "high": true,
     "source": "CNBC",
     "t": "2026-12-08T15:58:55+00:00",
@@ -1427,38 +1472,17 @@
    },
    {
     "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-08T15:38:00+00:00",
+    "title": "BuzzFeed, Inc. Received Notice of Deficiencies from Nasdaq - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
     "source": "Yahoo Finance",
     "t": "2026-12-08T15:33:08+00:00",
     "title": "This ETF Keeps About 100 of the S&P 500\u2019s Highest-Quality Companies. Mastercard and Visa, Not Nvidia, Are Its Biggest Holdings - Yahoo Finance",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-08T15:25:00+00:00",
-    "title": "Cummins: 3 Key Takeaways for Long-Term Investors - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "MarketWatch",
-    "t": "2026-12-08T15:18:00+00:00",
-    "title": "It feels like December 2018 in the stock market ahead of the Fed decision \u2014 and investors should be worried - MarketWatch",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Business Insider",
-    "t": "2026-12-08T15:05:00+00:00",
-    "title": "Here are the 2027 stock market predictions from all of Wall Street's top banks - Business Insider",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Yahoo Finance",
-    "t": "2026-12-08T15:00:01+00:00",
-    "title": "Will the Stock Market Crash in 2027? - Yahoo Finance",
-    "tone": "bearish"
    }
   ],
   "ok": true
@@ -1492,8 +1516,8 @@
    },
    "id": "307acb7e6294",
    "initial_stop": 58.77554438672747,
-   "last_bar": "2026-12-08T16:55:00+00:00",
-   "last_price": 58.959999084472656,
+   "last_bar": "2026-12-08T17:00:00+00:00",
+   "last_price": 58.90999984741211,
    "mc": {
     "p_neither": 0.004,
     "p_stop": 0.784,
@@ -1509,7 +1533,7 @@
    "target": 59.5805311769758,
    "trail_atr": 1.5,
    "trail_start_r": 1.0,
-   "unrealized": -10.41
+   "unrealized": -41.41
   }
  ],
  "params": {
@@ -1526,7 +1550,7 @@
   "daily_loss_limit_pct": 2.0,
   "ema_fast": 9,
   "ema_slow": 21,
-  "entries_paused": false,
+  "entries_paused": true,
   "event_days": [],
   "flatten_last_min": 10,
   "index_gate": true,
@@ -1555,6 +1579,7 @@
   "no_entries_last_min": 60,
   "or_minutes": 15,
   "partial_r": 1.0,
+  "pause_why": "big news just now, waiting 20 min: S&P 500 Gains Ahead of Fed Meeting as Hyperscalers Rally Amid Nvidia Turmoil - Forth.News",
   "probation": true,
   "probation_risk": 0.5,
   "require_candle": false,
@@ -1585,16 +1610,16 @@
    {
     "against": [],
     "blocked": null,
-    "chg_pct": 1.98,
+    "chg_pct": 1.83,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+1.51%)",
+     "stronger than QQQ (+1.46%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 73 healthy",
+     "RSI 65 healthy",
      "volume 1.2x normal"
     ],
     "levels": {
@@ -1603,11 +1628,11 @@
      "pdh": 659.115,
      "pdl": 637.715,
      "pivot": 649.2067,
-     "st_line": 656.0957,
-     "vwap": 661.9067
+     "st_line": 656.3807,
+     "vwap": 661.9179
     },
     "max": 10,
-    "price": 663.66,
+    "price": 662.67,
     "regime": "choppy",
     "score": 10,
     "side": "long",
@@ -1619,48 +1644,48 @@
      "Supertrend against"
     ],
     "blocked": null,
-    "chg_pct": 0.47,
+    "chg_pct": 0.63,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+0.00%)",
+     "stronger than QQQ (+0.26%)",
      "EMA trend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 62 healthy",
-     "volume 7.1x normal"
+     "RSI 58 healthy",
+     "volume 1.5x normal"
     ],
     "levels": {
-     "orh": 649.92,
-     "orl": 645.5,
-     "pdh": 648.66,
-     "pdl": 641.28,
-     "pivot": 644.6733,
-     "st_line": 648.3427,
-     "vwap": 646.0734
+     "orh": 352.9,
+     "orl": 348.16,
+     "pdh": 352.16,
+     "pdl": 345.33,
+     "pivot": 348.9833,
+     "st_line": 351.8256,
+     "vwap": 351.2166
     },
     "max": 10,
-    "price": 647.115,
-    "regime": "range",
+    "price": 351.67,
+    "regime": "choppy",
     "score": 9,
     "side": "long",
-    "symbol": "QQQ",
-    "watch": "buy on a 5-min close above 648.66"
+    "symbol": "AAPL",
+    "watch": "buy on a 5-min close above 352.16"
    },
    {
     "against": [
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": 2.44,
+    "chg_pct": 2.45,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+1.97%)",
+     "stronger than QQQ (+2.08%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 66 healthy",
+     "RSI 63 healthy",
      "volume 2.5x normal"
     ],
     "levels": {
@@ -1669,11 +1694,11 @@
      "pdh": 460.17,
      "pdl": 450.52,
      "pivot": 456.47,
-     "st_line": 466.4963,
-     "vwap": 469.0707
+     "st_line": 467.1694,
+     "vwap": 469.0759
     },
     "max": 10,
-    "price": 469.9,
+    "price": 469.94,
     "regime": "range",
     "score": 9,
     "side": "long",
@@ -1685,15 +1710,15 @@
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": 3.97,
+    "chg_pct": 3.71,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+3.50%)",
+     "stronger than QQQ (+3.34%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 60 healthy",
+     "RSI 56 healthy",
      "volume 2.7x normal"
     ],
     "levels": {
@@ -1702,12 +1727,12 @@
      "pdh": 181.09,
      "pdl": 174.36,
      "pivot": 177.6733,
-     "st_line": 181.856,
-     "vwap": 183.6981
+     "st_line": 182.1684,
+     "vwap": 183.7019
     },
     "max": 10,
-    "price": 184.627,
-    "regime": "range",
+    "price": 184.155,
+    "regime": "choppy",
     "score": 9,
     "side": "long",
     "symbol": "PLTR",
@@ -1715,47 +1740,47 @@
    },
    {
     "against": [
-     "Supertrend against",
-     "MACD momentum against"
+     "weaker than QQQ (-0.00%)",
+     "Supertrend against"
     ],
     "blocked": null,
-    "chg_pct": 0.63,
+    "chg_pct": 0.37,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+0.15%)",
      "EMA trend agrees",
+     "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 60 healthy",
-     "volume 1.5x normal"
+     "RSI 52 healthy",
+     "volume 8.1x normal"
     ],
     "levels": {
-     "orh": 352.9,
-     "orl": 348.16,
-     "pdh": 352.16,
-     "pdl": 345.33,
-     "pivot": 348.9833,
-     "st_line": 351.8256,
-     "vwap": 351.2118
+     "orh": 649.92,
+     "orl": 645.5,
+     "pdh": 648.66,
+     "pdl": 641.28,
+     "pivot": 644.6733,
+     "st_line": 648.3427,
+     "vwap": 646.1443
     },
     "max": 10,
-    "price": 351.645,
-    "regime": "range",
+    "price": 646.46,
+    "regime": "choppy",
     "score": 8,
     "side": "long",
-    "symbol": "AAPL",
-    "watch": "buy on a 5-min close above 352.16"
+    "symbol": "QQQ",
+    "watch": "buy on a 5-min close above 648.66"
    },
    {
     "against": [
      "Supertrend against",
-     "RSI 83 not ideal"
+     "RSI 80 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 1.63,
+    "chg_pct": 1.61,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+1.16%)",
+     "stronger than QQQ (+1.24%)",
      "EMA trend agrees",
      "MACD momentum agrees",
      "above VWAP",
@@ -1769,11 +1794,11 @@
      "pdl": 254.15,
      "pivot": 255.77,
      "st_line": 259.6979,
-     "vwap": 258.1033
+     "vwap": 258.1144
     },
     "max": 10,
-    "price": 259.4901,
-    "regime": "choppy",
+    "price": 259.4275,
+    "regime": "range",
     "score": 8,
     "side": "long",
     "symbol": "AMZN",
@@ -1784,32 +1809,31 @@
   "indices": [
    {
     "bias": "neutral",
-    "chg_pct": 0.128,
+    "chg_pct": 0.098,
     "name": "SPY",
     "pdh": 725.6400146484375,
     "pdl": 718.9199829101562,
     "pivot": 721.89,
-    "price": 722.03,
+    "price": 721.82,
     "reasons": [
-     "up 0.13% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
      "MACD rising",
      "above VWAP"
     ],
-    "score": 0
+    "score": -1
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.471,
+    "chg_pct": 0.37,
     "name": "QQQ",
     "pdh": 648.6599731445312,
     "pdl": 641.280029296875,
     "pivot": 644.6733,
-    "price": 647.115,
+    "price": 646.46,
     "reasons": [
-     "up 0.47% vs yesterday",
+     "up 0.37% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend down",
@@ -1820,26 +1844,26 @@
     "score": 5
    },
    {
-    "bias": "bullish",
-    "chg_pct": -1.716,
+    "bias": "bearish",
+    "chg_pct": -2.102,
     "name": "VIX",
     "pdh": 24.709999084472656,
     "pdl": 22.40999984741211,
     "pivot": 23.4767,
-    "price": 22.91,
+    "price": 22.82,
     "reasons": [
-     "down -1.72% vs yesterday",
+     "down -2.10% vs yesterday",
      "above today's open",
-     "EMA 9 above 21",
+     "EMA 9 below 21",
      "Supertrend up",
-     "MACD rising",
+     "MACD falling",
      "below CPR pivot"
     ],
-    "score": 2
+    "score": -2
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-08T16:55:20.000134+00:00",
+  "updated": "2026-12-08T17:01:20.000093+00:00",
   "vix_note": null
  },
  "realized_total": -58.4,
@@ -2025,7 +2049,7 @@
    "target": 254.487804
   }
  ],
- "return_pct": -0.138,
+ "return_pct": -0.2,
  "schedule": "Bot stays on while the US market is open (8:00 PM - 2:30 AM IST in winter, 7:00 PM - 1:30 AM in summer, Mon-Fri): SPY/QQQ options every minute, stocks after every 5-minute candle.",
  "sessions": [
   {
@@ -2356,8 +2380,8 @@
   ],
   "trades": 2
  },
- "unrealized": -10.41,
- "updated": "2026-12-08T16:55:20.000134+00:00",
+ "unrealized": -41.41,
+ "updated": "2026-12-08T17:01:20.000093+00:00",
  "week": {
   "id": "2026-W50",
   "realized": -58.396364786820804,
