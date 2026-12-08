@@ -2,25 +2,25 @@
  "about": "No forex account is needed. Free live prices (Yahoo), paper fills with a realistic spread per pair. Paper capital $50,000 with 30x margin (like a forex demo account; margin used = position value / 30). Each trade risks 0.5% ($250). Same management as India: DXY (dollar index) context, never trades against the dollar trend, half booked at +1R with the stop to entry, then a 2x ATR trailing stop; liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. Forex has no index futures/options here: the margin itself is the leverage. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 50000.0,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "choppy": 2,
-   "range": 4
+   "choppy": 3,
+   "range": 3
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
-   "AUDUSD=X": "choppy",
-   "EURUSD=X": "range",
+   "AUDUSD=X": "range",
+   "EURUSD=X": "choppy",
    "GBPUSD=X": "range",
    "USDCAD=X": "choppy",
-   "USDCHF=X": "range",
+   "USDCHF=X": "choppy",
    "USDJPY=X": "range"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-08T13:25:20.000143+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-08T13:35:20.405136+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -1180,6 +1180,14 @@
   {
    "equity": 50000.0,
    "t": "2026-12-08T13:25:20.000143+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-08T13:30:20.000151+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-08T13:35:20.405136+00:00"
   }
  ],
  "gate": {
@@ -1584,9 +1592,15 @@
  "market": "forex",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-08T13:20:20.001061+00:00",
-  "error": "HTTP Error 429: Too Many Requests",
+  "at": "2026-12-08T13:30:20.001085+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Yahoo Sports",
+    "t": "2026-12-08T13:06:42+00:00",
+    "title": "'Billion-dollar baby' wins interim world crown - Yahoo Sports",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "MarketWatch",
@@ -1617,9 +1631,16 @@
    },
    {
     "high": true,
-    "source": "The Lufkin Daily News",
-    "t": "2026-12-08T12:44:23+00:00",
-    "title": "Dollar near 21-month high as risk appetite stays fragile, Fed awaited - The Lufkin Daily News",
+    "source": "Reuters",
+    "t": "2026-12-08T12:44:47+00:00",
+    "title": "Dollar near 21-month high as risk appetite stays fragile, Fed awaited - Reuters",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "TradingView",
+    "t": "2026-12-08T12:44:21+00:00",
+    "title": "Dollar near 21-month high as risk appetite stays fragile, Fed awaited - TradingView",
     "tone": "neutral"
    },
    {
@@ -1677,23 +1698,9 @@
     "t": "2026-12-08T12:15:00+00:00",
     "title": "Bitcoin and the dollar are scrapping their usual fourth-quarter playbooks - CoinDesk",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Reuters",
-    "t": "2026-12-08T12:12:30+00:00",
-    "title": "Stocks bounce as tech selloff eases ahead of key central bank decisions - Reuters",
-    "tone": "bearish"
-   },
-   {
-    "high": true,
-    "source": "Cointribune",
-    "t": "2026-12-08T12:05:00+00:00",
-    "title": "Digital Euro: The ECB Wants to Protect Bank Deposits - Cointribune",
-    "tone": "neutral"
    }
   ],
-  "ok": false
+  "ok": true
  },
  "open_positions": [],
  "params": {
@@ -1766,44 +1773,14 @@
   "candidates": [
    {
     "against": [
-     "weaker than DXY (-0.12%)",
-     "MACD momentum against"
-    ],
-    "blocked": null,
-    "chg_pct": 0.01,
-    "for": [
-     "DXY bullish",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "above CPR pivot",
-     "RSI 58 healthy"
-    ],
-    "levels": {
-     "orh": 160.625,
-     "orl": 160.511,
-     "pdh": 160.63,
-     "pdl": 160.142,
-     "pivot": 160.463,
-     "st_line": 160.5978
-    },
-    "max": 8,
-    "price": 160.638,
-    "regime": "range",
-    "score": 6,
-    "side": "long",
-    "symbol": "USDJPY=X",
-    "watch": "buy on a 5-min close above 160.70"
-   },
-   {
-    "against": [
      "MACD momentum against",
-     "RSI 45 not ideal"
+     "RSI 42 not ideal"
     ],
     "blocked": null,
     "chg_pct": 0.2,
     "for": [
      "DXY bullish",
-     "stronger than DXY (+0.07%)",
+     "stronger than DXY (+0.06%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "above CPR pivot"
@@ -1817,8 +1794,8 @@
      "st_line": 0.8552
     },
     "max": 8,
-    "price": 0.8554,
-    "regime": "range",
+    "price": 0.8553,
+    "regime": "choppy",
     "score": 6,
     "side": "long",
     "symbol": "USDCHF=X",
@@ -1826,16 +1803,46 @@
    },
    {
     "against": [
+     "weaker than DXY (-0.13%)",
+     "MACD momentum against",
+     "RSI 42 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.0,
+    "for": [
+     "DXY bullish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "above CPR pivot"
+    ],
+    "levels": {
+     "orh": 160.625,
+     "orl": 160.511,
+     "pdh": 160.63,
+     "pdl": 160.142,
+     "pivot": 160.463,
+     "st_line": 160.5978
+    },
+    "max": 8,
+    "price": 160.625,
+    "regime": "range",
+    "score": 5,
+    "side": "long",
+    "symbol": "USDJPY=X",
+    "watch": "buy on a 5-min close above 160.62"
+   },
+   {
+    "against": [
      "EMA trend against",
      "Supertrend against",
      "MACD momentum against",
-     "RSI 65 not ideal"
+     "RSI 72 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.2,
+    "chg_pct": -0.17,
     "for": [
      "DXY bullish",
-     "weaker than DXY (-0.06%)",
+     "weaker than DXY (-0.04%)",
      "below CPR pivot"
     ],
     "levels": {
@@ -1847,8 +1854,8 @@
      "st_line": 1.0843
     },
     "max": 8,
-    "price": 1.0848,
-    "regime": "range",
+    "price": 1.0851,
+    "regime": "choppy",
     "score": 4,
     "side": "short",
     "symbol": "EURUSD=X",
@@ -1859,7 +1866,7 @@
      "stronger than DXY (+0.16%)",
      "MACD momentum against",
      "not below CPR pivot",
-     "RSI 54 not ideal"
+     "RSI 56 not ideal"
     ],
     "blocked": null,
     "chg_pct": 0.02,
@@ -1886,14 +1893,44 @@
    },
    {
     "against": [
-     "weaker than DXY (-0.18%)",
+     "stronger than DXY (+0.14%)",
+     "EMA trend against",
+     "MACD momentum against",
+     "not below CPR pivot",
+     "RSI 62 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.01,
+    "for": [
+     "DXY bullish",
+     "Supertrend agrees"
+    ],
+    "levels": {
+     "orh": 0.6579,
+     "orl": 0.6574,
+     "pdh": 0.658,
+     "pdl": 0.6554,
+     "pivot": 0.657,
+     "st_line": 0.658
+    },
+    "max": 8,
+    "price": 0.6575,
+    "regime": "range",
+    "score": 3,
+    "side": "short",
+    "symbol": "AUDUSD=X",
+    "watch": "short on a 5-min close below 0.65742"
+   },
+   {
+    "against": [
+     "weaker than DXY (-0.15%)",
      "EMA trend against",
      "MACD momentum against",
      "not above CPR pivot",
      "RSI 28 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.04,
+    "chg_pct": -0.01,
     "for": [
      "DXY bullish",
      "Supertrend agrees"
@@ -1907,67 +1944,37 @@
      "st_line": 1.4249
     },
     "max": 8,
-    "price": 1.4255,
+    "price": 1.4259,
     "regime": "choppy",
     "score": 3,
     "side": "long",
     "symbol": "USDCAD=X",
     "watch": "buy on a 5-min close above 1.42636"
-   },
-   {
-    "against": [
-     "stronger than DXY (+0.17%)",
-     "EMA trend against",
-     "Supertrend against",
-     "MACD momentum against",
-     "not below CPR pivot",
-     "RSI 61 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": 0.04,
-    "for": [
-     "DXY bullish"
-    ],
-    "levels": {
-     "orh": 0.6579,
-     "orl": 0.6574,
-     "pdh": 0.658,
-     "pdl": 0.6554,
-     "pivot": 0.657,
-     "st_line": 0.6577
-    },
-    "max": 8,
-    "price": 0.6578,
-    "regime": "choppy",
-    "score": 2,
-    "side": "short",
-    "symbol": "AUDUSD=X",
-    "watch": "short on a 5-min close below 0.65742"
    }
   ],
   "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.135,
+    "chg_pct": 0.132,
     "name": "DXY",
     "pdh": 104.77200317382812,
     "pdl": 104.61000061035156,
     "pivot": 104.701,
-    "price": 104.862,
+    "price": 104.859,
     "reasons": [
      "up 0.13% vs yesterday",
      "above today's open",
-     "EMA 9 above 21",
+     "EMA 9 below 21",
      "Supertrend up",
      "MACD falling",
      "above CPR pivot"
     ],
-    "score": 4
+    "score": 2
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-08T13:25:20.000143+00:00",
+  "updated": "2026-12-08T13:35:20.405136+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2054,14 +2061,14 @@
    "wins": 3
   },
   "inside_bar": {
-   "avg_r": -0.417,
-   "gl": 2.623,
+   "avg_r": -0.429,
+   "gl": 3.124,
    "gw": 0.124,
-   "pf": 0.05,
-   "sum_r": -2.5,
-   "today_r": -2.33,
-   "trades": 6,
-   "win_rate": 16.7,
+   "pf": 0.04,
+   "sum_r": -3.0,
+   "today_r": -2.83,
+   "trades": 7,
+   "win_rate": 14.3,
    "wins": 1
   },
   "inside_bar +structure": {
@@ -2619,7 +2626,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-08T13:25:20.000143+00:00",
+ "updated": "2026-12-08T13:35:20.405136+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
