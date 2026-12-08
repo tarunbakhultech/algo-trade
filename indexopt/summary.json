@@ -2,22 +2,22 @@
  "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 2,00,000. Risk rules: each trade is sized so that if the index hits the stop the loss is about 1% (Rs 2,000), never more than 1.5% (Rs 3,000); up to 80% of the capital may be used, but only as many lots as that loss limit allows. At +1R half the lots are sold (profit booked) and the stop on the rest moves to entry; then a trailing stop follows the index. After 2 losses in a row or a 2% loss in a day the bot stops for the day. Nothing is held overnight; time decay (theta) eats premium every minute. Futures are not used: 1 NIFTY futures lot needs about Rs 1.3-1.5 lakh margin and has no premium cap on the loss. Auto hedge: when options are expensive (India VIX high) or expiry is 1 day away, the bot also SELLS a further out-of-the-money option of the same type (a debit spread): cheaper, less time decay, profit capped just beyond the target. Liquidity sweep add: if a trade is under water and the index dips below a recent swing low (high for puts) but the 5-min candle closes back above it with a long wick, the stop moves just beyond that sweep and lots are added, only if the WHOLE position still risks at most 1.5% at the new stop. Once per trade, never blind averaging. SIZING: risk-based since 2 Dec 2026 (owner's focus mode): each trade risks about 1% of the pool, max 2%, with a hard stop on the real option premium. The 80% deploy mode lost money in every 40-day test. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 200000.0,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 2,
-   "range": 1
+   "range": 2,
+   "trend": 1
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
-   "BANKNIFTY": "range",
-   "NIFTY": "choppy",
-   "SENSEX": "choppy"
+   "BANKNIFTY": "trend",
+   "NIFTY": "range",
+   "SENSEX": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-08T07:15:20.000162+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-08T07:21:20.000122+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -1085,12 +1085,36 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T07:15:20.000162+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T07:16:20.000161+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T07:17:20.000143+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T07:18:20.568108+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T07:19:20.000129+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T07:20:20.000125+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T07:21:20.000122+00:00"
   }
  ],
  "gate": {
   "active": null,
   "breaker": null,
-  "dd_pct": 0.07,
+  "dd_pct": 0.06,
   "paused": true,
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
@@ -1754,13 +1778,13 @@
      "not below CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.44,
+    "chg_pct": 0.43,
     "for": [
      "BANKNIFTY bearish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "RSI 28 healthy"
+     "RSI 30 healthy"
     ],
     "levels": {
      "orh": 25944.35,
@@ -1771,8 +1795,8 @@
      "st_line": 26102.42
     },
     "max": 8,
-    "price": 26035.85,
-    "regime": "choppy",
+    "price": 26033.25,
+    "regime": "range",
     "score": 6,
     "side": "short",
     "symbol": "NIFTY",
@@ -1790,7 +1814,7 @@
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "RSI 25 healthy"
+     "RSI 28 healthy"
     ],
     "levels": {
      "orh": 64624.0,
@@ -1801,8 +1825,8 @@
      "st_line": 64402.965
     },
     "max": 8,
-    "price": 64221.55,
-    "regime": "range",
+    "price": 64217.9,
+    "regime": "trend",
     "score": 5,
     "side": "short",
     "symbol": "BANKNIFTY",
@@ -1811,7 +1835,7 @@
    {
     "against": [
      "NIFTY neutral",
-     "stronger than NIFTY (+0.02%)",
+     "stronger than NIFTY (+0.03%)",
      "not below CPR pivot"
     ],
     "blocked": null,
@@ -1820,7 +1844,7 @@
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "RSI 26 healthy"
+     "RSI 29 healthy"
     ],
     "levels": {
      "orh": 84553.58,
@@ -1831,8 +1855,8 @@
      "st_line": 85076.947
     },
     "max": 8,
-    "price": 84872.51,
-    "regime": "choppy",
+    "price": 84871.86,
+    "regime": "range",
     "score": 4,
     "side": "short",
     "symbol": "SENSEX",
@@ -1843,14 +1867,14 @@
   "indices": [
    {
     "bias": "neutral",
-    "chg_pct": 0.442,
+    "chg_pct": 0.432,
     "name": "NIFTY",
     "pdh": 25921.2,
     "pdl": 25677.0,
     "pivot": 25839.8,
-    "price": 26035.85,
+    "price": 26033.25,
     "reasons": [
-     "up 0.44% vs yesterday",
+     "up 0.43% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -1861,12 +1885,12 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.069,
+    "chg_pct": -0.074,
     "name": "BANKNIFTY",
     "pdh": 64277.0,
     "pdl": 63698.35,
     "pivot": 64080.3167,
-    "price": 64221.55,
+    "price": 64217.9,
     "reasons": [
      "below today's open",
      "EMA 9 below 21",
@@ -1878,12 +1902,12 @@
    },
    {
     "bias": "neutral",
-    "chg_pct": 0.467,
+    "chg_pct": 0.466,
     "name": "SENSEX",
     "pdh": 84505.04,
     "pdl": 83694.59,
     "pivot": 84225.92,
-    "price": 84872.51,
+    "price": 84871.86,
     "reasons": [
      "up 0.47% vs yesterday",
      "above today's open",
@@ -1896,14 +1920,14 @@
    },
    {
     "bias": "neutral",
-    "chg_pct": -3.14,
+    "chg_pct": -2.939,
     "name": "VIX",
     "pdh": 15.72,
     "pdl": 14.0,
     "pivot": 14.8967,
-    "price": 14.5,
+    "price": 14.53,
     "reasons": [
-     "down -3.14% vs yesterday",
+     "down -2.94% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -1913,9 +1937,9 @@
     "score": 0
    }
   ],
-  "iv_pct": 14.5,
+  "iv_pct": 14.53,
   "min_score": 6,
-  "updated": "2026-12-08T07:15:20.000162+00:00",
+  "updated": "2026-12-08T07:21:20.000122+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2314,7 +2338,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-08T07:15:20.000162+00:00",
+ "updated": "2026-12-08T07:21:20.000122+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
