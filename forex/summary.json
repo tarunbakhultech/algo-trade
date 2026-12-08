@@ -2,25 +2,25 @@
  "about": "No forex account is needed. Free live prices (Yahoo), paper fills with a realistic spread per pair. Paper capital $50,000 with 30x margin (like a forex demo account; margin used = position value / 30). Each trade risks 0.5% ($250). Same management as India: DXY (dollar index) context, never trades against the dollar trend, half booked at +1R with the stop to entry, then a 2x ATR trailing stop; liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. Forex has no index futures/options here: the margin itself is the leverage. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 50000.0,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 5,
-   "trend": 1
+   "choppy": 2,
+   "range": 4
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
-   "AUDUSD=X": "choppy",
-   "EURUSD=X": "choppy",
+   "AUDUSD=X": "range",
+   "EURUSD=X": "range",
    "GBPUSD=X": "choppy",
-   "USDCAD=X": "choppy",
+   "USDCAD=X": "range",
    "USDCHF=X": "choppy",
-   "USDJPY=X": "trend"
+   "USDJPY=X": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-08T06:05:20.000199+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-08T06:15:20.478234+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -379,6 +379,14 @@
   {
    "equity": 50000.0,
    "t": "2026-12-08T06:05:20.000199+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-08T06:10:20.000120+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-08T06:15:20.478234+00:00"
   }
  ],
  "gate": {
@@ -783,7 +791,7 @@
  "market": "forex",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-08T06:00:20.000718+00:00",
+  "at": "2026-12-08T06:15:20.478605+00:00",
   "items": [
    {
     "high": false,
@@ -856,13 +864,6 @@
     "tone": "neutral"
    },
    {
-    "high": false,
-    "source": "\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0456 \u041d\u0430\u0446\u0456\u043e\u043d\u0430\u043b\u044c\u043d\u0456 \u041d\u043e\u0432\u0438\u043d\u0438 (\u0423\u041d\u041d)",
-    "t": "2026-12-08T04:35:52+00:00",
-    "title": "The dollar approached the psychological threshold, while the euro changed direction: exchange rates for December 8 - \u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0456 \u041d\u0430\u0446\u0456\u043e\u043d\u0430\u043b\u044c\u043d\u0456 \u041d\u043e\u0432\u0438\u043d\u0438 (\u0423\u041d\u041d)",
-    "tone": "neutral"
-   },
-   {
     "high": true,
     "source": "WSJ",
     "t": "2026-12-08T04:28:58+00:00",
@@ -889,6 +890,13 @@
     "t": "2026-12-08T04:20:00+00:00",
     "title": "Aussie dollar near one-year low after RBA hold, Fed looms - TradingView",
     "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Reuters",
+    "t": "2026-12-08T04:10:53+00:00",
+    "title": "Asian shares edge higher as AI concerns weigh; oil, Aussie dollar fall - Reuters",
+    "tone": "bearish"
    }
   ],
   "ok": true
@@ -961,11 +969,209 @@
  },
  "params_version": 0,
  "plan": {
-  "candidates": [],
-  "headline": "No index data right now; trading each chart on its own signals.",
-  "indices": [],
+  "candidates": [
+   {
+    "against": [
+     "RSI 80 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.05,
+    "for": [
+     "DXY bearish",
+     "stronger than DXY (+0.03%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above CPR pivot"
+    ],
+    "levels": {
+     "orh": 1.0877,
+     "orl": 1.0867,
+     "pdh": 1.0879,
+     "pdl": 1.0862,
+     "pivot": 1.087,
+     "st_line": 1.087
+    },
+    "max": 8,
+    "price": 1.0875,
+    "regime": "range",
+    "score": 7,
+    "side": "long",
+    "symbol": "EURUSD=X",
+    "watch": "buy on a 5-min close above 1.08767"
+   },
+   {
+    "against": [
+     "RSI 77 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.06,
+    "for": [
+     "DXY bearish",
+     "stronger than DXY (+0.03%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above CPR pivot"
+    ],
+    "levels": {
+     "orh": 1.2994,
+     "orl": 1.2984,
+     "pdh": 1.3001,
+     "pdl": 1.298,
+     "pivot": 1.2989,
+     "st_line": 1.2986
+    },
+    "max": 8,
+    "price": 1.2994,
+    "regime": "choppy",
+    "score": 7,
+    "side": "long",
+    "symbol": "GBPUSD=X",
+    "watch": "buy on a 5-min close above 1.29939"
+   },
+   {
+    "against": [
+     "RSI 80 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.05,
+    "for": [
+     "DXY bearish",
+     "stronger than DXY (+0.03%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above CPR pivot"
+    ],
+    "levels": {
+     "orh": 0.6579,
+     "orl": 0.6574,
+     "pdh": 0.658,
+     "pdl": 0.6554,
+     "pivot": 0.657,
+     "st_line": 0.6572
+    },
+    "max": 8,
+    "price": 0.6579,
+    "regime": "range",
+    "score": 7,
+    "side": "long",
+    "symbol": "AUDUSD=X",
+    "watch": "buy on a 5-min close above 0.65785"
+   },
+   {
+    "against": [
+     "not below CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": -0.07,
+    "for": [
+     "DXY bearish",
+     "weaker than DXY (-0.05%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "RSI 28 healthy"
+    ],
+    "levels": {
+     "orh": 0.8539,
+     "orl": 0.8529,
+     "pdh": 0.8541,
+     "pdl": 0.8517,
+     "pivot": 0.8532,
+     "st_line": 0.8539
+    },
+    "max": 8,
+    "price": 0.8531,
+    "regime": "choppy",
+    "score": 7,
+    "side": "short",
+    "symbol": "USDCHF=X",
+    "watch": "short on a 5-min close below 0.85295"
+   },
+   {
+    "against": [
+     "Supertrend against",
+     "not below CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": -0.03,
+    "for": [
+     "DXY bearish",
+     "weaker than DXY (-0.01%)",
+     "EMA trend agrees",
+     "MACD momentum agrees",
+     "RSI 25 healthy"
+    ],
+    "levels": {
+     "orh": 1.4264,
+     "orl": 1.4253,
+     "pdh": 1.4271,
+     "pdl": 1.4243,
+     "pivot": 1.4258,
+     "st_line": 1.4248
+    },
+    "max": 8,
+    "price": 1.4257,
+    "regime": "range",
+    "score": 6,
+    "side": "short",
+    "symbol": "USDCAD=X",
+    "watch": "short on a 5-min close below 1.42530"
+   },
+   {
+    "against": [
+     "EMA trend against",
+     "Supertrend against",
+     "not below CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": -0.06,
+    "for": [
+     "DXY bearish",
+     "weaker than DXY (-0.04%)",
+     "MACD momentum agrees",
+     "RSI 49 healthy"
+    ],
+    "levels": {
+     "orh": 160.625,
+     "orl": 160.511,
+     "pdh": 160.63,
+     "pdl": 160.142,
+     "pivot": 160.463,
+     "st_line": 160.5258
+    },
+    "max": 8,
+    "price": 160.526,
+    "regime": "range",
+    "score": 5,
+    "side": "short",
+    "symbol": "USDJPY=X",
+    "watch": "short on a 5-min close below 160.51"
+   }
+  ],
+  "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
+  "indices": [
+   {
+    "bias": "bearish",
+    "chg_pct": -0.021,
+    "name": "DXY",
+    "pdh": 104.77200317382812,
+    "pdl": 104.61000061035156,
+    "pivot": 104.701,
+    "price": 104.699,
+    "reasons": [
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD falling"
+    ],
+    "score": -4
+   }
+  ],
   "min_score": 7,
-  "updated": "2026-12-08T06:05:20.000199+00:00",
+  "updated": "2026-12-08T06:15:20.478234+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -1173,7 +1379,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-08T06:05:20.000199+00:00",
+ "updated": "2026-12-08T06:15:20.478234+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
