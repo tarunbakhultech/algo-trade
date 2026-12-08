@@ -4,21 +4,24 @@
  "brain": {
   "allow": true,
   "counts": {
+   "choppy": 2,
    "range": 3,
-   "trend": 3
+   "trend": 1
   },
-  "mood": "trend",
-  "notes": [],
+  "mood": "range",
+  "notes": [
+   "range: risk x0.75"
+  ],
   "regimes": {
-   "AUDUSD=X": "range",
-   "EURUSD=X": "trend",
-   "GBPUSD=X": "trend",
-   "USDCAD=X": "trend",
-   "USDCHF=X": "range",
-   "USDJPY=X": "range"
+   "AUDUSD=X": "trend",
+   "EURUSD=X": "range",
+   "GBPUSD=X": "range",
+   "USDCAD=X": "range",
+   "USDCHF=X": "choppy",
+   "USDJPY=X": "choppy"
   },
-  "risk_mult": 1.0,
-  "updated": "2026-12-08T17:35:20.392813+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-08T17:45:20.000073+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -32,17 +35,6 @@
  "daily_pnl": [],
  "daily_target_pct": 1.0,
  "decisions": [
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:pdh",
-   "side": "long",
-   "structure": null,
-   "symbol": "USDCAD=X",
-   "t": "2026-12-08T12:20:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
   {
    "candle": null,
    "decision": "skipped",
@@ -470,6 +462,17 @@
    "structure": null,
    "symbol": "AUDUSD=X",
    "t": "2026-12-08T17:35:00+00:00",
+   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 8,
+   "setup": "smart:donchian",
+   "side": "long",
+   "structure": null,
+   "symbol": "AUDUSD=X",
+   "t": "2026-12-08T17:40:00+00:00",
    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
   }
  ],
@@ -1386,6 +1389,14 @@
   {
    "equity": 50000.0,
    "t": "2026-12-08T17:35:20.392813+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-08T17:40:20.000109+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-08T17:45:20.000073+00:00"
   }
  ],
  "gate": {
@@ -1790,13 +1801,41 @@
  "market": "forex",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-08T17:30:20.000928+00:00",
+  "at": "2026-12-08T17:40:20.000949+00:00",
   "items": [
+   {
+    "high": true,
+    "source": "TradingView",
+    "t": "2026-12-08T17:30:45+00:00",
+    "title": "Stocks inch higher in choppy trading; US dollar up before Fed decision - TradingView",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Supply Chain Dive",
+    "t": "2026-12-08T17:30:23+00:00",
+    "title": "Dollar General\u2019s SKU cuts hit 1,600 - Supply Chain Dive",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-08T17:29:00+00:00",
+    "title": "Dollar Boosted by Positive US Economic News - Nasdaq",
+    "tone": "neutral"
+   },
    {
     "high": true,
     "source": "Better Markets",
     "t": "2026-12-08T17:16:09+00:00",
     "title": "Federal Reserve Capital Rules Will Harm Economic Growth, Community Banks, Small Businesses, and Main Street Americans - Better Markets",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "\u0634\u0628\u0643\u0629 \u062a\u0648\u0627\u0635\u0644 \u0627\u0644\u0625\u062e\u0628\u0627\u0631\u064a\u0629",
+    "t": "2026-12-08T17:12:49+00:00",
+    "title": "US dollar holds near 21-month high as markets await Fed decision - \u0634\u0628\u0643\u0629 \u062a\u0648\u0627\u0635\u0644 \u0627\u0644\u0625\u062e\u0628\u0627\u0631\u064a\u0629",
     "tone": "neutral"
    },
    {
@@ -1836,6 +1875,13 @@
    },
    {
     "high": false,
+    "source": "CBC",
+    "t": "2026-12-08T17:03:45+00:00",
+    "title": "'Dozens or hundreds' of B.C. victims suspected in alleged multimillion-dollar Ponzi scheme - CBC",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
     "source": "Mashed",
     "t": "2026-12-08T17:03:00+00:00",
     "title": "8 Dollar General Kitchen Finds That Are Perfect For Winter 2026-27 - Mashed",
@@ -1850,13 +1896,6 @@
    },
    {
     "high": false,
-    "source": "TheStreet",
-    "t": "2026-12-08T17:00:00+00:00",
-    "title": "NYSE owner wants a dollar that works when banks don't - TheStreet",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
     "source": "FXEmpire",
     "t": "2026-12-08T16:59:53+00:00",
     "title": "Silver Price Forecast: Rebound Stalls as Dollar Holds Firm - FXEmpire",
@@ -1867,34 +1906,6 @@
     "source": "Axios",
     "t": "2026-12-08T16:59:22+00:00",
     "title": "What to expect from this week's Fed meeting - Axios",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Sportcal",
-    "t": "2026-12-08T16:52:11+00:00",
-    "title": "ECB finds new commercial director in ex-NBA exec Cowell - Sportcal",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "St. Louis Metropolitan Police Department",
-    "t": "2026-12-08T16:50:51+00:00",
-    "title": "Suspect Wanted for Kingsway West Family Dollar Robbery - St. Louis Metropolitan Police Department",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "CBS News",
-    "t": "2026-12-08T16:47:26+00:00",
-    "title": "The Fed is expected to raise interest rates on Wednesday. How many more hikes could follow in 2027? - CBS News",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "MercoPress",
-    "t": "2026-12-08T16:35:00+00:00",
-    "title": "Federal Reserve set to raise rates despite Trump's pressure for cuts - MercoPress",
     "tone": "neutral"
    }
   ],
@@ -1970,17 +1981,18 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "MACD momentum against"
+    ],
     "blocked": null,
-    "chg_pct": 0.21,
+    "chg_pct": 0.16,
     "for": [
      "DXY bearish",
-     "stronger than DXY (+0.17%)",
+     "stronger than DXY (+0.14%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "MACD momentum agrees",
      "above CPR pivot",
-     "RSI 58 healthy"
+     "RSI 51 healthy"
     ],
     "levels": {
      "orh": 1.2994,
@@ -1991,26 +2003,26 @@
      "st_line": 1.3007
     },
     "max": 8,
-    "price": 1.3013,
-    "regime": "trend",
-    "score": 8,
+    "price": 1.3008,
+    "regime": "range",
+    "score": 7,
     "side": "long",
     "symbol": "GBPUSD=X",
-    "watch": "buy on a 5-min close above 1.30135"
+    "watch": "buy on a 5-min close above 1.30144"
    },
    {
     "against": [
-     "weaker than DXY (-0.00%)"
+     "weaker than DXY (-0.02%)"
     ],
     "blocked": null,
-    "chg_pct": 0.03,
+    "chg_pct": 0.0,
     "for": [
      "DXY bearish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above CPR pivot",
-     "RSI 59 healthy"
+     "RSI 58 healthy"
     ],
     "levels": {
      "orh": 0.6579,
@@ -2021,8 +2033,8 @@
      "st_line": 0.6574
     },
     "max": 8,
-    "price": 0.6577,
-    "regime": "range",
+    "price": 0.6575,
+    "regime": "trend",
     "score": 7,
     "side": "long",
     "symbol": "AUDUSD=X",
@@ -2031,13 +2043,13 @@
    {
     "against": [
      "MACD momentum against",
-     "RSI 63 not ideal"
+     "RSI 52 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.08,
+    "chg_pct": -0.06,
     "for": [
      "DXY bearish",
-     "weaker than DXY (-0.05%)",
+     "weaker than DXY (-0.04%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "below CPR pivot"
@@ -2051,8 +2063,8 @@
      "st_line": 1.4266
     },
     "max": 8,
-    "price": 1.425,
-    "regime": "trend",
+    "price": 1.4252,
+    "regime": "range",
     "score": 6,
     "side": "short",
     "symbol": "USDCAD=X",
@@ -2060,17 +2072,17 @@
    },
    {
     "against": [
-     "weaker than DXY (-0.01%)",
+     "weaker than DXY (-0.02%)",
      "MACD momentum against",
-     "RSI 35 not ideal"
+     "not above CPR pivot",
+     "RSI 40 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.02,
+    "chg_pct": 0.0,
     "for": [
      "DXY bearish",
      "EMA trend agrees",
-     "Supertrend agrees",
-     "above CPR pivot"
+     "Supertrend agrees"
     ],
     "levels": {
      "orh": 1.0877,
@@ -2081,9 +2093,9 @@
      "st_line": 1.0868
     },
     "max": 8,
-    "price": 1.0872,
-    "regime": "trend",
-    "score": 5,
+    "price": 1.087,
+    "regime": "range",
+    "score": 4,
     "side": "long",
     "symbol": "EURUSD=X",
     "watch": "buy on a 5-min close above 1.08767"
@@ -2094,10 +2106,10 @@
      "EMA trend against",
      "MACD momentum against",
      "not below CPR pivot",
-     "RSI 73 not ideal"
+     "RSI 69 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.05,
+    "chg_pct": 0.06,
     "for": [
      "DXY bearish",
      "Supertrend agrees"
@@ -2111,8 +2123,8 @@
      "st_line": 160.7652
     },
     "max": 8,
-    "price": 160.702,
-    "regime": "range",
+    "price": 160.715,
+    "regime": "choppy",
     "score": 3,
     "side": "short",
     "symbol": "USDJPY=X",
@@ -2120,17 +2132,17 @@
    },
    {
     "against": [
-     "stronger than DXY (+0.20%)",
+     "stronger than DXY (+0.25%)",
      "EMA trend against",
+     "Supertrend against",
      "MACD momentum against",
      "not below CPR pivot",
-     "RSI 78 not ideal"
+     "RSI 74 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.17,
+    "chg_pct": 0.23,
     "for": [
-     "DXY bearish",
-     "Supertrend agrees"
+     "DXY bearish"
     ],
     "levels": {
      "orh": 0.8539,
@@ -2138,12 +2150,12 @@
      "pdh": 0.8541,
      "pdl": 0.8517,
      "pivot": 0.8532,
-     "st_line": 0.8555
+     "st_line": 0.8546
     },
     "max": 8,
-    "price": 0.8551,
-    "regime": "range",
-    "score": 3,
+    "price": 0.8556,
+    "regime": "choppy",
+    "score": 2,
     "side": "short",
     "symbol": "USDCHF=X",
     "watch": "short on a 5-min close below 0.85295"
@@ -2153,24 +2165,23 @@
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.031,
+    "chg_pct": -0.023,
     "name": "DXY",
     "pdh": 104.77200317382812,
     "pdl": 104.61000061035156,
     "pivot": 104.701,
-    "price": 104.689,
+    "price": 104.697,
     "reasons": [
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD rising",
-     "below CPR pivot"
+     "MACD rising"
     ],
-    "score": -3
+    "score": -2
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-08T17:35:20.392813+00:00",
+  "updated": "2026-12-08T17:45:20.000073+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2213,14 +2224,14 @@
  ],
  "shadow": {
   "ema_pullback": {
-   "avg_r": -0.346,
-   "gl": 8.675,
+   "avg_r": -0.388,
+   "gl": 9.784,
    "gw": 2.7990000000000004,
-   "pf": 0.32,
-   "sum_r": -5.88,
-   "today_r": -7.23,
-   "trades": 17,
-   "win_rate": 23.5,
+   "pf": 0.29,
+   "sum_r": -6.98,
+   "today_r": -8.34,
+   "trades": 18,
+   "win_rate": 22.2,
    "wins": 4
   },
   "ema_pullback +structure": {
@@ -2382,17 +2393,6 @@
   "consecutive_losses": 0,
   "date": "2026-12-08",
   "decisions": [
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:pdh",
-    "side": "long",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-08T12:20:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
    {
     "candle": null,
     "decision": "skipped",
@@ -2821,19 +2821,30 @@
     "symbol": "AUDUSD=X",
     "t": "2026-12-08T17:35:00+00:00",
     "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 8,
+    "setup": "smart:donchian",
+    "side": "long",
+    "structure": null,
+    "symbol": "AUDUSD=X",
+    "t": "2026-12-08T17:40:00+00:00",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
    }
   ],
   "halted": null,
   "realized": 0.0,
   "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 98
+   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 99
   },
   "start_equity": 50000.0,
   "traded_symbols": [],
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-08T17:35:20.392813+00:00",
+ "updated": "2026-12-08T17:45:20.000073+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
