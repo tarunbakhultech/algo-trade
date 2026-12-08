@@ -1,21 +1,21 @@
 {
  "balance": 50039.26213031235,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "range": 1,
+   "choppy": 1,
    "volatile": 1
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
    "QQQ": "volatile",
-   "SPY": "range"
+   "SPY": "choppy"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-08T15:37:20.000098+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-08T15:43:20.000100+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -33,10 +33,10 @@
   "active": "inside_bar +structure (probation, half size)",
   "breaker": null,
   "dd_pct": 0.06,
-  "paused": true,
-  "why": "big news just now, waiting 20 min: It feels like December 2018 in the stock market ahead of the Fed decision \u2014 and investors "
+  "paused": false,
+  "why": null
  },
- "last_tick": "2026-12-08T15:37:20.000098+00:00",
+ "last_tick": "2026-12-08T15:43:20.000100+00:00",
  "market": "usopt",
  "news": {
   "at": "2026-12-08T15:34:20.000934+00:00",
@@ -154,19 +154,19 @@
   "candidates": [
    {
     "against": [
-     "SPY neutral",
-     "Supertrend against",
-     "MACD momentum against",
-     "below VWAP"
+     "stronger than SPY (+0.28%)",
+     "EMA trend against",
+     "not below CPR pivot",
+     "RSI 56 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.46,
+    "chg_pct": 0.31,
     "for": [
-     "stronger than SPY (+0.27%)",
-     "EMA trend agrees",
-     "above CPR pivot",
-     "RSI 60 healthy",
-     "volume 2.9x normal"
+     "SPY bearish",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "volume 4.7x normal"
     ],
     "levels": {
      "orh": 649.92,
@@ -174,32 +174,32 @@
      "pdh": 648.66,
      "pdl": 641.28,
      "pivot": 644.6733,
-     "st_line": 652.2502,
-     "vwap": 648.0735
+     "st_line": 651.7309,
+     "vwap": 647.3601
     },
     "max": 10,
-    "price": 647.03,
+    "price": 646.0701,
     "regime": "volatile",
-    "score": 5,
-    "side": "long",
+    "score": 6,
+    "side": "short",
     "symbol": "QQQ",
-    "watch": "buy QQQ 647 CE on a 5-min close above 648.66"
+    "watch": "buy QQQ 646 PE on a 5-min close below 645.50"
    },
    {
     "against": [
      "QQQ neutral",
      "EMA trend against",
-     "not below CPR pivot",
-     "RSI 59 not ideal",
+     "RSI 51 not ideal",
      "low volume today (0.7x)"
     ],
     "blocked": null,
-    "chg_pct": 0.19,
+    "chg_pct": 0.03,
     "for": [
-     "weaker than QQQ (-0.27%)",
+     "weaker than QQQ (-0.28%)",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "below VWAP"
+     "below VWAP",
+     "below CPR pivot"
     ],
     "levels": {
      "orh": 724.52,
@@ -207,30 +207,48 @@
      "pdh": 725.64,
      "pdl": 718.92,
      "pivot": 721.89,
-     "st_line": 725.7202,
-     "vwap": 723.4127
+     "st_line": 725.6216,
+     "vwap": 723.3133
     },
     "max": 10,
-    "price": 722.47,
-    "regime": "range",
-    "score": 4,
+    "price": 721.34,
+    "regime": "choppy",
+    "score": 5,
     "side": "short",
     "symbol": "SPY",
-    "watch": "buy SPY 722 PE on a 5-min close below 722.05"
+    "watch": "buy SPY 721 PE on a 5-min close below 721.33"
    }
   ],
-  "headline": "Indices flat / mixed: only taking A+ setups where almost everything agrees.",
+  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
-    "bias": "neutral",
-    "chg_pct": 0.189,
+    "bias": "bearish",
+    "chg_pct": 0.032,
     "name": "SPY",
     "pdh": 725.6400146484375,
     "pdl": 718.9199829101562,
     "pivot": 721.89,
-    "price": 722.47,
+    "price": 721.34,
     "reasons": [
-     "up 0.19% vs yesterday",
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend down",
+     "MACD falling",
+     "below CPR pivot",
+     "below VWAP"
+    ],
+    "score": -4
+   },
+   {
+    "bias": "neutral",
+    "chg_pct": 0.309,
+    "name": "QQQ",
+    "pdh": 648.6599731445312,
+    "pdl": 641.280029296875,
+    "pivot": 644.6733,
+    "price": 646.0701,
+    "reasons": [
+     "up 0.31% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend down",
@@ -241,52 +259,34 @@
     "score": -1
    },
    {
-    "bias": "neutral",
-    "chg_pct": 0.458,
-    "name": "QQQ",
-    "pdh": 648.6599731445312,
-    "pdl": 641.280029296875,
-    "pivot": 644.6733,
-    "price": 647.03,
-    "reasons": [
-     "up 0.46% vs yesterday",
-     "above today's open",
-     "EMA 9 above 21",
-     "Supertrend down",
-     "MACD falling",
-     "above CPR pivot",
-     "below VWAP"
-    ],
-    "score": 1
-   },
-   {
-    "bias": "neutral",
-    "chg_pct": -0.356,
+    "bias": "bullish",
+    "chg_pct": -0.223,
     "name": "VIX",
     "pdh": 22.739999771118164,
     "pdl": 21.8700008392334,
     "pivot": 22.3567,
-    "price": 22.38,
+    "price": 22.41,
     "reasons": [
-     "down -0.36% vs yesterday",
+     "down -0.22% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
-     "MACD rising"
+     "MACD rising",
+     "above CPR pivot"
     ],
-    "score": 1
+    "score": 2
    }
   ],
-  "iv_pct": 22.38,
+  "iv_pct": 22.41,
   "min_score": 6,
-  "updated": "2026-12-08T15:37:20.000098+00:00",
+  "updated": "2026-12-08T15:43:20.000100+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-08",
-  "last_bar": "2026-12-08T15:35:00+00:00",
+  "last_bar": "2026-12-08T15:40:00+00:00",
   "open": {
    "ema_pullback +structure|QQQ": {
     "cost_r": 0.08,
@@ -352,6 +352,28 @@
     "stop": 721.2108372279575,
     "strategy": "engulf_level",
     "target": 726.8782523018973,
+    "trail_atr": 0.0
+   },
+   "orb +structure|SPY": {
+    "cost_r": 0.08,
+    "entry": 721.3400268554688,
+    "initial_stop": 723.3084433419364,
+    "opened_at": "2026-12-08T15:40:00+00:00",
+    "side": "short",
+    "stop": 723.3084433419364,
+    "strategy": "orb +structure",
+    "target": 717.4031938825335,
+    "trail_atr": 0.0
+   },
+   "orb|SPY": {
+    "cost_r": 0.08,
+    "entry": 721.3400268554688,
+    "initial_stop": 723.3084433419364,
+    "opened_at": "2026-12-08T15:40:00+00:00",
+    "side": "short",
+    "stop": 723.3084433419364,
+    "strategy": "orb",
+    "target": 717.4031938825335,
     "trail_atr": 0.0
    },
    "smart|SPY": {
