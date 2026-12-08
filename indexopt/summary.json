@@ -2,22 +2,22 @@
  "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 2,00,000. Risk rules: each trade is sized so that if the index hits the stop the loss is about 1% (Rs 2,000), never more than 1.5% (Rs 3,000); up to 80% of the capital may be used, but only as many lots as that loss limit allows. At +1R half the lots are sold (profit booked) and the stop on the rest moves to entry; then a trailing stop follows the index. After 2 losses in a row or a 2% loss in a day the bot stops for the day. Nothing is held overnight; time decay (theta) eats premium every minute. Futures are not used: 1 NIFTY futures lot needs about Rs 1.3-1.5 lakh margin and has no premium cap on the loss. Auto hedge: when options are expensive (India VIX high) or expiry is 1 day away, the bot also SELLS a further out-of-the-money option of the same type (a debit spread): cheaper, less time decay, profit capped just beyond the target. Liquidity sweep add: if a trade is under water and the index dips below a recent swing low (high for puts) but the 5-min candle closes back above it with a long wick, the stop moves just beyond that sweep and lots are added, only if the WHOLE position still risks at most 1.5% at the new stop. Once per trade, never blind averaging. SIZING: risk-based since 2 Dec 2026 (owner's focus mode): each trade risks about 1% of the pool, max 2%, with a hard stop on the real option premium. The 80% deploy mode lost money in every 40-day test. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 200000.0,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "choppy": 1,
-   "range": 2
+   "choppy": 2,
+   "range": 1
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
    "BANKNIFTY": "choppy",
-   "NIFTY": "range",
+   "NIFTY": "choppy",
    "SENSEX": "range"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-08T08:38:20.585974+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-08T08:44:20.000153+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -1428,12 +1428,36 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T08:38:20.585974+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T08:39:20.000133+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T08:40:20.000138+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T08:41:20.000147+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T08:42:20.000155+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T08:43:20.000144+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T08:44:20.000153+00:00"
   }
  ],
  "gate": {
   "active": null,
   "breaker": null,
-  "dd_pct": 0.04,
+  "dd_pct": 0.11,
   "paused": true,
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
@@ -1897,8 +1921,36 @@
  "market": "indexopt",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-08T08:31:23.120624+00:00",
+  "at": "2026-12-08T08:42:23.312701+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Dalal Street Investment Journal",
+    "t": "2026-12-08T08:40:20+00:00",
+    "title": "Sensex Gains 386 Points, Nifty 50 Above 26,000; Consumer Durables and Realty Stocks Lead Gains - Dalal Street Investment Journal",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "LinkedIn",
+    "t": "2026-12-08T08:33:50+00:00",
+    "title": "Nifty Realty index up 2%; Godrej Properties, Brigade Enterprises rally up to 5% - what's driving the surge- Moneycontrol.com - LinkedIn",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-08T08:27:47+00:00",
+    "title": "Titan gains 4%, Kalyan Jewellers nears 52-week high; here's why - Business Standard",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "Moneycontrol.com",
+    "t": "2026-12-08T08:26:24+00:00",
+    "title": "Nifty Realty index up 2%; Godrej Properties, Brigade Enterprises rally up to 5% - what's driving the... - Moneycontrol.com",
+    "tone": "bullish"
+   },
    {
     "high": false,
     "source": "LinkedIn",
@@ -1974,34 +2026,6 @@
     "source": "LinkedIn",
     "t": "2026-12-08T06:54:18+00:00",
     "title": "Bharat Electronics shares lead Nifty 50 losses on Tuesday - Here is the key trigger why - CNBC TV18 - LinkedIn",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Moneycontrol.com",
-    "t": "2026-12-08T06:46:00+00:00",
-    "title": "Sensex falls 350 pts from day's high, Nifty near 26,050: Key reasons behind markets paring gains - Moneycontrol.com",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Business Standard",
-    "t": "2026-12-08T06:40:24+00:00",
-    "title": "Nifty 500 index hits over a 2-yr high as foreign money chases Indian stocks - Business Standard",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "India Today",
-    "t": "2026-12-08T06:33:21+00:00",
-    "title": "Sensex surges 700 points: Why is the stock market rising today? - India Today",
-    "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "CNBC TV18",
-    "t": "2026-12-08T06:31:03+00:00",
-    "title": "Nomura sets Nifty target of 28,000, sees 10% upside over next year - CNBC TV18",
     "tone": "neutral"
    }
   ],
@@ -2093,7 +2117,7 @@
   "candidates": [
    {
     "against": [
-     "stronger than BANKNIFTY (+0.37%)",
+     "stronger than BANKNIFTY (+0.32%)",
      "not below CPR pivot"
     ],
     "blocked": null,
@@ -2103,7 +2127,7 @@
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "RSI 37 healthy"
+     "RSI 41 healthy"
     ],
     "levels": {
      "orh": 25944.35,
@@ -2111,59 +2135,29 @@
      "pdh": 25921.2,
      "pdl": 25677.0,
      "pivot": 25839.8,
-     "st_line": 26063.78
+     "st_line": 26043.35
     },
     "max": 8,
-    "price": 25974.75,
-    "regime": "range",
+    "price": 25975.4,
+    "regime": "choppy",
     "score": 6,
     "side": "short",
     "symbol": "NIFTY",
-    "watch": "buy NIFTY 25950 PE on a 5-min close below 25873.95"
+    "watch": "buy NIFTY 26000 PE on a 5-min close below 25873.95"
    },
    {
     "against": [
      "NIFTY neutral",
-     "MACD momentum against",
+     "stronger than NIFTY (+0.02%)",
      "not below CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": -0.16,
-    "for": [
-     "weaker than NIFTY (-0.37%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "RSI 43 healthy"
-    ],
-    "levels": {
-     "orh": 64624.0,
-     "orl": 64239.45,
-     "pdh": 64277.0,
-     "pdl": 63698.35,
-     "pivot": 64080.3167,
-     "st_line": 64369.06
-    },
-    "max": 8,
-    "price": 64160.0,
-    "regime": "choppy",
-    "score": 4,
-    "side": "short",
-    "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 64200 PE on a 5-min close below 64103.80"
-   },
-   {
-    "against": [
-     "NIFTY neutral",
-     "stronger than NIFTY (+0.03%)",
-     "not below CPR pivot"
-    ],
-    "blocked": null,
-    "chg_pct": 0.24,
+    "chg_pct": 0.23,
     "for": [
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "RSI 36 healthy"
+     "RSI 40 healthy"
     ],
     "levels": {
      "orh": 84553.58,
@@ -2171,27 +2165,57 @@
      "pdh": 84505.04,
      "pdl": 83694.59,
      "pivot": 84225.92,
-     "st_line": 84929.523
+     "st_line": 84873.249
     },
     "max": 8,
-    "price": 84679.07,
+    "price": 84674.02,
     "regime": "range",
     "score": 4,
     "side": "short",
     "symbol": "SENSEX",
     "watch": "buy SENSEX 84700 PE on a 5-min close below 84325.91"
+   },
+   {
+    "against": [
+     "NIFTY neutral",
+     "weaker than NIFTY (-0.32%)",
+     "EMA trend against",
+     "Supertrend against"
+    ],
+    "blocked": null,
+    "chg_pct": -0.11,
+    "for": [
+     "MACD momentum agrees",
+     "above CPR pivot",
+     "RSI 52 healthy"
+    ],
+    "levels": {
+     "orh": 64624.0,
+     "orl": 64239.45,
+     "pdh": 64277.0,
+     "pdl": 63698.35,
+     "pivot": 64080.3167,
+     "st_line": 64357.965
+    },
+    "max": 8,
+    "price": 64197.0,
+    "regime": "choppy",
+    "score": 3,
+    "side": "long",
+    "symbol": "BANKNIFTY",
+    "watch": "buy BANKNIFTY 64200 CE on a 5-min close above 64277.00"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "neutral",
-    "chg_pct": 0.207,
+    "chg_pct": 0.209,
     "name": "NIFTY",
     "pdh": 25921.2,
     "pdl": 25677.0,
     "pivot": 25839.8,
-    "price": 25974.75,
+    "price": 25975.4,
     "reasons": [
      "up 0.21% vs yesterday",
      "above today's open",
@@ -2204,31 +2228,32 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.164,
+    "chg_pct": -0.107,
     "name": "BANKNIFTY",
     "pdh": 64277.0,
     "pdl": 63698.35,
     "pivot": 64080.3167,
-    "price": 64160.0,
+    "price": 64197.0,
     "reasons": [
-     "down -0.16% vs yesterday",
+     "down -0.11% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD rising"
+     "MACD rising",
+     "above CPR pivot"
     ],
-    "score": -3
+    "score": -2
    },
    {
     "bias": "neutral",
-    "chg_pct": 0.238,
+    "chg_pct": 0.232,
     "name": "SENSEX",
     "pdh": 84505.04,
     "pdl": 83694.59,
     "pivot": 84225.92,
-    "price": 84679.07,
+    "price": 84674.02,
     "reasons": [
-     "up 0.24% vs yesterday",
+     "up 0.23% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2239,14 +2264,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -4.008,
+    "chg_pct": -3.808,
     "name": "VIX",
     "pdh": 15.72,
     "pdl": 14.0,
     "pivot": 14.8967,
-    "price": 14.37,
+    "price": 14.4,
     "reasons": [
-     "down -4.01% vs yesterday",
+     "down -3.81% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend up",
@@ -2256,9 +2281,9 @@
     "score": -4
    }
   ],
-  "iv_pct": 14.37,
+  "iv_pct": 14.4,
   "min_score": 6,
-  "updated": "2026-12-08T08:38:20.585974+00:00",
+  "updated": "2026-12-08T08:44:20.000153+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2378,15 +2403,15 @@
    "wins": 2
   },
   "rsi2": {
-   "avg_r": -1.08,
+   "avg_r": -0.897,
    "gl": 6.48,
-   "gw": 0.0,
-   "pf": 0.0,
-   "sum_r": -6.48,
-   "today_r": -6.48,
-   "trades": 6,
-   "win_rate": 0.0,
-   "wins": 0
+   "gw": 0.204,
+   "pf": 0.03,
+   "sum_r": -6.28,
+   "today_r": -6.28,
+   "trades": 7,
+   "win_rate": 14.3,
+   "wins": 1
   },
   "rsi2 +structure": {
    "avg_r": -1.08,
@@ -2690,7 +2715,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-08T08:38:20.585974+00:00",
+ "updated": "2026-12-08T08:44:20.000153+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
