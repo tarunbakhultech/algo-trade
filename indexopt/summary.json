@@ -1,0 +1,869 @@
+{
+ "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 2,00,000. Risk rules: each trade is sized so that if the index hits the stop the loss is about 1% (Rs 2,000), never more than 1.5% (Rs 3,000); up to 80% of the capital may be used, but only as many lots as that loss limit allows. At +1R half the lots are sold (profit booked) and the stop on the rest moves to entry; then a trailing stop follows the index. After 2 losses in a row or a 2% loss in a day the bot stops for the day. Nothing is held overnight; time decay (theta) eats premium every minute. Futures are not used: 1 NIFTY futures lot needs about Rs 1.3-1.5 lakh margin and has no premium cap on the loss. Auto hedge: when options are expensive (India VIX high) or expiry is 1 day away, the bot also SELLS a further out-of-the-money option of the same type (a debit spread): cheaper, less time decay, profit capped just beyond the target. Liquidity sweep add: if a trade is under water and the index dips below a recent swing low (high for puts) but the 5-min candle closes back above it with a long wick, the stop moves just beyond that sweep and lots are added, only if the WHOLE position still risks at most 1.5% at the new stop. Once per trade, never blind averaging. SIZING: risk-based since 2 Dec 2026 (owner's focus mode): each trade risks about 1% of the pool, max 2%, with a hard stop on the real option premium. The 80% deploy mode lost money in every 40-day test. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
+ "balance": 200000.0,
+ "brain": {
+  "allow": true,
+  "counts": {
+   "trend": 3
+  },
+  "mood": "trend",
+  "notes": [],
+  "regimes": {
+   "BANKNIFTY": "trend",
+   "NIFTY": "trend",
+   "SENSEX": "trend"
+  },
+  "risk_mult": 1.0,
+  "updated": "2026-12-08T03:50:20.000100+00:00"
+ },
+ "broker": "sim",
+ "by_hour": {},
+ "by_reason": {},
+ "by_regime": {},
+ "by_setup": {},
+ "by_symbol": {},
+ "capital": 200000.0,
+ "capital_in_use": 0.0,
+ "currency": "INR",
+ "daily_pnl": [],
+ "daily_target_pct": 1.0,
+ "decisions": [],
+ "equity": 200000.0,
+ "equity_curve": [
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T03:45:12.666038+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T03:45:12.666038+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T03:46:20.000143+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T03:47:20.000196+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T03:48:20.000098+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T03:49:20.000182+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T03:50:20.000100+00:00"
+  }
+ ],
+ "gate": {
+  "active": null,
+  "breaker": null,
+  "dd_pct": 0.0,
+  "paused": true,
+  "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
+ },
+ "lab": {
+  "best_recent": "orb",
+  "candidates": 20,
+  "checks": {
+   "60%+ of test windows positive": false,
+   "drawdown <= 6.0%": false,
+   "enough trades (>= 15)": true,
+   "made money on unseen days": false,
+   "profit factor >= 1.20": false
+  },
+  "folds": [
+   {
+    "from": "2026-09-01",
+    "pick": "rsi2",
+    "test": {
+     "max_dd_pct": 3.823,
+     "pf": 0.281,
+     "pnl": -7553.79,
+     "return_pct": -3.777,
+     "trades": 10,
+     "win_rate": 30.0
+    },
+    "to": "2026-09-07"
+   },
+   {
+    "from": "2026-09-08",
+    "pick": "sweep_reversal",
+    "test": {
+     "max_dd_pct": 2.193,
+     "pf": 0.0,
+     "pnl": -4386.34,
+     "return_pct": -2.193,
+     "trades": 3,
+     "win_rate": 0.0
+    },
+    "to": "2026-09-15"
+   },
+   {
+    "from": "2026-09-16",
+    "pick": null,
+    "test": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "to": "2026-09-22"
+   },
+   {
+    "from": "2026-09-23",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 1.507,
+     "pf": 0.417,
+     "pnl": -1757.17,
+     "return_pct": -0.879,
+     "trades": 4,
+     "win_rate": 50.0
+    },
+    "to": "2026-09-29"
+   },
+   {
+    "from": "2026-09-30",
+    "pick": "engulf_level",
+    "test": {
+     "max_dd_pct": 3.619,
+     "pf": 0.023,
+     "pnl": -7073.9,
+     "return_pct": -3.537,
+     "trades": 5,
+     "win_rate": 20.0
+    },
+    "to": "2026-10-07"
+   },
+   {
+    "from": "2026-10-08",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 1.746,
+     "pf": 0.476,
+     "pnl": -1829.21,
+     "return_pct": -0.915,
+     "trades": 4,
+     "win_rate": 25.0
+    },
+    "to": "2026-10-14"
+   },
+   {
+    "from": "2026-10-15",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 2.033,
+     "pf": 2.92,
+     "pnl": 8351.65,
+     "return_pct": 4.176,
+     "trades": 8,
+     "win_rate": 50.0
+    },
+    "to": "2026-10-22"
+   },
+   {
+    "from": "2026-10-23",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 1.98,
+     "pf": 1.013,
+     "pnl": 50.28,
+     "return_pct": 0.025,
+     "trades": 7,
+     "win_rate": 42.9
+    },
+    "to": "2026-10-29"
+   },
+   {
+    "from": "2026-10-30",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 0.632,
+     "pf": 2.522,
+     "pnl": 1922.71,
+     "return_pct": 0.961,
+     "trades": 4,
+     "win_rate": 50.0
+    },
+    "to": "2026-11-05"
+   },
+   {
+    "from": "2026-11-06",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 1.269,
+     "pf": 0.794,
+     "pnl": -648.18,
+     "return_pct": -0.324,
+     "trades": 6,
+     "win_rate": 33.3
+    },
+    "to": "2026-11-13"
+   },
+   {
+    "from": "2026-11-16",
+    "pick": "inside_bar",
+    "test": {
+     "max_dd_pct": 0.558,
+     "pf": 0.742,
+     "pnl": -495.33,
+     "return_pct": -0.248,
+     "trades": 9,
+     "win_rate": 66.7
+    },
+    "to": "2026-11-20"
+   },
+   {
+    "from": "2026-11-23",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 0.319,
+     "pf": 1.728,
+     "pnl": 464.45,
+     "return_pct": 0.232,
+     "trades": 2,
+     "win_rate": 50.0
+    },
+    "to": "2026-11-30"
+   },
+   {
+    "from": "2026-12-01",
+    "pick": null,
+    "test": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "to": "2026-12-07"
+   }
+  ],
+  "from": "2026-08-11",
+  "leaderboard": [
+   {
+    "last3": {
+     "max_dd_pct": 0.707,
+     "pf": 0.0,
+     "pnl": -1413.08,
+     "return_pct": -0.707,
+     "trades": 2,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 5.118,
+    "name": "inside_bar +structure",
+    "pf": 1.066,
+    "pnl": 3463.0,
+    "recent": {
+     "max_dd_pct": 3.282,
+     "pf": 0.744,
+     "pnl": -2750.55,
+     "return_pct": -1.375,
+     "trades": 23,
+     "win_rate": 39.1
+    },
+    "return_pct": 1.731,
+    "trades": 97,
+    "win_rate": 51.5
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 0.0,
+    "name": "vwap_trend",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 0.0,
+    "name": "vwap_trend +structure",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 0.0,
+    "name": "vwap_revert",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 0.0,
+    "name": "vwap_revert +structure",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 99.0,
+     "pnl": 1337.04,
+     "return_pct": 0.669,
+     "trades": 1,
+     "win_rate": 100.0
+    },
+    "max_dd_pct": 2.542,
+    "name": "gap_fill",
+    "pf": 0.726,
+    "pnl": -2346.21,
+    "recent": {
+     "max_dd_pct": 1.147,
+     "pf": 0.62,
+     "pnl": -956.04,
+     "return_pct": -0.478,
+     "trades": 5,
+     "win_rate": 40.0
+    },
+    "return_pct": -1.173,
+    "trades": 13,
+    "win_rate": 38.5
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 1.971,
+    "name": "gap_fill +structure",
+    "pf": 0.008,
+    "pnl": -3941.35,
+    "recent": {
+     "max_dd_pct": 0.546,
+     "pf": 0.029,
+     "pnl": -1059.53,
+     "return_pct": -0.53,
+     "trades": 2,
+     "win_rate": 50.0
+    },
+    "return_pct": -1.971,
+    "trades": 5,
+    "win_rate": 20.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 5.385,
+    "name": "sweep_reversal +structure",
+    "pf": 0.437,
+    "pnl": -10770.47,
+    "recent": {
+     "max_dd_pct": 2.26,
+     "pf": 0.171,
+     "pnl": -3745.64,
+     "return_pct": -1.873,
+     "trades": 7,
+     "win_rate": 28.6
+    },
+    "return_pct": -5.385,
+    "trades": 34,
+    "win_rate": 41.2
+   },
+   {
+    "last3": {
+     "max_dd_pct": 2.099,
+     "pf": 0.643,
+     "pnl": -1497.17,
+     "return_pct": -0.749,
+     "trades": 3,
+     "win_rate": 33.3
+    },
+    "max_dd_pct": 7.106,
+    "name": "orb",
+    "pf": 0.512,
+    "pnl": -11453.62,
+    "recent": {
+     "max_dd_pct": 2.099,
+     "pf": 1.025,
+     "pnl": 119.7,
+     "return_pct": 0.06,
+     "trades": 7,
+     "win_rate": 42.9
+    },
+    "return_pct": -5.727,
+    "trades": 36,
+    "win_rate": 30.6
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 6.236,
+    "name": "orb +structure",
+    "pf": 0.484,
+    "pnl": -12412.44,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": -6.206,
+    "trades": 35,
+    "win_rate": 40.0
+   }
+  ],
+  "oos": {
+   "folds": 13,
+   "folds_positive": 4,
+   "folds_traded": 11,
+   "max_dd_pct": 11.3,
+   "pf": 0.705,
+   "pnl": -12954.81,
+   "return_pct": -6.477,
+   "trades": 62,
+   "win_rate": 40.3
+  },
+  "passed": false,
+  "pick_label": null,
+  "probation": null,
+  "ran_at": "2026-12-07T13:35:16.292411+00:00",
+  "sessions": 80,
+  "test": 5,
+  "to": "2026-12-07",
+  "train": 15
+ },
+ "learning": [],
+ "leverage": 1.0,
+ "margin_in_use": 0.0,
+ "market": "indexopt",
+ "max_drawdown_pct": 0.0,
+ "news": {
+  "at": "2026-12-08T03:45:26.566392+00:00",
+  "items": [
+   {
+    "high": false,
+    "source": "HDFC Sky",
+    "t": "2026-12-08T03:26:47+00:00",
+    "title": "Stock Market Today: Gift Nifty Signals Positive Start - HDFC Sky",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-08T03:24:45+00:00",
+    "title": "Banking Sector: Credit growth, improving lending yields to drive earnings - Business Standard",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Investment Guru",
+    "t": "2026-12-08T03:22:40+00:00",
+    "title": "Below the Quote on Pre-Market Commentary on Nifty & Bank Nifty for 08th December 2026 by Pabitro Mukherjee, Deputy Vice President-Research, Bajaj Broking - Investment Guru",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Investing.com India",
+    "t": "2026-12-08T03:21:45+00:00",
+    "title": "Sensex jumps on AI rotation: AI sold this stock at +92%, now 32% lower - Investing.com India",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "BW Businessworld",
+    "t": "2026-12-08T03:05:36+00:00",
+    "title": "Sensex, Nifty Likely To Open Higher As GIFT Nifty Signals Gains; Asian Markets Decline - BW Businessworld",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "Moneycontrol.com",
+    "t": "2026-12-08T02:53:06+00:00",
+    "title": "GIFT Nifty marginally up, signals mildly positive start for Sensex, Nifty; crude oil falls, Asian markets weak - Moneycontrol.com",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-08T02:45:14+00:00",
+    "title": "Here's why Keo Neo has 'Buy' call on ITC Hotels; 'Add' on Poonawala Fincorp - Business Standard",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Kotak Neo",
+    "t": "2026-12-08T02:43:10+00:00",
+    "title": "Pre-Market 08 December 2026: GIFT Nifty Hints at Higher Start After IT Stocks Lead Sensex Rally; US Fed Decision and AI Shares in Focus - Kotak Neo",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "HDFC Sky",
+    "t": "2026-12-08T02:41:02+00:00",
+    "title": "Kotak Nifty Infrastructure Index Fund Regular Growth - HDFC Sky",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "HDFC Sky",
+    "t": "2026-12-08T02:40:41+00:00",
+    "title": "Kotak Nifty Infrastructure Index Fund Regular Reinvestment Inc Dist cum Cap Wdrl - HDFC Sky",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "scanx.trade",
+    "t": "2026-12-08T02:34:14+00:00",
+    "title": "Trade Setup for Today: Wall Street Pullback Weighs on Sentiment as GIFT Nifty Holds Flat as of December 8, 2026 - scanx.trade",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-08T02:33:03+00:00",
+    "title": "Stock Market LIVE: GIFT Nifty signals positive open; Asia markets extend loss; Brent below $90 - Business Standard",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Moneycontrol.com",
+    "t": "2026-12-08T02:32:29+00:00",
+    "title": "Trading Plan: Can Nifty 50 reclaim 26,000, Bank Nifty surpass 64,500 amid range-bound trade? - Moneycontrol.com",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-08T02:23:56+00:00",
+    "title": "Stock to watch: Fortis, BEML, AU SFB, Godrej Properties, LG Electronics - Business Standard",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-08T02:22:12+00:00",
+    "title": "Nifty near 26,000: Analysts decode trading strategy ahead of weekly expiry - Business Standard",
+    "tone": "neutral"
+   }
+  ],
+  "ok": true
+ },
+ "open_positions": [],
+ "params": {
+  "allow_short": true,
+  "atr_n": 14,
+  "blocked_hours": [],
+  "blocked_symbols": [],
+  "brain": {
+   "daily_target_pct": 1.0,
+   "drawdown_cut_pct": [
+    6.0,
+    12.0
+   ],
+   "weekly_goal_pct": 10.0
+  },
+  "breakout_lookback": 24,
+  "daily_loss_limit_pct": 2.0,
+  "deploy_pct": 0,
+  "deploy_target_r": 1.5,
+  "ema_fast": 9,
+  "ema_slow": 21,
+  "entries_paused": true,
+  "event_days": [],
+  "flatten_last_min": 15,
+  "hedge_days": 1,
+  "hedge_iv": 0.17,
+  "hedge_mode": "auto",
+  "index_gate": true,
+  "interval_min": 5,
+  "lab_gate": true,
+  "leverage": 1,
+  "max_atr_pct": 100.0,
+  "max_consecutive_losses": 2,
+  "max_drawdown_pct": 6.0,
+  "max_hold_minutes": 120,
+  "max_lots": 50,
+  "max_open_positions": 2,
+  "max_position_pct": 80,
+  "max_same_side": 1,
+  "max_trade_risk_pct": 2.0,
+  "max_trades_per_day": 3,
+  "min_atr_pct": 0.0,
+  "min_mc_prob": 0.0,
+  "min_one_lot": true,
+  "min_rvol_day": 1.0,
+  "min_score": 6,
+  "min_stop_atr": 0.75,
+  "min_stop_pct": 0.12,
+  "min_stop_spread_x": 0.0,
+  "min_volume_x": 0,
+  "news_monitor": true,
+  "news_pause_min": 20,
+  "no_entries_first_min": 15,
+  "no_entries_last_min": 90,
+  "opt_trail_atr": 1.5,
+  "opt_trail_start_r": 1.0,
+  "or_minutes": 15,
+  "partial_r": 1.0,
+  "pause_why": "no strategy is working in the recent market (backtest + live shadow), watch only",
+  "prem_stop_pct": 30,
+  "probation": true,
+  "probation_risk": 0.5,
+  "require_trend": true,
+  "risk_per_trade_pct": 1.0,
+  "setup": "smart",
+  "signal_max_age_bars": 2,
+  "skip_event_days": false,
+  "skip_fake": true,
+  "stop_atr": 2.0,
+  "sweep_add": true,
+  "target_r": 2.0,
+  "trail_atr": 0.0,
+  "trail_start_r": 1.0,
+  "triggers": [
+   "orb",
+   "pdh",
+   "vwap",
+   "cpr",
+   "donchian"
+  ],
+  "vix_spike_pct": 8.0
+ },
+ "params_version": 0,
+ "plan": {
+  "candidates": [],
+  "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
+  "indices": [
+   {
+    "bias": "bullish",
+    "chg_pct": -0.038,
+    "name": "NIFTY",
+    "pdh": 25921.2,
+    "pdl": 25677.0,
+    "pivot": 25839.8,
+    "price": 25911.25,
+    "reasons": [
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 5
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": 0.32,
+    "name": "BANKNIFTY",
+    "pdh": 64277.0,
+    "pdl": 63698.35,
+    "pivot": 64080.3167,
+    "price": 64471.55,
+    "reasons": [
+     "up 0.32% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 6
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": -0.071,
+    "name": "SENSEX",
+    "pdh": 84505.04,
+    "pdl": 83694.59,
+    "pivot": 84225.92,
+    "price": 84417.89,
+    "reasons": [
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 3
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": -3.14,
+    "name": "VIX",
+    "pdh": 15.72,
+    "pdl": 14.0,
+    "pivot": 14.8967,
+    "price": 14.5,
+    "reasons": [
+     "down -3.14% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD falling",
+     "below CPR pivot"
+    ],
+    "score": -6
+   }
+  ],
+  "iv_pct": 14.5,
+  "min_score": 6,
+  "updated": "2026-12-08T03:50:20.000100+00:00",
+  "vix_note": null
+ },
+ "realized_total": 0.0,
+ "recent_trades": [],
+ "return_pct": 0.0,
+ "schedule": "Bot stays on from 9:15 AM to 3:30 PM IST (Mon-Fri) and checks every minute: index candles every 5 minutes for entries, live option price every minute for exits. All options are sold by 3:15 PM, nothing is held overnight.",
+ "sessions": [
+  {
+   "close": "2026-12-08T15:30:00+05:30",
+   "open": "2026-12-08T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-09T15:30:00+05:30",
+   "open": "2026-12-09T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-10T15:30:00+05:30",
+   "open": "2026-12-10T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-11T15:30:00+05:30",
+   "open": "2026-12-11T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-14T15:30:00+05:30",
+   "open": "2026-12-14T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-15T15:30:00+05:30",
+   "open": "2026-12-15T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-16T15:30:00+05:30",
+   "open": "2026-12-16T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-17T15:30:00+05:30",
+   "open": "2026-12-17T09:15:00+05:30"
+  }
+ ],
+ "shadow": {},
+ "stats": {
+  "avg_loss": 0.0,
+  "avg_r": 0.0,
+  "avg_win": 0.0,
+  "expectancy": 0.0,
+  "pnl": 0.0,
+  "profit_factor": null,
+  "trades": 0,
+  "win_rate": 0.0,
+  "wins": 0
+ },
+ "today": {
+  "consecutive_losses": 0,
+  "date": "2026-12-08",
+  "halted": null,
+  "realized": 0.0,
+  "signals_skipped": {},
+  "start_equity": 200000.0,
+  "traded_symbols": [],
+  "trades": 0
+ },
+ "unrealized": 0.0,
+ "updated": "2026-12-08T03:50:20.000100+00:00",
+ "week": {
+  "id": "2026-W50",
+  "realized": 0.0,
+  "start_equity": 200000.0
+ },
+ "weekly_goal_pct": 10.0
+}
