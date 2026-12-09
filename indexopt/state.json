@@ -1,21 +1,22 @@
 {
  "balance": 200000.0,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 3
+   "choppy": 1,
+   "range": 2
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
-   "BANKNIFTY": "choppy",
+   "BANKNIFTY": "range",
    "NIFTY": "choppy",
-   "SENSEX": "choppy"
+   "SENSEX": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-09T09:26:20.000119+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-09T09:32:20.000123+00:00"
  },
  "capital": 200000.0,
  "day": {
@@ -342,16 +343,23 @@
   "paused": true,
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
- "last_tick": "2026-12-09T09:26:20.000119+00:00",
+ "last_tick": "2026-12-09T09:32:20.000123+00:00",
  "market": "indexopt",
  "news": {
-  "at": "2026-12-09T09:20:22.457064+00:00",
+  "at": "2026-12-09T09:30:22.954799+00:00",
   "items": [
    {
     "high": false,
     "source": "Upstox",
     "t": "2026-12-09T09:15:46+00:00",
     "title": "Defence, AI, Capital Markets and IPO: Top four themes that outperformed NIFTY50 in 2026 - Upstox",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-09T09:15:27+00:00",
+    "title": "Nifty IT index rallies 7% in 4 days; Tech Mahindra, Coforge hit new highs - Business Standard",
     "tone": "neutral"
    },
    {
@@ -444,13 +452,6 @@
     "t": "2026-12-09T07:33:42+00:00",
     "title": "Market Midday, 9 December 2026: Benchmark Indices Lose Steam; FII Selling and Profit Booking Weigh - Kotak Neo",
     "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "BusinessLine",
-    "t": "2026-12-09T07:33:23+00:00",
-    "title": "Eternal jumps 6.7% as Sensex, Nifty hold small gains before Fed decision - BusinessLine",
-    "tone": "bullish"
    }
   ],
   "ok": true
@@ -460,17 +461,17 @@
   "candidates": [
    {
     "against": [
-     "weaker than BANKNIFTY (-0.20%)",
+     "weaker than BANKNIFTY (-0.19%)",
      "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.0,
+    "chg_pct": -0.1,
     "for": [
      "BANKNIFTY bullish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "RSI 71 healthy"
+     "RSI 60 healthy"
     ],
     "levels": {
      "orh": 25997.45,
@@ -481,12 +482,12 @@
      "st_line": 25882.065
     },
     "max": 8,
-    "price": 25931.35,
+    "price": 25905.95,
     "regime": "choppy",
     "score": 6,
     "side": "long",
     "symbol": "NIFTY",
-    "watch": "buy NIFTY 25950 CE on a 5-min close above 25997.45"
+    "watch": "buy NIFTY 25900 CE on a 5-min close above 25997.45"
    },
    {
     "against": [
@@ -494,43 +495,13 @@
      "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.17,
-    "for": [
-     "stronger than NIFTY (+0.17%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "RSI 74 healthy"
-    ],
-    "levels": {
-     "orh": 84791.67,
-     "orl": 84523.06,
-     "pdh": 85230.97,
-     "pdl": 84325.91,
-     "pivot": 84654.6067,
-     "st_line": 84402.361
-    },
-    "max": 8,
-    "price": 84552.74,
-    "regime": "choppy",
-    "score": 5,
-    "side": "long",
-    "symbol": "SENSEX",
-    "watch": "buy SENSEX 84600 CE on a 5-min close above 84791.67"
-   },
-   {
-    "against": [
-     "NIFTY neutral",
-     "not above CPR pivot",
-     "RSI 80 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": 0.2,
+    "chg_pct": 0.09,
     "for": [
      "stronger than NIFTY (+0.19%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "MACD momentum agrees"
+     "MACD momentum agrees",
+     "RSI 67 healthy"
     ],
     "levels": {
      "orh": 64487.7,
@@ -541,24 +512,54 @@
      "st_line": 64122.26
     },
     "max": 8,
-    "price": 64292.55,
-    "regime": "choppy",
-    "score": 4,
+    "price": 64225.35,
+    "regime": "range",
+    "score": 5,
     "side": "long",
     "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 64300 CE on a 5-min close above 64487.70"
+    "watch": "buy BANKNIFTY 64200 CE on a 5-min close above 64487.70"
+   },
+   {
+    "against": [
+     "NIFTY neutral",
+     "not above CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": 0.06,
+    "for": [
+     "stronger than NIFTY (+0.15%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "RSI 60 healthy"
+    ],
+    "levels": {
+     "orh": 84791.67,
+     "orl": 84523.06,
+     "pdh": 85230.97,
+     "pdl": 84325.91,
+     "pivot": 84654.6067,
+     "st_line": 84402.361
+    },
+    "max": 8,
+    "price": 84454.71,
+    "regime": "range",
+    "score": 5,
+    "side": "long",
+    "symbol": "SENSEX",
+    "watch": "buy SENSEX 84500 CE on a 5-min close above 84791.67"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "neutral",
-    "chg_pct": 0.001,
+    "chg_pct": -0.097,
     "name": "NIFTY",
     "pdh": 26142.05,
     "pdl": 25873.95,
     "pivot": 25982.4,
-    "price": 25931.35,
+    "price": 25905.95,
     "reasons": [
      "below today's open",
      "EMA 9 above 21",
@@ -570,67 +571,66 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.196,
+    "chg_pct": 0.091,
     "name": "BANKNIFTY",
     "pdh": 64708.75,
     "pdl": 64097.9,
     "pivot": 64324.5333,
-    "price": 64292.55,
+    "price": 64225.35,
     "reasons": [
-     "up 0.20% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
-     "MACD rising"
-    ],
-    "score": 5
-   },
-   {
-    "bias": "bullish",
-    "chg_pct": 0.173,
-    "name": "SENSEX",
-    "pdh": 85230.97,
-    "pdl": 84325.91,
-    "pivot": 84654.6067,
-    "price": 84552.74,
-    "reasons": [
-     "up 0.17% vs yesterday",
-     "below today's open",
-     "EMA 9 above 21",
-     "Supertrend up",
-     "MACD rising"
+     "MACD rising",
+     "below CPR pivot"
     ],
     "score": 3
    },
    {
-    "bias": "bullish",
-    "chg_pct": 0.623,
+    "bias": "neutral",
+    "chg_pct": 0.057,
+    "name": "SENSEX",
+    "pdh": 85230.97,
+    "pdl": 84325.91,
+    "pivot": 84654.6067,
+    "price": 84454.71,
+    "reasons": [
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "below CPR pivot"
+    ],
+    "score": 1
+   },
+   {
+    "bias": "neutral",
+    "chg_pct": 0.0,
     "name": "VIX",
     "pdh": 14.96,
     "pdl": 14.01,
     "pivot": 14.47,
-    "price": 14.53,
+    "price": 14.44,
     "reasons": [
-     "up 0.62% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend down",
      "MACD rising",
-     "above CPR pivot"
+     "below CPR pivot"
     ],
-    "score": 2
+    "score": -1
    }
   ],
-  "iv_pct": 14.53,
+  "iv_pct": 14.44,
   "min_score": 6,
-  "updated": "2026-12-09T09:26:20.000119+00:00",
+  "updated": "2026-12-09T09:32:20.000123+00:00",
   "vix_note": null
  },
  "pool_peak": 200255.5536,
  "positions": {},
  "shadow": {
   "date": "2026-12-09",
-  "last_bar": "2026-12-09T14:55:00+05:30",
+  "last_bar": "2026-12-09T15:00:00+05:30",
   "open": {}
  },
  "week": {
