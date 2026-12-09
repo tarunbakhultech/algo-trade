@@ -3,14 +3,20 @@
  "balance": 200000.0,
  "brain": {
   "allow": true,
-  "counts": {},
-  "mood": "unknown",
+  "counts": {
+   "range": 3
+  },
+  "mood": "range",
   "notes": [
    "range: risk x0.75"
   ],
-  "regimes": {},
+  "regimes": {
+   "BANKNIFTY": "range",
+   "NIFTY": "range",
+   "SENSEX": "range"
+  },
   "risk_mult": 0.75,
-  "updated": "2026-12-09T03:48:20.000126+00:00"
+  "updated": "2026-12-09T03:54:20.000132+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -1553,6 +1559,30 @@
   {
    "equity": 200000.0,
    "t": "2026-12-09T03:48:20.000126+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T03:49:20.000118+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T03:50:20.000159+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T03:51:20.000120+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T03:52:20.000120+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T03:53:20.000127+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T03:54:20.000132+00:00"
   }
  ],
  "gate": {
@@ -2216,11 +2246,82 @@
  "params_version": 0,
  "plan": {
   "candidates": [],
-  "headline": "No index data right now; trading each chart on its own signals.",
-  "indices": [],
-  "iv_pct": 14.0,
+  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
+  "indices": [
+   {
+    "bias": "neutral",
+    "chg_pct": 0.093,
+    "name": "NIFTY",
+    "pdh": 26142.05,
+    "pdl": 25873.95,
+    "pivot": 25982.4,
+    "price": 25955.2,
+    "reasons": [
+     "above today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD rising",
+     "below CPR pivot"
+    ],
+    "score": -1
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": 0.373,
+    "name": "BANKNIFTY",
+    "pdh": 64708.75,
+    "pdl": 64097.9,
+    "pivot": 64324.5333,
+    "price": 64406.0,
+    "reasons": [
+     "up 0.37% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 6
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": 0.262,
+    "name": "SENSEX",
+    "pdh": 85230.97,
+    "pdl": 84325.91,
+    "pivot": 84654.6067,
+    "price": 84627.94,
+    "reasons": [
+     "up 0.26% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD falling"
+    ],
+    "score": -3
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": -0.762,
+    "name": "VIX",
+    "pdh": 14.96,
+    "pdl": 14.01,
+    "pivot": 14.47,
+    "price": 14.33,
+    "reasons": [
+     "down -0.76% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend up",
+     "MACD rising",
+     "below CPR pivot"
+    ],
+    "score": -2
+   }
+  ],
+  "iv_pct": 14.33,
   "min_score": 6,
-  "updated": "2026-12-09T03:48:20.000126+00:00",
+  "updated": "2026-12-09T03:54:20.000132+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2417,7 +2518,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-09T03:48:20.000126+00:00",
+ "updated": "2026-12-09T03:54:20.000132+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
