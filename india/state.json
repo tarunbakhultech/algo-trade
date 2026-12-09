@@ -3,17 +3,15 @@
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 5,
-   "range": 8,
+   "choppy": 7,
+   "range": 6,
    "trend": 7
   },
-  "mood": "range",
-  "notes": [
-   "range: risk x0.75"
-  ],
+  "mood": "trend",
+  "notes": [],
   "regimes": {
    "ADANIENT": "range",
-   "AXISBANK": "range",
+   "AXISBANK": "choppy",
    "BAJFINANCE": "trend",
    "BHARTIARTL": "trend",
    "HCLTECH": "trend",
@@ -23,7 +21,7 @@
    "INFY": "trend",
    "ITC": "range",
    "KOTAKBANK": "choppy",
-   "LT": "range",
+   "LT": "choppy",
    "M&M": "range",
    "MARUTI": "range",
    "NTPC": "trend",
@@ -33,47 +31,14 @@
    "TATASTEEL": "choppy",
    "TCS": "trend"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-09T07:55:20.000133+00:00"
+  "risk_mult": 1.0,
+  "updated": "2026-12-09T08:00:20.000124+00:00"
  },
  "capital": 200000.0,
  "day": {
   "consecutive_losses": 0,
   "date": "2026-12-09",
   "decisions": [
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 8,
-    "setup": "smart:cpr",
-    "side": "long",
-    "structure": null,
-    "symbol": "SBIN",
-    "t": "2026-12-09T09:40:00+05:30",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 9,
-    "setup": "smart:pdh",
-    "side": "long",
-    "structure": null,
-    "symbol": "LT",
-    "t": "2026-12-09T09:40:00+05:30",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 9,
-    "setup": "smart:orb",
-    "side": "long",
-    "structure": null,
-    "symbol": "BHARTIARTL",
-    "t": "2026-12-09T09:40:00+05:30",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
    {
     "candle": null,
     "decision": "skipped",
@@ -480,6 +445,39 @@
     "symbol": "MARUTI",
     "t": "2026-12-09T13:20:00+05:30",
     "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 10,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "RELIANCE",
+    "t": "2026-12-09T13:30:00+05:30",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 9,
+    "setup": "smart:orb",
+    "side": "short",
+    "structure": null,
+    "symbol": "ICICIBANK",
+    "t": "2026-12-09T13:30:00+05:30",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 8,
+    "setup": "smart:cpr",
+    "side": "short",
+    "structure": null,
+    "symbol": "SBIN",
+    "t": "2026-12-09T13:30:00+05:30",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
    }
   ],
   "halted": null,
@@ -528,10 +526,13 @@
    "2026-12-09T13:10:00+05:30|M&M",
    "2026-12-09T13:10:00+05:30|ADANIENT",
    "2026-12-09T13:15:00+05:30|LT",
-   "2026-12-09T13:20:00+05:30|MARUTI"
+   "2026-12-09T13:20:00+05:30|MARUTI",
+   "2026-12-09T13:30:00+05:30|RELIANCE",
+   "2026-12-09T13:30:00+05:30|ICICIBANK",
+   "2026-12-09T13:30:00+05:30|SBIN"
   ],
   "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 44
+   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 47
   },
   "start_equity": 199713.91280221063,
   "traded_symbols": [],
@@ -545,7 +546,7 @@
   "paused": true,
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
- "last_tick": "2026-12-09T07:55:20.000133+00:00",
+ "last_tick": "2026-12-09T08:00:20.000124+00:00",
  "market": "india",
  "news": {
   "at": "2026-12-09T07:55:20.001492+00:00",
@@ -664,16 +665,16 @@
    {
     "against": [],
     "blocked": null,
-    "chg_pct": -1.33,
+    "chg_pct": -1.63,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-1.23%)",
+     "weaker than NIFTY (-1.42%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 32 healthy",
+     "RSI 26 healthy",
      "volume 1.0x normal"
     ],
     "levels": {
@@ -682,65 +683,31 @@
      "pdh": 1341.5,
      "pdl": 1321.0,
      "pivot": 1328.2,
-     "st_line": 1311.36,
-     "vwap": 1312.6212
+     "st_line": 1310.11,
+     "vwap": 1312.0584
     },
     "max": 10,
-    "price": 1304.5,
+    "price": 1300.5,
     "regime": "trend",
     "score": 10,
     "side": "short",
     "symbol": "RELIANCE",
-    "watch": "short on a 5-min close below 1303.50"
+    "watch": "short on a 5-min close below 1300.30"
    },
    {
-    "against": [
-     "low volume today (0.7x)"
-    ],
+    "against": [],
     "blocked": null,
-    "chg_pct": -0.92,
+    "chg_pct": -0.53,
     "for": [
-     "BANKNIFTY bearish",
-     "weaker than BANKNIFTY (-0.98%)",
+     "NIFTY bearish",
+     "weaker than NIFTY (-0.32%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 48 healthy"
-    ],
-    "levels": {
-     "orh": 873.2,
-     "orl": 864.5,
-     "pdh": 877.95,
-     "pdl": 867.05,
-     "pivot": 872.1333,
-     "st_line": 866.835,
-     "vwap": 864.5426
-    },
-    "max": 10,
-    "price": 863.4,
-    "regime": "choppy",
-    "score": 9,
-    "side": "short",
-    "symbol": "HDFCBANK",
-    "watch": "short on a 5-min close below 861.00"
-   },
-   {
-    "against": [
-     "MACD momentum against"
-    ],
-    "blocked": null,
-    "chg_pct": -0.48,
-    "for": [
-     "NIFTY bearish",
-     "weaker than NIFTY (-0.38%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 44 healthy",
-     "volume 1.4x normal"
+     "RSI 37 healthy",
+     "volume 1.3x normal"
     ],
     "levels": {
      "orh": 4212.0,
@@ -749,96 +716,29 @@
      "pdl": 4135.0,
      "pivot": 4164.2,
      "st_line": 4156.15,
-     "vwap": 4169.5438
+     "vwap": 4168.9897
     },
     "max": 10,
-    "price": 4142.5,
-    "regime": "range",
-    "score": 9,
+    "price": 4140.5,
+    "regime": "choppy",
+    "score": 10,
     "side": "short",
     "symbol": "LT",
     "watch": "short on a 5-min close below 4137.60"
    },
    {
-    "against": [
-     "low volume today (0.6x)"
-    ],
+    "against": [],
     "blocked": null,
-    "chg_pct": -0.73,
+    "chg_pct": -1.36,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.63%)",
+     "weaker than NIFTY (-1.15%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 28 healthy"
-    ],
-    "levels": {
-     "orh": 13659.0,
-     "orl": 13545.0,
-     "pdh": 13847.0,
-     "pdl": 13591.0,
-     "pivot": 13687.6667,
-     "st_line": 13576.0,
-     "vwap": 13548.6396
-    },
-    "max": 10,
-    "price": 13525.0,
-    "regime": "range",
-    "score": 9,
-    "side": "short",
-    "symbol": "MARUTI",
-    "watch": "short on a 5-min close below 13484.00"
-   },
-   {
-    "against": [
-     "low volume today (0.8x)"
-    ],
-    "blocked": null,
-    "chg_pct": -0.94,
-    "for": [
-     "NIFTY bearish",
-     "weaker than NIFTY (-0.84%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 39 healthy"
-    ],
-    "levels": {
-     "orh": 3400.2,
-     "orl": 3375.7,
-     "pdh": 3440.0,
-     "pdl": 3355.0,
-     "pivot": 3393.8,
-     "st_line": 3371.43,
-     "vwap": 3366.083
-    },
-    "max": 10,
-    "price": 3354.6,
-    "regime": "range",
-    "score": 9,
-    "side": "short",
-    "symbol": "M&M",
-    "watch": "short on a 5-min close below 3348.00"
-   },
-   {
-    "against": [
-     "RSI 51 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": -1.31,
-    "for": [
-     "NIFTY bearish",
-     "weaker than NIFTY (-1.21%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot",
+     "RSI 46 healthy",
      "volume 1.3x normal"
     ],
     "levels": {
@@ -847,30 +747,129 @@
      "pdh": 2630.4,
      "pdl": 2547.1,
      "pivot": 2578.6667,
-     "st_line": 2542.35,
-     "vwap": 2542.2446
+     "st_line": 2540.4,
+     "vwap": 2542.1086
     },
     "max": 10,
-    "price": 2525.0,
+    "price": 2523.6,
     "regime": "range",
-    "score": 9,
+    "score": 10,
     "side": "short",
     "symbol": "ADANIENT",
     "watch": "short on a 5-min close below 2514.70"
+   },
+   {
+    "against": [
+     "low volume today (0.7x)"
+    ],
+    "blocked": null,
+    "chg_pct": -1.02,
+    "for": [
+     "BANKNIFTY bearish",
+     "weaker than BANKNIFTY (-0.90%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 44 healthy"
+    ],
+    "levels": {
+     "orh": 873.2,
+     "orl": 864.5,
+     "pdh": 877.95,
+     "pdl": 867.05,
+     "pivot": 872.1333,
+     "st_line": 866.835,
+     "vwap": 864.521
+    },
+    "max": 10,
+    "price": 862.5,
+    "regime": "choppy",
+    "score": 9,
+    "side": "short",
+    "symbol": "HDFCBANK",
+    "watch": "short on a 5-min close below 861.00"
+   },
+   {
+    "against": [
+     "low volume today (0.9x)"
+    ],
+    "blocked": null,
+    "chg_pct": -0.16,
+    "for": [
+     "BANKNIFTY bearish",
+     "weaker than BANKNIFTY (-0.04%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 34 healthy"
+    ],
+    "levels": {
+     "orh": 1680.0,
+     "orl": 1664.7,
+     "pdh": 1681.6,
+     "pdl": 1660.1,
+     "pivot": 1668.9667,
+     "st_line": 1670.21,
+     "vwap": 1670.6943
+    },
+    "max": 10,
+    "price": 1662.5,
+    "regime": "range",
+    "score": 9,
+    "side": "short",
+    "symbol": "ICICIBANK",
+    "watch": "short on a 5-min close below 1662.00"
+   },
+   {
+    "against": [
+     "low volume today (0.6x)"
+    ],
+    "blocked": null,
+    "chg_pct": -0.72,
+    "for": [
+     "NIFTY bearish",
+     "weaker than NIFTY (-0.51%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 26 healthy"
+    ],
+    "levels": {
+     "orh": 13659.0,
+     "orl": 13545.0,
+     "pdh": 13847.0,
+     "pdl": 13591.0,
+     "pivot": 13687.6667,
+     "st_line": 13576.0,
+     "vwap": 13548.2563
+    },
+    "max": 10,
+    "price": 13527.0,
+    "regime": "range",
+    "score": 9,
+    "side": "short",
+    "symbol": "MARUTI",
+    "watch": "short on a 5-min close below 13484.00"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.101,
+    "chg_pct": -0.211,
     "name": "NIFTY",
     "pdh": 26142.05,
     "pdl": 25873.95,
     "pivot": 25982.4,
-    "price": 25905.05,
+    "price": 25876.5,
     "reasons": [
-     "down -0.10% vs yesterday",
+     "down -0.21% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -881,29 +880,30 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": 0.06,
+    "chg_pct": -0.12,
     "name": "BANKNIFTY",
     "pdh": 64708.75,
     "pdl": 64097.9,
     "pivot": 64324.5333,
-    "price": 64205.4,
+    "price": 64090.25,
     "reasons": [
-     "above today's open",
+     "down -0.12% vs yesterday",
+     "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
      "MACD falling",
      "below CPR pivot"
     ],
-    "score": -3
+    "score": -6
    },
    {
     "bias": "bearish",
-    "chg_pct": 0.064,
+    "chg_pct": -0.05,
     "name": "SENSEX",
     "pdh": 85230.97,
     "pdl": 84325.91,
     "pivot": 84654.6067,
-    "price": 84461.36,
+    "price": 84364.52,
     "reasons": [
      "below today's open",
      "EMA 9 below 21",
@@ -915,14 +915,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.416,
+    "chg_pct": 0.346,
     "name": "VIX",
     "pdh": 14.96,
     "pdl": 14.01,
     "pivot": 14.47,
-    "price": 14.5,
+    "price": 14.49,
     "reasons": [
-     "up 0.42% vs yesterday",
+     "up 0.35% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -933,14 +933,14 @@
    }
   ],
   "min_score": 8,
-  "updated": "2026-12-09T07:55:20.000133+00:00",
+  "updated": "2026-12-09T08:00:20.000124+00:00",
   "vix_note": null
  },
  "pool_peak": 200255.5536,
  "positions": {},
  "shadow": {
   "date": "2026-12-09",
-  "last_bar": "2026-12-09T13:25:00+05:30",
+  "last_bar": "2026-12-09T13:30:00+05:30",
   "open": {
    "ema_pullback +structure|ADANIENT": {
     "cost_r": 0.2312,
@@ -951,6 +951,17 @@
     "stop": 2549.0191,
     "strategy": "ema_pullback +structure",
     "target": 2495.8618,
+    "trail_atr": 0.0
+   },
+   "ema_pullback +structure|AXISBANK": {
+    "cost_r": 0.2324,
+    "entry": 1420.6,
+    "initial_stop": 1430.5441999999998,
+    "opened_at": "2026-12-09T13:30:00+05:30",
+    "side": "short",
+    "stop": 1430.5441999999998,
+    "strategy": "ema_pullback +structure",
+    "target": 1400.7115999999999,
     "trail_atr": 0.0
    },
    "ema_pullback +structure|HDFCBANK": {
@@ -1052,17 +1063,6 @@
     "target": 1148.1522,
     "trail_atr": 0.0
    },
-   "ema_pullback +structure|TATASTEEL": {
-    "cost_r": 0.2321,
-    "entry": 164.92,
-    "initial_stop": 166.07443999999998,
-    "opened_at": "2026-12-09T09:30:00+05:30",
-    "side": "short",
-    "stop": 166.07443999999998,
-    "strategy": "ema_pullback +structure",
-    "target": 162.61112,
-    "trail_atr": 0.0
-   },
    "ema_pullback|ADANIENT": {
     "cost_r": 0.2329,
     "entry": 2533.0,
@@ -1072,6 +1072,17 @@
     "stop": 2550.731,
     "strategy": "ema_pullback",
     "target": 2497.538,
+    "trail_atr": 0.0
+   },
+   "ema_pullback|AXISBANK": {
+    "cost_r": 0.2324,
+    "entry": 1420.6,
+    "initial_stop": 1430.5441999999998,
+    "opened_at": "2026-12-09T13:30:00+05:30",
+    "side": "short",
+    "stop": 1430.5441999999998,
+    "strategy": "ema_pullback",
+    "target": 1400.7115999999999,
     "trail_atr": 0.0
    },
    "ema_pullback|HDFCBANK": {
@@ -1195,17 +1206,6 @@
     "target": 1148.1522,
     "trail_atr": 0.0
    },
-   "ema_pullback|TATASTEEL": {
-    "cost_r": 0.2321,
-    "entry": 164.92,
-    "initial_stop": 166.07443999999998,
-    "opened_at": "2026-12-09T09:30:00+05:30",
-    "side": "short",
-    "stop": 166.07443999999998,
-    "strategy": "ema_pullback",
-    "target": 162.61112,
-    "trail_atr": 0.0
-   },
    "engulf_level +structure|ADANIENT": {
     "cost_r": 0.2327,
     "entry": 2540.2,
@@ -1259,17 +1259,6 @@
     "stop": 1661.0904,
     "strategy": "engulf_level +structure",
     "target": 1696.2192,
-    "trail_atr": 0.0
-   },
-   "engulf_level +structure|ITC": {
-    "cost_r": 0.2321,
-    "entry": 301.0,
-    "initial_stop": 298.893,
-    "opened_at": "2026-12-09T09:30:00+05:30",
-    "side": "long",
-    "stop": 298.893,
-    "strategy": "engulf_level +structure",
-    "target": 305.214,
     "trail_atr": 0.0
    },
    "engulf_level +structure|KOTAKBANK": {
@@ -1338,17 +1327,6 @@
     "target": 1902.5855999999999,
     "trail_atr": 0.0
    },
-   "engulf_level +structure|TATASTEEL": {
-    "cost_r": 0.2321,
-    "entry": 164.92,
-    "initial_stop": 166.07443999999998,
-    "opened_at": "2026-12-09T09:30:00+05:30",
-    "side": "short",
-    "stop": 166.07443999999998,
-    "strategy": "engulf_level +structure",
-    "target": 162.61112,
-    "trail_atr": 0.0
-   },
    "engulf_level|HDFCBANK": {
     "cost_r": 0.2319,
     "entry": 864.3,
@@ -1380,17 +1358,6 @@
     "stop": 1661.0904,
     "strategy": "engulf_level",
     "target": 1696.2192,
-    "trail_atr": 0.0
-   },
-   "engulf_level|ITC": {
-    "cost_r": 0.2321,
-    "entry": 301.0,
-    "initial_stop": 298.893,
-    "opened_at": "2026-12-09T09:30:00+05:30",
-    "side": "long",
-    "stop": 298.893,
-    "strategy": "engulf_level",
-    "target": 305.214,
     "trail_atr": 0.0
    },
    "engulf_level|KOTAKBANK": {
@@ -1457,17 +1424,6 @@
     "stop": 1943.1072,
     "strategy": "engulf_level",
     "target": 1902.5855999999999,
-    "trail_atr": 0.0
-   },
-   "engulf_level|TATASTEEL": {
-    "cost_r": 0.2321,
-    "entry": 164.92,
-    "initial_stop": 166.07443999999998,
-    "opened_at": "2026-12-09T09:30:00+05:30",
-    "side": "short",
-    "stop": 166.07443999999998,
-    "strategy": "engulf_level",
-    "target": 162.61112,
     "trail_atr": 0.0
    },
    "inside_bar +structure|ADANIENT": {
@@ -1602,17 +1558,6 @@
     "target": 1898.8388,
     "trail_atr": 0.0
    },
-   "inside_bar +structure|TATASTEEL": {
-    "cost_r": 0.2321,
-    "entry": 164.92,
-    "initial_stop": 166.07443999999998,
-    "opened_at": "2026-12-09T09:30:00+05:30",
-    "side": "short",
-    "stop": 166.07443999999998,
-    "strategy": "inside_bar +structure",
-    "target": 162.61112,
-    "trail_atr": 0.0
-   },
    "inside_bar|ADANIENT": {
     "cost_r": 0.2326,
     "entry": 2544.6,
@@ -1745,17 +1690,6 @@
     "target": 1898.8388,
     "trail_atr": 0.0
    },
-   "inside_bar|TATASTEEL": {
-    "cost_r": 0.2321,
-    "entry": 164.92,
-    "initial_stop": 166.07443999999998,
-    "opened_at": "2026-12-09T09:30:00+05:30",
-    "side": "short",
-    "stop": 166.07443999999998,
-    "strategy": "inside_bar",
-    "target": 162.61112,
-    "trail_atr": 0.0
-   },
    "orb +structure|HINDUNILVR": {
     "cost_r": 0.2323,
     "entry": 2214.8,
@@ -1765,6 +1699,17 @@
     "stop": 2230.3036,
     "strategy": "orb +structure",
     "target": 2183.7928,
+    "trail_atr": 0.0
+   },
+   "orb +structure|ICICIBANK": {
+    "cost_r": 0.2322,
+    "entry": 1662.5,
+    "initial_stop": 1674.1375,
+    "opened_at": "2026-12-09T13:30:00+05:30",
+    "side": "short",
+    "stop": 1674.1375,
+    "strategy": "orb +structure",
+    "target": 1639.225,
     "trail_atr": 0.0
    },
    "orb +structure|MARUTI": {
@@ -1778,17 +1723,6 @@
     "target": 13342.552,
     "trail_atr": 0.0
    },
-   "orb +structure|TCS": {
-    "cost_r": 0.232,
-    "entry": 2704.5,
-    "initial_stop": 2685.5685,
-    "opened_at": "2026-12-09T12:05:00+05:30",
-    "side": "long",
-    "stop": 2685.5685,
-    "strategy": "orb +structure",
-    "target": 2742.363,
-    "trail_atr": 0.0
-   },
    "orb|HINDUNILVR": {
     "cost_r": 0.2323,
     "entry": 2214.8,
@@ -1798,6 +1732,17 @@
     "stop": 2230.3036,
     "strategy": "orb",
     "target": 2183.7928,
+    "trail_atr": 0.0
+   },
+   "orb|ICICIBANK": {
+    "cost_r": 0.2322,
+    "entry": 1662.5,
+    "initial_stop": 1674.1375,
+    "opened_at": "2026-12-09T13:30:00+05:30",
+    "side": "short",
+    "stop": 1674.1375,
+    "strategy": "orb",
+    "target": 1639.225,
     "trail_atr": 0.0
    },
    "orb|LT": {
@@ -1820,17 +1765,6 @@
     "stop": 13626.724,
     "strategy": "orb",
     "target": 13342.552,
-    "trail_atr": 0.0
-   },
-   "orb|TCS": {
-    "cost_r": 0.232,
-    "entry": 2704.5,
-    "initial_stop": 2685.5685,
-    "opened_at": "2026-12-09T12:05:00+05:30",
-    "side": "long",
-    "stop": 2685.5685,
-    "strategy": "orb",
-    "target": 2742.363,
     "trail_atr": 0.0
    },
    "rsi2 +structure|ADANIENT": {
@@ -2208,14 +2142,14 @@
     "trail_atr": 0.0
    },
    "smart +structure|SBIN": {
-    "cost_r": 0.2321,
-    "entry": 1135.3,
-    "initial_stop": 1127.3528999999999,
-    "opened_at": "2026-12-09T12:40:00+05:30",
-    "side": "long",
-    "stop": 1127.3528999999999,
+    "cost_r": 0.2318,
+    "entry": 1127.3,
+    "initial_stop": 1135.1911,
+    "opened_at": "2026-12-09T13:30:00+05:30",
+    "side": "short",
+    "stop": 1135.1911,
     "strategy": "smart +structure",
-    "target": 1151.1942,
+    "target": 1111.5177999999999,
     "trail_atr": 0.0
    },
    "smart|ADANIENT": {
@@ -2318,14 +2252,14 @@
     "trail_atr": 0.0
    },
    "smart|SBIN": {
-    "cost_r": 0.2321,
-    "entry": 1135.3,
-    "initial_stop": 1127.3528999999999,
-    "opened_at": "2026-12-09T12:40:00+05:30",
-    "side": "long",
-    "stop": 1127.3528999999999,
+    "cost_r": 0.2318,
+    "entry": 1127.3,
+    "initial_stop": 1135.1911,
+    "opened_at": "2026-12-09T13:30:00+05:30",
+    "side": "short",
+    "stop": 1135.1911,
     "strategy": "smart",
-    "target": 1151.1942,
+    "target": 1111.5177999999999,
     "trail_atr": 0.0
    },
    "smart|TATASTEEL": {
@@ -2348,6 +2282,17 @@
     "stop": 1257.11,
     "strategy": "sweep_reversal",
     "target": 1245.3800000000003,
+    "trail_atr": 0.0
+   },
+   "sweep_reversal|TCS": {
+    "cost_r": 0.4905,
+    "entry": 2735.5,
+    "initial_stop": 2744.5271428571427,
+    "opened_at": "2026-12-09T13:30:00+05:30",
+    "side": "short",
+    "stop": 2744.5271428571427,
+    "strategy": "sweep_reversal",
+    "target": 2717.4457142857145,
     "trail_atr": 0.0
    },
    "vwap_revert +structure|LT": {
@@ -2392,6 +2337,17 @@
     "stop": 319.00125,
     "strategy": "vwap_revert",
     "target": 323.35736297601574,
+    "trail_atr": 0.0
+   },
+   "vwap_revert|TCS": {
+    "cost_r": 0.2313,
+    "entry": 2735.5,
+    "initial_stop": 2754.6485,
+    "opened_at": "2026-12-09T13:30:00+05:30",
+    "side": "short",
+    "stop": 2754.6485,
+    "strategy": "vwap_revert",
+    "target": 2702.1103835912386,
     "trail_atr": 0.0
    },
    "vwap_trend +structure|BAJFINANCE": {
@@ -2480,17 +2436,6 @@
     "stop": 1939.2806,
     "strategy": "vwap_trend +structure",
     "target": 1898.8388,
-    "trail_atr": 0.0
-   },
-   "vwap_trend +structure|TATASTEEL": {
-    "cost_r": 0.2321,
-    "entry": 164.92,
-    "initial_stop": 166.07443999999998,
-    "opened_at": "2026-12-09T09:30:00+05:30",
-    "side": "short",
-    "stop": 166.07443999999998,
-    "strategy": "vwap_trend +structure",
-    "target": 162.61112,
     "trail_atr": 0.0
    },
    "vwap_trend|BAJFINANCE": {
@@ -2601,17 +2546,6 @@
     "stop": 1939.2806,
     "strategy": "vwap_trend",
     "target": 1898.8388,
-    "trail_atr": 0.0
-   },
-   "vwap_trend|TATASTEEL": {
-    "cost_r": 0.2321,
-    "entry": 164.92,
-    "initial_stop": 166.07443999999998,
-    "opened_at": "2026-12-09T09:30:00+05:30",
-    "side": "short",
-    "stop": 166.07443999999998,
-    "strategy": "vwap_trend",
-    "target": 162.61112,
     "trail_atr": 0.0
    }
   }
