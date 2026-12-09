@@ -4,28 +4,28 @@
  "brain": {
   "allow": false,
   "counts": {
-   "choppy": 11,
+   "choppy": 10,
    "range": 7,
-   "trend": 2
+   "trend": 3
   },
   "mood": "choppy",
   "notes": [
    "choppy market: no trade"
   ],
   "regimes": {
-   "ADANIENT": "choppy",
+   "ADANIENT": "range",
    "AXISBANK": "range",
    "BAJFINANCE": "choppy",
-   "BHARTIARTL": "range",
-   "HCLTECH": "range",
+   "BHARTIARTL": "trend",
+   "HCLTECH": "choppy",
    "HDFCBANK": "choppy",
-   "HINDUNILVR": "range",
-   "ICICIBANK": "choppy",
+   "HINDUNILVR": "choppy",
+   "ICICIBANK": "range",
    "INFY": "range",
    "ITC": "range",
    "KOTAKBANK": "choppy",
    "LT": "trend",
-   "M&M": "choppy",
+   "M&M": "range",
    "MARUTI": "choppy",
    "NTPC": "choppy",
    "RELIANCE": "range",
@@ -35,7 +35,7 @@
    "TCS": "choppy"
   },
   "risk_mult": 0.0,
-  "updated": "2026-12-09T06:05:20.000143+00:00"
+  "updated": "2026-12-09T06:10:20.000135+00:00"
  },
  "broker": "sim",
  "by_hour": {
@@ -497,6 +497,17 @@
    "structure": null,
    "symbol": "LT",
    "t": "2026-12-09T11:20:00+05:30",
+   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 8,
+   "setup": "smart:vwap",
+   "side": "long",
+   "structure": null,
+   "symbol": "ICICIBANK",
+   "t": "2026-12-09T11:40:00+05:30",
    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
   }
  ],
@@ -1521,6 +1532,10 @@
   {
    "equity": 199713.9128,
    "t": "2026-12-09T06:05:20.000143+00:00"
+  },
+  {
+   "equity": 199713.9128,
+   "t": "2026-12-09T06:10:20.000135+00:00"
   }
  ],
  "gate": {
@@ -1990,20 +2005,13 @@
  "market": "india",
  "max_drawdown_pct": 0.27,
  "news": {
-  "at": "2026-12-09T06:00:20.001370+00:00",
+  "at": "2026-12-09T06:10:20.001389+00:00",
   "items": [
    {
     "high": false,
     "source": "Business Standard",
     "t": "2026-12-09T05:32:45+00:00",
     "title": "Nifty Capital Markets index jumps 2%; Angel One, Motilal Oswal at new highs - Business Standard",
-    "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "NiftyTrader",
-    "t": "2026-12-09T05:30:07+00:00",
-    "title": "OI Spurts \u2014 Open Interest Gainers & Buildup in F&O Stocks - NiftyTrader",
     "tone": "bullish"
    },
    {
@@ -2035,6 +2043,13 @@
     "tone": "neutral"
    },
    {
+    "high": true,
+    "source": "The Week",
+    "t": "2026-12-09T05:07:39+00:00",
+    "title": "Nifty breaches 26,000 before easing as India waits for US Fed decision - The Week",
+    "tone": "neutral"
+   },
+   {
     "high": false,
     "source": "BusinessLine",
     "t": "2026-12-09T05:04:45+00:00",
@@ -2053,13 +2068,6 @@
     "source": "Industry Odisha",
     "t": "2026-12-09T05:00:05+00:00",
     "title": "Nifty options volumes jump 32% as VWAP settlement returns - Industry Odisha",
-    "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "Rediff MoneyWiz",
-    "t": "2026-12-09T04:58:23+00:00",
-    "title": "Sensex Jumps 422 Pts, Nifty Reclaims 26K on IT, Banking Boost - Rediff MoneyWiz",
     "tone": "bullish"
    },
    {
@@ -2096,6 +2104,13 @@
     "t": "2026-12-09T04:34:03+00:00",
     "title": "Textile stocks: Trident, Kitex, Gokaldas, KPR rally up to 8%; here's why - Business Standard",
     "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-09T04:31:54+00:00",
+    "title": "Block deal impact: Paytm shares slump nearly 4% as \u20b92,000-cr shares traded - Business Standard",
+    "tone": "bearish"
    }
   ],
   "ok": true
@@ -2167,19 +2182,52 @@
   "candidates": [
    {
     "against": [
+     "Supertrend against",
+     "low volume today (0.9x)"
+    ],
+    "blocked": null,
+    "chg_pct": 0.49,
+    "for": [
+     "BANKNIFTY bullish",
+     "stronger than BANKNIFTY (+0.18%)",
+     "EMA trend agrees",
+     "MACD momentum agrees",
+     "above VWAP",
+     "above CPR pivot",
+     "RSI 55 healthy"
+    ],
+    "levels": {
+     "orh": 1680.0,
+     "orl": 1664.7,
+     "pdh": 1681.6,
+     "pdl": 1660.1,
+     "pivot": 1668.9667,
+     "st_line": 1673.93,
+     "vwap": 1673.1365
+    },
+    "max": 10,
+    "price": 1673.3,
+    "regime": "range",
+    "score": 8,
+    "side": "long",
+    "symbol": "ICICIBANK",
+    "watch": "buy on a 5-min close above 1680.00"
+   },
+   {
+    "against": [
      "not above CPR pivot",
      "low volume today (0.8x)"
     ],
     "blocked": null,
-    "chg_pct": 0.54,
+    "chg_pct": 0.58,
     "for": [
      "BANKNIFTY bullish",
-     "stronger than BANKNIFTY (+0.28%)",
+     "stronger than BANKNIFTY (+0.27%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
-     "RSI 56 healthy"
+     "RSI 62 healthy"
     ],
     "levels": {
      "orh": 1136.7,
@@ -2188,10 +2236,10 @@
      "pdl": 1125.4,
      "pivot": 1132.6,
      "st_line": 1126.37,
-     "vwap": 1132.3003
+     "vwap": 1132.3469
     },
     "max": 10,
-    "price": 1133.9,
+    "price": 1134.3,
     "regime": "choppy",
     "score": 8,
     "side": "long",
@@ -2200,51 +2248,18 @@
    },
    {
     "against": [
-     "NIFTY neutral",
-     "low volume today (0.8x)"
+     "NIFTY neutral"
     ],
     "blocked": null,
-    "chg_pct": 0.66,
+    "chg_pct": -0.23,
     "for": [
-     "stronger than NIFTY (+0.61%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "above VWAP",
-     "above CPR pivot",
-     "RSI 63 healthy"
-    ],
-    "levels": {
-     "orh": 1247.8,
-     "orl": 1226.3,
-     "pdh": 1261.5,
-     "pdl": 1200.4,
-     "pivot": 1232.6333,
-     "st_line": 1233.55,
-     "vwap": 1238.8195
-    },
-    "max": 10,
-    "price": 1244.2,
-    "regime": "range",
-    "score": 7,
-    "side": "long",
-    "symbol": "INFY",
-    "watch": "buy on a 5-min close above 1247.80"
-   },
-   {
-    "against": [
-     "NIFTY neutral",
-     "RSI 22 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": -0.33,
-    "for": [
-     "weaker than NIFTY (-0.39%)",
+     "weaker than NIFTY (-0.30%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
+     "RSI 31 healthy",
      "volume 1.7x normal"
     ],
     "levels": {
@@ -2254,12 +2269,12 @@
      "pdl": 4135.0,
      "pivot": 4164.2,
      "st_line": 4167.04,
-     "vwap": 4180.5704
+     "vwap": 4179.2454
     },
     "max": 10,
-    "price": 4148.9,
+    "price": 4153.0,
     "regime": "trend",
-    "score": 7,
+    "score": 8,
     "side": "short",
     "symbol": "LT",
     "watch": "short on a 5-min close below 4144.00"
@@ -2270,15 +2285,81 @@
      "low volume today (0.8x)"
     ],
     "blocked": null,
-    "chg_pct": 1.05,
+    "chg_pct": 0.69,
     "for": [
-     "stronger than NIFTY (+0.99%)",
+     "stronger than NIFTY (+0.62%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 63 healthy"
+     "RSI 64 healthy"
+    ],
+    "levels": {
+     "orh": 1247.8,
+     "orl": 1226.3,
+     "pdh": 1261.5,
+     "pdl": 1200.4,
+     "pivot": 1232.6333,
+     "st_line": 1236.2,
+     "vwap": 1238.9716
+    },
+    "max": 10,
+    "price": 1244.5,
+    "regime": "range",
+    "score": 7,
+    "side": "long",
+    "symbol": "INFY",
+    "watch": "buy on a 5-min close above 1247.80"
+   },
+   {
+    "against": [
+     "NIFTY neutral",
+     "low volume today (1.0x)"
+    ],
+    "blocked": null,
+    "chg_pct": 0.74,
+    "for": [
+     "stronger than NIFTY (+0.67%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above VWAP",
+     "above CPR pivot",
+     "RSI 71 healthy"
+    ],
+    "levels": {
+     "orh": 2702.9,
+     "orl": 2675.5,
+     "pdh": 2702.8,
+     "pdl": 2609.0,
+     "pivot": 2661.6333,
+     "st_line": 2678.82,
+     "vwap": 2691.3908
+    },
+    "max": 10,
+    "price": 2693.0,
+    "regime": "choppy",
+    "score": 7,
+    "side": "long",
+    "symbol": "TCS",
+    "watch": "buy on a 5-min close above 2702.80"
+   },
+   {
+    "against": [
+     "NIFTY neutral",
+     "low volume today (0.8x)"
+    ],
+    "blocked": null,
+    "chg_pct": 1.14,
+    "for": [
+     "stronger than NIFTY (+1.06%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above VWAP",
+     "above CPR pivot",
+     "RSI 68 healthy"
     ],
     "levels": {
      "orh": 1093.4,
@@ -2287,93 +2368,27 @@
      "pdl": 1072.2,
      "pivot": 1089.4667,
      "st_line": 1090.34,
-     "vwap": 1090.6306
+     "vwap": 1090.6995
     },
     "max": 10,
-    "price": 1094.7,
+    "price": 1095.6,
     "regime": "choppy",
     "score": 7,
     "side": "long",
     "symbol": "BAJFINANCE",
     "watch": "buy on a 5-min close above 1096.50"
-   },
-   {
-    "against": [
-     "NIFTY neutral",
-     "MACD momentum against",
-     "low volume today (0.9x)"
-    ],
-    "blocked": null,
-    "chg_pct": -0.68,
-    "for": [
-     "weaker than NIFTY (-0.74%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 39 healthy"
-    ],
-    "levels": {
-     "orh": 1326.4,
-     "orl": 1319.4,
-     "pdh": 1341.5,
-     "pdl": 1321.0,
-     "pivot": 1328.2,
-     "st_line": 1317.28,
-     "vwap": 1316.9098
-    },
-    "max": 10,
-    "price": 1313.1,
-    "regime": "range",
-    "score": 6,
-    "side": "short",
-    "symbol": "RELIANCE",
-    "watch": "short on a 5-min close below 1309.70"
-   },
-   {
-    "against": [
-     "NIFTY neutral",
-     "RSI 14 not ideal",
-     "low volume today (0.6x)"
-    ],
-    "blocked": null,
-    "chg_pct": -0.29,
-    "for": [
-     "weaker than NIFTY (-0.35%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot"
-    ],
-    "levels": {
-     "orh": 2054.9,
-     "orl": 2033.8,
-     "pdh": 2069.1,
-     "pdl": 2033.1,
-     "pivot": 2047.7333,
-     "st_line": 2043.56,
-     "vwap": 2046.6586
-    },
-    "max": 10,
-    "price": 2035.0,
-    "regime": "range",
-    "score": 6,
-    "side": "short",
-    "symbol": "BHARTIARTL",
-    "watch": "short on a 5-min close below 2033.80"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "neutral",
-    "chg_pct": 0.058,
+    "chg_pct": 0.072,
     "name": "NIFTY",
     "pdh": 26142.05,
     "pdl": 25873.95,
     "pivot": 25982.4,
-    "price": 25946.3,
+    "price": 25949.8,
     "reasons": [
      "above today's open",
      "EMA 9 below 21",
@@ -2385,14 +2400,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.265,
+    "chg_pct": 0.308,
     "name": "BANKNIFTY",
     "pdh": 64708.75,
     "pdl": 64097.9,
     "pivot": 64324.5333,
-    "price": 64337.1,
+    "price": 64364.4,
     "reasons": [
-     "up 0.27% vs yesterday",
+     "up 0.31% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -2402,42 +2417,41 @@
    },
    {
     "bias": "neutral",
-    "chg_pct": 0.197,
+    "chg_pct": 0.266,
     "name": "SENSEX",
     "pdh": 85230.97,
     "pdl": 84325.91,
     "pivot": 84654.6067,
-    "price": 84573.09,
+    "price": 84631.34,
     "reasons": [
-     "up 0.20% vs yesterday",
+     "up 0.27% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
-     "Supertrend down",
+     "Supertrend up",
      "MACD rising"
     ],
-    "score": -1
+    "score": 1
    },
    {
-    "bias": "bullish",
-    "chg_pct": 0.554,
+    "bias": "bearish",
+    "chg_pct": 0.069,
     "name": "VIX",
     "pdh": 14.96,
     "pdl": 14.01,
     "pivot": 14.47,
-    "price": 14.52,
+    "price": 14.45,
     "reasons": [
-     "up 0.55% vs yesterday",
      "above today's open",
-     "EMA 9 above 21",
-     "Supertrend up",
+     "EMA 9 below 21",
+     "Supertrend down",
      "MACD falling",
-     "above CPR pivot"
+     "below CPR pivot"
     ],
-    "score": 4
+    "score": -3
    }
   ],
   "min_score": 8,
-  "updated": "2026-12-09T06:05:20.000143+00:00",
+  "updated": "2026-12-09T06:10:20.000135+00:00",
   "vix_note": null
  },
  "realized_total": -286.09,
@@ -3203,19 +3217,30 @@
     "symbol": "LT",
     "t": "2026-12-09T11:20:00+05:30",
     "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 8,
+    "setup": "smart:vwap",
+    "side": "long",
+    "structure": null,
+    "symbol": "ICICIBANK",
+    "t": "2026-12-09T11:40:00+05:30",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
    }
   ],
   "halted": null,
   "realized": 0.0,
   "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 31
+   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 32
   },
   "start_equity": 199713.91280221063,
   "traded_symbols": [],
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-09T06:05:20.000143+00:00",
+ "updated": "2026-12-09T06:10:20.000135+00:00",
  "week": {
   "id": "2026-W50",
   "realized": -286.08719778937257,
