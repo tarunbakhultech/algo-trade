@@ -2,41 +2,41 @@
  "about": "Live NSE prices come from your Upstox account. Orders are NOT sent to Upstox: the bot fills them on paper at the live price and deducts Upstox's real intraday charges (brokerage, STT, GST...). Stocks share ONE Rs 2,00,000 paper pool with the index options (NIFTY/BANKNIFTY/SENSEX) below. Stocks use 5x intraday (MIS) margin like Upstox gives, and each stock trade risks only 0.5% (Rs 1,000). STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 199713.91280221063,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "choppy": 6,
-   "range": 7,
-   "trend": 5,
-   "volatile": 2
+   "choppy": 8,
+   "range": 5,
+   "trend": 6,
+   "volatile": 1
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
    "ADANIENT": "range",
    "AXISBANK": "trend",
-   "BAJFINANCE": "range",
+   "BAJFINANCE": "choppy",
    "BHARTIARTL": "choppy",
    "HCLTECH": "volatile",
    "HDFCBANK": "trend",
    "HINDUNILVR": "trend",
    "ICICIBANK": "choppy",
-   "INFY": "volatile",
+   "INFY": "choppy",
    "ITC": "range",
    "KOTAKBANK": "trend",
    "LT": "choppy",
-   "M&M": "range",
+   "M&M": "trend",
    "MARUTI": "trend",
    "NTPC": "choppy",
    "RELIANCE": "range",
-   "SBIN": "choppy",
+   "SBIN": "range",
    "SUNPHARMA": "choppy",
    "TATASTEEL": "range",
-   "TCS": "range"
+   "TCS": "choppy"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-09T05:15:20.000112+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-09T05:20:20.000095+00:00"
  },
  "broker": "sim",
  "by_hour": {
@@ -399,6 +399,50 @@
    "structure": null,
    "symbol": "HINDUNILVR",
    "t": "2026-12-09T10:45:00+05:30",
+   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 9,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "RELIANCE",
+   "t": "2026-12-09T10:50:00+05:30",
+   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 8,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "KOTAKBANK",
+   "t": "2026-12-09T10:50:00+05:30",
+   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 9,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "HINDUNILVR",
+   "t": "2026-12-09T10:50:00+05:30",
+   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 9,
+   "setup": "smart:pdh",
+   "side": "short",
+   "structure": null,
+   "symbol": "M&M",
+   "t": "2026-12-09T10:50:00+05:30",
    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
   }
  ],
@@ -1383,6 +1427,10 @@
   {
    "equity": 199713.9128,
    "t": "2026-12-09T05:15:20.000112+00:00"
+  },
+  {
+   "equity": 199713.9128,
+   "t": "2026-12-09T05:20:20.000095+00:00"
   }
  ],
  "gate": {
@@ -2029,13 +2077,13 @@
   "candidates": [
    {
     "against": [
-     "low volume today (0.7x)"
+     "low volume today (0.8x)"
     ],
     "blocked": null,
-    "chg_pct": -1.11,
+    "chg_pct": -0.64,
     "for": [
-     "BANKNIFTY bearish",
-     "weaker than BANKNIFTY (-0.91%)",
+     "NIFTY bearish",
+     "weaker than NIFTY (-0.50%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
@@ -2044,69 +2092,36 @@
      "RSI 33 healthy"
     ],
     "levels": {
-     "orh": 873.2,
-     "orl": 864.5,
-     "pdh": 877.95,
-     "pdl": 867.05,
-     "pivot": 872.1333,
-     "st_line": 866.365,
-     "vwap": 864.9486
+     "orh": 1326.4,
+     "orl": 1319.4,
+     "pdh": 1341.5,
+     "pdl": 1321.0,
+     "pivot": 1328.2,
+     "st_line": 1322.04,
+     "vwap": 1319.0346
     },
     "max": 10,
-    "price": 861.75,
-    "regime": "trend",
+    "price": 1313.6,
+    "regime": "range",
     "score": 9,
     "side": "short",
-    "symbol": "HDFCBANK",
-    "watch": "short on a 5-min close below 861.00"
+    "symbol": "RELIANCE",
+    "watch": "short on a 5-min close below 1312.50"
    },
    {
     "against": [
-     "low volume today (0.9x)"
+     "RSI 13 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -1.13,
-    "for": [
-     "BANKNIFTY bearish",
-     "weaker than BANKNIFTY (-0.93%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 32 healthy"
-    ],
-    "levels": {
-     "orh": 522.0,
-     "orl": 516.75,
-     "pdh": 525.9,
-     "pdl": 518.0,
-     "pivot": 521.0667,
-     "st_line": 516.76,
-     "vwap": 516.5083
-    },
-    "max": 10,
-    "price": 513.45,
-    "regime": "trend",
-    "score": 9,
-    "side": "short",
-    "symbol": "KOTAKBANK",
-    "watch": "short on a 5-min close below 513.35"
-   },
-   {
-    "against": [
-     "stronger than NIFTY (+0.10%)"
-    ],
-    "blocked": null,
-    "chg_pct": -0.0,
+    "chg_pct": -0.16,
     "for": [
      "NIFTY bearish",
+     "weaker than NIFTY (-0.01%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 32 healthy",
      "volume 2.1x normal"
     ],
     "levels": {
@@ -2115,32 +2130,65 @@
      "pdh": 4195.0,
      "pdl": 4135.0,
      "pivot": 4164.2,
-     "st_line": 4191.95,
-     "vwap": 4188.7567
+     "st_line": 4185.44,
+     "vwap": 4187.6522
     },
     "max": 10,
-    "price": 4162.5,
+    "price": 4156.1,
     "regime": "choppy",
     "score": 9,
     "side": "short",
     "symbol": "LT",
-    "watch": "short on a 5-min close below 4161.20"
+    "watch": "short on a 5-min close below 4154.30"
+   },
+   {
+    "against": [
+     "RSI 19 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -1.79,
+    "for": [
+     "NIFTY bearish",
+     "weaker than NIFTY (-1.64%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "volume 1.9x normal"
+    ],
+    "levels": {
+     "orh": 2251.9,
+     "orl": 2218.1,
+     "pdh": 2272.0,
+     "pdl": 2224.8,
+     "pivot": 2248.4667,
+     "st_line": 2223.25,
+     "vwap": 2226.1586
+    },
+    "max": 10,
+    "price": 2208.4,
+    "regime": "trend",
+    "score": 9,
+    "side": "short",
+    "symbol": "HINDUNILVR",
+    "watch": "short on a 5-min close below 2207.50"
    },
    {
     "against": [
      "low volume today (1.0x)"
     ],
     "blocked": null,
-    "chg_pct": -0.9,
+    "chg_pct": -0.95,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.80%)",
+     "weaker than NIFTY (-0.81%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 33 healthy"
+     "RSI 29 healthy"
     ],
     "levels": {
      "orh": 3400.2,
@@ -2148,23 +2196,23 @@
      "pdh": 3440.0,
      "pdl": 3355.0,
      "pivot": 3393.8,
-     "st_line": 3377.26,
-     "vwap": 3369.4515
+     "st_line": 3375.17,
+     "vwap": 3369.0555
     },
     "max": 10,
-    "price": 3356.0,
-    "regime": "range",
+    "price": 3354.1,
+    "regime": "trend",
     "score": 9,
     "side": "short",
     "symbol": "M&M",
-    "watch": "short on a 5-min close below 3355.00"
+    "watch": "short on a 5-min close below 3348.00"
    },
    {
     "against": [
      "low volume today (0.7x)"
     ],
     "blocked": null,
-    "chg_pct": -0.54,
+    "chg_pct": -0.58,
     "for": [
      "NIFTY bearish",
      "weaker than NIFTY (-0.44%)",
@@ -2173,7 +2221,7 @@
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 37 healthy"
+     "RSI 26 healthy"
     ],
     "levels": {
      "orh": 2574.5,
@@ -2181,11 +2229,11 @@
      "pdh": 2630.4,
      "pdl": 2547.1,
      "pivot": 2578.6667,
-     "st_line": 2569.76,
-     "vwap": 2560.9949
+     "st_line": 2565.24,
+     "vwap": 2560.5302
     },
     "max": 10,
-    "price": 2544.6,
+    "price": 2543.6,
     "regime": "range",
     "score": 9,
     "side": "short",
@@ -2195,13 +2243,13 @@
    {
     "against": [
      "MACD momentum against",
-     "low volume today (0.8x)"
+     "low volume today (0.7x)"
     ],
     "blocked": null,
-    "chg_pct": -0.51,
+    "chg_pct": -1.06,
     "for": [
-     "NIFTY bearish",
-     "weaker than NIFTY (-0.41%)",
+     "BANKNIFTY bearish",
+     "weaker than BANKNIFTY (-0.82%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "below VWAP",
@@ -2209,35 +2257,35 @@
      "RSI 34 healthy"
     ],
     "levels": {
-     "orh": 1326.4,
-     "orl": 1319.4,
-     "pdh": 1341.5,
-     "pdl": 1321.0,
-     "pivot": 1328.2,
-     "st_line": 1323.32,
-     "vwap": 1319.4477
+     "orh": 873.2,
+     "orl": 864.5,
+     "pdh": 877.95,
+     "pdl": 867.05,
+     "pivot": 872.1333,
+     "st_line": 866.365,
+     "vwap": 864.8521
     },
     "max": 10,
-    "price": 1315.3,
-    "regime": "range",
+    "price": 862.2,
+    "regime": "trend",
     "score": 8,
     "side": "short",
-    "symbol": "RELIANCE",
-    "watch": "short on a 5-min close below 1315.00"
+    "symbol": "HDFCBANK",
+    "watch": "short on a 5-min close below 861.00"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.101,
+    "chg_pct": -0.147,
     "name": "NIFTY",
     "pdh": 26142.05,
     "pdl": 25873.95,
     "pivot": 25982.4,
-    "price": 25904.9,
+    "price": 25893.0,
     "reasons": [
-     "down -0.10% vs yesterday",
+     "down -0.15% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2248,14 +2296,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.195,
+    "chg_pct": -0.235,
     "name": "BANKNIFTY",
     "pdh": 64708.75,
     "pdl": 64097.9,
     "pivot": 64324.5333,
-    "price": 64042.0,
+    "price": 64015.9,
     "reasons": [
-     "down -0.19% vs yesterday",
+     "down -0.24% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2266,12 +2314,12 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": 0.073,
+    "chg_pct": 0.03,
     "name": "SENSEX",
     "pdh": 85230.97,
     "pdl": 84325.91,
     "pivot": 84654.6067,
-    "price": 84468.14,
+    "price": 84431.89,
     "reasons": [
      "below today's open",
      "EMA 9 below 21",
@@ -2283,14 +2331,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 1.247,
+    "chg_pct": 2.008,
     "name": "VIX",
     "pdh": 14.96,
     "pdl": 14.01,
     "pivot": 14.47,
-    "price": 14.62,
+    "price": 14.73,
     "reasons": [
-     "up 1.25% vs yesterday",
+     "up 2.01% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -2301,7 +2349,7 @@
    }
   ],
   "min_score": 8,
-  "updated": "2026-12-09T05:15:20.000112+00:00",
+  "updated": "2026-12-09T05:20:20.000095+00:00",
   "vix_note": null
  },
  "realized_total": -286.09,
@@ -2547,14 +2595,14 @@
    "wins": 6
   },
   "engulf_level": {
-   "avg_r": -0.256,
-   "gl": 17.99,
+   "avg_r": -0.292,
+   "gl": 19.221999999999998,
    "gw": 11.331,
-   "pf": 0.63,
-   "sum_r": -6.66,
-   "today_r": -3.7,
-   "trades": 26,
-   "win_rate": 34.6,
+   "pf": 0.59,
+   "sum_r": -7.89,
+   "today_r": -4.93,
+   "trades": 27,
+   "win_rate": 33.3,
    "wins": 9
   },
   "engulf_level +structure": {
@@ -2569,25 +2617,25 @@
    "wins": 5
   },
   "inside_bar": {
-   "avg_r": -0.133,
-   "gl": 14.591999999999997,
+   "avg_r": -0.206,
+   "gl": 17.055999999999997,
    "gw": 10.872000000000002,
-   "pf": 0.75,
-   "sum_r": -3.72,
-   "today_r": -0.7,
-   "trades": 28,
-   "win_rate": 28.6,
+   "pf": 0.64,
+   "sum_r": -6.18,
+   "today_r": -3.16,
+   "trades": 30,
+   "win_rate": 26.7,
    "wins": 8
   },
   "inside_bar +structure": {
-   "avg_r": -0.038,
-   "gl": 7.284000000000002,
+   "avg_r": -0.104,
+   "gl": 8.516000000000002,
    "gw": 6.642999999999999,
-   "pf": 0.91,
-   "sum_r": -0.64,
-   "today_r": 1.77,
-   "trades": 17,
-   "win_rate": 35.3,
+   "pf": 0.78,
+   "sum_r": -1.87,
+   "today_r": 0.54,
+   "trades": 18,
+   "win_rate": 33.3,
    "wins": 6
   },
   "orb": {
@@ -2613,14 +2661,14 @@
    "wins": 1
   },
   "rsi2": {
-   "avg_r": -0.582,
-   "gl": 25.41999999999999,
+   "avg_r": -0.62,
+   "gl": 27.88399999999999,
    "gw": 6.797,
-   "pf": 0.27,
-   "sum_r": -18.62,
-   "today_r": -3.67,
-   "trades": 32,
-   "win_rate": 18.8,
+   "pf": 0.24,
+   "sum_r": -21.09,
+   "today_r": -6.14,
+   "trades": 34,
+   "win_rate": 17.6,
    "wins": 6
   },
   "rsi2 +structure": {
@@ -2635,25 +2683,25 @@
    "wins": 3
   },
   "smart": {
-   "avg_r": -0.153,
-   "gl": 18.331999999999997,
+   "avg_r": -0.223,
+   "gl": 20.795999999999996,
    "gw": 13.895000000000001,
-   "pf": 0.76,
-   "sum_r": -4.44,
-   "today_r": -4.39,
-   "trades": 29,
-   "win_rate": 37.9,
+   "pf": 0.67,
+   "sum_r": -6.9,
+   "today_r": -6.86,
+   "trades": 31,
+   "win_rate": 35.5,
    "wins": 11
   },
   "smart +structure": {
-   "avg_r": -0.178,
-   "gl": 8.682,
+   "avg_r": -0.244,
+   "gl": 9.914,
    "gw": 6.005,
-   "pf": 0.69,
-   "sum_r": -2.68,
-   "today_r": 0.52,
-   "trades": 15,
-   "win_rate": 33.3,
+   "pf": 0.61,
+   "sum_r": -3.91,
+   "today_r": -0.71,
+   "trades": 16,
+   "win_rate": 31.2,
    "wins": 5
   },
   "sweep_reversal": {
@@ -2690,25 +2738,25 @@
    "wins": 0
   },
   "vwap_trend": {
-   "avg_r": 0.063,
-   "gl": 6.7059999999999995,
+   "avg_r": -0.066,
+   "gl": 9.17,
    "gw": 7.843999999999999,
-   "pf": 1.17,
-   "sum_r": 1.14,
-   "today_r": 1.77,
-   "trades": 18,
-   "win_rate": 50.0,
+   "pf": 0.86,
+   "sum_r": -1.33,
+   "today_r": -0.7,
+   "trades": 20,
+   "win_rate": 45.0,
    "wins": 9
   },
   "vwap_trend +structure": {
-   "avg_r": -0.177,
-   "gl": 6.59,
+   "avg_r": -0.247,
+   "gl": 7.822,
    "gw": 4.109999999999999,
-   "pf": 0.62,
-   "sum_r": -2.48,
-   "today_r": 0.52,
-   "trades": 14,
-   "win_rate": 35.7,
+   "pf": 0.53,
+   "sum_r": -3.71,
+   "today_r": -0.71,
+   "trades": 15,
+   "win_rate": 33.3,
    "wins": 5
   }
  },
@@ -2968,19 +3016,63 @@
     "symbol": "HINDUNILVR",
     "t": "2026-12-09T10:45:00+05:30",
     "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 9,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "RELIANCE",
+    "t": "2026-12-09T10:50:00+05:30",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 8,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "KOTAKBANK",
+    "t": "2026-12-09T10:50:00+05:30",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 9,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "HINDUNILVR",
+    "t": "2026-12-09T10:50:00+05:30",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 9,
+    "setup": "smart:pdh",
+    "side": "short",
+    "structure": null,
+    "symbol": "M&M",
+    "t": "2026-12-09T10:50:00+05:30",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
    }
   ],
   "halted": null,
   "realized": 0.0,
   "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 22
+   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 26
   },
   "start_equity": 199713.91280221063,
   "traded_symbols": [],
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-09T05:15:20.000112+00:00",
+ "updated": "2026-12-09T05:20:20.000095+00:00",
  "week": {
   "id": "2026-W50",
   "realized": -286.08719778937257,

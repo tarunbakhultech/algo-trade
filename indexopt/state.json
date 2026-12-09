@@ -1,22 +1,22 @@
 {
  "balance": 200000.0,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 2,
-   "range": 1
+   "choppy": 1,
+   "range": 2
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
    "BANKNIFTY": "range",
-   "NIFTY": "choppy",
+   "NIFTY": "range",
    "SENSEX": "choppy"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-09T05:18:20.490752+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-09T05:24:20.000131+00:00"
  },
  "capital": 200000.0,
  "day": {
@@ -88,6 +88,28 @@
     "symbol": "BANKNIFTY",
     "t": "2026-12-09T10:45:00+05:30",
     "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 7,
+    "setup": "smart:orb",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-09T10:45:00+05:30",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 6,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-09T10:50:00+05:30",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
    }
   ],
   "halted": null,
@@ -98,10 +120,12 @@
    "2026-12-09T09:45:00+05:30|NIFTY",
    "2026-12-09T09:40:00+05:30|SENSEX",
    "2026-12-09T09:45:00+05:30|SENSEX",
-   "2026-12-09T10:45:00+05:30|BANKNIFTY"
+   "2026-12-09T10:45:00+05:30|BANKNIFTY",
+   "2026-12-09T10:45:00+05:30|NIFTY",
+   "2026-12-09T10:50:00+05:30|NIFTY"
   ],
   "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 6
+   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 8
   },
   "start_equity": 200000.0,
   "traded_symbols": [],
@@ -115,11 +139,25 @@
   "paused": true,
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
- "last_tick": "2026-12-09T05:18:20.490752+00:00",
+ "last_tick": "2026-12-09T05:24:20.000131+00:00",
  "market": "indexopt",
  "news": {
-  "at": "2026-12-09T05:10:22.327153+00:00",
+  "at": "2026-12-09T05:21:20.001126+00:00",
   "items": [
+   {
+    "high": true,
+    "source": "The Week",
+    "t": "2026-12-09T05:07:39+00:00",
+    "title": "Nifty breaches 26,000 before easing as India waits for US Fed decision - The Week",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "BusinessLine",
+    "t": "2026-12-09T05:04:45+00:00",
+    "title": "Nifty Prediction Today \u2013 December 9, 2026: Nifty 50 Futures: Can dip more during the day - BusinessLine",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "Moneycontrol.com",
@@ -172,7 +210,7 @@
    {
     "high": false,
     "source": "Business Standard",
-    "t": "2026-12-09T04:31:04+00:00",
+    "t": "2026-12-09T04:31:54+00:00",
     "title": "Block deal impact: Paytm shares slump nearly 4% as \u20b92,000-cr shares traded - Business Standard",
     "tone": "bearish"
    },
@@ -210,20 +248,6 @@
     "t": "2026-12-09T04:03:37+00:00",
     "title": "Opening Bell: Sensex Gains 295 Points, Nifty 50 Rises 31 Points Ahead of U.S. Fed Decision; IPOs in Focus - Dalal Street Investment Journal",
     "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "Investment Guru",
-    "t": "2026-12-09T04:00:17+00:00",
-    "title": "Nifty Outlook: Nifty Eyes 26,300 Amid Key Resistance at 26,030 - Geojit Investments Limited - Investment Guru",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Industry Odisha",
-    "t": "2026-12-09T04:00:05+00:00",
-    "title": "Nifty options volumes jump 32% as VWAP settlement returns - Industry Odisha",
-    "tone": "bullish"
    }
   ],
   "ok": true
@@ -232,17 +256,18 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "RSI 13 not ideal"
+    ],
     "blocked": null,
-    "chg_pct": -0.19,
+    "chg_pct": -0.24,
     "for": [
      "NIFTY bearish",
      "weaker than NIFTY (-0.09%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 28 healthy"
+     "below CPR pivot"
     ],
     "levels": {
      "orh": 64487.7,
@@ -250,59 +275,29 @@
      "pdh": 64708.75,
      "pdl": 64097.9,
      "pivot": 64324.5333,
-     "st_line": 64344.67
+     "st_line": 64266.18
     },
     "max": 8,
-    "price": 64045.3,
+    "price": 64015.9,
     "regime": "range",
-    "score": 8,
-    "side": "short",
-    "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 64000 PE on a 5-min close below 64032.30"
-   },
-   {
-    "against": [
-     "stronger than BANKNIFTY (+0.09%)"
-    ],
-    "blocked": null,
-    "chg_pct": -0.1,
-    "for": [
-     "BANKNIFTY bearish",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 39 healthy"
-    ],
-    "levels": {
-     "orh": 25997.45,
-     "orl": 25912.95,
-     "pdh": 26142.05,
-     "pdl": 25873.95,
-     "pivot": 25982.4,
-     "st_line": 26004.99
-    },
-    "max": 8,
-    "price": 25905.15,
-    "regime": "choppy",
     "score": 7,
     "side": "short",
-    "symbol": "NIFTY",
-    "watch": "buy NIFTY 25900 PE on a 5-min close below 25903.75"
+    "symbol": "BANKNIFTY",
+    "watch": "buy BANKNIFTY 64000 PE on a 5-min close below 63985.80"
    },
    {
     "against": [
-     "stronger than NIFTY (+0.17%)"
+     "stronger than NIFTY (+0.18%)"
     ],
     "blocked": null,
-    "chg_pct": 0.07,
+    "chg_pct": 0.03,
     "for": [
      "NIFTY bearish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below CPR pivot",
-     "RSI 39 healthy"
+     "RSI 25 healthy"
     ],
     "levels": {
      "orh": 84791.67,
@@ -310,29 +305,59 @@
      "pdh": 85230.97,
      "pdl": 84325.91,
      "pivot": 84654.6067,
-     "st_line": 84795.206
+     "st_line": 84710.14
     },
     "max": 8,
-    "price": 84468.14,
+    "price": 84431.89,
     "regime": "choppy",
     "score": 7,
     "side": "short",
     "symbol": "SENSEX",
-    "watch": "buy SENSEX 84500 PE on a 5-min close below 84462.95"
+    "watch": "buy SENSEX 84400 PE on a 5-min close below 84404.47"
+   },
+   {
+    "against": [
+     "stronger than BANKNIFTY (+0.09%)",
+     "RSI 24 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -0.15,
+    "for": [
+     "BANKNIFTY bearish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below CPR pivot"
+    ],
+    "levels": {
+     "orh": 25997.45,
+     "orl": 25912.95,
+     "pdh": 26142.05,
+     "pdl": 25873.95,
+     "pivot": 25982.4,
+     "st_line": 25978.31
+    },
+    "max": 8,
+    "price": 25893.0,
+    "regime": "range",
+    "score": 6,
+    "side": "short",
+    "symbol": "NIFTY",
+    "watch": "buy NIFTY 25900 PE on a 5-min close below 25887.05"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.1,
+    "chg_pct": -0.147,
     "name": "NIFTY",
     "pdh": 26142.05,
     "pdl": 25873.95,
     "pivot": 25982.4,
-    "price": 25905.15,
+    "price": 25893.0,
     "reasons": [
-     "down -0.10% vs yesterday",
+     "down -0.15% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -343,14 +368,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.19,
+    "chg_pct": -0.235,
     "name": "BANKNIFTY",
     "pdh": 64708.75,
     "pdl": 64097.9,
     "pivot": 64324.5333,
-    "price": 64045.3,
+    "price": 64015.9,
     "reasons": [
-     "down -0.19% vs yesterday",
+     "down -0.24% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -361,12 +386,12 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": 0.073,
+    "chg_pct": 0.03,
     "name": "SENSEX",
     "pdh": 85230.97,
     "pdl": 84325.91,
     "pivot": 84654.6067,
-    "price": 84468.14,
+    "price": 84431.89,
     "reasons": [
      "below today's open",
      "EMA 9 below 21",
@@ -378,14 +403,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 1.247,
+    "chg_pct": 2.008,
     "name": "VIX",
     "pdh": 14.96,
     "pdl": 14.01,
     "pivot": 14.47,
-    "price": 14.62,
+    "price": 14.73,
     "reasons": [
-     "up 1.25% vs yesterday",
+     "up 2.01% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -395,16 +420,16 @@
     "score": 6
    }
   ],
-  "iv_pct": 14.62,
+  "iv_pct": 14.73,
   "min_score": 6,
-  "updated": "2026-12-09T05:18:20.490752+00:00",
+  "updated": "2026-12-09T05:24:20.000131+00:00",
   "vix_note": null
  },
  "pool_peak": 200255.5536,
  "positions": {},
  "shadow": {
   "date": "2026-12-09",
-  "last_bar": "2026-12-09T10:45:00+05:30",
+  "last_bar": "2026-12-09T10:50:00+05:30",
   "open": {
    "engulf_level|NIFTY": {
     "cost_r": 0.08,
