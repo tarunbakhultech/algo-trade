@@ -4,39 +4,39 @@
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 7,
-   "range": 7,
+   "choppy": 6,
+   "range": 3,
    "trend": 1,
-   "volatile": 5
+   "volatile": 10
   },
-  "mood": "range",
+  "mood": "volatile",
   "notes": [
-   "range: risk x0.75"
+   "volatile: risk x0.50"
   ],
   "regimes": {
    "AAPL": "volatile",
-   "AMD": "range",
-   "AMZN": "trend",
-   "AVGO": "choppy",
+   "AMD": "volatile",
+   "AMZN": "volatile",
+   "AVGO": "volatile",
    "BAC": "volatile",
    "COIN": "choppy",
    "GOOGL": "choppy",
-   "INTC": "choppy",
+   "INTC": "volatile",
    "JPM": "volatile",
    "META": "choppy",
    "MSFT": "range",
-   "NFLX": "range",
-   "NVDA": "range",
-   "PLTR": "choppy",
+   "NFLX": "choppy",
+   "NVDA": "choppy",
+   "PLTR": "volatile",
    "QQQ": "volatile",
-   "SMCI": "range",
+   "SMCI": "choppy",
    "SPY": "volatile",
    "TSLA": "range",
-   "UBER": "choppy",
-   "XOM": "range"
+   "UBER": "range",
+   "XOM": "trend"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-09T19:55:20.000096+00:00"
+  "risk_mult": 0.5,
+  "updated": "2026-12-09T20:00:20.000102+00:00"
  },
  "broker": "sim",
  "by_hour": {
@@ -1860,17 +1860,21 @@
   {
    "equity": 49743.0016,
    "t": "2026-12-09T19:55:20.000096+00:00"
+  },
+  {
+   "equity": 49743.0016,
+   "t": "2026-12-09T20:00:20.000102+00:00"
   }
  ],
  "gate": {
   "active": "gap_fill +structure (probation, half size)",
   "breaker": null,
   "dd_pct": 1.01,
-  "paused": false,
-  "why": null
+  "paused": true,
+  "why": "big news just now, waiting 20 min: Fed Raises Rates, Says More to Come in 2027 | Economy | U.S. News - U.S. News & World Repo"
  },
  "health": {
-  "checked": "2026-12-09T19:55:20.000096+00:00",
+  "checked": "2026-12-09T20:00:20.000102+00:00",
   "issues": [
    {
     "code": "alpaca",
@@ -1878,7 +1882,7 @@
     "detail": "HTTP 401 from https://paper-api.alpaca.markets/v2/account: {\"message\": \"unauthorized.\"}\n",
     "fix": "Alpaca rejected the key, so US runs on free Yahoo data with paper fills (works fine). For Alpaca, create a PAPER key (starts with PK) and update ALPACA_API_KEY / ALPACA_API_SECRET.",
     "id": "alpaca:alpaca",
-    "last": "2026-12-09T19:55:20.000096+00:00",
+    "last": "2026-12-09T20:00:20.000102+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "alpaca",
@@ -1890,7 +1894,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-09T19:55:20.000096+00:00",
+    "last": "2026-12-09T20:00:20.000102+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -2319,12 +2323,19 @@
  "market": "us",
  "max_drawdown_pct": 0.669,
  "news": {
-  "at": "2026-12-09T19:50:20.001100+00:00",
+  "at": "2026-12-09T20:00:20.001254+00:00",
   "items": [
    {
     "high": true,
+    "source": "U.S. News & World Report",
+    "t": "2026-12-09T19:55:22+00:00",
+    "title": "Fed Raises Rates, Says More to Come in 2027 | Economy | U.S. News - U.S. News & World Report",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
     "source": "AP News",
-    "t": "2026-12-09T19:32:00+00:00",
+    "t": "2026-12-09T19:47:00+00:00",
     "title": "Federal Reserve lifts key interest rate, signals more hikes to come, despite Trump\u2019s pressure - AP News",
     "tone": "neutral"
    },
@@ -2334,6 +2345,13 @@
     "t": "2026-12-09T19:29:41+00:00",
     "title": "VIEW Fed unanimously raises rates by a quarter-point - Reuters",
     "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Yahoo Finance",
+    "t": "2026-12-09T19:27:00+00:00",
+    "title": "The Fed Signaled Two More Rate Hikes Next Year After the Latest Increase. Stocks Are Falling. - Yahoo Finance",
+    "tone": "bearish"
    },
    {
     "high": true,
@@ -2393,37 +2411,23 @@
    },
    {
     "high": true,
+    "source": "NPR",
+    "t": "2026-12-09T19:05:41+00:00",
+    "title": "The Federal Reserve raises key interest rate despite pressure from Trump to cut - NPR",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
     "source": "CNBC",
     "t": "2026-12-09T19:05:23+00:00",
     "title": "Fed raises rates by 25 basis points - CNBC",
     "tone": "neutral"
    },
    {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-09T19:05:00+00:00",
-    "title": "Sandisk Is the Second-Best Performing S&P 500 Stock This Year. It Could Be the Best in 2027. - Nasdaq",
-    "tone": "neutral"
-   },
-   {
     "high": true,
-    "source": "WSJ",
-    "t": "2026-12-09T19:05:00+00:00",
-    "title": "Fed Hikes Rates Again and Signals More Increases Are Likely - WSJ",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-09T19:05:00+00:00",
-    "title": "Apple Rose Nearly 30% in 2026. Can It Repeat in 2027? - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "CNBC",
-    "t": "2026-12-09T19:04:54+00:00",
-    "title": "Here is what changed in the new Fed statement - CNBC",
+    "source": "Reuters",
+    "t": "2026-12-09T19:05:05+00:00",
+    "title": "Fed policymakers see two more rate hikes in 2027, forecasts show - Reuters",
     "tone": "neutral"
    }
   ],
@@ -2444,7 +2448,7 @@
   "daily_loss_limit_pct": 2.0,
   "ema_fast": 9,
   "ema_slow": 21,
-  "entries_paused": false,
+  "entries_paused": true,
   "event_days": [],
   "flatten_last_min": 10,
   "index_gate": true,
@@ -2473,6 +2477,7 @@
   "no_entries_last_min": 60,
   "or_minutes": 15,
   "partial_r": 1.0,
+  "pause_why": "big news just now, waiting 20 min: Fed Raises Rates, Says More to Come in 2027 | Economy | U.S. News - U.S. News & World Repo",
   "probation": true,
   "probation_risk": 0.5,
   "require_candle": false,
@@ -2501,18 +2506,19 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "MACD momentum against"
+    ],
     "blocked": null,
-    "chg_pct": -0.67,
+    "chg_pct": -0.42,
     "for": [
      "SPY bearish",
      "weaker than SPY (-0.00%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 34 healthy",
+     "RSI 43 healthy",
      "volume 1.6x normal"
     ],
     "levels": {
@@ -2522,29 +2528,63 @@
      "pdl": 719.36,
      "pivot": 723.1765,
      "st_line": 721.6941,
-     "vwap": 722.9483
+     "vwap": 722.9312
     },
     "max": 10,
-    "price": 719.53,
+    "price": 721.29,
     "regime": "volatile",
-    "score": 10,
+    "score": 9,
     "side": "short",
     "symbol": "SPY",
     "watch": "short on a 5-min close below 719.36"
    },
    {
-    "against": [],
+    "against": [
+     "stronger than SPY (+0.13%)"
+    ],
     "blocked": null,
-    "chg_pct": -4.42,
+    "chg_pct": -0.29,
     "for": [
-     "QQQ bearish",
-     "weaker than QQQ (-4.16%)",
+     "SPY bearish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 31 healthy",
+     "RSI 34 healthy",
+     "volume 1.2x normal"
+    ],
+    "levels": {
+     "orh": 164.135,
+     "orl": 162.35,
+     "pdh": 163.31,
+     "pdl": 161.76,
+     "pivot": 162.6067,
+     "st_line": 162.9008,
+     "vwap": 163.2715
+    },
+    "max": 10,
+    "price": 162.27,
+    "regime": "trend",
+    "score": 9,
+    "side": "short",
+    "symbol": "XOM",
+    "watch": "short on a 5-min close below 162.01"
+   },
+   {
+    "against": [
+     "QQQ neutral",
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -4.38,
+    "for": [
+     "weaker than QQQ (-4.44%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 33 healthy",
      "volume 1.9x normal"
     ],
     "levels": {
@@ -2554,208 +2594,175 @@
      "pdl": 460.69,
      "pivot": 471.78,
      "st_line": 457.7743,
-     "vwap": 461.0969
+     "vwap": 461.0523
     },
     "max": 10,
-    "price": 455.76,
+    "price": 455.955,
     "regime": "range",
-    "score": 10,
+    "score": 7,
     "side": "short",
     "symbol": "MSFT",
     "watch": "short on a 5-min close below 453.81"
    },
    {
-    "against": [],
+    "against": [
+     "QQQ neutral",
+     "MACD momentum against"
+    ],
     "blocked": null,
     "chg_pct": -1.2,
     "for": [
-     "QQQ bearish",
-     "weaker than QQQ (-0.95%)",
+     "weaker than QQQ (-1.27%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 30 healthy",
-     "volume 2.8x normal"
+     "RSI 41 healthy",
+     "volume 3.0x normal"
     ],
     "levels": {
-     "orh": 260.8,
-     "orl": 259.1201,
-     "pdh": 261.56,
-     "pdl": 255.66,
-     "pivot": 258.81,
-     "st_line": 257.3093,
-     "vwap": 256.1338
+     "orh": 285.12,
+     "orl": 283.5,
+     "pdh": 290.39,
+     "pdl": 283.87,
+     "pivot": 286.2583,
+     "st_line": 281.8725,
+     "vwap": 282.8174
     },
     "max": 10,
-    "price": 256.1,
-    "regime": "trend",
-    "score": 10,
-    "side": "short",
-    "symbol": "AMZN",
-    "watch": "short on a 5-min close below 255.66"
-   },
-   {
-    "against": [],
-    "blocked": null,
-    "chg_pct": -1.84,
-    "for": [
-     "QQQ bearish",
-     "weaker than QQQ (-1.59%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 34 healthy",
-     "volume 1.5x normal"
-    ],
-    "levels": {
-     "orh": 62.05,
-     "orl": 61.45,
-     "pdh": 63.3,
-     "pdl": 61.69,
-     "pivot": 62.4567,
-     "st_line": 61.4757,
-     "vwap": 61.7371
-    },
-    "max": 10,
-    "price": 61.23,
+    "price": 281.09,
     "regime": "choppy",
-    "score": 10,
+    "score": 7,
     "side": "short",
-    "symbol": "UBER",
-    "watch": "short on a 5-min close below 60.79"
+    "symbol": "GOOGL",
+    "watch": "short on a 5-min close below 278.97"
    },
    {
     "against": [
-     "stronger than QQQ (+0.00%)"
+     "QQQ neutral",
+     "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.25,
+    "chg_pct": -3.07,
     "for": [
-     "QQQ bearish",
+     "weaker than QQQ (-3.13%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 38 healthy",
-     "volume 7.6x normal"
+     "RSI 40 healthy",
+     "volume 4.7x normal"
     ],
     "levels": {
-     "orh": 653.2095,
-     "orl": 646.49,
-     "pdh": 652.18,
-     "pdl": 643.972,
-     "pivot": 648.604,
-     "st_line": 650.744,
-     "vwap": 651.8847
+     "orh": 361.1999,
+     "orl": 357.32,
+     "pdh": 366.53,
+     "pdl": 351.9435,
+     "pivot": 361.0145,
+     "st_line": 354.6967,
+     "vwap": 356.7787
     },
     "max": 10,
-    "price": 648.01,
-    "regime": "volatile",
-    "score": 9,
+    "price": 353.39,
+    "regime": "range",
+    "score": 7,
     "side": "short",
-    "symbol": "QQQ",
-    "watch": "short on a 5-min close below 646.49"
+    "symbol": "TSLA",
+    "watch": "short on a 5-min close below 351.94"
    },
    {
     "against": [
-     "low volume today (0.9x)"
+     "QQQ neutral",
+     "Supertrend against"
     ],
     "blocked": null,
-    "chg_pct": -1.32,
+    "chg_pct": 2.2,
     "for": [
-     "QQQ bearish",
-     "weaker than QQQ (-1.07%)",
+     "stronger than QQQ (+2.14%)",
      "EMA trend agrees",
-     "Supertrend agrees",
      "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 34 healthy"
+     "above VWAP",
+     "above CPR pivot",
+     "RSI 54 healthy",
+     "volume 1.8x normal"
     ],
     "levels": {
-     "orh": 353.8446,
-     "orl": 351.17,
-     "pdh": 354.7,
-     "pdl": 348.16,
-     "pivot": 352.2967,
-     "st_line": 350.394,
-     "vwap": 351.7324
+     "orh": 186.53,
+     "orl": 181.74,
+     "pdh": 187.0,
+     "pdl": 178.8,
+     "pivot": 183.38,
+     "st_line": 188.973,
+     "vwap": 187.2514
     },
     "max": 10,
-    "price": 349.34,
+    "price": 188.4,
     "regime": "volatile",
-    "score": 9,
-    "side": "short",
-    "symbol": "AAPL",
-    "watch": "short on a 5-min close below 348.16"
+    "score": 7,
+    "side": "long",
+    "symbol": "PLTR",
+    "watch": "buy on a 5-min close above 189.35"
    }
   ],
-  "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
+  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.665,
+    "chg_pct": -0.422,
     "name": "SPY",
     "pdh": 725.8195190429688,
     "pdl": 719.3599853515625,
     "pivot": 723.1765,
-    "price": 719.53,
+    "price": 721.29,
     "reasons": [
-     "down -0.67% vs yesterday",
+     "down -0.42% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD falling",
-     "below CPR pivot",
-     "below VWAP"
-    ],
-    "score": -7
-   },
-   {
-    "bias": "bearish",
-    "chg_pct": -0.254,
-    "name": "QQQ",
-    "pdh": 652.1799926757812,
-    "pdl": 643.9719848632812,
-    "pivot": 648.604,
-    "price": 648.01,
-    "reasons": [
-     "down -0.25% vs yesterday",
-     "above today's open",
-     "EMA 9 below 21",
-     "Supertrend down",
-     "MACD falling",
+     "MACD rising",
      "below CPR pivot",
      "below VWAP"
     ],
     "score": -5
    },
    {
-    "bias": "bullish",
-    "chg_pct": 1.016,
+    "bias": "neutral",
+    "chg_pct": 0.062,
+    "name": "QQQ",
+    "pdh": 652.1799926757812,
+    "pdl": 643.9719848632812,
+    "pivot": 648.604,
+    "price": 650.0601,
+    "reasons": [
+     "above today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD rising",
+     "above CPR pivot",
+     "below VWAP"
+    ],
+    "score": 0
+   },
+   {
+    "bias": "neutral",
+    "chg_pct": 1.386,
     "name": "VIX",
     "pdh": 23.65999984741211,
     "pdl": 21.399999618530273,
     "pivot": 22.2367,
-    "price": 21.87,
+    "price": 21.95,
     "reasons": [
-     "up 1.02% vs yesterday",
+     "up 1.39% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend down",
-     "MACD rising",
-     "below CPR pivot"
+     "MACD falling"
     ],
-    "score": 2
+    "score": 1
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-09T19:55:20.000096+00:00",
+  "updated": "2026-12-09T20:00:20.000102+00:00",
   "vix_note": null
  },
  "realized_total": -257.0,
@@ -3204,47 +3211,47 @@
  ],
  "shadow": {
   "ema_pullback": {
-   "avg_r": -0.182,
-   "gl": 67.69399999999999,
+   "avg_r": -0.247,
+   "gl": 76.333,
    "gw": 49.12299999999998,
-   "pf": 0.73,
-   "sum_r": -18.57,
-   "today_r": -9.16,
-   "trades": 102,
-   "win_rate": 33.3,
+   "pf": 0.64,
+   "sum_r": -27.21,
+   "today_r": -17.8,
+   "trades": 110,
+   "win_rate": 30.9,
    "wins": 34
   },
   "ema_pullback +structure": {
-   "avg_r": -0.159,
-   "gl": 43.46199999999999,
+   "avg_r": -0.222,
+   "gl": 48.883999999999986,
    "gw": 32.480000000000004,
-   "pf": 0.75,
-   "sum_r": -10.98,
-   "today_r": -9.37,
-   "trades": 69,
-   "win_rate": 37.7,
+   "pf": 0.66,
+   "sum_r": -16.4,
+   "today_r": -14.79,
+   "trades": 74,
+   "win_rate": 35.1,
    "wins": 26
   },
   "engulf_level": {
-   "avg_r": -0.351,
-   "gl": 71.79600000000002,
+   "avg_r": -0.359,
+   "gl": 72.94100000000002,
    "gw": 34.911,
-   "pf": 0.49,
-   "sum_r": -36.88,
-   "today_r": -24.54,
-   "trades": 105,
-   "win_rate": 31.4,
+   "pf": 0.48,
+   "sum_r": -38.03,
+   "today_r": -25.69,
+   "trades": 106,
+   "win_rate": 31.1,
    "wins": 33
   },
   "engulf_level +structure": {
-   "avg_r": -0.43,
-   "gl": 51.841,
+   "avg_r": -0.44,
+   "gl": 52.986000000000004,
    "gw": 20.432000000000002,
    "pf": 0.39,
-   "sum_r": -31.41,
-   "today_r": -20.69,
-   "trades": 73,
-   "win_rate": 28.8,
+   "sum_r": -32.55,
+   "today_r": -21.84,
+   "trades": 74,
+   "win_rate": 28.4,
    "wins": 21
   },
   "gap_fill": {
@@ -3270,102 +3277,102 @@
    "wins": 3
   },
   "inside_bar": {
-   "avg_r": -0.205,
-   "gl": 52.282000000000004,
+   "avg_r": -0.248,
+   "gl": 56.741,
    "gw": 35.916000000000004,
-   "pf": 0.69,
-   "sum_r": -16.37,
-   "today_r": -12.07,
-   "trades": 80,
-   "win_rate": 37.5,
+   "pf": 0.63,
+   "sum_r": -20.83,
+   "today_r": -16.53,
+   "trades": 84,
+   "win_rate": 35.7,
    "wins": 30
   },
   "inside_bar +structure": {
-   "avg_r": -0.33,
-   "gl": 36.778999999999996,
+   "avg_r": -0.386,
+   "gl": 41.23799999999999,
    "gw": 19.632,
-   "pf": 0.53,
-   "sum_r": -17.15,
-   "today_r": -8.24,
-   "trades": 52,
-   "win_rate": 32.7,
+   "pf": 0.48,
+   "sum_r": -21.61,
+   "today_r": -12.7,
+   "trades": 56,
+   "win_rate": 30.4,
    "wins": 17
   },
   "orb": {
-   "avg_r": -0.593,
-   "gl": 50.913000000000004,
+   "avg_r": -0.6,
+   "gl": 51.979000000000006,
    "gw": 15.951999999999998,
    "pf": 0.31,
-   "sum_r": -34.96,
-   "today_r": -16.02,
-   "trades": 59,
-   "win_rate": 18.6,
+   "sum_r": -36.03,
+   "today_r": -17.09,
+   "trades": 60,
+   "win_rate": 18.3,
    "wins": 11
   },
   "orb +structure": {
-   "avg_r": -0.347,
-   "gl": 26.682000000000002,
+   "avg_r": -0.366,
+   "gl": 27.748,
    "gw": 14.197,
-   "pf": 0.53,
-   "sum_r": -12.49,
-   "today_r": -7.8,
-   "trades": 36,
-   "win_rate": 27.8,
+   "pf": 0.51,
+   "sum_r": -13.55,
+   "today_r": -8.87,
+   "trades": 37,
+   "win_rate": 27.0,
    "wins": 10
   },
   "rsi2": {
-   "avg_r": -0.232,
-   "gl": 75.72099999999998,
+   "avg_r": -0.261,
+   "gl": 80.25799999999997,
    "gw": 47.932999999999986,
-   "pf": 0.63,
-   "sum_r": -27.79,
-   "today_r": -18.86,
-   "trades": 120,
-   "win_rate": 36.7,
+   "pf": 0.6,
+   "sum_r": -32.32,
+   "today_r": -23.39,
+   "trades": 124,
+   "win_rate": 35.5,
    "wins": 44
   },
   "rsi2 +structure": {
-   "avg_r": -0.272,
-   "gl": 56.589000000000006,
+   "avg_r": -0.301,
+   "gl": 60.013000000000005,
    "gw": 32.927,
-   "pf": 0.58,
-   "sum_r": -23.66,
-   "today_r": -18.53,
-   "trades": 87,
-   "win_rate": 35.6,
+   "pf": 0.55,
+   "sum_r": -27.09,
+   "today_r": -21.96,
+   "trades": 90,
+   "win_rate": 34.4,
    "wins": 31
   },
   "smart": {
-   "avg_r": -0.452,
-   "gl": 106.51,
+   "avg_r": -0.488,
+   "gl": 115.40400000000002,
    "gw": 43.70099999999999,
-   "pf": 0.41,
-   "sum_r": -62.81,
-   "today_r": -38.81,
-   "trades": 139,
-   "win_rate": 24.5,
+   "pf": 0.38,
+   "sum_r": -71.7,
+   "today_r": -47.71,
+   "trades": 147,
+   "win_rate": 23.1,
    "wins": 34
   },
   "smart +structure": {
-   "avg_r": -0.424,
-   "gl": 69.883,
+   "avg_r": -0.452,
+   "gl": 74.361,
    "gw": 30.476000000000003,
-   "pf": 0.44,
-   "sum_r": -39.41,
-   "today_r": -29.95,
-   "trades": 93,
-   "win_rate": 24.7,
+   "pf": 0.41,
+   "sum_r": -43.88,
+   "today_r": -34.43,
+   "trades": 97,
+   "win_rate": 23.7,
    "wins": 23
   },
   "sweep_reversal": {
-   "avg_r": 0.103,
-   "gl": 22.067000000000004,
+   "avg_r": 0.068,
+   "gl": 23.201000000000004,
    "gw": 25.567000000000004,
-   "pf": 1.16,
-   "sum_r": 3.5,
-   "today_r": -1.15,
-   "trades": 34,
-   "win_rate": 44.1,
+   "pf": 1.1,
+   "sum_r": 2.37,
+   "today_r": -2.28,
+   "trades": 35,
+   "win_rate": 42.9,
    "wins": 15
   },
   "sweep_reversal +structure": {
@@ -3402,14 +3409,14 @@
    "wins": 5
   },
   "vwap_trend": {
-   "avg_r": -0.437,
-   "gl": 40.167,
+   "avg_r": -0.46,
+   "gl": 42.329,
    "gw": 15.671,
-   "pf": 0.39,
-   "sum_r": -24.5,
-   "today_r": -12.32,
-   "trades": 56,
-   "win_rate": 26.8,
+   "pf": 0.37,
+   "sum_r": -26.66,
+   "today_r": -14.48,
+   "trades": 58,
+   "win_rate": 25.9,
    "wins": 15
   },
   "vwap_trend +structure": {
@@ -3462,7 +3469,7 @@
   "trades": 1
  },
  "unrealized": 0.0,
- "updated": "2026-12-09T19:55:20.000096+00:00",
+ "updated": "2026-12-09T20:00:20.000102+00:00",
  "week": {
   "id": "2026-W50",
   "realized": -256.9983799301741,
