@@ -1,21 +1,22 @@
 {
  "balance": 200000.0,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "range": 3
+   "choppy": 2,
+   "range": 1
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
    "BANKNIFTY": "range",
-   "NIFTY": "range",
-   "SENSEX": "range"
+   "NIFTY": "choppy",
+   "SENSEX": "choppy"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-09T03:54:20.000132+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-09T04:00:20.000142+00:00"
  },
  "capital": 200000.0,
  "day": {
@@ -36,11 +37,25 @@
   "paused": true,
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
- "last_tick": "2026-12-09T03:54:20.000132+00:00",
+ "last_tick": "2026-12-09T04:00:20.000142+00:00",
  "market": "indexopt",
  "news": {
-  "at": "2026-12-09T03:45:25.767641+00:00",
+  "at": "2026-12-09T03:56:20.000781+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-09T03:50:43+00:00",
+    "title": "InCred Holdings IPO review: Brokerages cautious on unsecured loan exposure - Business Standard",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "India Today",
+    "t": "2026-12-09T03:48:16+00:00",
+    "title": "Sensex opens 300 points higher, Nifty nears 26,000; TCS up 1% - India Today",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "Investment Guru",
@@ -85,6 +100,13 @@
    },
    {
     "high": false,
+    "source": "Kotak Neo",
+    "t": "2026-12-09T02:40:21+00:00",
+    "title": "Why is the Stock Market Up Today? Fall in Oil Prices and FII Buying Among Others are Driving Today\u2019s Market Rally - Kotak Neo",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
     "source": "scanx.trade",
     "t": "2026-12-09T02:35:51+00:00",
     "title": "Trade Setup for Today: GIFT Nifty Signals Gap-Up Amid Wall Street Rally and DII Buying as of December 9, 2026 - scanx.trade",
@@ -124,63 +146,133 @@
     "t": "2026-12-09T02:17:00+00:00",
     "title": "Nifty uptrend remains intact, says Vinay Rajani; bullish on Ramky, ICICI GI - Business Standard",
     "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "Industry Odisha",
-    "t": "2026-12-09T02:00:05+00:00",
-    "title": "Nifty options volumes jump 32% as VWAP settlement returns - Industry Odisha",
-    "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "TradingView",
-    "t": "2026-12-09T01:46:00+00:00",
-    "title": "First Tick: Top global cues to watch in today's trade - TradingView",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "CNBC TV18",
-    "t": "2026-12-09T01:30:28+00:00",
-    "title": "Nifty Outlook for December 9: 26,100 remains key hurdle ahead of Fed rate decision - CNBC TV18",
-    "tone": "neutral"
    }
   ],
   "ok": true
  },
  "peak_equity": 200000.0,
  "plan": {
-  "candidates": [],
+  "candidates": [
+   {
+    "against": [
+     "NIFTY neutral"
+    ],
+    "blocked": null,
+    "chg_pct": 0.39,
+    "for": [
+     "stronger than NIFTY (+0.18%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above CPR pivot",
+     "RSI 73 healthy"
+    ],
+    "levels": {
+     "orh": 64487.7,
+     "orl": 64167.1,
+     "pdh": 64708.75,
+     "pdl": 64097.9,
+     "pivot": 64324.5333,
+     "st_line": 64148.6
+    },
+    "max": 8,
+    "price": 64414.2,
+    "regime": "range",
+    "score": 6,
+    "side": "long",
+    "symbol": "BANKNIFTY",
+    "watch": "buy BANKNIFTY 64400 CE on a 5-min close above 64487.70"
+   },
+   {
+    "against": [
+     "weaker than BANKNIFTY (-0.18%)",
+     "EMA trend against",
+     "Supertrend against",
+     "not above CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": 0.2,
+    "for": [
+     "BANKNIFTY bullish",
+     "MACD momentum agrees",
+     "RSI 54 healthy"
+    ],
+    "levels": {
+     "orh": 25997.45,
+     "orl": 25912.95,
+     "pdh": 26142.05,
+     "pdl": 25873.95,
+     "pivot": 25982.4,
+     "st_line": 25987.075
+    },
+    "max": 8,
+    "price": 25984.2,
+    "regime": "choppy",
+    "score": 4,
+    "side": "long",
+    "symbol": "NIFTY",
+    "watch": "buy NIFTY 26000 CE on a 5-min close above 25997.45"
+   },
+   {
+    "against": [
+     "NIFTY neutral",
+     "EMA trend against",
+     "not above CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": 0.38,
+    "for": [
+     "stronger than NIFTY (+0.18%)",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "RSI 54 healthy"
+    ],
+    "levels": {
+     "orh": 84791.67,
+     "orl": 84523.06,
+     "pdh": 85230.97,
+     "pdl": 84325.91,
+     "pivot": 84654.6067,
+     "st_line": 84386.032
+    },
+    "max": 8,
+    "price": 84727.88,
+    "regime": "choppy",
+    "score": 4,
+    "side": "long",
+    "symbol": "SENSEX",
+    "watch": "buy SENSEX 84700 CE on a 5-min close above 84791.67"
+   }
+  ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "neutral",
-    "chg_pct": 0.093,
+    "chg_pct": 0.204,
     "name": "NIFTY",
     "pdh": 26142.05,
     "pdl": 25873.95,
     "pivot": 25982.4,
-    "price": 25955.2,
+    "price": 25984.2,
     "reasons": [
+     "up 0.20% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD rising",
-     "below CPR pivot"
+     "MACD rising"
     ],
-    "score": -1
+    "score": 1
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.373,
+    "chg_pct": 0.385,
     "name": "BANKNIFTY",
     "pdh": 64708.75,
     "pdl": 64097.9,
     "pivot": 64324.5333,
-    "price": 64406.0,
+    "price": 64414.2,
     "reasons": [
-     "up 0.37% vs yesterday",
+     "up 0.39% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -190,52 +282,74 @@
     "score": 6
    },
    {
-    "bias": "bearish",
-    "chg_pct": 0.262,
+    "bias": "bullish",
+    "chg_pct": 0.38,
     "name": "SENSEX",
     "pdh": 85230.97,
     "pdl": 84325.91,
     "pivot": 84654.6067,
-    "price": 84627.94,
+    "price": 84727.88,
     "reasons": [
-     "up 0.26% vs yesterday",
-     "below today's open",
+     "up 0.38% vs yesterday",
+     "above today's open",
      "EMA 9 below 21",
-     "Supertrend down",
-     "MACD falling"
+     "Supertrend up",
+     "MACD rising"
     ],
-    "score": -3
+    "score": 3
    },
    {
-    "bias": "bearish",
-    "chg_pct": -0.762,
+    "bias": "bullish",
+    "chg_pct": 0.208,
     "name": "VIX",
     "pdh": 14.96,
     "pdl": 14.01,
     "pivot": 14.47,
-    "price": 14.33,
+    "price": 14.47,
     "reasons": [
-     "down -0.76% vs yesterday",
-     "below today's open",
-     "EMA 9 below 21",
+     "up 0.21% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
      "Supertrend up",
-     "MACD rising",
-     "below CPR pivot"
+     "MACD rising"
     ],
-    "score": -2
+    "score": 5
    }
   ],
-  "iv_pct": 14.33,
+  "iv_pct": 14.47,
   "min_score": 6,
-  "updated": "2026-12-09T03:54:20.000132+00:00",
+  "updated": "2026-12-09T04:00:20.000142+00:00",
   "vix_note": null
  },
  "pool_peak": 200255.5536,
  "positions": {},
  "shadow": {
   "date": "2026-12-09",
-  "last_bar": "2026-12-09T09:20:00+05:30",
-  "open": {}
+  "last_bar": "2026-12-09T09:30:00+05:30",
+  "open": {
+   "engulf_level|BANKNIFTY": {
+    "cost_r": 0.08,
+    "entry": 64414.2,
+    "initial_stop": 64299.25714285714,
+    "opened_at": "2026-12-09T09:30:00+05:30",
+    "side": "long",
+    "stop": 64299.25714285714,
+    "strategy": "engulf_level",
+    "target": 64644.085714285706,
+    "trail_atr": 0.0
+   },
+   "engulf_level|NIFTY": {
+    "cost_r": 0.08,
+    "entry": 25984.2,
+    "initial_stop": 25946.164285714287,
+    "opened_at": "2026-12-09T09:30:00+05:30",
+    "side": "long",
+    "stop": 25946.164285714287,
+    "strategy": "engulf_level",
+    "target": 26060.27142857143,
+    "trail_atr": 0.0
+   }
+  }
  },
  "week": {
   "id": "2026-W50",
