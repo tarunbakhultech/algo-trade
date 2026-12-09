@@ -2,21 +2,22 @@
  "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 2,00,000. Risk rules: each trade is sized so that if the index hits the stop the loss is about 1% (Rs 2,000), never more than 1.5% (Rs 3,000); up to 80% of the capital may be used, but only as many lots as that loss limit allows. At +1R half the lots are sold (profit booked) and the stop on the rest moves to entry; then a trailing stop follows the index. After 2 losses in a row or a 2% loss in a day the bot stops for the day. Nothing is held overnight; time decay (theta) eats premium every minute. Futures are not used: 1 NIFTY futures lot needs about Rs 1.3-1.5 lakh margin and has no premium cap on the loss. Auto hedge: when options are expensive (India VIX high) or expiry is 1 day away, the bot also SELLS a further out-of-the-money option of the same type (a debit spread): cheaper, less time decay, profit capped just beyond the target. Liquidity sweep add: if a trade is under water and the index dips below a recent swing low (high for puts) but the 5-min candle closes back above it with a long wick, the stop moves just beyond that sweep and lots are added, only if the WHOLE position still risks at most 1.5% at the new stop. Once per trade, never blind averaging. SIZING: risk-based since 2 Dec 2026 (owner's focus mode): each trade risks about 1% of the pool, max 2%, with a hard stop on the real option premium. The 80% deploy mode lost money in every 40-day test. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 200000.0,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "range": 3
+   "choppy": 2,
+   "range": 1
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
    "BANKNIFTY": "range",
-   "NIFTY": "range",
-   "SENSEX": "range"
+   "NIFTY": "choppy",
+   "SENSEX": "choppy"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-09T04:24:20.000120+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-09T04:30:20.459196+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -158,10 +159,6 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T04:01:20.000160+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-08T04:02:20.000128+00:00"
   },
   {
@@ -179,6 +176,10 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T04:06:20.000130+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T04:07:20.000200+00:00"
   },
   {
    "equity": 200000.0,
@@ -226,10 +227,6 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T04:24:20.000111+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-08T04:25:20.000139+00:00"
   },
   {
@@ -270,6 +267,10 @@
   },
   {
    "equity": 200000.0,
+   "t": "2026-12-08T04:35:20.000113+00:00"
+  },
+  {
+   "equity": 200000.0,
    "t": "2026-12-08T04:36:20.000142+00:00"
   },
   {
@@ -287,10 +288,6 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T04:40:20.000121+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-08T04:41:20.000115+00:00"
   },
   {
    "equity": 200000.0,
@@ -358,7 +355,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T04:59:20.000259+00:00"
+   "t": "2026-12-08T04:58:20.000098+00:00"
   },
   {
    "equity": 200000.0,
@@ -430,10 +427,6 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T05:17:20.000135+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-08T05:18:20.000153+00:00"
   },
   {
@@ -443,6 +436,10 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T05:20:20.353572+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T05:21:20.000205+00:00"
   },
   {
    "equity": 200000.0,
@@ -494,10 +491,6 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T05:34:20.000135+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-08T05:35:20.000147+00:00"
   },
   {
@@ -538,6 +531,10 @@
   },
   {
    "equity": 200000.0,
+   "t": "2026-12-08T05:45:20.000132+00:00"
+  },
+  {
+   "equity": 200000.0,
    "t": "2026-12-08T05:46:20.000113+00:00"
   },
   {
@@ -559,10 +556,6 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T05:51:20.000119+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-08T05:52:20.458022+00:00"
   },
   {
    "equity": 200000.0,
@@ -626,11 +619,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T06:09:20.000129+00:00"
+   "t": "2026-12-08T06:08:20.787708+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T06:10:20.000145+00:00"
+   "t": "2026-12-08T06:09:20.000129+00:00"
   },
   {
    "equity": 200000.0,
@@ -698,10 +691,6 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T06:27:20.000115+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-08T06:28:20.000128+00:00"
   },
   {
@@ -711,6 +700,10 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T06:30:20.000139+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T06:30:36.087252+00:00"
   },
   {
    "equity": 200000.0,
@@ -766,10 +759,6 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T06:44:20.000130+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-08T06:45:20.000119+00:00"
   },
   {
@@ -802,6 +791,10 @@
   },
   {
    "equity": 200000.0,
+   "t": "2026-12-08T06:53:20.000143+00:00"
+  },
+  {
+   "equity": 200000.0,
    "t": "2026-12-08T06:54:20.000147+00:00"
   },
   {
@@ -831,10 +824,6 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T07:01:20.000128+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-08T07:02:20.589660+00:00"
   },
   {
    "equity": 200000.0,
@@ -890,15 +879,15 @@
   },
   {
    "equity": 200000.0,
+   "t": "2026-12-08T07:16:20.000161+00:00"
+  },
+  {
+   "equity": 200000.0,
    "t": "2026-12-08T07:17:20.000143+00:00"
   },
   {
    "equity": 200000.0,
    "t": "2026-12-08T07:18:20.568108+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-08T07:19:20.000129+00:00"
   },
   {
    "equity": 200000.0,
@@ -970,15 +959,15 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T07:37:20.000097+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-08T07:38:20.000128+00:00"
   },
   {
    "equity": 200000.0,
    "t": "2026-12-08T07:39:20.000122+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T07:40:20.000125+00:00"
   },
   {
    "equity": 200000.0,
@@ -1038,10 +1027,6 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T07:55:20.000128+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-08T07:56:20.000127+00:00"
   },
   {
@@ -1067,6 +1052,10 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T08:02:20.000126+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T08:03:20.000139+00:00"
   },
   {
    "equity": 200000.0,
@@ -1099,10 +1088,6 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T08:11:20.000129+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-08T08:12:20.000121+00:00"
   },
   {
    "equity": 200000.0,
@@ -1158,6 +1143,10 @@
   },
   {
    "equity": 200000.0,
+   "t": "2026-12-08T08:26:20.000139+00:00"
+  },
+  {
+   "equity": 200000.0,
    "t": "2026-12-08T08:27:20.000117+00:00"
   },
   {
@@ -1167,10 +1156,6 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T08:29:20.000158+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-08T08:30:20.000129+00:00"
   },
   {
    "equity": 200000.0,
@@ -1242,7 +1227,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T08:48:20.000123+00:00"
+   "t": "2026-12-08T08:49:20.000147+00:00"
   },
   {
    "equity": 200000.0,
@@ -1306,10 +1291,6 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T09:05:20.000124+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-08T09:06:20.000123+00:00"
   },
   {
@@ -1335,6 +1316,10 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T09:12:20.000091+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-08T09:13:20.000128+00:00"
   },
   {
    "equity": 200000.0,
@@ -1371,10 +1356,6 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T09:21:20.000138+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-08T09:22:20.000134+00:00"
   },
   {
    "equity": 200000.0,
@@ -1426,6 +1407,10 @@
   },
   {
    "equity": 200000.0,
+   "t": "2026-12-08T09:35:20.000114+00:00"
+  },
+  {
+   "equity": 200000.0,
    "t": "2026-12-08T09:36:20.000113+00:00"
   },
   {
@@ -1439,10 +1424,6 @@
   {
    "equity": 200000.0,
    "t": "2026-12-08T09:39:20.000097+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-08T09:40:20.000126+00:00"
   },
   {
    "equity": 200000.0,
@@ -1510,7 +1491,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-08T09:57:20.000124+00:00"
+   "t": "2026-12-08T09:58:20.000116+00:00"
   },
   {
    "equity": 200000.0,
@@ -1578,10 +1559,6 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-09T03:55:20.000127+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-09T03:56:20.000129+00:00"
   },
   {
@@ -1599,6 +1576,10 @@
   {
    "equity": 200000.0,
    "t": "2026-12-09T04:00:20.000142+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T04:01:20.000123+00:00"
   },
   {
    "equity": 200000.0,
@@ -1646,10 +1627,6 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-09T04:13:20.000122+00:00"
-  },
-  {
-   "equity": 200000.0,
    "t": "2026-12-09T04:14:20.486528+00:00"
   },
   {
@@ -1686,7 +1663,31 @@
   },
   {
    "equity": 200000.0,
+   "t": "2026-12-09T04:23:20.000117+00:00"
+  },
+  {
+   "equity": 200000.0,
    "t": "2026-12-09T04:24:20.000120+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T04:25:20.000104+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T04:26:20.000102+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T04:27:20.000152+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T04:28:20.000115+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-09T04:30:20.459196+00:00"
   }
  ],
  "gate": {
@@ -2156,8 +2157,36 @@
  "market": "indexopt",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-09T04:16:20.001027+00:00",
+  "at": "2026-12-09T04:27:20.001018+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Equitymaster",
+    "t": "2026-12-09T04:19:09+00:00",
+    "title": "Sensex Today Trades Higher | Nifty Above 25,950 | Eternal & Bajaj Finance Top Gainers - Equitymaster",
+    "tone": "bullish"
+   },
+   {
+    "high": true,
+    "source": "The Economic Times",
+    "t": "2026-12-09T04:18:51+00:00",
+    "title": "Sensex rises over 400 points, Nifty above 26,000 as market awaits Fed meet outcome. What to expect? - The Economic Times",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "BusinessLine",
+    "t": "2026-12-09T04:12:51+00:00",
+    "title": "Sensex up 301 points at 84,708 in early trade, markets eye Fed policy announcement - BusinessLine",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "ETV Bharat",
+    "t": "2026-12-09T04:12:11+00:00",
+    "title": "Stock Market Today: Sensex And Nifty Climb In Early Trade - ETV Bharat",
+    "tone": "neutral"
+   },
    {
     "high": true,
     "source": "Dalal Street Investment Journal",
@@ -2174,17 +2203,24 @@
    },
    {
     "high": false,
+    "source": "News18",
+    "t": "2026-12-09T03:59:25+00:00",
+    "title": "Market Today: Sensex Rises Over 230 Points, Nifty Opens Near 26,000; Smallcap Stocks Lead Gains - News18",
+    "tone": "bullish"
+   },
+   {
+    "high": true,
+    "source": "The Tribune",
+    "t": "2026-12-09T03:58:19+00:00",
+    "title": "Nifty, Sensex open flat as investors await Fed commentary; 25 bps hike expected - The Tribune",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
     "source": "Upstox",
     "t": "2026-12-09T03:56:14+00:00",
     "title": "Stock market today: NIFTY50 opens flat, SENSEX jumps 280 points on Wednesday; PSU Bank and IT stocks lead - Upstox",
     "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "\u0634\u0628\u0643\u0629 \u062a\u0648\u0627\u0635\u0644 \u0627\u0644\u0625\u062e\u0628\u0627\u0631\u064a\u0629",
-    "t": "2026-12-09T03:55:45+00:00",
-    "title": "Stock Market Today: Sensex Gains, Nifty 50 Holds Above 25,900; Paytm, Swiggy Shares Fall - \u0634\u0628\u0643\u0629 \u062a\u0648\u0627\u0635\u0644 \u0627\u0644\u0625\u062e\u0628\u0627\u0631\u064a\u0629",
-    "tone": "neutral"
    },
    {
     "high": false,
@@ -2202,10 +2238,10 @@
    },
    {
     "high": false,
-    "source": "India Today",
-    "t": "2026-12-09T03:48:16+00:00",
-    "title": "Sensex opens 300 points higher, Nifty nears 26,000; TCS up 1% - India Today",
-    "tone": "neutral"
+    "source": "NDTV Profit",
+    "t": "2026-12-09T03:46:04+00:00",
+    "title": "Stock Market Today: Sensex Gains, Nifty 50 Holds Above 25,900; Paytm Falls; Swiggy Eternal BSE Rally - NDTV Profit",
+    "tone": "bullish"
    },
    {
     "high": false,
@@ -2226,41 +2262,6 @@
     "source": "HDFC Sky",
     "t": "2026-12-09T03:28:31+00:00",
     "title": "Stock Market Today: Sensex, Nifty Eye Positive Opening - HDFC Sky",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Investment Guru",
-    "t": "2026-12-09T03:28:31+00:00",
-    "title": "Below the Quote on Pre-Market Commentary on Nifty & Bank Nifty for 09th December 2026 by Pabitro Mukherjee, Deputy Vice President-Research, Bajaj Broking - Investment Guru",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "HDFC Sky",
-    "t": "2026-12-09T03:23:20+00:00",
-    "title": "Gift Nifty Signals Gap-Up Opening for Sensex, Nifty - HDFC Sky",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Moneycontrol.com",
-    "t": "2026-12-09T03:07:21+00:00",
-    "title": "GIFT Nifty flat, signals muted start for Sensex, Nifty ahead of US Fed rate decision; Asian markets fall - Moneycontrol.com",
-    "tone": "bearish"
-   },
-   {
-    "high": false,
-    "source": "BusinessLine",
-    "t": "2026-12-09T02:54:38+00:00",
-    "title": "Gift Nifty points to a steady start for Indian stocks despite weak Asian markets - BusinessLine",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Kotak Neo",
-    "t": "2026-12-09T02:51:59+00:00",
-    "title": "Pre-Market 09 December 2026: GIFT Nifty Hints at Positive Opening as Fed Policy Outlook and Global Cues Shape Trade - Kotak Neo",
     "tone": "neutral"
    }
   ],
@@ -2351,17 +2352,18 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "not above CPR pivot"
+    ],
     "blocked": null,
-    "chg_pct": 0.45,
+    "chg_pct": 0.28,
     "for": [
      "NIFTY bullish",
-     "stronger than NIFTY (+0.07%)",
+     "stronger than NIFTY (+0.09%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "above CPR pivot",
-     "RSI 74 healthy"
+     "RSI 62 healthy"
     ],
     "levels": {
      "orh": 64487.7,
@@ -2372,25 +2374,26 @@
      "st_line": 64229.675
     },
     "max": 8,
-    "price": 64455.4,
+    "price": 64347.25,
     "regime": "range",
-    "score": 8,
+    "score": 7,
     "side": "long",
     "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 64500 CE on a 5-min close above 64487.70"
+    "watch": "buy BANKNIFTY 64300 CE on a 5-min close above 64487.70"
    },
    {
-    "against": [],
+    "against": [
+     "not above CPR pivot"
+    ],
     "blocked": null,
-    "chg_pct": 0.56,
+    "chg_pct": 0.38,
     "for": [
      "NIFTY bullish",
-     "stronger than NIFTY (+0.18%)",
+     "stronger than NIFTY (+0.19%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "above CPR pivot",
-     "RSI 69 healthy"
+     "RSI 57 healthy"
     ],
     "levels": {
      "orh": 84791.67,
@@ -2401,26 +2404,26 @@
      "st_line": 84526.538
     },
     "max": 8,
-    "price": 84877.54,
-    "regime": "range",
-    "score": 8,
+    "price": 84724.54,
+    "regime": "choppy",
+    "score": 7,
     "side": "long",
     "symbol": "SENSEX",
-    "watch": "buy SENSEX 84900 CE on a 5-min close above 84925.69"
+    "watch": "buy SENSEX 84700 CE on a 5-min close above 84791.67"
    },
    {
     "against": [
-     "weaker than BANKNIFTY (-0.07%)",
-     "RSI 77 not ideal"
+     "weaker than BANKNIFTY (-0.09%)",
+     "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.38,
+    "chg_pct": 0.19,
     "for": [
      "BANKNIFTY bullish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "above CPR pivot"
+     "RSI 59 healthy"
     ],
     "levels": {
      "orh": 25997.45,
@@ -2431,91 +2434,89 @@
      "st_line": 25944.13
     },
     "max": 8,
-    "price": 26028.95,
-    "regime": "range",
+    "price": 25979.6,
+    "regime": "choppy",
     "score": 6,
     "side": "long",
     "symbol": "NIFTY",
-    "watch": "buy NIFTY 26050 CE on a 5-min close above 26041.85"
+    "watch": "buy NIFTY 26000 CE on a 5-min close above 25997.45"
    }
   ],
   "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.377,
+    "chg_pct": 0.187,
     "name": "NIFTY",
     "pdh": 26142.05,
     "pdl": 25873.95,
     "pivot": 25982.4,
-    "price": 26028.95,
+    "price": 25979.6,
     "reasons": [
-     "up 0.38% vs yesterday",
-     "above today's open",
-     "EMA 9 above 21",
-     "Supertrend up",
-     "MACD rising",
-     "above CPR pivot"
-    ],
-    "score": 6
-   },
-   {
-    "bias": "bullish",
-    "chg_pct": 0.45,
-    "name": "BANKNIFTY",
-    "pdh": 64708.75,
-    "pdl": 64097.9,
-    "pivot": 64324.5333,
-    "price": 64455.4,
-    "reasons": [
-     "up 0.45% vs yesterday",
-     "above today's open",
-     "EMA 9 above 21",
-     "Supertrend up",
-     "MACD rising",
-     "above CPR pivot"
-    ],
-    "score": 6
-   },
-   {
-    "bias": "bullish",
-    "chg_pct": 0.558,
-    "name": "SENSEX",
-    "pdh": 85230.97,
-    "pdl": 84325.91,
-    "pivot": 84654.6067,
-    "price": 84877.54,
-    "reasons": [
-     "up 0.56% vs yesterday",
-     "above today's open",
-     "EMA 9 above 21",
-     "Supertrend up",
-     "MACD rising",
-     "above CPR pivot"
-    ],
-    "score": 6
-   },
-   {
-    "bias": "bullish",
-    "chg_pct": 0.208,
-    "name": "VIX",
-    "pdh": 14.96,
-    "pdl": 14.01,
-    "pivot": 14.47,
-    "price": 14.47,
-    "reasons": [
-     "up 0.21% vs yesterday",
+     "up 0.19% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
      "MACD rising"
     ],
     "score": 5
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": 0.281,
+    "name": "BANKNIFTY",
+    "pdh": 64708.75,
+    "pdl": 64097.9,
+    "pivot": 64324.5333,
+    "price": 64347.25,
+    "reasons": [
+     "up 0.28% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising"
+    ],
+    "score": 5
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": 0.376,
+    "name": "SENSEX",
+    "pdh": 85230.97,
+    "pdl": 84325.91,
+    "pivot": 84654.6067,
+    "price": 84724.54,
+    "reasons": [
+     "up 0.38% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising"
+    ],
+    "score": 5
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": 0.623,
+    "name": "VIX",
+    "pdh": 14.96,
+    "pdl": 14.01,
+    "pivot": 14.47,
+    "price": 14.53,
+    "reasons": [
+     "up 0.62% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 6
    }
   ],
-  "iv_pct": 14.47,
+  "iv_pct": 14.53,
   "min_score": 6,
-  "updated": "2026-12-09T04:24:20.000120+00:00",
+  "updated": "2026-12-09T04:30:20.459196+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2602,14 +2603,14 @@
    "wins": 0
   },
   "inside_bar": {
-   "avg_r": 0.12,
-   "gl": 3.24,
+   "avg_r": -0.08,
+   "gl": 4.32,
    "gw": 3.84,
-   "pf": 1.19,
-   "sum_r": 0.6,
-   "today_r": 0.0,
-   "trades": 5,
-   "win_rate": 40.0,
+   "pf": 0.89,
+   "sum_r": -0.48,
+   "today_r": -1.08,
+   "trades": 6,
+   "win_rate": 33.3,
    "wins": 2
   },
   "inside_bar +structure": {
@@ -2657,14 +2658,14 @@
    "wins": 0
   },
   "smart": {
-   "avg_r": 0.231,
-   "gl": 3.095,
+   "avg_r": -0.06,
+   "gl": 5.255000000000001,
    "gw": 4.715,
-   "pf": 1.52,
-   "sum_r": 1.62,
-   "today_r": 0.0,
-   "trades": 7,
-   "win_rate": 42.9,
+   "pf": 0.9,
+   "sum_r": -0.54,
+   "today_r": -2.16,
+   "trades": 9,
+   "win_rate": 33.3,
    "wins": 3
   },
   "sweep_reversal": {
@@ -2771,7 +2772,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-09T04:24:20.000120+00:00",
+ "updated": "2026-12-09T04:30:20.459196+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
