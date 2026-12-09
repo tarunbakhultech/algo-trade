@@ -61,10 +61,4 @@ class ForexMarket(Market):
         return qty if base == "USD" else qty * price
 
     def fetch_bars(self, symbols, now, days=5):
-        out = {}
-        for s in symbols:
-            try:
-                out[s] = yahoo.chart(s, yahoo.range_for_days(days), "5m")
-            except Exception as e:
-                print("[forex] yahoo %s: %s" % (s, e))
-        return out
+        return yahoo.charts(symbols, yahoo.range_for_days(days), "5m", tag="forex")

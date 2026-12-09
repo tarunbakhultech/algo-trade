@@ -14,7 +14,7 @@ import json
 import os
 import urllib.parse
 
-from core import http
+from core import health, http
 from core.bars import Bar, parse_ts, sort_dedupe
 from core.market import Market
 
@@ -101,11 +101,10 @@ class IndiaMarket(Market):
         today = now.astimezone(IST).date()
         to_d = today - dt.timedelta(days=1)
         from_d = today - dt.timedelta(days=int(days * 1.6) + 4)
-        out = {}
-        for sym in symbols:
+        def one(sym):
             k = keys.get(sym) or (sym if "|" in sym else None)  # "NSE_INDEX|Nifty 50" etc. are keys already
             if not k:
-                continue
+                return None
             ek = urllib.parse.quote(k, safe="")
             bars = []
             ck = (sym, to_d, from_d)
@@ -119,16 +118,23 @@ class IndiaMarket(Market):
                 try:
                     url = "%s/v3/historical-candle/%s/minutes/5/%s/%s" % (API, ek, hi.isoformat(), lo.isoformat())
                     bars += self._parse((http.get(url, self._headers()) or {}).get("data", {}).get("candles"))
-                except http.HTTPError as e:
+                except Exception as e:
                     print("[india] history %s: %s" % (sym, e))
+                    health.note("upstox", e)
                 hi = lo - dt.timedelta(days=1)
             if ck not in self._hist:
                 self._hist[ck] = list(bars)
             try:
                 url = "%s/v3/historical-candle/intraday/%s/minutes/5" % (API, ek)
                 bars += self._parse((http.get(url, self._headers()) or {}).get("data", {}).get("candles"))
-            except http.HTTPError as e:
+            except Exception as e:
                 print("[india] intraday %s: %s" % (sym, e))
-            if bars:
-                out[sym] = sort_dedupe(bars)
+                health.note("upstox", e)
+            return sort_dedupe(bars) if bars else None
+        out = {}
+        for sym, res in http.pmap(one, symbols, workers=6):
+            if isinstance(res, Exception):
+                health.note("upstox", res)
+            elif res:
+                out[sym] = res
         return out

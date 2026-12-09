@@ -125,6 +125,7 @@ def build_summary(market, store, state, params):
         "brain": state.get("brain"),
         "plan": state.get("plan"),
         "gate": state.get("gate"),
+        "health": state.get("health"),
         "news": state.get("news"),
         "decisions": (state.get("day") or {}).get("decisions", []),
         "shadow": _shadow(store),
@@ -229,6 +230,7 @@ def build_pool_summary(pool, parts, trades_by_market, backtests=None):
         out["index_params"] = parts[n].get("params")
         out["index_about"] = parts[n].get("about")
         out["index_gate"] = parts[n].get("gate")
+        out["index_health"] = parts[n].get("health")
         out["index_lab"] = parts[n].get("lab")
         out["index_decisions"] = parts[n].get("decisions")
         out["index_shadow"] = parts[n].get("shadow")

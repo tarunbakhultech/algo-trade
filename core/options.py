@@ -429,6 +429,7 @@ def tick(market, store, now=None, log=print, bars=None):
     state = store.read_json("state.json") or new_state(market)
     apply_capital_change(state, market, log, store)
     from .lab import gate
+    _old_gate = dict(state.get("gate") or {})
     p = gate(market, store, state, p, log)
     sess = market.session(now)
     if sess is None:
@@ -632,6 +633,8 @@ def tick(market, store, now=None, log=print, bars=None):
     state["last_tick"] = now.isoformat()
     store.append("equity.jsonl", {"t": now.isoformat(), "equity": round(equity, 4),
                                   "balance": round(state["balance"], 4), "open": len(state["positions"])})
+    from .monitor import observe
+    observe(market, store, state, p, now, split, (open_dt, close_dt), closed, opened, _old_gate, log)
     store.write_json("state.json", state)
     store.write_json("summary.json", build_summary(market, store, state, p))
     for t in closed:

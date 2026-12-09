@@ -23,6 +23,19 @@ def chart(symbol, range_="5d", interval="5m"):
     raise last
 
 
+def charts(symbols, range_="5d", interval="5m", tag="yahoo"):
+    """Many symbols in parallel; failures go to the health monitor."""
+    from . import health
+    out = {}
+    for s, res in http.pmap(lambda x: chart(x, range_, interval), symbols, workers=8):
+        if isinstance(res, Exception):
+            print("[%s] yahoo %s: %s" % (tag, s, res))
+            health.note("yahoo", res)
+        else:
+            out[s] = res
+    return out
+
+
 def parse(js):
     res = (js or {}).get("chart", {}).get("result") or []
     if not res:

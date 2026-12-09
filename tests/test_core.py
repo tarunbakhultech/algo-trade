@@ -712,3 +712,46 @@ class PriceActionNewsShadow(unittest.TestCase):
             rows = store.read_lines("shadow.jsonl")
             self.assertTrue(rows)
             self.assertTrue(shadow.stats(store))
+
+
+class HealthAndTelegram(unittest.TestCase):
+    def test_classify_and_evaluate(self):
+        from core import health, http
+        self.assertEqual(health.classify(http.HTTPError(401, "Invalid token", "https://x/y")), "token")
+        self.assertEqual(health.classify(http.HTTPError(429, "slow down", "https://x/y")), "limit")
+        import urllib.error
+        self.assertEqual(health.classify(urllib.error.URLError("timed out")), "network")
+        m = FakeMarket({}, {})
+        st = engine.new_state(m)
+        health.note("upstox", http.HTTPError(401, "Invalid token", "https://x/y"))
+        issues, resolved = health.evaluate(m, st, OPEN + dt.timedelta(hours=1), {"AAA": ([], [])}, (OPEN, CLOSE), {})
+        codes = {i["code"] for i in issues}
+        self.assertIn("token", codes)
+        self.assertIn("data", codes)  # open for an hour, no candle
+        self.assertEqual(st["health"]["status"], "error")
+        # token error stays 10 min (no flapping), then resolves
+        issues, _ = health.evaluate(m, st, OPEN + dt.timedelta(hours=1, minutes=5), None, None, {})
+        self.assertIn("token", {i["code"] for i in issues})
+        issues, resolved = health.evaluate(m, st, OPEN + dt.timedelta(hours=1, minutes=20), None, None, {})
+        self.assertNotIn("token", {i["code"] for i in issues})
+        self.assertIn("token", {i["code"] for i in resolved})
+
+    def test_notifier_without_token_is_silent_and_dedupes(self):
+        from core import notify
+        os.environ.pop("TELEGRAM_BOT_TOKEN", None)
+        m = FakeMarket({}, {})
+        st = {}
+        n = notify.Notifier(m, st)
+        n.add("hello", key="k1")
+        n.add("hello again", key="k1")
+        self.assertEqual(len(n.msgs), 1)
+        n.flush()
+        self.assertIn("not set up", st["_telegram"])
+        self.assertFalse(notify.send_simple("x"))
+
+    def test_pmap_keeps_order_and_errors(self):
+        from core import http
+        res = http.pmap(lambda x: 10 // x, [1, 0, 2])
+        self.assertEqual(res[0], (1, 10))
+        self.assertIsInstance(res[1][1], ZeroDivisionError)
+        self.assertEqual(res[2], (2, 5))

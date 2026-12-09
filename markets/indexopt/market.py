@@ -78,6 +78,8 @@ class IndexOptionsMarket(IndiaMarket):
                 rows = self._get("/v2/option/contract?instrument_key=" +
                                  urllib.parse.quote(self.underlyings[sym]["key"], safe="")) or []
             except Exception as e:
+                from core import health as _h
+                _h.note('upstox', e)
                 print("[indexopt] contracts %s: %s" % (sym, e))
             self._contracts[sym] = rows
             today = dt.datetime.now(self.tz).date()
@@ -106,6 +108,8 @@ class IndexOptionsMarket(IndiaMarket):
                 if v.get("last_price"):
                     return float(v["last_price"])
         except Exception as e:
+            from core import health as _h
+            _h.note('upstox', e)
             print("[indexopt] ltp: %s" % e)
         return None
 

@@ -82,6 +82,8 @@ class AlpacaBroker:
         try:
             o = self.api.req("POST", "/v2/orders", body)
         except http.HTTPError as e:
+            from core import health as _h
+            _h.note('alpaca', e)
             print("[us] order rejected %s: %s" % (symbol, e))
             return None
         o = self._wait_fill(o["id"])
@@ -144,6 +146,7 @@ class USMarket(Market):
                 self.broker = AlpacaBroker(api, self)
             except Exception as e:
                 print("[us] Alpaca paper keys not usable (%s); using Yahoo data + local paper engine" % e)
+                self.alpaca_error = str(e)[:120]
         if self.api is None:
             self.broker = SimBroker(self)
 
@@ -185,20 +188,10 @@ class USMarket(Market):
         idx = [s for s in symbols if s.startswith("^")]  # ^VIX etc. only on Yahoo
         if idx and self.api is not None:
             out = self.fetch_bars([s for s in symbols if s not in idx], now, days) if len(idx) < len(symbols) else {}
-            for s in idx:
-                try:
-                    out[s] = yahoo.chart(s, yahoo.range_for_days(days), "5m")
-                except Exception as e:
-                    print("[us] yahoo %s: %s" % (s, e))
+            out.update(yahoo.charts(idx, yahoo.range_for_days(days), "5m", tag="us"))
             return out
         if self.api is None:
-            out = {}
-            for s in symbols:
-                try:
-                    out[s] = yahoo.chart(s, yahoo.range_for_days(days), "5m")
-                except Exception as e:
-                    print("[us] yahoo %s: %s" % (s, e))
-            return out
+            return yahoo.charts(symbols, yahoo.range_for_days(days), "5m", tag="us")
         start = (now - dt.timedelta(days=int(days * 1.6) + 4)).astimezone(dt.timezone.utc)
         out = {}
         token = None

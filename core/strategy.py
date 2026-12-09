@@ -58,6 +58,21 @@ DEFAULT_PARAMS = {
 }
 
 
+_EMA = {}
+
+
+def _ema_last(symbol, combined, closes, n):
+    """EMA's last value, cached per (symbol, last bar, length): the shadow tester asks
+    for the same numbers for all 20 strategy variants."""
+    k = (symbol, combined[-1].t, combined[-1].c, len(closes), n)
+    v = _EMA.get(k)
+    if v is None:
+        if len(_EMA) > 20000:
+            _EMA.clear()
+        v = _EMA[k] = ema(closes, n)[-1]
+    return v
+
+
 def merged(params):
     p = dict(DEFAULT_PARAMS)
     p.update(params or {})
@@ -94,7 +109,7 @@ def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0,
     if atr_pct < p["min_atr_pct"] or atr_pct > p["max_atr_pct"]:
         return None
     closes = [b.c for b in combined[-200:]]
-    ef, es = ema(closes, p["ema_fast"])[-1], ema(closes, p["ema_slow"])[-1]
+    ef, es = _ema_last(symbol, combined, closes, p["ema_fast"]), _ema_last(symbol, combined, closes, p["ema_slow"])
     vw = vwap(day_bars)
 
     side = None

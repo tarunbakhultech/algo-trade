@@ -75,6 +75,8 @@ class Market:
         try:
             raw = self.fetch_bars(list(want.values()), now, days)
         except Exception as e:  # context is a bonus; never block trading on it
+            from core import health as _h
+            _h.note('data', e)
             print("[%s] context fetch failed: %s" % (self.name, e))
             return {}
         return {"@" + n: raw[c] for n, c in want.items() if raw.get(c)}

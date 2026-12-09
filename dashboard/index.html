@@ -104,6 +104,21 @@ li { margin: 4px 0; }
 .checks li.ok::before { color: var(--ok); } .checks li.no::before { color: var(--loss); }
 .banner { border-radius: 12px; padding: 10px 14px; font-size: 14px; border: 1px solid var(--border); }
 .banner.go { background: var(--ok-bg); } .banner.wait { background: var(--warn-bg); } .banner.stop { background: var(--warn-bg); border-color: var(--loss); }
+.health { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.hchip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 5px 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.hchip .dot { width: 9px; height: 9px; border-radius: 50%; }
+.hchip.ok .dot { background: var(--ok); } .hchip.warn .dot { background: var(--warn); } .hchip.error .dot { background: var(--loss); animation: pulse 1.2s infinite; }
+.hchip.error { border-color: var(--loss); }
+.issue { border: 1px solid var(--border); border-left: 4px solid var(--warn); border-radius: 10px; padding: 10px 12px; margin: 8px 0; background: var(--surface-2); }
+.issue.error { border-left-color: var(--loss); } .issue.info { border-left-color: var(--s1); }
+.issue h3 { margin: 0 0 2px; } .issue .fix { font-size: 13px; margin-top: 6px; }
+dialog#dlg { max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 16px; padding: 18px; background: var(--surface); color: var(--text); box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+dialog#dlg::backdrop { background: rgba(0,0,0,.45); }
+.btn { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--text); color: var(--surface); cursor: pointer; }
+.btn.ghost { background: var(--surface); color: var(--text); }
+#toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 50; max-width: min(380px, calc(100% - 32px)); }
+.toast { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--s1); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.toast.error { border-left-color: var(--loss); } .toast.good { border-left-color: var(--ok); }
 footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 </style>
 </head>
@@ -115,6 +130,9 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
     <span class="tiny" id="updated"></span>
   </header>
   <div class="bot" id="bot"></div>
+  <div class="health" id="health"></div>
+  <dialog id="dlg"><div id="dlgBody"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="dlgMute">Don't show again</button><button class="btn" id="dlgOk">Got it</button></div></dialog>
+  <div id="toasts" aria-live="polite"></div>
   <p class="muted small" style="margin:2px 0 0">A self-adjusting trading robot that practises in 3 markets with fake money. It reads the market's mood, decides when NOT to trade, and learns from every trade, so we can measure how good it is before any real money is used.</p>
   <nav id="tabs" role="tablist"></nav>
   <div id="view" class="stack"></div>
@@ -148,10 +166,15 @@ function dur(ms) {
 }
 const ago = s => s ? dur(Date.now() - new Date(s)) + " ago" : "never";
 
+let FETCH_ERR = {};
 async function load() {
   const out = {};
+  FETCH_ERR = {};
   await Promise.all(MARKETS.map(async ([k]) => {
-    try { const r = await fetch(`data/${k}.json?t=${Date.now()}`, {cache: "no-store"}); if (r.ok) out[k] = await r.json(); } catch (e) {}
+    try {
+      const r = await fetch(`data/${k}.json?t=${Date.now()}`, {cache: "no-store"});
+      if (r.ok) out[k] = await r.json(); else FETCH_ERR[k] = "HTTP " + r.status;
+    } catch (e) { FETCH_ERR[k] = String(e); if (DATA[k]) out[k] = DATA[k]; }
   }));
   DATA = out; LOADED = true;
   const ts = Object.values(DATA).map(d => d.summary && d.summary.updated).filter(Boolean).sort();
@@ -410,6 +433,11 @@ function labBlock(lab, cur, title) {
 }
 
 
+function healthCard(k, name, s) {
+  const list = issuesAll().filter(i => (i.where || "").startsWith(name));
+  if (!list.length) return `<div class="banner go">✅ <b>${name} health OK</b> <span class="tiny">token, network and data feed working · checked ${ago((s.health || {}).checked || s.updated)}</span></div>`;
+  return `<div class="card"><h2>${name} health</h2>${list.map(issueHtml).join("")}</div>`;
+}
 function decisionsBlock(list, title) {
   const rows = (list || []).slice().reverse().slice(0, 15).map(d => [ist(d.t), esc(d.symbol), d.side === "long" ? "Buy / CE" : "Sell / PE",
     esc(d.setup || ""), `<span class="chip ${d.decision === "TRADE" ? "go" : "idle"}">${d.decision === "TRADE" ? "TRADE liya" : "skip"}</span>`,
@@ -432,6 +460,101 @@ function newsBlock(n) {
     <p class="small muted">Headline scanner (keywords, not an AI reading the news). A high-impact headline (RBI/Fed, inflation, war, crash…) pauses new trades for 20 minutes.</p>
     <ul style="list-style:none;padding:0">${rows || '<li class="empty">No headlines yet.</li>'}</ul></div>`;
 }
+
+
+// ---------- health, alerts, notifications ----------
+function issuesAll() {
+  const out = [];
+  if (!navigator.onLine) out.push({id: "offline", level: "error", title: "You are offline", detail: "This device has no internet, so the dashboard cannot refresh.", fix: "Check Wi-Fi / mobile data.", where: "Dashboard"});
+  for (const [k, name] of MARKETS) {
+    if (FETCH_ERR[k]) out.push({id: "fetch:" + k, level: "warn", title: "Dashboard could not load " + name + " data", detail: FETCH_ERR[k], fix: "Network hiccup or Vercel is redeploying; it retries every minute.", where: name});
+    const s = DATA[k] && DATA[k].summary;
+    if (!s) continue;
+    const lists = [[s.pool ? name + " stocks" : name, s.health], [name + " F&O", s.pool ? s.index_health : null]];
+    for (const [w, h] of lists) for (const i of ((h && h.issues) || [])) out.push(Object.assign({where: w}, i, {id: w + ":" + i.id + ":" + i.since}));
+    const st = marketStatus(s);
+    if (st.open && s.updated && Date.now() - new Date(s.updated) > 40 * 60000)
+      out.push({id: "silent:" + k + ":" + s.updated, level: "error", title: name + " bot is silent", detail: "Market is open but the bot last ran " + ago(s.updated) + ".", fix: "The keeper restarts it within ~5 minutes. If it stays silent, check GitHub → Actions (a run may have failed).", where: name});
+  }
+  return out;
+}
+function healthRender() {
+  const el = document.getElementById("health"); if (!el) return;
+  const all = issuesAll();
+  const errs = all.filter(i => i.level === "error"), warns = all.filter(i => i.level === "warn"), infos = all.filter(i => i.level === "info");
+  const chip = (cls, txt) => `<button class="hchip ${cls}" data-health="1"><span class="dot"></span>${txt}</button>`;
+  let h = errs.length ? chip("error", errs.length + " problem" + (errs.length > 1 ? "s" : "") + ": " + esc(errs[0].title)) :
+          warns.length ? chip("warn", esc(warns[0].title) + (warns.length > 1 ? " +" + (warns.length - 1) : "")) :
+          chip("ok", "All systems OK");
+  if (infos.length) h += chip("ok", infos.length + " note" + (infos.length > 1 ? "s" : ""));
+  h += `<button class="hchip" id="notifBtn">${notifOn() ? "🔔 Alerts on" : "🔕 Turn on alerts"}</button>`;
+  el.innerHTML = h;
+  el.querySelectorAll("[data-health]").forEach(b => b.onclick = () => showIssues(all));
+  document.getElementById("notifBtn").onclick = askNotif;
+}
+function issueHtml(i) {
+  return `<div class="issue ${i.level}"><h3>${i.level === "error" ? "🚨" : i.level === "warn" ? "⚠️" : "ℹ️"} ${esc(i.title)} <span class="tiny">· ${esc(i.where || "")}</span></h3>
+    <div class="small muted">${esc(i.detail || "")}${i.since ? ` · since ${ist(i.since)}` : ""}${i.count > 1 ? ` · ${i.count}x` : ""}</div>
+    ${i.fix ? `<div class="fix"><b>Kya karein:</b> ${esc(i.fix)}</div>` : ""}</div>`;
+}
+function showIssues(list, title) {
+  const body = list.length ? list.map(issueHtml).join("") : `<p>Sab theek chal raha hai: token, network, data aur bots sab OK.</p>`;
+  document.getElementById("dlgBody").innerHTML = `<h2>${title || "System health"}</h2>${body}<p class="tiny">Checked every minute by the bots; this page refreshes every minute.</p>`;
+  const d = document.getElementById("dlg");
+  d.dataset.ids = JSON.stringify(list.map(i => i.id));
+  if (!d.open) d.showModal();
+}
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+document.getElementById("dlgOk").onclick = () => document.getElementById("dlg").close();
+document.getElementById("dlgMute").onclick = () => {
+  const d = document.getElementById("dlg"), ack = store("ack") || [];
+  store("ack", ack.concat(JSON.parse(d.dataset.ids || "[]")).slice(-200)); d.close();
+};
+function notifOn() { return "Notification" in window && Notification.permission === "granted" && store("notif") !== false; }
+async function askNotif() {
+  if (!("Notification" in window)) { toast("This browser does not support notifications. Use Telegram alerts for your phone.", "error"); return; }
+  if (notifOn()) { store("notif", false); toast("Browser alerts off."); healthRender(); return; }
+  const r = await Notification.requestPermission();
+  store("notif", r === "granted");
+  toast(r === "granted" ? "Browser alerts on: you'll get a pop-up for every trade and problem while this page is open." : "Alerts blocked in browser settings.", r === "granted" ? "good" : "error");
+  healthRender();
+}
+function toast(msg, cls) {
+  const t = document.createElement("div"); t.className = "toast " + (cls || ""); t.innerHTML = msg;
+  document.getElementById("toasts").appendChild(t); setTimeout(() => t.remove(), 9000);
+}
+function ping(title, body, cls) {
+  toast(`<b>${esc(title)}</b><br>${esc(body)}`, cls);
+  if (notifOn()) { try { new Notification(title, {body, tag: title + body}); } catch (e) {} }
+}
+let SEEN = null;
+function alertsTick() {
+  const issues = issuesAll(), trades = [];
+  for (const [k, name] of MARKETS) {
+    const s = DATA[k] && DATA[k].summary; if (!s) continue;
+    for (const t of (s.recent_trades || []).slice(0, 10)) trades.push([name, t]);
+    for (const p of (s.open_positions || [])) trades.push([name, Object.assign({_open: true}, p)]);
+  }
+  const keyT = ([n, t]) => (t._open ? "o:" : "c:") + (t.id || t.symbol) + ":" + (t.exit_time || t.opened_at || "") + ":" + (t.qty || "");
+  const now = {i: issues.map(i => i.id), t: trades.map(keyT)};
+  if (SEEN) {
+    for (const i of issues) if (!SEEN.i.includes(i.id) && i.level !== "info") ping(i.title, i.detail || "", i.level === "error" ? "error" : "");
+    for (const tr of trades) if (!SEEN.t.includes(keyT(tr))) {
+      const [n, t] = tr, name = (t.features && t.features.option) || t.option_name || t.symbol;
+      if (t._open) ping(n + ": new trade", `${t.side === "long" ? "BUY" : "SELL"} ${name}`, "good");
+      else ping(n + ": trade closed", `${name} ${t.reason}: ${t.pnl > 0 ? "+" : ""}${Math.round(t.pnl)}`, t.pnl > 0 ? "good" : "error");
+    }
+  }
+  SEEN = now;
+  const ack = store("ack") || [], fresh = issues.filter(i => i.level === "error" && !ack.includes(i.id));
+  const shown = store("shown") || [];
+  if (fresh.length && fresh.some(i => !shown.includes(i.id))) {
+    store("shown", shown.concat(fresh.map(i => i.id)).slice(-200));
+    showIssues(fresh, "Dhyan dijiye: problem mili");
+  }
+}
+window.addEventListener("online", () => { toast("Back online, refreshing…", "good"); load(); });
+window.addEventListener("offline", () => { healthRender(); toast("<b>You are offline</b><br>Dashboard can't refresh.", "error"); });
 
 // ---------- views ----------
 function brokerTxt(k, s) {
@@ -508,6 +631,7 @@ function marketView(k, name) {
   </div>
   <p class="small muted" style="margin:10px 0 0">${esc(s.schedule)}</p></div>
   <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
+  ${healthCard(k, name, s)}
   ${gateBanner(s.gate, s.pool ? name + " stocks" : name)}
   ${s.pool ? gateBanner(s.index_gate, name + " F&O") : ""}
   ${s.pool ? poolBlock(s) : ""}
@@ -589,7 +713,7 @@ function tabs() {
 }
 function go(k) { TAB = k; try { localStorage.setItem("tab", k); } catch (e) {} render(); window.scrollTo(0, 0); }
 function render() {
-  tabs(); CID = 0; botRender();
+  tabs(); CID = 0; botRender(); healthRender(); alertsTick();
   const m = MARKETS.find(x => x[0] === TAB);
   document.getElementById("view").innerHTML = m ? marketView(m[0], m[1]) : overview();
   document.querySelectorAll("[data-go]").forEach(c => c.onclick = () => go(c.dataset.go));

@@ -55,3 +55,20 @@ def request(method, url, headers=None, body=None, retries=3, timeout=25, raw=Fal
 
 def get(url, headers=None, **kw):
     return request("GET", url, headers, **kw)
+
+
+def pmap(fn, items, workers=8):
+    """Runs fn(item) for every item in parallel threads (network calls), keeps order.
+    Returns [(item, result_or_exception)]."""
+    from concurrent.futures import ThreadPoolExecutor
+    items = list(items)
+    if not items:
+        return []
+
+    def safe(x):
+        try:
+            return fn(x)
+        except Exception as e:  # handed back, the caller decides
+            return e
+    with ThreadPoolExecutor(max_workers=min(workers, len(items))) as ex:
+        return list(zip(items, ex.map(safe, items)))

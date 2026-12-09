@@ -70,6 +70,42 @@ def _score(st, min_n):
     return st["return_pct"] * min(st["pf"], 3.0)
 
 
+_CTX = {}
+
+
+def _one(i):
+    c = _CTX["cands"][i]
+    try:
+        return _CTX["run"](_CTX["market"], _CTX["bars"], dict(_CTX["p"], **c), _CTX["sessions"])
+    except Exception as e:  # one broken idea must not stop the lab
+        return e
+
+
+def _run_all(market, bars, p, sessions, run, cands, log):
+    """Backtests every candidate, in parallel processes when the machine has
+    several CPUs (GitHub runners have 4): ~3-4x faster."""
+    import os
+    _CTX.update(market=market, bars=bars, p=p, sessions=sessions, run=run, cands=cands)
+    workers = min(len(cands), os.cpu_count() or 1)
+    out = None
+    if workers > 1 and os.name == "posix":
+        try:
+            import multiprocessing as mp
+            with mp.get_context("fork").Pool(workers) as pool:
+                out = pool.map(_one, range(len(cands)))
+        except Exception as e:
+            log("[lab] parallel run failed (%r), running one by one" % (e,))
+    if out is None:
+        out = [_one(i) for i in range(len(cands))]
+    res = []
+    for c, r in zip(cands, out):
+        if isinstance(r, Exception):
+            log("[lab] %s failed: %r" % (label(c), r))
+            r = []
+        res.append(r)
+    return res
+
+
 def walk_forward(market, bars, base_p, sessions, run, train=15, test=5, rules=None, log=print):
     """run(market, bars, params, sessions) -> trades. Returns the lab report dict."""
     r = {"min_trades": 15, "min_pf": 1.2, "min_pos_folds": 0.6, "max_dd_pct": 6.0, "min_train_trades": 4}
@@ -78,12 +114,8 @@ def walk_forward(market, bars, base_p, sessions, run, train=15, test=5, rules=No
     cands = candidates(base_p)
     day_of = lambda t: dt.datetime.fromisoformat(t["exit_time"]).astimezone(market.tz).date()
     by_cand = []
-    for c in cands:
-        try:
-            tr = run(market, bars, dict(base_p, **c), sessions)
-        except Exception as e:  # one broken idea must not stop the lab
-            log("[lab] %s failed: %r" % (label(c), e))
-            tr = []
+    results = _run_all(market, bars, base_p, sessions, run, cands, log)
+    for c, tr in zip(cands, results):
         days = {}
         for t in tr:
             days.setdefault(day_of(t), []).append(t)
@@ -172,6 +204,7 @@ def gate(market, store, state, p, log=print):
         return p
     lab = store.read_json("lab.json", {}) or {}
     now = dt.datetime.now(dt.timezone.utc)
+    state["_lab_ran_at"] = lab.get("ran_at")
     p = dict(p)
     fresh = False
     if lab.get("ran_at"):
