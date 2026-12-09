@@ -5,15 +5,15 @@
   "allow": true,
   "counts": {
    "choppy": 3,
-   "range": 11,
-   "trend": 6
+   "range": 12,
+   "trend": 5
   },
   "mood": "range",
   "notes": [
    "range: risk x0.75"
   ],
   "regimes": {
-   "AAPL": "range",
+   "AAPL": "choppy",
    "AMD": "range",
    "AMZN": "choppy",
    "AVGO": "range",
@@ -21,21 +21,21 @@
    "COIN": "range",
    "GOOGL": "trend",
    "INTC": "range",
-   "JPM": "trend",
+   "JPM": "range",
    "META": "trend",
-   "MSFT": "trend",
+   "MSFT": "range",
    "NFLX": "choppy",
-   "NVDA": "choppy",
+   "NVDA": "range",
    "PLTR": "range",
    "QQQ": "range",
-   "SMCI": "range",
+   "SMCI": "trend",
    "SPY": "trend",
    "TSLA": "range",
    "UBER": "trend",
    "XOM": "range"
   },
   "risk_mult": 0.75,
-  "updated": "2026-12-09T17:58:20.000128+00:00"
+  "updated": "2026-12-09T18:04:20.000092+00:00"
  },
  "broker": "sim",
  "by_hour": {
@@ -251,7 +251,7 @@
    "why": "gap_fill +structure (probation, half size), risk 0.19%"
   }
  ],
- "equity": 49819.1871,
+ "equity": 49821.8026,
  "equity_curve": [
   {
    "equity": 50000.0,
@@ -1728,12 +1728,36 @@
   {
    "equity": 49819.1871,
    "t": "2026-12-09T17:58:20.000128+00:00"
+  },
+  {
+   "equity": 49819.1871,
+   "t": "2026-12-09T17:59:20.558060+00:00"
+  },
+  {
+   "equity": 49821.8026,
+   "t": "2026-12-09T18:00:20.000100+00:00"
+  },
+  {
+   "equity": 49821.8026,
+   "t": "2026-12-09T18:01:20.000106+00:00"
+  },
+  {
+   "equity": 49821.8026,
+   "t": "2026-12-09T18:02:20.000111+00:00"
+  },
+  {
+   "equity": 49821.8026,
+   "t": "2026-12-09T18:03:20.000142+00:00"
+  },
+  {
+   "equity": 49821.8026,
+   "t": "2026-12-09T18:04:20.000092+00:00"
   }
  ],
  "gate": {
   "active": "gap_fill +structure (probation, half size)",
   "breaker": null,
-  "dd_pct": 0.56,
+  "dd_pct": 0.45,
   "paused": false,
   "why": null
  },
@@ -2298,8 +2322,8 @@
    },
    "id": "91cd6c991e2f",
    "initial_stop": 59.766893540954584,
-   "last_bar": "2026-12-09T17:55:00+00:00",
-   "last_price": 59.63999938964844,
+   "last_bar": "2026-12-09T18:00:00+00:00",
+   "last_price": 59.6349983215332,
    "mc": {
     "p_neither": 0.0,
     "p_stop": 0.516,
@@ -2315,7 +2339,7 @@
    "target": 59.423077626800534,
    "trail_atr": 1.5,
    "trail_start_r": 1.0,
-   "unrealized": -27.15
+   "unrealized": -24.54
   }
  ],
  "params": {
@@ -2389,12 +2413,9 @@
  "plan": {
   "candidates": [
    {
-    "against": [
-     "not below CPR pivot",
-     "low volume today (0.8x)"
-    ],
+    "against": [],
     "blocked": null,
-    "chg_pct": -0.23,
+    "chg_pct": -0.3,
     "for": [
      "SPY bearish",
      "weaker than SPY (-0.00%)",
@@ -2402,7 +2423,9 @@
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
-     "RSI 32 healthy"
+     "below CPR pivot",
+     "RSI 31 healthy",
+     "volume 1.6x normal"
     ],
     "levels": {
      "orh": 726.485,
@@ -2410,31 +2433,30 @@
      "pdh": 725.8195,
      "pdl": 719.36,
      "pivot": 723.1765,
-     "st_line": 724.776,
-     "vwap": 724.9081
+     "st_line": 724.4075,
+     "vwap": 723.9887
     },
     "max": 10,
-    "price": 722.6899,
+    "price": 722.21,
     "regime": "trend",
-    "score": 8,
+    "score": 10,
     "side": "short",
     "symbol": "SPY",
     "watch": "short on a 5-min close below 721.95"
    },
    {
-    "against": [
-     "QQQ neutral"
-    ],
+    "against": [],
     "blocked": null,
-    "chg_pct": -0.77,
+    "chg_pct": -0.82,
     "for": [
-     "weaker than QQQ (-0.90%)",
+     "QQQ bearish",
+     "weaker than QQQ (-0.86%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 36 healthy",
+     "RSI 35 healthy",
      "volume 1.2x normal"
     ],
     "levels": {
@@ -2443,130 +2465,64 @@
      "pdh": 354.7,
      "pdl": 348.16,
      "pivot": 352.2967,
-     "st_line": 352.409,
-     "vwap": 352.182
+     "st_line": 352.3587,
+     "vwap": 352.1778
     },
     "max": 10,
-    "price": 351.32,
-    "regime": "range",
-    "score": 8,
+    "price": 351.13,
+    "regime": "choppy",
+    "score": 10,
     "side": "short",
     "symbol": "AAPL",
-    "watch": "short on a 5-min close below 351.17"
+    "watch": "short on a 5-min close below 350.71"
    },
    {
     "against": [
-     "QQQ neutral"
-    ],
-    "blocked": null,
-    "chg_pct": -1.45,
-    "for": [
-     "weaker than QQQ (-1.58%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 29 healthy",
-     "volume 3.4x normal"
-    ],
-    "levels": {
-     "orh": 285.12,
-     "orl": 283.5,
-     "pdh": 290.39,
-     "pdl": 283.87,
-     "pivot": 286.2583,
-     "st_line": 282.165,
-     "vwap": 282.9875
-    },
-    "max": 10,
-    "price": 280.4001,
-    "regime": "trend",
-    "score": 8,
-    "side": "short",
-    "symbol": "GOOGL",
-    "watch": "short on a 5-min close below 280.40"
-   },
-   {
-    "against": [
-     "stronger than SPY (+0.43%)",
      "not below CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.2,
+    "chg_pct": 0.04,
     "for": [
-     "SPY bearish",
+     "QQQ bearish",
+     "weaker than QQQ (-0.00%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
-     "RSI 25 healthy",
-     "volume 1.1x normal"
+     "RSI 35 healthy",
+     "volume 8.5x normal"
     ],
     "levels": {
-     "orh": 313.68,
-     "orl": 310.41,
-     "pdh": 315.6,
-     "pdl": 305.38,
-     "pivot": 310.8367,
-     "st_line": 313.675,
-     "vwap": 312.7902
+     "orh": 653.2095,
+     "orl": 646.49,
+     "pdh": 652.18,
+     "pdl": 643.972,
+     "pivot": 648.604,
+     "st_line": 652.6454,
+     "vwap": 651.9972
     },
     "max": 10,
-    "price": 312.145,
-    "regime": "trend",
-    "score": 8,
-    "side": "short",
-    "symbol": "JPM",
-    "watch": "short on a 5-min close below 310.41"
-   },
-   {
-    "against": [
-     "not below CPR pivot",
-     "low volume today (0.9x)"
-    ],
-    "blocked": null,
-    "chg_pct": -0.26,
-    "for": [
-     "SPY bearish",
-     "weaker than SPY (-0.03%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "RSI 29 healthy"
-    ],
-    "levels": {
-     "orh": 46.93,
-     "orl": 46.31,
-     "pdh": 46.81,
-     "pdl": 45.96,
-     "pivot": 46.4283,
-     "st_line": 46.533,
-     "vwap": 46.6394
-    },
-    "max": 10,
-    "price": 46.395,
+    "price": 649.95,
     "regime": "range",
-    "score": 8,
+    "score": 9,
     "side": "short",
-    "symbol": "BAC",
-    "watch": "short on a 5-min close below 46.31"
+    "symbol": "QQQ",
+    "watch": "short on a 5-min close below 646.49"
    },
    {
     "against": [
-     "QQQ neutral",
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -3.96,
+    "chg_pct": -3.93,
     "for": [
-     "weaker than QQQ (-4.09%)",
+     "QQQ bearish",
+     "weaker than QQQ (-3.97%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 36 healthy",
+     "RSI 40 healthy",
      "volume 2.1x normal"
     ],
     "levels": {
@@ -2576,47 +2532,113 @@
      "pdl": 460.69,
      "pivot": 471.78,
      "st_line": 460.0215,
-     "vwap": 461.9747
+     "vwap": 461.9577
     },
     "max": 10,
-    "price": 457.93,
-    "regime": "trend",
-    "score": 7,
+    "price": 458.1,
+    "regime": "range",
+    "score": 9,
     "side": "short",
     "symbol": "MSFT",
     "watch": "short on a 5-min close below 457.13"
+   },
+   {
+    "against": [
+     "RSI 24 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -1.6,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-1.65%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "volume 3.4x normal"
+    ],
+    "levels": {
+     "orh": 285.12,
+     "orl": 283.5,
+     "pdh": 290.39,
+     "pdl": 283.87,
+     "pivot": 286.2583,
+     "st_line": 281.6716,
+     "vwap": 282.9758
+    },
+    "max": 10,
+    "price": 279.95,
+    "regime": "trend",
+    "score": 9,
+    "side": "short",
+    "symbol": "GOOGL",
+    "watch": "short on a 5-min close below 279.90"
+   },
+   {
+    "against": [
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -2.52,
+    "for": [
+     "QQQ bearish",
+     "weaker than QQQ (-2.57%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 44 healthy",
+     "volume 4.7x normal"
+    ],
+    "levels": {
+     "orh": 361.1999,
+     "orl": 357.32,
+     "pdh": 366.53,
+     "pdl": 351.9435,
+     "pivot": 361.0145,
+     "st_line": 357.3787,
+     "vwap": 357.7197
+    },
+    "max": 10,
+    "price": 355.3675,
+    "regime": "range",
+    "score": 9,
+    "side": "short",
+    "symbol": "TSLA",
+    "watch": "short on a 5-min close below 354.66"
    }
   ],
-  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
+  "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.229,
+    "chg_pct": -0.295,
     "name": "SPY",
     "pdh": 725.8195190429688,
     "pdl": 719.3599853515625,
     "pivot": 723.1765,
-    "price": 722.6899,
+    "price": 722.21,
     "reasons": [
-     "down -0.23% vs yesterday",
+     "down -0.30% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
      "MACD falling",
+     "below CPR pivot",
      "below VWAP"
     ],
-    "score": -6
+    "score": -7
    },
    {
-    "bias": "neutral",
-    "chg_pct": 0.132,
+    "bias": "bearish",
+    "chg_pct": 0.045,
     "name": "QQQ",
     "pdh": 652.1799926757812,
     "pdl": 643.9719848632812,
     "pivot": 648.604,
-    "price": 650.52,
+    "price": 649.95,
     "reasons": [
-     "up 0.13% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2624,18 +2646,18 @@
      "above CPR pivot",
      "below VWAP"
     ],
-    "score": -1
+    "score": -2
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.647,
+    "chg_pct": -1.062,
     "name": "VIX",
     "pdh": 23.65999984741211,
     "pdl": 21.399999618530273,
     "pivot": 22.2367,
-    "price": 21.51,
+    "price": 21.42,
     "reasons": [
-     "down -0.65% vs yesterday",
+     "down -1.06% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -2646,7 +2668,7 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-09T17:58:20.000128+00:00",
+  "updated": "2026-12-09T18:04:20.000092+00:00",
   "vix_note": null
  },
  "realized_total": -153.66,
@@ -3012,7 +3034,7 @@
    "target": 254.487804
   }
  ],
- "return_pct": -0.362,
+ "return_pct": -0.356,
  "schedule": "Bot stays on while the US market is open (8:00 PM - 2:30 AM IST in winter, 7:00 PM - 1:30 AM in summer, Mon-Fri): SPY/QQQ options every minute, stocks after every 5-minute candle.",
  "sessions": [
   {
@@ -3149,14 +3171,14 @@
    "wins": 8
   },
   "orb +structure": {
-   "avg_r": -0.298,
-   "gl": 19.785000000000004,
+   "avg_r": -0.326,
+   "gl": 20.896000000000004,
    "gw": 11.433,
-   "pf": 0.58,
-   "sum_r": -8.35,
-   "today_r": -3.67,
-   "trades": 28,
-   "win_rate": 28.6,
+   "pf": 0.55,
+   "sum_r": -9.46,
+   "today_r": -4.78,
+   "trades": 29,
+   "win_rate": 27.6,
    "wins": 8
   },
   "rsi2": {
@@ -3306,8 +3328,8 @@
   ],
   "trades": 1
  },
- "unrealized": -27.15,
- "updated": "2026-12-09T17:58:20.000128+00:00",
+ "unrealized": -24.54,
+ "updated": "2026-12-09T18:04:20.000092+00:00",
  "week": {
   "id": "2026-W50",
   "realized": -153.65832567486663,
