@@ -11,8 +11,7 @@
  "brain": {
   "allow": true,
   "counts": {
-   "range": 2,
-   "trend": 1,
+   "range": 3,
    "volatile": 3
   },
   "mood": "volatile",
@@ -23,40 +22,18 @@
    "AUDUSD=X": "volatile",
    "EURUSD=X": "volatile",
    "GBPUSD=X": "volatile",
-   "USDCAD=X": "trend",
+   "USDCAD=X": "range",
    "USDCHF=X": "range",
    "USDJPY=X": "range"
   },
   "risk_mult": 0.5,
-  "updated": "2026-12-10T16:25:20.478532+00:00"
+  "updated": "2026-12-10T16:35:20.000172+00:00"
  },
  "capital": 50000.0,
  "day": {
   "consecutive_losses": 0,
   "date": "2026-12-10",
   "decisions": [
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 8,
-    "setup": "smart:donchian",
-    "side": "short",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-10T14:05:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-10T14:05:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
    {
     "candle": null,
     "decision": "skipped",
@@ -474,6 +451,28 @@
     "symbol": "USDCAD=X",
     "t": "2026-12-10T16:00:00+00:00",
     "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 7,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "AUDUSD=X",
+    "t": "2026-12-10T16:30:00+00:00",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 8,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "AUDUSD=X",
+    "t": "2026-12-10T16:35:00+00:00",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
    }
   ],
   "halted": null,
@@ -601,10 +600,12 @@
    "2026-12-10T16:00:00+00:00|EURUSD=X",
    "2026-12-10T16:00:00+00:00|USDJPY=X",
    "2026-12-10T16:00:00+00:00|AUDUSD=X",
-   "2026-12-10T16:00:00+00:00|USDCAD=X"
+   "2026-12-10T16:00:00+00:00|USDCAD=X",
+   "2026-12-10T16:25:00+00:00|AUDUSD=X",
+   "2026-12-10T16:35:00+00:00|AUDUSD=X"
   ],
   "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 122
+   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 124
   },
   "start_equity": 50000.0,
   "traded_symbols": [],
@@ -619,7 +620,7 @@
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
  "health": {
-  "checked": "2026-12-10T16:25:20.478532+00:00",
+  "checked": "2026-12-10T16:35:20.000172+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -627,7 +628,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-10T16:25:20.478532+00:00",
+    "last": "2026-12-10T16:35:20.000172+00:00",
     "level": "info",
     "since": "2026-12-10T11:15:20.000125+00:00",
     "source": "telegram",
@@ -636,7 +637,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-10T16:25:20.478532+00:00",
+ "last_tick": "2026-12-10T16:35:20.000172+00:00",
  "market": "forex",
  "news": {
   "at": "2026-12-10T16:25:20.479162+00:00",
@@ -753,18 +754,47 @@
  "plan": {
   "candidates": [
    {
+    "against": [],
+    "blocked": null,
+    "chg_pct": -1.1,
+    "for": [
+     "DXY bullish",
+     "weaker than DXY (-0.35%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below CPR pivot",
+     "RSI 28 healthy"
+    ],
+    "levels": {
+     "orh": 0.6596,
+     "orl": 0.6593,
+     "pdh": 0.6602,
+     "pdl": 0.6579,
+     "pivot": 0.6592,
+     "st_line": 0.6537
+    },
+    "max": 8,
+    "price": 0.6524,
+    "regime": "volatile",
+    "score": 8,
+    "side": "short",
+    "symbol": "AUDUSD=X",
+    "watch": "short on a 5-min close below 0.65244"
+   },
+   {
     "against": [
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.81,
+    "chg_pct": -0.83,
     "for": [
      "DXY bullish",
      "weaker than DXY (-0.08%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "below CPR pivot",
-     "RSI 40 healthy"
+     "RSI 37 healthy"
     ],
     "levels": {
      "orh": 1.0887,
@@ -775,7 +805,7 @@
      "st_line": 1.0801
     },
     "max": 8,
-    "price": 1.0796,
+    "price": 1.0793,
     "regime": "volatile",
     "score": 7,
     "side": "short",
@@ -787,44 +817,14 @@
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.97,
+    "chg_pct": 1.3,
     "for": [
      "DXY bullish",
-     "weaker than DXY (-0.24%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "below CPR pivot",
-     "RSI 28 healthy"
-    ],
-    "levels": {
-     "orh": 0.6596,
-     "orl": 0.6593,
-     "pdh": 0.6602,
-     "pdl": 0.6579,
-     "pivot": 0.6592,
-     "st_line": 0.6543
-    },
-    "max": 8,
-    "price": 0.6533,
-    "regime": "volatile",
-    "score": 7,
-    "side": "short",
-    "symbol": "AUDUSD=X",
-    "watch": "short on a 5-min close below 0.65317"
-   },
-   {
-    "against": [
-     "MACD momentum against"
-    ],
-    "blocked": null,
-    "chg_pct": 1.24,
-    "for": [
-     "DXY bullish",
-     "stronger than DXY (+0.51%)",
+     "stronger than DXY (+0.54%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "above CPR pivot",
-     "RSI 56 healthy"
+     "RSI 59 healthy"
     ],
     "levels": {
      "orh": 0.8524,
@@ -835,7 +835,7 @@
      "st_line": 0.8619
     },
     "max": 8,
-    "price": 0.863,
+    "price": 0.8634,
     "regime": "range",
     "score": 7,
     "side": "long",
@@ -844,17 +844,17 @@
    },
    {
     "against": [
-     "stronger than DXY (+0.06%)",
+     "stronger than DXY (+0.05%)",
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.67,
+    "chg_pct": -0.7,
     "for": [
      "DXY bullish",
      "EMA trend agrees",
      "Supertrend agrees",
      "below CPR pivot",
-     "RSI 35 healthy"
+     "RSI 32 healthy"
     ],
     "levels": {
      "orh": 1.3039,
@@ -865,7 +865,7 @@
      "st_line": 1.2954
     },
     "max": 8,
-    "price": 1.2947,
+    "price": 1.2943,
     "regime": "volatile",
     "score": 6,
     "side": "short",
@@ -874,7 +874,7 @@
    },
    {
     "against": [
-     "weaker than DXY (-0.35%)",
+     "weaker than DXY (-0.38%)",
      "MACD momentum against"
     ],
     "blocked": null,
@@ -884,7 +884,7 @@
      "EMA trend agrees",
      "Supertrend agrees",
      "above CPR pivot",
-     "RSI 54 healthy"
+     "RSI 63 healthy"
     ],
     "levels": {
      "orh": 160.997,
@@ -895,7 +895,7 @@
      "st_line": 161.4554
     },
     "max": 8,
-    "price": 161.604,
+    "price": 161.598,
     "regime": "range",
     "score": 6,
     "side": "long",
@@ -904,7 +904,7 @@
    },
    {
     "against": [
-     "weaker than DXY (-0.09%)",
+     "weaker than DXY (-0.11%)",
      "MACD momentum against"
     ],
     "blocked": null,
@@ -914,7 +914,7 @@
      "EMA trend agrees",
      "Supertrend agrees",
      "above CPR pivot",
-     "RSI 67 healthy"
+     "RSI 56 healthy"
     ],
     "levels": {
      "orh": 1.4299,
@@ -926,7 +926,7 @@
     },
     "max": 8,
     "price": 1.439,
-    "regime": "trend",
+    "regime": "range",
     "score": 6,
     "side": "long",
     "symbol": "USDCAD=X",
@@ -937,14 +937,14 @@
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.731,
+    "chg_pct": 0.751,
     "name": "DXY",
     "pdh": 104.71800231933594,
     "pdl": 104.56300354003906,
     "pivot": 104.6473,
-    "price": 105.426,
+    "price": 105.447,
     "reasons": [
-     "up 0.73% vs yesterday",
+     "up 0.75% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -955,14 +955,14 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-10T16:25:20.478532+00:00",
+  "updated": "2026-12-10T16:35:20.000172+00:00",
   "vix_note": null
  },
  "pool_peak": 50000.0,
  "positions": {},
  "shadow": {
   "date": "2026-12-10",
-  "last_bar": "2026-12-10T16:25:00+00:00",
+  "last_bar": "2026-12-10T16:35:00+00:00",
   "open": {
    "ema_pullback +structure|EURUSD=X": {
     "cost_r": 0.0737,
@@ -1096,6 +1096,17 @@
     "target": 1.290188888168335,
     "trail_atr": 0.0
    },
+   "engulf_level +structure|USDCAD=X": {
+    "cost_r": 0.084,
+    "entry": 1.438979983329773,
+    "initial_stop": 1.4363898193597793,
+    "opened_at": "2026-12-10T16:35:00+00:00",
+    "side": "long",
+    "stop": 1.4363898193597793,
+    "strategy": "engulf_level +structure",
+    "target": 1.44416031126976,
+    "trail_atr": 0.0
+   },
    "engulf_level +structure|USDJPY=X": {
     "cost_r": 0.0636,
     "entry": 161.21200561523438,
@@ -1162,6 +1173,17 @@
     "target": 161.79236883544922,
     "trail_atr": 0.0
    },
+   "inside_bar +structure|AUDUSD=X": {
+    "cost_r": 0.1329,
+    "entry": 0.6524434089660645,
+    "initial_stop": 0.6536178071022034,
+    "opened_at": "2026-12-10T16:35:00+00:00",
+    "side": "short",
+    "stop": 0.6536178071022034,
+    "strategy": "inside_bar +structure",
+    "target": 0.6500946126937867,
+    "trail_atr": 0.0
+   },
    "inside_bar +structure|EURUSD=X": {
     "cost_r": 0.0737,
     "entry": 1.0796804428100586,
@@ -1171,6 +1193,17 @@
     "stop": 1.0816238676071166,
     "strategy": "inside_bar +structure",
     "target": 1.0757935932159424,
+    "trail_atr": 0.0
+   },
+   "inside_bar|AUDUSD=X": {
+    "cost_r": 0.1329,
+    "entry": 0.6524434089660645,
+    "initial_stop": 0.6536178071022034,
+    "opened_at": "2026-12-10T16:35:00+00:00",
+    "side": "short",
+    "stop": 0.6536178071022034,
+    "strategy": "inside_bar",
+    "target": 0.6500946126937867,
     "trail_atr": 0.0
    },
    "inside_bar|EURUSD=X": {
@@ -1305,6 +1338,17 @@
     "target": 161.76024064941407,
     "trail_atr": 0.0
    },
+   "smart +structure|AUDUSD=X": {
+    "cost_r": 0.1329,
+    "entry": 0.6524434089660645,
+    "initial_stop": 0.6536178071022034,
+    "opened_at": "2026-12-10T16:35:00+00:00",
+    "side": "short",
+    "stop": 0.6536178071022034,
+    "strategy": "smart +structure",
+    "target": 0.6500946126937867,
+    "trail_atr": 0.0
+   },
    "smart +structure|EURUSD=X": {
     "cost_r": 0.0736,
     "entry": 1.0822510719299316,
@@ -1339,14 +1383,14 @@
     "trail_atr": 0.0
    },
    "smart|AUDUSD=X": {
-    "cost_r": 0.1325,
-    "entry": 0.6549217104911804,
-    "initial_stop": 0.6561005695700646,
-    "opened_at": "2026-12-10T15:00:00+00:00",
+    "cost_r": 0.1329,
+    "entry": 0.6524434089660645,
+    "initial_stop": 0.6536178071022034,
+    "opened_at": "2026-12-10T16:35:00+00:00",
     "side": "short",
-    "stop": 0.6561005695700646,
+    "stop": 0.6536178071022034,
     "strategy": "smart",
-    "target": 0.6525639923334122,
+    "target": 0.6500946126937867,
     "trail_atr": 0.0
    },
    "smart|EURUSD=X": {
