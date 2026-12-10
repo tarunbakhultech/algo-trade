@@ -2,24 +2,25 @@
  "about": "No forex account is needed. Free live prices (Yahoo), paper fills with a realistic spread per pair. Paper capital $50,000 with 30x margin (like a forex demo account; margin used = position value / 30). Each trade risks 0.5% ($250). Same management as India: DXY (dollar index) context, never trades against the dollar trend, half booked at +1R with the stop to entry, then a 2x ATR trailing stop; liquidity-sweep add once per trade only if the whole trade still risks at most 1%; stops for the day after 2 losses in a row or -2%. Forex has no index futures/options here: the margin itself is the leverage. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
  "balance": 50000.0,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "volatile": 6
+   "choppy": 4,
+   "range": 2
   },
-  "mood": "volatile",
+  "mood": "choppy",
   "notes": [
-   "volatile: risk x0.50"
+   "choppy market: no trade"
   ],
   "regimes": {
-   "AUDUSD=X": "volatile",
-   "EURUSD=X": "volatile",
-   "GBPUSD=X": "volatile",
-   "USDCAD=X": "volatile",
-   "USDCHF=X": "volatile",
-   "USDJPY=X": "volatile"
+   "AUDUSD=X": "range",
+   "EURUSD=X": "choppy",
+   "GBPUSD=X": "choppy",
+   "USDCAD=X": "choppy",
+   "USDCHF=X": "choppy",
+   "USDJPY=X": "range"
   },
-  "risk_mult": 0.5,
-  "updated": "2026-12-09T20:00:20.000132+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-10T06:05:20.000145+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -32,448 +33,7 @@
  "currency": "USD",
  "daily_pnl": [],
  "daily_target_pct": 1.0,
- "decisions": [
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "EURUSD=X",
-   "t": "2026-12-09T13:00:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "GBPUSD=X",
-   "t": "2026-12-09T13:00:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDJPY=X",
-   "t": "2026-12-09T13:00:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:orb",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T13:00:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:cpr",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCAD=X",
-   "t": "2026-12-09T13:00:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:orb",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCHF=X",
-   "t": "2026-12-09T13:00:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "EURUSD=X",
-   "t": "2026-12-09T13:05:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "GBPUSD=X",
-   "t": "2026-12-09T13:05:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T13:05:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:orb",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCAD=X",
-   "t": "2026-12-09T13:05:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 8,
-   "setup": "smart:pdh",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCHF=X",
-   "t": "2026-12-09T13:05:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "EURUSD=X",
-   "t": "2026-12-09T13:15:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCAD=X",
-   "t": "2026-12-09T13:15:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:pdh",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCHF=X",
-   "t": "2026-12-09T13:15:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T13:20:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T13:40:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:pdh",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCHF=X",
-   "t": "2026-12-09T13:40:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 8,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "EURUSD=X",
-   "t": "2026-12-09T13:50:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 8,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "GBPUSD=X",
-   "t": "2026-12-09T13:50:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T13:50:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:pdh",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCAD=X",
-   "t": "2026-12-09T13:55:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T14:00:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T14:05:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:pdh",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCAD=X",
-   "t": "2026-12-09T14:15:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:pdh",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCHF=X",
-   "t": "2026-12-09T14:25:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "GBPUSD=X",
-   "t": "2026-12-09T14:30:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 8,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T14:30:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "GBPUSD=X",
-   "t": "2026-12-09T14:35:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 8,
-   "setup": "smart:pdh",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T14:35:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 7,
-   "setup": "smart:donchian",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCAD=X",
-   "t": "2026-12-09T14:35:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 8,
-   "setup": "smart:pdh",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T15:00:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "USDCAD=X",
-   "t": "2026-12-09T15:05:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T15:10:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "USDCAD=X",
-   "t": "2026-12-09T15:10:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCHF=X",
-   "t": "2026-12-09T15:10:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "AUDUSD=X",
-   "t": "2026-12-09T15:15:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDCHF=X",
-   "t": "2026-12-09T15:15:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "EURUSD=X",
-   "t": "2026-12-09T15:20:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "short",
-   "structure": null,
-   "symbol": "USDJPY=X",
-   "t": "2026-12-09T15:35:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  },
-  {
-   "candle": null,
-   "decision": "skipped",
-   "score": 6,
-   "setup": "smart:donchian",
-   "side": "long",
-   "structure": null,
-   "symbol": "USDCAD=X",
-   "t": "2026-12-09T16:35:00+00:00",
-   "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-  }
- ],
+ "decisions": [],
  "equity": 50000.0,
  "equity_curve": [
   {
@@ -578,7 +138,7 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-07T15:25:20.000118+00:00"
+   "t": "2026-12-07T15:30:20.000089+00:00"
   },
   {
    "equity": 50000.0,
@@ -626,11 +186,11 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-07T16:25:20.000112+00:00"
+   "t": "2026-12-07T16:30:20.442856+00:00"
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-07T16:30:20.442856+00:00"
+   "t": "2026-12-07T16:35:20.000136+00:00"
   },
   {
    "equity": 50000.0,
@@ -674,15 +234,15 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-07T17:30:20.922681+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-07T17:35:20.000139+00:00"
   },
   {
    "equity": 50000.0,
    "t": "2026-12-07T17:40:20.000123+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T17:45:20.000117+00:00"
   },
   {
    "equity": 50000.0,
@@ -722,10 +282,6 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-07T18:35:20.000118+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-07T18:40:20.000122+00:00"
   },
   {
@@ -735,6 +291,10 @@
   {
    "equity": 50000.0,
    "t": "2026-12-07T18:50:20.448504+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T18:55:20.000130+00:00"
   },
   {
    "equity": 50000.0,
@@ -770,10 +330,6 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-07T19:35:20.000133+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-07T19:40:20.491787+00:00"
   },
   {
@@ -787,6 +343,10 @@
   {
    "equity": 50000.0,
    "t": "2026-12-07T19:55:20.000142+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-07T20:00:20.379897+00:00"
   },
   {
    "equity": 50000.0,
@@ -818,10 +378,6 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-08T06:35:20.388273+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-08T06:40:20.000133+00:00"
   },
   {
@@ -839,6 +395,10 @@
   {
    "equity": 50000.0,
    "t": "2026-12-08T07:00:20.000132+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-08T07:05:20.000135+00:00"
   },
   {
    "equity": 50000.0,
@@ -866,10 +426,6 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-08T07:40:20.000183+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-08T07:45:20.000135+00:00"
   },
   {
@@ -891,6 +447,10 @@
   {
    "equity": 50000.0,
    "t": "2026-12-08T08:10:20.000132+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-08T08:15:20.422192+00:00"
   },
   {
    "equity": 50000.0,
@@ -918,10 +478,6 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-08T08:45:39.165157+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-08T08:50:20.000151+00:00"
   },
   {
@@ -946,6 +502,10 @@
   },
   {
    "equity": 50000.0,
+   "t": "2026-12-08T09:20:20.000126+00:00"
+  },
+  {
+   "equity": 50000.0,
    "t": "2026-12-08T09:25:20.449262+00:00"
   },
   {
@@ -963,10 +523,6 @@
   {
    "equity": 50000.0,
    "t": "2026-12-08T09:45:20.406530+00:00"
-  },
-  {
-   "equity": 50000.0,
-   "t": "2026-12-08T09:50:20.000172+00:00"
   },
   {
    "equity": 50000.0,
@@ -998,6 +554,10 @@
   },
   {
    "equity": 50000.0,
+   "t": "2026-12-08T10:30:20.000216+00:00"
+  },
+  {
+   "equity": 50000.0,
    "t": "2026-12-08T10:35:20.000127+00:00"
   },
   {
@@ -1011,10 +571,6 @@
   {
    "equity": 50000.0,
    "t": "2026-12-08T10:50:20.000116+00:00"
-  },
-  {
-   "equity": 50000.0,
-   "t": "2026-12-08T10:55:20.000141+00:00"
   },
   {
    "equity": 50000.0,
@@ -1046,6 +602,10 @@
   },
   {
    "equity": 50000.0,
+   "t": "2026-12-08T11:35:20.000118+00:00"
+  },
+  {
+   "equity": 50000.0,
    "t": "2026-12-08T11:35:32.380716+00:00"
   },
   {
@@ -1059,10 +619,6 @@
   {
    "equity": 50000.0,
    "t": "2026-12-08T11:50:20.000099+00:00"
-  },
-  {
-   "equity": 50000.0,
-   "t": "2026-12-08T11:55:20.397786+00:00"
   },
   {
    "equity": 50000.0,
@@ -1098,6 +654,10 @@
   },
   {
    "equity": 50000.0,
+   "t": "2026-12-08T12:40:20.000102+00:00"
+  },
+  {
+   "equity": 50000.0,
    "t": "2026-12-08T12:45:20.000131+00:00"
   },
   {
@@ -1107,10 +667,6 @@
   {
    "equity": 50000.0,
    "t": "2026-12-08T12:55:20.401078+00:00"
-  },
-  {
-   "equity": 50000.0,
-   "t": "2026-12-08T13:00:20.000150+00:00"
   },
   {
    "equity": 50000.0,
@@ -1150,15 +706,15 @@
   },
   {
    "equity": 50000.0,
+   "t": "2026-12-08T13:50:20.000117+00:00"
+  },
+  {
+   "equity": 50000.0,
    "t": "2026-12-08T13:55:20.411625+00:00"
   },
   {
    "equity": 50000.0,
    "t": "2026-12-08T14:00:20.000150+00:00"
-  },
-  {
-   "equity": 50000.0,
-   "t": "2026-12-08T14:05:20.000125+00:00"
   },
   {
    "equity": 50000.0,
@@ -1202,11 +758,11 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-08T15:00:20.000132+00:00"
+   "t": "2026-12-08T14:55:20.000126+00:00"
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-08T15:05:20.874008+00:00"
+   "t": "2026-12-08T15:00:20.000132+00:00"
   },
   {
    "equity": 50000.0,
@@ -1254,7 +810,7 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-08T16:10:20.000120+00:00"
+   "t": "2026-12-08T16:05:20.509720+00:00"
   },
   {
    "equity": 50000.0,
@@ -1306,7 +862,7 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-08T17:15:34.434825+00:00"
+   "t": "2026-12-08T17:15:20.000147+00:00"
   },
   {
    "equity": 50000.0,
@@ -1406,7 +962,7 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-08T19:25:20.000076+00:00"
+   "t": "2026-12-08T19:30:20.000111+00:00"
   },
   {
    "equity": 50000.0,
@@ -1454,11 +1010,11 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T06:25:20.000131+00:00"
+   "t": "2026-12-09T06:30:20.000130+00:00"
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T06:30:20.000130+00:00"
+   "t": "2026-12-09T06:35:20.489151+00:00"
   },
   {
    "equity": 50000.0,
@@ -1502,15 +1058,15 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T07:30:20.000156+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-09T07:35:20.496352+00:00"
   },
   {
    "equity": 50000.0,
    "t": "2026-12-09T07:40:20.000139+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-09T07:45:20.000133+00:00"
   },
   {
    "equity": 50000.0,
@@ -1550,15 +1106,15 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T08:35:20.415585+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-09T08:40:20.000127+00:00"
   },
   {
    "equity": 50000.0,
    "t": "2026-12-09T08:45:20.000135+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-09T08:45:32.895892+00:00"
   },
   {
    "equity": 50000.0,
@@ -1598,10 +1154,6 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T09:35:20.000126+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-09T09:40:20.000134+00:00"
   },
   {
@@ -1611,6 +1163,10 @@
   {
    "equity": 50000.0,
    "t": "2026-12-09T09:50:20.000128+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-09T09:55:20.000123+00:00"
   },
   {
    "equity": 50000.0,
@@ -1646,10 +1202,6 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T10:40:20.000118+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-09T10:45:20.616590+00:00"
   },
   {
@@ -1663,6 +1215,10 @@
   {
    "equity": 50000.0,
    "t": "2026-12-09T11:00:20.000124+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-09T11:05:20.487136+00:00"
   },
   {
    "equity": 50000.0,
@@ -1698,10 +1254,6 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T11:45:20.000134+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-09T11:50:20.000139+00:00"
   },
   {
@@ -1715,6 +1267,10 @@
   {
    "equity": 50000.0,
    "t": "2026-12-09T12:05:20.000115+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-09T12:10:20.000137+00:00"
   },
   {
    "equity": 50000.0,
@@ -1746,10 +1302,6 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T12:50:20.000126+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-09T12:55:20.411401+00:00"
   },
   {
@@ -1767,6 +1319,10 @@
   {
    "equity": 50000.0,
    "t": "2026-12-09T13:15:20.569651+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-09T13:20:20.000119+00:00"
   },
   {
    "equity": 50000.0,
@@ -1794,10 +1350,6 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T13:55:20.401150+00:00"
-  },
-  {
-   "equity": 50000.0,
    "t": "2026-12-09T14:00:20.000100+00:00"
   },
   {
@@ -1822,6 +1374,10 @@
   },
   {
    "equity": 50000.0,
+   "t": "2026-12-09T14:25:36.858116+00:00"
+  },
+  {
+   "equity": 50000.0,
    "t": "2026-12-09T14:30:20.000204+00:00"
   },
   {
@@ -1839,10 +1395,6 @@
   {
    "equity": 50000.0,
    "t": "2026-12-09T14:50:20.000144+00:00"
-  },
-  {
-   "equity": 50000.0,
-   "t": "2026-12-09T14:55:20.000164+00:00"
   },
   {
    "equity": 50000.0,
@@ -1874,6 +1426,10 @@
   },
   {
    "equity": 50000.0,
+   "t": "2026-12-09T15:35:20.000109+00:00"
+  },
+  {
+   "equity": 50000.0,
    "t": "2026-12-09T15:40:20.000118+00:00"
   },
   {
@@ -1887,10 +1443,6 @@
   {
    "equity": 50000.0,
    "t": "2026-12-09T15:55:20.000204+00:00"
-  },
-  {
-   "equity": 50000.0,
-   "t": "2026-12-09T16:00:20.000120+00:00"
   },
   {
    "equity": 50000.0,
@@ -1926,6 +1478,10 @@
   },
   {
    "equity": 50000.0,
+   "t": "2026-12-09T16:45:20.555863+00:00"
+  },
+  {
+   "equity": 50000.0,
    "t": "2026-12-09T16:50:20.000170+00:00"
   },
   {
@@ -1935,10 +1491,6 @@
   {
    "equity": 50000.0,
    "t": "2026-12-09T17:00:20.000157+00:00"
-  },
-  {
-   "equity": 50000.0,
-   "t": "2026-12-09T17:05:21.276439+00:00"
   },
   {
    "equity": 50000.0,
@@ -1978,15 +1530,15 @@
   },
   {
    "equity": 50000.0,
+   "t": "2026-12-09T17:50:20.000113+00:00"
+  },
+  {
+   "equity": 50000.0,
    "t": "2026-12-09T17:55:20.539420+00:00"
   },
   {
    "equity": 50000.0,
    "t": "2026-12-09T18:00:20.000120+00:00"
-  },
-  {
-   "equity": 50000.0,
-   "t": "2026-12-09T18:05:20.000155+00:00"
   },
   {
    "equity": 50000.0,
@@ -2030,11 +1582,11 @@
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T19:00:20.000122+00:00"
+   "t": "2026-12-09T18:55:20.000123+00:00"
   },
   {
    "equity": 50000.0,
-   "t": "2026-12-09T19:05:20.310081+00:00"
+   "t": "2026-12-09T19:00:20.000122+00:00"
   },
   {
    "equity": 50000.0,
@@ -2074,7 +1626,15 @@
   },
   {
    "equity": 50000.0,
+   "t": "2026-12-09T19:55:20.000128+00:00"
+  },
+  {
+   "equity": 50000.0,
    "t": "2026-12-09T20:00:20.000132+00:00"
+  },
+  {
+   "equity": 50000.0,
+   "t": "2026-12-10T06:05:20.000145+00:00"
   }
  ],
  "gate": {
@@ -2085,7 +1645,7 @@
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
  "health": {
-  "checked": "2026-12-09T20:00:20.000132+00:00",
+  "checked": "2026-12-10T06:05:20.000145+00:00",
   "issues": [],
   "status": "ok"
  },
@@ -2094,144 +1654,119 @@
   "candidates": 20,
   "checks": {
    "60%+ of test windows positive": false,
-   "drawdown <= 6.0%": false,
+   "drawdown <= 6.0%": true,
    "enough trades (>= 15)": true,
    "made money on unseen days": false,
    "profit factor >= 1.20": false
   },
   "folds": [
    {
-    "from": "2026-10-14",
+    "from": "2026-10-15",
     "pick": "rsi2 +structure",
     "test": {
-     "max_dd_pct": 1.633,
-     "pf": 1.099,
-     "pnl": 205.7,
-     "return_pct": 0.411,
+     "max_dd_pct": 1.119,
+     "pf": 1.132,
+     "pnl": 279.46,
+     "return_pct": 0.559,
      "trades": 36,
-     "win_rate": 63.9
+     "win_rate": 66.7
     },
-    "to": "2026-10-20"
+    "to": "2026-10-21"
    },
    {
-    "from": "2026-10-21",
+    "from": "2026-10-22",
     "pick": "smart",
     "test": {
-     "max_dd_pct": 2.42,
-     "pf": 0.569,
-     "pnl": -685.13,
-     "return_pct": -1.37,
-     "trades": 27,
-     "win_rate": 59.3
+     "max_dd_pct": 3.571,
+     "pf": 0.216,
+     "pnl": -1785.53,
+     "return_pct": -3.571,
+     "trades": 25,
+     "win_rate": 48.0
     },
-    "to": "2026-10-27"
+    "to": "2026-10-28"
    },
    {
-    "from": "2026-10-28",
+    "from": "2026-10-29",
     "pick": "ema_pullback",
     "test": {
-     "max_dd_pct": 1.663,
-     "pf": 0.692,
-     "pnl": -643.02,
-     "return_pct": -1.286,
-     "trades": 30,
-     "win_rate": 53.3
+     "max_dd_pct": 1.148,
+     "pf": 1.052,
+     "pnl": 86.22,
+     "return_pct": 0.172,
+     "trades": 34,
+     "win_rate": 58.8
     },
-    "to": "2026-11-03"
+    "to": "2026-11-04"
    },
    {
-    "from": "2026-11-04",
+    "from": "2026-11-05",
     "pick": "ema_pullback",
     "test": {
-     "max_dd_pct": 1.354,
-     "pf": 1.158,
-     "pnl": 259.73,
-     "return_pct": 0.519,
-     "trades": 31,
-     "win_rate": 64.5
+     "max_dd_pct": 1.334,
+     "pf": 1.898,
+     "pnl": 1196.48,
+     "return_pct": 2.393,
+     "trades": 33,
+     "win_rate": 75.8
     },
-    "to": "2026-11-10"
+    "to": "2026-11-11"
    },
    {
-    "from": "2026-11-11",
+    "from": "2026-11-12",
     "pick": "orb",
     "test": {
-     "max_dd_pct": 2.128,
-     "pf": 0.513,
-     "pnl": -755.93,
-     "return_pct": -1.512,
-     "trades": 22,
-     "win_rate": 50.0
+     "max_dd_pct": 2.112,
+     "pf": 0.565,
+     "pnl": -669.72,
+     "return_pct": -1.339,
+     "trades": 23,
+     "win_rate": 52.2
     },
-    "to": "2026-11-17"
+    "to": "2026-11-18"
    },
    {
-    "from": "2026-11-18",
+    "from": "2026-11-19",
     "pick": "rsi2 +structure",
     "test": {
-     "max_dd_pct": 3.305,
-     "pf": 0.664,
-     "pnl": -701.4,
-     "return_pct": -1.403,
-     "trades": 24,
-     "win_rate": 50.0
+     "max_dd_pct": 3.413,
+     "pf": 0.422,
+     "pnl": -1135.06,
+     "return_pct": -2.27,
+     "trades": 23,
+     "win_rate": 43.5
     },
-    "to": "2026-11-24"
+    "to": "2026-11-25"
    },
    {
-    "from": "2026-11-25",
+    "from": "2026-11-26",
     "pick": "rsi2 +structure",
     "test": {
-     "max_dd_pct": 1.419,
-     "pf": 1.208,
-     "pnl": 286.81,
-     "return_pct": 0.574,
-     "trades": 31,
-     "win_rate": 74.2
+     "max_dd_pct": 1.982,
+     "pf": 1.071,
+     "pnl": 103.68,
+     "return_pct": 0.207,
+     "trades": 27,
+     "win_rate": 74.1
     },
-    "to": "2026-12-01"
+    "to": "2026-12-02"
    },
    {
-    "from": "2026-12-02",
-    "pick": "rsi2 +structure",
+    "from": "2026-12-03",
+    "pick": null,
     "test": {
-     "max_dd_pct": 2.721,
-     "pf": 0.396,
-     "pnl": -1194.56,
-     "return_pct": -2.389,
-     "trades": 24,
-     "win_rate": 45.8
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
     },
-    "to": "2026-12-08"
+    "to": "2026-12-09"
    }
   ],
-  "from": "2026-09-23",
+  "from": "2026-09-24",
   "leaderboard": [
-   {
-    "last3": {
-     "max_dd_pct": 1.929,
-     "pf": 0.378,
-     "pnl": -798.57,
-     "return_pct": -1.597,
-     "trades": 17,
-     "win_rate": 47.1
-    },
-    "max_dd_pct": 5.452,
-    "name": "rsi2 +structure",
-    "pf": 1.034,
-    "pnl": 618.51,
-    "recent": {
-     "max_dd_pct": 5.452,
-     "pf": 0.652,
-     "pnl": -2121.76,
-     "return_pct": -4.244,
-     "trades": 88,
-     "win_rate": 56.8
-    },
-    "return_pct": 1.237,
-    "trades": 331,
-    "win_rate": 63.7
-   },
    {
     "last3": {
      "max_dd_pct": 0.0,
@@ -2384,98 +1919,123 @@
    },
    {
     "last3": {
-     "max_dd_pct": 1.234,
-     "pf": 0.447,
-     "pnl": -452.41,
-     "return_pct": -0.905,
-     "trades": 13,
-     "win_rate": 46.2
+     "max_dd_pct": 2.607,
+     "pf": 0.382,
+     "pnl": -906.64,
+     "return_pct": -1.813,
+     "trades": 18,
+     "win_rate": 55.6
     },
-    "max_dd_pct": 6.678,
+    "max_dd_pct": 6.308,
+    "name": "rsi2 +structure",
+    "pf": 0.971,
+    "pnl": -536.92,
+    "recent": {
+     "max_dd_pct": 6.308,
+     "pf": 0.613,
+     "pnl": -2470.61,
+     "return_pct": -4.941,
+     "trades": 88,
+     "win_rate": 55.7
+    },
+    "return_pct": -1.074,
+    "trades": 326,
+    "win_rate": 62.9
+   },
+   {
+    "last3": {
+     "max_dd_pct": 1.223,
+     "pf": 0.325,
+     "pnl": -413.12,
+     "return_pct": -0.826,
+     "trades": 12,
+     "win_rate": 33.3
+    },
+    "max_dd_pct": 7.21,
     "name": "orb",
-    "pf": 0.904,
-    "pnl": -1425.13,
+    "pf": 0.856,
+    "pnl": -2165.58,
     "recent": {
-     "max_dd_pct": 5.74,
-     "pf": 0.605,
-     "pnl": -1941.73,
-     "return_pct": -3.883,
-     "trades": 83,
-     "win_rate": 57.8
+     "max_dd_pct": 6.28,
+     "pf": 0.58,
+     "pnl": -2086.04,
+     "return_pct": -4.172,
+     "trades": 82,
+     "win_rate": 56.1
     },
-    "return_pct": -2.85,
-    "trades": 263,
-    "win_rate": 60.8
+    "return_pct": -4.331,
+    "trades": 260,
+    "win_rate": 59.2
    },
    {
     "last3": {
-     "max_dd_pct": 1.717,
-     "pf": 0.61,
-     "pnl": -479.96,
-     "return_pct": -0.96,
-     "trades": 14,
-     "win_rate": 50.0
-    },
-    "max_dd_pct": 6.155,
-    "name": "orb +structure",
-    "pf": 0.842,
-    "pnl": -1940.78,
-    "recent": {
-     "max_dd_pct": 3.088,
-     "pf": 0.715,
-     "pnl": -1172.39,
-     "return_pct": -2.345,
-     "trades": 69,
-     "win_rate": 59.4
-    },
-    "return_pct": -3.882,
-    "trades": 209,
-    "win_rate": 59.3
-   },
-   {
-    "last3": {
-     "max_dd_pct": 0.814,
-     "pf": 0.736,
-     "pnl": -117.27,
-     "return_pct": -0.235,
-     "trades": 14,
-     "win_rate": 50.0
-    },
-    "max_dd_pct": 6.089,
-    "name": "ema_pullback",
-    "pf": 0.863,
-    "pnl": -2314.9,
-    "recent": {
-     "max_dd_pct": 5.247,
+     "max_dd_pct": 1.232,
      "pf": 0.581,
-     "pnl": -2241.88,
-     "return_pct": -4.484,
-     "trades": 96,
-     "win_rate": 52.1
+     "pnl": -337.8,
+     "return_pct": -0.676,
+     "trades": 14,
+     "win_rate": 42.9
     },
-    "return_pct": -4.63,
-    "trades": 329,
-    "win_rate": 58.7
+    "max_dd_pct": 6.116,
+    "name": "orb +structure",
+    "pf": 0.793,
+    "pnl": -2549.97,
+    "recent": {
+     "max_dd_pct": 3.055,
+     "pf": 0.71,
+     "pnl": -1183.34,
+     "return_pct": -2.367,
+     "trades": 69,
+     "win_rate": 58.0
+    },
+    "return_pct": -5.1,
+    "trades": 207,
+    "win_rate": 57.5
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.771,
+     "pf": 0.943,
+     "pnl": -26.31,
+     "return_pct": -0.053,
+     "trades": 15,
+     "win_rate": 66.7
+    },
+    "max_dd_pct": 6.411,
+    "name": "inside_bar",
+    "pf": 0.852,
+    "pnl": -2680.22,
+    "recent": {
+     "max_dd_pct": 5.549,
+     "pf": 0.658,
+     "pnl": -2078.21,
+     "return_pct": -4.156,
+     "trades": 94,
+     "win_rate": 59.6
+    },
+    "return_pct": -5.36,
+    "trades": 302,
+    "win_rate": 58.3
    }
   ],
   "oos": {
    "folds": 8,
-   "folds_positive": 3,
-   "folds_traded": 8,
-   "max_dd_pct": 8.005,
-   "pf": 0.776,
-   "pnl": -3227.8,
-   "return_pct": -6.456,
-   "trades": 225,
-   "win_rate": 58.7
+   "folds_positive": 4,
+   "folds_traded": 7,
+   "max_dd_pct": 5.796,
+   "pf": 0.844,
+   "pnl": -1924.47,
+   "return_pct": -3.849,
+   "trades": 201,
+   "win_rate": 61.2
   },
   "passed": false,
   "pick_label": null,
   "probation": null,
-  "ran_at": "2026-12-08T20:14:11.752967+00:00",
+  "ran_at": "2026-12-10T01:15:11.325576+00:00",
   "sessions": 55,
   "test": 5,
-  "to": "2026-12-08",
+  "to": "2026-12-09",
   "train": 15
  },
  "learning": [],
@@ -2484,111 +2044,111 @@
  "market": "forex",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-09T19:50:20.000807+00:00",
+  "at": "2026-12-10T06:00:20.000727+00:00",
   "items": [
    {
     "high": true,
-    "source": "American Journal of Transportation",
-    "t": "2026-12-09T19:40:00+00:00",
-    "title": "Federal Reserve issues FOMC statement - American Journal of Transportation",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Star Beacon",
-    "t": "2026-12-09T19:37:46+00:00",
-    "title": "US stocks fall after the Federal Reserve hikes interest rates and indicates more to come - Star Beacon",
+    "source": "Reuters",
+    "t": "2026-12-10T05:19:07+00:00",
+    "title": "Fed raises rates, sees more hikes coming; Warsh says inflation is too high - Reuters",
     "tone": "bearish"
    },
    {
     "high": true,
-    "source": "chronicleonline.com",
-    "t": "2026-12-09T19:33:29+00:00",
-    "title": "Federal Reserve Warsh - chronicleonline.com",
-    "tone": "bearish"
-   },
-   {
-    "high": true,
-    "source": "FXStreet",
-    "t": "2026-12-09T19:33:08+00:00",
-    "title": "Australian Dollar under pressure after US Federal Reserve expected hike - FXStreet",
-    "tone": "neutral"
+    "source": "TheWrap",
+    "t": "2026-12-10T05:18:59+00:00",
+    "title": "Kimmel Roasts Trump After His Attempt to Bully The Federal Reserve Board Backfires - TheWrap",
+    "tone": "bullish"
    },
    {
     "high": true,
     "source": "Reuters",
-    "t": "2026-12-09T19:32:56+00:00",
-    "title": "ECB to revisit reserves requirements in spring, Nagel says - Reuters",
+    "t": "2026-12-10T05:01:52+00:00",
+    "title": "Oil little changed, growth in supply exerts downward pressure - Reuters",
     "tone": "neutral"
    },
    {
     "high": false,
-    "source": "FXStreet",
-    "t": "2026-12-09T19:32:13+00:00",
-    "title": "Canadian Dollar falls sharply following Fed\u2019s final rate verdict of 2026 - FXStreet",
-    "tone": "bearish"
+    "source": "Signal Ohio",
+    "t": "2026-12-10T05:01:00+00:00",
+    "title": "Billion-dollar company Howmet fights employees to reclaim pay - Signal Ohio",
+    "tone": "neutral"
    },
    {
     "high": true,
-    "source": "AP News",
-    "t": "2026-12-09T19:32:00+00:00",
-    "title": "Federal Reserve lifts key interest rate, signals more hikes to come, despite Trump\u2019s pressure - AP News",
+    "source": "San Mateo Daily Journal",
+    "t": "2026-12-10T05:00:00+00:00",
+    "title": "Trump emails Federal Reserve officials to call for lower interest rates - San Mateo Daily Journal",
     "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "C-SPAN",
+    "t": "2026-12-10T04:52:30+00:00",
+    "title": "Federal Reserve Chair Warsh Holds News Conference - C-SPAN",
+    "tone": "bearish"
    },
    {
     "high": true,
     "source": "Reuters",
-    "t": "2026-12-09T19:29:41+00:00",
-    "title": "VIEW Fed unanimously raises rates by a quarter-point - Reuters",
+    "t": "2026-12-10T04:28:47+00:00",
+    "title": "Here is how the latest rate hike will impact your money - Reuters",
     "tone": "neutral"
    },
    {
     "high": true,
-    "source": "TradingView",
-    "t": "2026-12-09T19:28:41+00:00",
-    "title": "ECB to revisit reserves requirements in spring, Nagel says - TradingView",
+    "source": "wvtm",
+    "t": "2026-12-10T04:19:00+00:00",
+    "title": "Federal Reserve rate hike could make borrowing more expensive at home - wvtm",
     "tone": "neutral"
    },
    {
     "high": true,
-    "source": "Union-Bulletin",
-    "t": "2026-12-09T19:26:12+00:00",
-    "title": "US stocks fall after the Federal Reserve hikes interest rates and indicates more to come - Union-Bulletin",
+    "source": "CBS News",
+    "t": "2026-12-10T04:09:00+00:00",
+    "title": "Federal Reserve raises interest rates, making it more costly to borrow money - CBS News",
     "tone": "neutral"
    },
    {
     "high": true,
-    "source": "The News-Item",
-    "t": "2026-12-09T19:26:12+00:00",
-    "title": "US stocks fall after the Federal Reserve hikes interest rates and indicates more to come - The News-Item",
-    "tone": "bearish"
-   },
-   {
-    "high": true,
-    "source": "Ottumwa Courier",
-    "t": "2026-12-09T19:26:12+00:00",
-    "title": "US stocks fall after the Federal Reserve hikes interest rates and indicates more to come - Ottumwa Courier",
-    "tone": "bearish"
-   },
-   {
-    "high": true,
-    "source": "Fox Business",
-    "t": "2026-12-09T19:25:54+00:00",
-    "title": "Federal Reserve raises rates a quarter point in unanimous vote, defying Trump - Fox Business",
+    "source": "Investing.com",
+    "t": "2026-12-10T04:08:49+00:00",
+    "title": "Asia FX: Yen hovers near intervention zone as dollar firms after Fed hike - Investing.com",
     "tone": "neutral"
    },
    {
     "high": true,
-    "source": "Yahoo Finance Singapore",
-    "t": "2026-12-09T19:22:39+00:00",
-    "title": "US Federal Reserve raises rates and signals more hikes in 2027 despite Trump's call for cuts - Yahoo Finance Singapore",
+    "source": "5 EYEWITNESS NEWS",
+    "t": "2026-12-10T03:35:56+00:00",
+    "title": "How the Federal Reserve raising interest rates will affect credit card debt, savings - 5 EYEWITNESS NEWS",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Investing.com",
+    "t": "2026-12-10T02:58:47+00:00",
+    "title": "Oil drifts down on supply outlook, stronger dollar By Reuters - Investing.com",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Bloomberg",
+    "t": "2026-12-10T02:33:23+00:00",
+    "title": "Rupee\u2019s March Forecast Improves to 94 Per Dollar on Inflows, Cheaper Oil - Bloomberg",
     "tone": "neutral"
    },
    {
     "high": true,
-    "source": "Euronews.com",
-    "t": "2026-12-09T19:18:48+00:00",
-    "title": "Fed raises rates and signals more hikes in 2027 - Euronews.com",
+    "source": "Bloomberg",
+    "t": "2026-12-10T02:33:00+00:00",
+    "title": "Hong Kong Follows Federal Reserve and Raises Interest Rate - Bloomberg",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "KUAF Public Radio",
+    "t": "2026-12-10T02:25:15+00:00",
+    "title": "Federal Reserve raises interest rates - KUAF Public Radio",
     "tone": "neutral"
    }
   ],
@@ -2662,210 +2222,11 @@
  },
  "params_version": 0,
  "plan": {
-  "candidates": [
-   {
-    "against": [
-     "DXY neutral"
-    ],
-    "blocked": null,
-    "chg_pct": 0.21,
-    "for": [
-     "stronger than DXY (+0.22%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "above CPR pivot",
-     "RSI 55 healthy"
-    ],
-    "levels": {
-     "orh": 1.0867,
-     "orl": 1.0864,
-     "pdh": 1.0872,
-     "pdl": 1.0861,
-     "pivot": 1.0866,
-     "st_line": 1.0847
-    },
-    "max": 8,
-    "price": 1.0886,
-    "regime": "volatile",
-    "score": 6,
-    "side": "long",
-    "symbol": "EURUSD=X",
-    "watch": "buy on a 5-min close above 1.08944"
-   },
-   {
-    "against": [
-     "DXY neutral"
-    ],
-    "blocked": null,
-    "chg_pct": 0.29,
-    "for": [
-     "stronger than DXY (+0.30%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "above CPR pivot",
-     "RSI 53 healthy"
-    ],
-    "levels": {
-     "orh": 1.3015,
-     "orl": 1.3012,
-     "pdh": 1.3025,
-     "pdl": 1.3009,
-     "pivot": 1.3015,
-     "st_line": 1.2998
-    },
-    "max": 8,
-    "price": 1.3048,
-    "regime": "volatile",
-    "score": 6,
-    "side": "long",
-    "symbol": "GBPUSD=X",
-    "watch": "buy on a 5-min close above 1.30623"
-   },
-   {
-    "against": [
-     "DXY neutral"
-    ],
-    "blocked": null,
-    "chg_pct": -0.21,
-    "for": [
-     "weaker than DXY (-0.22%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 44 healthy"
-    ],
-    "levels": {
-     "orh": 0.8556,
-     "orl": 0.8551,
-     "pdh": 0.8564,
-     "pdl": 0.8546,
-     "pivot": 0.8555,
-     "st_line": 0.8583
-    },
-    "max": 8,
-    "price": 0.8538,
-    "regime": "volatile",
-    "score": 6,
-    "side": "short",
-    "symbol": "USDCHF=X",
-    "watch": "short on a 5-min close below 0.85281"
-   },
-   {
-    "against": [
-     "DXY neutral",
-     "stronger than DXY (+0.02%)",
-     "not below CPR pivot"
-    ],
-    "blocked": null,
-    "chg_pct": 0.03,
-    "for": [
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "RSI 43 healthy"
-    ],
-    "levels": {
-     "orh": 161.132,
-     "orl": 161.065,
-     "pdh": 161.142,
-     "pdl": 160.726,
-     "pivot": 160.9923,
-     "st_line": 161.6667
-    },
-    "max": 8,
-    "price": 161.155,
-    "regime": "volatile",
-    "score": 4,
-    "side": "short",
-    "symbol": "USDJPY=X",
-    "watch": "short on a 5-min close below 161.07"
-   },
-   {
-    "against": [
-     "DXY neutral",
-     "EMA trend against",
-     "RSI 49 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": 0.1,
-    "for": [
-     "stronger than DXY (+0.11%)",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "above CPR pivot"
-    ],
-    "levels": {
-     "orh": 0.6591,
-     "orl": 0.6589,
-     "pdh": 0.6601,
-     "pdl": 0.6575,
-     "pivot": 0.6589,
-     "st_line": 0.6578
-    },
-    "max": 8,
-    "price": 0.6596,
-    "regime": "volatile",
-    "score": 4,
-    "side": "long",
-    "symbol": "AUDUSD=X",
-    "watch": "buy on a 5-min close above 0.66007"
-   },
-   {
-    "against": [
-     "DXY neutral",
-     "Supertrend against",
-     "MACD momentum against"
-    ],
-    "blocked": null,
-    "chg_pct": 0.4,
-    "for": [
-     "stronger than DXY (+0.39%)",
-     "EMA trend agrees",
-     "above CPR pivot",
-     "RSI 51 healthy"
-    ],
-    "levels": {
-     "orh": 1.4246,
-     "orl": 1.4238,
-     "pdh": 1.4255,
-     "pdl": 1.4232,
-     "pivot": 1.4244,
-     "st_line": 1.4368
-    },
-    "max": 8,
-    "price": 1.4303,
-    "regime": "volatile",
-    "score": 4,
-    "side": "long",
-    "symbol": "USDCAD=X",
-    "watch": "buy on a 5-min close above 1.43547"
-   }
-  ],
-  "headline": "Indices flat / mixed: only taking A+ setups where almost everything agrees.",
-  "indices": [
-   {
-    "bias": "neutral",
-    "chg_pct": 0.013,
-    "name": "DXY",
-    "pdh": 104.7979965209961,
-    "pdl": 104.6780014038086,
-    "pivot": 104.755,
-    "price": 104.803,
-    "reasons": [
-     "above today's open",
-     "EMA 9 above 21",
-     "Supertrend down",
-     "MACD falling",
-     "above CPR pivot"
-    ],
-    "score": 1
-   }
-  ],
+  "candidates": [],
+  "headline": "No index data right now; trading each chart on its own signals.",
+  "indices": [],
   "min_score": 7,
-  "updated": "2026-12-09T20:00:20.000132+00:00",
+  "updated": "2026-12-10T06:05:20.000145+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2873,10 +2234,6 @@
  "return_pct": 0.0,
  "schedule": "Bot stays on from 11:30 AM to 1:30 AM IST (06:00-20:00 UTC), Mon-Fri, and checks after every 5-minute candle. All trades close by 1:20 AM IST. (If the GitHub repo is private it checks every 15 min instead.)",
  "sessions": [
-  {
-   "close": "2026-12-09T20:00:00+00:00",
-   "open": "2026-12-09T06:00:00+00:00"
-  },
   {
    "close": "2026-12-10T20:00:00+00:00",
    "open": "2026-12-10T06:00:00+00:00"
@@ -2904,6 +2261,10 @@
   {
    "close": "2026-12-18T20:00:00+00:00",
    "open": "2026-12-18T06:00:00+00:00"
+  },
+  {
+   "close": "2026-12-21T20:00:00+00:00",
+   "open": "2026-12-21T06:00:00+00:00"
   }
  ],
  "shadow": {
@@ -3075,460 +2436,16 @@
  },
  "today": {
   "consecutive_losses": 0,
-  "date": "2026-12-09",
-  "decisions": [
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "EURUSD=X",
-    "t": "2026-12-09T13:00:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "GBPUSD=X",
-    "t": "2026-12-09T13:00:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDJPY=X",
-    "t": "2026-12-09T13:00:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:orb",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T13:00:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:cpr",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-09T13:00:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:orb",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCHF=X",
-    "t": "2026-12-09T13:00:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "EURUSD=X",
-    "t": "2026-12-09T13:05:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "GBPUSD=X",
-    "t": "2026-12-09T13:05:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T13:05:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:orb",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-09T13:05:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 8,
-    "setup": "smart:pdh",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCHF=X",
-    "t": "2026-12-09T13:05:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "EURUSD=X",
-    "t": "2026-12-09T13:15:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-09T13:15:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:pdh",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCHF=X",
-    "t": "2026-12-09T13:15:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T13:20:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T13:40:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:pdh",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCHF=X",
-    "t": "2026-12-09T13:40:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 8,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "EURUSD=X",
-    "t": "2026-12-09T13:50:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 8,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "GBPUSD=X",
-    "t": "2026-12-09T13:50:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T13:50:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:pdh",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-09T13:55:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T14:00:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T14:05:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:pdh",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-09T14:15:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:pdh",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCHF=X",
-    "t": "2026-12-09T14:25:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "GBPUSD=X",
-    "t": "2026-12-09T14:30:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 8,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T14:30:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "GBPUSD=X",
-    "t": "2026-12-09T14:35:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 8,
-    "setup": "smart:pdh",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T14:35:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 7,
-    "setup": "smart:donchian",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-09T14:35:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 8,
-    "setup": "smart:pdh",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T15:00:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-09T15:05:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T15:10:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-09T15:10:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCHF=X",
-    "t": "2026-12-09T15:10:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-09T15:15:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDCHF=X",
-    "t": "2026-12-09T15:15:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "EURUSD=X",
-    "t": "2026-12-09T15:20:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "short",
-    "structure": null,
-    "symbol": "USDJPY=X",
-    "t": "2026-12-09T15:35:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": 6,
-    "setup": "smart:donchian",
-    "side": "long",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-09T16:35:00+00:00",
-    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
-   }
-  ],
+  "date": "2026-12-10",
   "halted": null,
   "realized": 0.0,
-  "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 91
-  },
+  "signals_skipped": {},
   "start_equity": 50000.0,
   "traded_symbols": [],
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-09T20:00:20.000132+00:00",
+ "updated": "2026-12-10T06:05:20.000145+00:00",
  "week": {
   "id": "2026-W50",
   "realized": 0.0,
