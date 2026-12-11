@@ -8,7 +8,8 @@
   "day:2026-12-09",
   "health:news:news:2026-12-10T18:02:20.000134+00:00",
   "health:news:news:2026-12-11T15:02:20.000121+00:00",
-  "open:0440dac2a4fd"
+  "open:0440dac2a4fd",
+  "open:e4f61c846eb7"
  ],
  "_telegram": "not set up (no TELEGRAM_BOT_TOKEN)",
  "balance": 49868.94802682316,
@@ -26,7 +27,7 @@
    "SPY": "volatile"
   },
   "risk_mult": 0.5,
-  "updated": "2026-12-11T15:21:20.000113+00:00"
+  "updated": "2026-12-11T15:25:20.000125+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -65,6 +66,28 @@
     "symbol": "SPY",
     "t": "2026-12-11T15:20:00+00:00",
     "why": "same direction already open (indices move together)"
+   },
+   {
+    "candle": null,
+    "decision": "TRADE",
+    "score": null,
+    "setup": "engulf_level",
+    "side": "long",
+    "structure": null,
+    "symbol": "SPY",
+    "t": "2026-12-11T15:25:00+00:00",
+    "why": "engulf_level (probation, half size): SPY 14DEC 705 CE (hedged: sold 714 CE)"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "engulf_level",
+    "side": "long",
+    "structure": null,
+    "symbol": "QQQ",
+    "t": "2026-12-11T15:25:00+00:00",
+    "why": "already in position"
    }
   ],
   "halted": null,
@@ -72,19 +95,23 @@
   "seen_signals": [
    "2026-12-11T14:55:00+00:00|SPY",
    "2026-12-11T15:15:00+00:00|QQQ",
-   "2026-12-11T15:20:00+00:00|SPY"
+   "2026-12-11T15:20:00+00:00|SPY",
+   "2026-12-11T15:25:00+00:00|SPY",
+   "2026-12-11T15:25:00+00:00|QQQ"
   ],
   "signals_skipped": {
+   "already in position": 1,
    "paused: big news just now, waiting 20 min: Chicago Fed President Goolsbee speaks with \"Marketplace's\" Kai Ryssdal - Marketplace.org": 1,
    "same direction already open (indices move together)": 1
   },
   "start_equity": 49868.94802682316,
   "traded_symbols": [
-   "QQQ"
+   "QQQ",
+   "SPY"
   ],
-  "trades": 1
+  "trades": 2
  },
- "equity": 49892.3069,
+ "equity": 49820.1542,
  "gate": {
   "active": "engulf_level (probation, half size)",
   "breaker": null,
@@ -93,7 +120,7 @@
   "why": null
  },
  "health": {
-  "checked": "2026-12-11T15:21:20.000113+00:00",
+  "checked": "2026-12-11T15:25:20.000125+00:00",
   "issues": [
    {
     "code": "news",
@@ -101,7 +128,7 @@
     "detail": "HTTP Error 429: Too Many Requests",
     "fix": "News headlines could not be loaded. Trading continues without the news pause.",
     "id": "news:news",
-    "last": "2026-12-11T15:21:20.000113+00:00",
+    "last": "2026-12-11T15:25:20.000125+00:00",
     "level": "info",
     "since": "2026-12-11T15:02:20.000121+00:00",
     "source": "news",
@@ -113,7 +140,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-11T15:21:20.000113+00:00",
+    "last": "2026-12-11T15:25:20.000125+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -122,10 +149,10 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-11T15:21:20.000113+00:00",
+ "last_tick": "2026-12-11T15:25:20.000125+00:00",
  "market": "usopt",
  "news": {
-  "at": "2026-12-11T15:13:20.454161+00:00",
+  "at": "2026-12-11T15:24:20.001343+00:00",
   "error": "HTTP Error 429: Too Many Requests",
   "items": [
    {
@@ -241,19 +268,19 @@
   "candidates": [
    {
     "against": [
-     "stronger than SPY (+0.23%)",
-     "MACD momentum against"
+     "SPY neutral",
+     "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.22,
+    "chg_pct": 0.76,
     "for": [
-     "SPY bearish",
+     "stronger than SPY (+0.47%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 43 healthy",
-     "volume 4.3x normal"
+     "MACD momentum agrees",
+     "above VWAP",
+     "RSI 54 healthy",
+     "volume 4.2x normal"
     ],
     "levels": {
      "orh": 636.58,
@@ -261,31 +288,31 @@
      "pdh": 657.43,
      "pdl": 631.67,
      "pivot": 640.5067,
-     "st_line": 636.8928,
-     "vwap": 634.0209
+     "st_line": 629.7355,
+     "vwap": 634.0511
     },
     "max": 10,
-    "price": 633.79,
+    "price": 637.22,
     "regime": "volatile",
-    "score": 8,
-    "side": "short",
+    "score": 7,
+    "side": "long",
     "symbol": "QQQ",
-    "watch": "buy QQQ 634 PE on a 5-min close below 631.78"
+    "watch": "buy QQQ 637 CE on a 5-min close above 637.77"
    },
    {
     "against": [
-     "QQQ neutral",
-     "MACD momentum against"
+     "weaker than QQQ (-0.47%)",
+     "EMA trend against",
+     "Supertrend against",
+     "not above CPR pivot",
+     "RSI 48 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.01,
+    "chg_pct": 0.29,
     "for": [
-     "weaker than QQQ (-0.23%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 36 healthy",
+     "QQQ bullish",
+     "MACD momentum agrees",
+     "above VWAP",
      "volume 1.3x normal"
     ],
     "levels": {
@@ -295,66 +322,66 @@
      "pdl": 702.75,
      "pivot": 710.5833,
      "st_line": 706.847,
-     "vwap": 703.8869
+     "vwap": 703.9293
     },
     "max": 10,
-    "price": 703.33,
+    "price": 705.44,
     "regime": "volatile",
-    "score": 7,
-    "side": "short",
+    "score": 5,
+    "side": "long",
     "symbol": "SPY",
-    "watch": "buy SPY 703 PE on a 5-min close below 702.75"
+    "watch": "buy SPY 705 CE on a 5-min close above 706.20"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
-    "bias": "bearish",
-    "chg_pct": -0.013,
+    "bias": "neutral",
+    "chg_pct": 0.287,
     "name": "SPY",
     "pdh": 725.5800170898438,
     "pdl": 702.75,
     "pivot": 710.5833,
-    "price": 703.33,
+    "price": 705.44,
     "reasons": [
+     "up 0.29% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend down",
      "MACD rising",
      "below CPR pivot",
-     "below VWAP"
+     "above VWAP"
     ],
-    "score": -2
+    "score": 1
    },
    {
-    "bias": "neutral",
-    "chg_pct": 0.217,
+    "bias": "bullish",
+    "chg_pct": 0.759,
     "name": "QQQ",
     "pdh": 657.4299926757812,
     "pdl": 631.6699829101562,
     "pivot": 640.5067,
-    "price": 633.79,
+    "price": 637.22,
     "reasons": [
-     "up 0.22% vs yesterday",
+     "up 0.76% vs yesterday",
      "above today's open",
-     "EMA 9 below 21",
-     "Supertrend down",
+     "EMA 9 above 21",
+     "Supertrend up",
      "MACD rising",
-     "below CPR pivot",
-     "below VWAP"
+     "above VWAP"
     ],
-    "score": -1
+    "score": 6
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.497,
+    "chg_pct": -2.226,
     "name": "VIX",
     "pdh": 27.950000762939453,
     "pdl": 24.950000762939453,
     "pivot": 26.32,
-    "price": 25.67,
+    "price": 25.48,
     "reasons": [
-     "down -1.50% vs yesterday",
+     "down -2.23% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend up",
@@ -364,9 +391,9 @@
     "score": -4
    }
   ],
-  "iv_pct": 25.67,
+  "iv_pct": 25.48,
   "min_score": 6,
-  "updated": "2026-12-11T15:21:20.000113+00:00",
+  "updated": "2026-12-11T15:25:20.000125+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
@@ -407,8 +434,8 @@
    "id": "0440dac2a4fd",
    "initial_stop": 3.282827945486048,
    "iv": 0.32799999999999996,
-   "last_bar": "2026-12-11T15:20:00+00:00",
-   "last_price": 4.537025240310442,
+   "last_bar": "2026-12-11T15:25:00+00:00",
+   "last_price": 3.815498866337265,
    "mc": null,
    "opened_at": "2026-12-11T15:15:00+00:00",
    "option": {
@@ -441,23 +468,83 @@
    "stop": 3.282827945486048,
    "symbol": "QQQ",
    "target": 6.362900151036854
+  },
+  "SPY": {
+   "brain_notes": [
+    "volatile: risk x0.50"
+   ],
+   "broker": "sim",
+   "entry": 3.7414184345,
+   "entry_fees": 0.09241585985307738,
+   "features": {
+    "atr_pct": 0.2748,
+    "capital_used_pct": 0.7,
+    "dist_vwap_pct": 0.2146,
+    "ema_trend": -0.0535,
+    "er": 0.037,
+    "gap_pct": -0.0824,
+    "hedge_why": "IV 25% high",
+    "hedged": true,
+    "hour": 10,
+    "iv": 25.48,
+    "mins_from_open": 55,
+    "mood": "volatile",
+    "option": "SPY 14DEC 705 CE (hedged: sold 714 CE)",
+    "regime": "volatile",
+    "risk_mult": 0.5,
+    "risk_pct": 0.17,
+    "rsi": 48.47,
+    "setup": "engulf_level",
+    "side": "long",
+    "stop_pct": 0.5358,
+    "view": "bullish",
+    "vol_x": 2.27,
+    "weekday": 4
+   },
+   "floor": 2.6189929041499997,
+   "id": "e4f61c846eb7",
+   "initial_stop": 2.9391989368796487,
+   "iv": 0.2548,
+   "last_bar": "2026-12-11T15:25:00+00:00",
+   "last_price": 3.7414184345,
+   "mc": null,
+   "opened_at": "2026-12-11T15:25:00+00:00",
+   "option": {
+    "delta": 0.525,
+    "expiry": "2026-12-14",
+    "hedge_key": null,
+    "hedge_strike": 714,
+    "key": null,
+    "kind": "CE",
+    "lot": 100,
+    "lots": 1,
+    "strike": 705,
+    "view": "bullish"
+   },
+   "option_name": "SPY 14DEC 705 CE (hedged: sold 714 CE)",
+   "params_version": 0,
+   "price_source": "model",
+   "qty": 100,
+   "side": "long",
+   "spot": {
+    "entry": 705.4400024414062,
+    "initial_stop": 701.6604067121233,
+    "opened_at": "2026-12-11T15:25:00+00:00",
+    "side": "long",
+    "stop": 701.6604067121233,
+    "target": 712.999193899972,
+    "trail_atr": 2.0,
+    "trail_start_r": 1.0
+   },
+   "stop": 2.9391989368796487,
+   "symbol": "SPY",
+   "target": 5.265738247665183
   }
  },
  "shadow": {
   "date": "2026-12-11",
-  "last_bar": "2026-12-11T15:20:00+00:00",
+  "last_bar": "2026-12-11T15:25:00+00:00",
   "open": {
-   "ema_pullback +structure|QQQ": {
-    "cost_r": 0.08,
-    "entry": 633.7899780273438,
-    "initial_stop": 637.5858786446707,
-    "opened_at": "2026-12-11T15:20:00+00:00",
-    "side": "short",
-    "stop": 637.5858786446707,
-    "strategy": "ema_pullback +structure",
-    "target": 626.1981767926898,
-    "trail_atr": 0.0
-   },
    "ema_pullback +structure|SPY": {
     "cost_r": 0.08,
     "entry": 703.3300170898438,
@@ -471,13 +558,13 @@
    },
    "ema_pullback|QQQ": {
     "cost_r": 0.08,
-    "entry": 633.7899780273438,
-    "initial_stop": 637.5858786446707,
-    "opened_at": "2026-12-11T15:20:00+00:00",
-    "side": "short",
-    "stop": 637.5858786446707,
+    "entry": 637.219970703125,
+    "initial_stop": 633.1066240583148,
+    "opened_at": "2026-12-11T15:25:00+00:00",
+    "side": "long",
+    "stop": 633.1066240583148,
     "strategy": "ema_pullback",
-    "target": 626.1981767926898,
+    "target": 645.4466639927456,
     "trail_atr": 0.0
    },
    "ema_pullback|SPY": {
@@ -535,6 +622,17 @@
     "target": 708.5778459821429,
     "trail_atr": 0.0
    },
+   "orb|QQQ": {
+    "cost_r": 0.08,
+    "entry": 637.219970703125,
+    "initial_stop": 633.1066240583148,
+    "opened_at": "2026-12-11T15:25:00+00:00",
+    "side": "long",
+    "stop": 633.1066240583148,
+    "strategy": "orb",
+    "target": 645.4466639927456,
+    "trail_atr": 0.0
+   },
    "rsi2 +structure|SPY": {
     "cost_r": 0.08,
     "entry": 704.0499877929688,
@@ -557,70 +655,26 @@
     "target": 699.5221296037946,
     "trail_atr": 0.0
    },
-   "smart +structure|QQQ": {
-    "cost_r": 0.08,
-    "entry": 633.7899780273438,
-    "initial_stop": 637.5858786446707,
-    "opened_at": "2026-12-11T15:20:00+00:00",
-    "side": "short",
-    "stop": 637.5858786446707,
-    "strategy": "smart +structure",
-    "target": 626.1981767926898,
-    "trail_atr": 0.0
-   },
    "smart|QQQ": {
     "cost_r": 0.08,
-    "entry": 633.7899780273438,
-    "initial_stop": 637.5858786446707,
-    "opened_at": "2026-12-11T15:20:00+00:00",
-    "side": "short",
-    "stop": 637.5858786446707,
+    "entry": 637.219970703125,
+    "initial_stop": 633.1066240583148,
+    "opened_at": "2026-12-11T15:25:00+00:00",
+    "side": "long",
+    "stop": 633.1066240583148,
     "strategy": "smart",
-    "target": 626.1981767926898,
-    "trail_atr": 0.0
-   },
-   "sweep_reversal +structure|QQQ": {
-    "cost_r": 0.08,
-    "entry": 635.0900268554688,
-    "initial_stop": 637.3197082519531,
-    "opened_at": "2026-12-11T15:15:00+00:00",
-    "side": "short",
-    "stop": 637.3197082519531,
-    "strategy": "sweep_reversal +structure",
-    "target": 630.6306640625,
-    "trail_atr": 0.0
-   },
-   "sweep_reversal|QQQ": {
-    "cost_r": 0.08,
-    "entry": 635.0900268554688,
-    "initial_stop": 637.3197082519531,
-    "opened_at": "2026-12-11T15:15:00+00:00",
-    "side": "short",
-    "stop": 637.3197082519531,
-    "strategy": "sweep_reversal",
-    "target": 630.6306640625,
-    "trail_atr": 0.0
-   },
-   "vwap_trend +structure|QQQ": {
-    "cost_r": 0.08,
-    "entry": 633.7899780273438,
-    "initial_stop": 637.5858786446707,
-    "opened_at": "2026-12-11T15:20:00+00:00",
-    "side": "short",
-    "stop": 637.5858786446707,
-    "strategy": "vwap_trend +structure",
-    "target": 626.1981767926898,
+    "target": 645.4466639927456,
     "trail_atr": 0.0
    },
    "vwap_trend|QQQ": {
     "cost_r": 0.08,
-    "entry": 633.7899780273438,
-    "initial_stop": 637.5858786446707,
-    "opened_at": "2026-12-11T15:20:00+00:00",
-    "side": "short",
-    "stop": 637.5858786446707,
+    "entry": 637.219970703125,
+    "initial_stop": 633.1066240583148,
+    "opened_at": "2026-12-11T15:25:00+00:00",
+    "side": "long",
+    "stop": 633.1066240583148,
     "strategy": "vwap_trend",
-    "target": 626.1981767926898,
+    "target": 645.4466639927456,
     "trail_atr": 0.0
    }
   }
