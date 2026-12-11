@@ -23,8 +23,8 @@
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 2,
-   "range": 3,
+   "choppy": 1,
+   "range": 4,
    "volatile": 1
   },
   "mood": "range",
@@ -37,27 +37,16 @@
    "GBPUSD=X": "range",
    "USDCAD=X": "choppy",
    "USDCHF=X": "range",
-   "USDJPY=X": "choppy"
+   "USDJPY=X": "range"
   },
   "risk_mult": 0.75,
-  "updated": "2026-12-11T15:45:20.449097+00:00"
+  "updated": "2026-12-11T15:55:20.000093+00:00"
  },
  "capital": 50000.0,
  "day": {
   "consecutive_losses": 2,
   "date": "2026-12-11",
   "decisions": [
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": null,
-    "setup": "inside_bar",
-    "side": "short",
-    "structure": null,
-    "symbol": "EURUSD=X",
-    "t": "2026-12-11T13:50:00+00:00",
-    "why": "paused: big news just now, waiting 20 min: Canadian Dollar rebounds from 20-month low, Fed and BoC policy paths diverge - FXStreet"
-   },
    {
     "candle": null,
     "decision": "skipped",
@@ -486,6 +475,17 @@
     "symbol": "GBPUSD=X",
     "t": "2026-12-11T15:40:00+00:00",
     "why": "halted: 2 losses in a row"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "engulf_level",
+    "side": "short",
+    "structure": null,
+    "symbol": "USDJPY=X",
+    "t": "2026-12-11T15:55:00+00:00",
+    "why": "halted: 2 losses in a row"
    }
   ],
   "halted": "2 losses in a row",
@@ -576,12 +576,13 @@
    "2026-12-11T15:30:00+00:00|USDCHF=X",
    "2026-12-11T15:35:00+00:00|EURUSD=X",
    "2026-12-11T15:35:00+00:00|GBPUSD=X",
-   "2026-12-11T15:40:00+00:00|GBPUSD=X"
+   "2026-12-11T15:40:00+00:00|GBPUSD=X",
+   "2026-12-11T15:05:00+00:00|USDJPY=X"
   ],
   "signals_skipped": {
    "already in position": 4,
    "already traded today": 8,
-   "halted: 2 losses in a row": 13,
+   "halted: 2 losses in a row": 14,
    "paused: big news just now, waiting 20 min: Bouzaqouq Warns Against Exploiting Dollar Price Differences in Letters of Credit and Calls": 1,
    "paused: big news just now, waiting 20 min: Canadian Dollar rebounds from 20-month low, Fed and BoC policy paths diverge - FXStreet": 2,
    "paused: big news just now, waiting 20 min: Cross-Asset Outlook 2027: Fed Cut, Dollar Down, Gold Up - Seeking Alpha": 16,
@@ -607,11 +608,11 @@
   "active": "engulf_level [live shadow] (probation, half size)",
   "breaker": null,
   "dd_pct": 0.36,
-  "paused": true,
-  "why": "big news just now, waiting 20 min: Upbeat US Inflation Lifts the Dollar as Stocks Sell Off, While Bitcoin Slips to $46K - FXE"
+  "paused": false,
+  "why": null
  },
  "health": {
-  "checked": "2026-12-11T15:45:20.449097+00:00",
+  "checked": "2026-12-11T15:55:20.000093+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -619,7 +620,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-11T15:45:20.449097+00:00",
+    "last": "2026-12-11T15:55:20.000093+00:00",
     "level": "info",
     "since": "2026-12-10T11:15:20.000125+00:00",
     "source": "telegram",
@@ -628,7 +629,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-11T15:45:20.449097+00:00",
+ "last_tick": "2026-12-11T15:55:20.000093+00:00",
  "market": "forex",
  "news": {
   "at": "2026-12-11T15:45:20.449832+00:00",
@@ -746,47 +747,17 @@
   "candidates": [
    {
     "against": [
-     "Supertrend against"
+     "EMA trend against"
     ],
     "blocked": null,
-    "chg_pct": -0.29,
+    "chg_pct": 0.46,
     "for": [
      "DXY bearish",
-     "weaker than DXY (-0.07%)",
-     "EMA trend agrees",
-     "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 46 healthy"
-    ],
-    "levels": {
-     "orh": 1.4411,
-     "orl": 1.4402,
-     "pdh": 1.4413,
-     "pdl": 1.4388,
-     "pivot": 1.4402,
-     "st_line": 1.4347
-    },
-    "max": 8,
-    "price": 1.4362,
-    "regime": "choppy",
-    "score": 7,
-    "side": "short",
-    "symbol": "USDCAD=X",
-    "watch": "short on a 5-min close below 1.43260"
-   },
-   {
-    "against": [
-     "EMA trend against",
-     "RSI 45 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": 0.45,
-    "for": [
-     "DXY bearish",
-     "stronger than DXY (+0.24%)",
+     "stronger than DXY (+0.29%)",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "above CPR pivot"
+     "above CPR pivot",
+     "RSI 51 healthy"
     ],
     "levels": {
      "orh": 0.6492,
@@ -799,7 +770,7 @@
     "max": 8,
     "price": 0.6523,
     "regime": "volatile",
-    "score": 6,
+    "score": 7,
     "side": "long",
     "symbol": "AUDUSD=X",
     "watch": "buy on a 5-min close above 0.65411"
@@ -810,13 +781,43 @@
      "Supertrend against"
     ],
     "blocked": null,
-    "chg_pct": -0.39,
+    "chg_pct": -0.26,
     "for": [
      "DXY bearish",
-     "weaker than DXY (-0.17%)",
+     "weaker than DXY (-0.09%)",
      "MACD momentum agrees",
      "below CPR pivot",
-     "RSI 46 healthy"
+     "RSI 49 healthy"
+    ],
+    "levels": {
+     "orh": 1.4411,
+     "orl": 1.4402,
+     "pdh": 1.4413,
+     "pdl": 1.4388,
+     "pivot": 1.4402,
+     "st_line": 1.4347
+    },
+    "max": 8,
+    "price": 1.4367,
+    "regime": "choppy",
+    "score": 6,
+    "side": "short",
+    "symbol": "USDCAD=X",
+    "watch": "short on a 5-min close below 1.43260"
+   },
+   {
+    "against": [
+     "EMA trend against",
+     "Supertrend against",
+     "RSI 52 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -0.37,
+    "for": [
+     "DXY bearish",
+     "weaker than DXY (-0.20%)",
+     "MACD momentum agrees",
+     "below CPR pivot"
     ],
     "levels": {
      "orh": 0.8644,
@@ -827,52 +828,22 @@
      "st_line": 0.86
     },
     "max": 8,
-    "price": 0.8609,
+    "price": 0.861,
     "regime": "range",
-    "score": 6,
+    "score": 5,
     "side": "short",
     "symbol": "USDCHF=X",
     "watch": "short on a 5-min close below 0.85518"
    },
    {
     "against": [
-     "EMA trend against",
-     "MACD momentum against",
-     "RSI 53 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": -0.22,
-    "for": [
-     "DXY bearish",
-     "weaker than DXY (-0.00%)",
-     "Supertrend agrees",
-     "below CPR pivot"
-    ],
-    "levels": {
-     "orh": 161.585,
-     "orl": 161.518,
-     "pdh": 161.709,
-     "pdl": 161.366,
-     "pivot": 161.5463,
-     "st_line": 161.2633
-    },
-    "max": 8,
-    "price": 161.212,
-    "regime": "choppy",
-    "score": 5,
-    "side": "short",
-    "symbol": "USDJPY=X",
-    "watch": "short on a 5-min close below 160.96"
-   },
-   {
-    "against": [
-     "weaker than DXY (-0.12%)",
+     "weaker than DXY (-0.06%)",
      "EMA trend against",
      "Supertrend against",
-     "RSI 33 not ideal"
+     "RSI 35 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.1,
+    "chg_pct": 0.11,
     "for": [
      "DXY bearish",
      "MACD momentum agrees",
@@ -884,10 +855,10 @@
      "pdh": 1.0784,
      "pdl": 1.0765,
      "pivot": 1.0776,
-     "st_line": 1.08
+     "st_line": 1.0799
     },
     "max": 8,
-    "price": 1.0789,
+    "price": 1.079,
     "regime": "range",
     "score": 4,
     "side": "long",
@@ -896,13 +867,13 @@
    },
    {
     "against": [
-     "weaker than DXY (-0.06%)",
+     "weaker than DXY (-0.03%)",
      "EMA trend against",
      "Supertrend against",
-     "RSI 41 not ideal"
+     "RSI 42 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.16,
+    "chg_pct": 0.14,
     "for": [
      "DXY bearish",
      "MACD momentum agrees",
@@ -917,26 +888,56 @@
      "st_line": 1.2938
     },
     "max": 8,
-    "price": 1.2931,
+    "price": 1.2929,
     "regime": "range",
     "score": 4,
     "side": "long",
     "symbol": "GBPUSD=X",
     "watch": "buy on a 5-min close above 1.29734"
+   },
+   {
+    "against": [
+     "EMA trend against",
+     "Supertrend against",
+     "MACD momentum against",
+     "RSI 62 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -0.17,
+    "for": [
+     "DXY bearish",
+     "weaker than DXY (-0.00%)",
+     "below CPR pivot"
+    ],
+    "levels": {
+     "orh": 161.585,
+     "orl": 161.518,
+     "pdh": 161.709,
+     "pdl": 161.366,
+     "pivot": 161.5463,
+     "st_line": 161.0969
+    },
+    "max": 8,
+    "price": 161.284,
+    "regime": "range",
+    "score": 4,
+    "side": "short",
+    "symbol": "USDJPY=X",
+    "watch": "short on a 5-min close below 160.96"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.215,
+    "chg_pct": -0.171,
     "name": "DXY",
     "pdh": 105.69499969482422,
     "pdl": 105.5459976196289,
     "pivot": 105.6153,
-    "price": 105.378,
+    "price": 105.424,
     "reasons": [
-     "down -0.21% vs yesterday",
+     "down -0.17% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -947,14 +948,14 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-11T15:45:20.449097+00:00",
+  "updated": "2026-12-11T15:55:20.000093+00:00",
   "vix_note": null
  },
  "pool_peak": 50294.0584,
  "positions": {},
  "shadow": {
   "date": "2026-12-11",
-  "last_bar": "2026-12-11T15:45:00+00:00",
+  "last_bar": "2026-12-11T15:55:00+00:00",
   "open": {
    "ema_pullback +structure|USDCAD=X": {
     "cost_r": 0.0841,
