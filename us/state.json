@@ -15,9 +15,9 @@
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 3,
+   "choppy": 2,
    "range": 1,
-   "volatile": 16
+   "volatile": 17
   },
   "mood": "volatile",
   "notes": [
@@ -34,7 +34,7 @@
    "INTC": "volatile",
    "JPM": "volatile",
    "META": "volatile",
-   "MSFT": "choppy",
+   "MSFT": "volatile",
    "NFLX": "volatile",
    "NVDA": "volatile",
    "PLTR": "volatile",
@@ -46,7 +46,7 @@
    "XOM": "volatile"
   },
   "risk_mult": 0.5,
-  "updated": "2026-12-14T15:10:20.000124+00:00"
+  "updated": "2026-12-14T15:15:20.000114+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -228,6 +228,17 @@
     "symbol": "UBER",
     "t": "2026-12-14T15:10:00+00:00",
     "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 8,
+    "setup": "smart:pdh",
+    "side": "long",
+    "structure": null,
+    "symbol": "PLTR",
+    "t": "2026-12-14T15:15:00+00:00",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
    }
   ],
   "halted": null,
@@ -248,10 +259,11 @@
    "2026-12-14T15:05:00+00:00|SMCI",
    "2026-12-14T15:05:00+00:00|INTC",
    "2026-12-14T15:10:00+00:00|AMZN",
-   "2026-12-14T15:10:00+00:00|UBER"
+   "2026-12-14T15:10:00+00:00|UBER",
+   "2026-12-14T15:15:00+00:00|PLTR"
   ],
   "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 16
+   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 17
   },
   "start_equity": 49743.00162006983,
   "traded_symbols": [],
@@ -266,7 +278,7 @@
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
  "health": {
-  "checked": "2026-12-14T15:10:20.000124+00:00",
+  "checked": "2026-12-14T15:15:20.000114+00:00",
   "issues": [
    {
     "code": "alpaca",
@@ -274,7 +286,7 @@
     "detail": "HTTP 401 from https://paper-api.alpaca.markets/v2/account: {\"message\": \"unauthorized.\"}\n",
     "fix": "Alpaca rejected the key, so US runs on free Yahoo data with paper fills (works fine). For Alpaca, create a PAPER key (starts with PK) and update ALPACA_API_KEY / ALPACA_API_SECRET.",
     "id": "alpaca:alpaca",
-    "last": "2026-12-14T15:10:20.000124+00:00",
+    "last": "2026-12-14T15:15:20.000114+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "alpaca",
@@ -286,7 +298,7 @@
     "detail": "HTTP Error 429: Too Many Requests",
     "fix": "News headlines could not be loaded. Trading continues without the news pause.",
     "id": "news:news",
-    "last": "2026-12-14T15:10:20.000124+00:00",
+    "last": "2026-12-14T15:15:20.000114+00:00",
     "level": "info",
     "since": "2026-12-14T15:10:20.000124+00:00",
     "source": "news",
@@ -298,7 +310,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-14T15:10:20.000124+00:00",
+    "last": "2026-12-14T15:15:20.000114+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -307,7 +319,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-14T15:10:20.000124+00:00",
+ "last_tick": "2026-12-14T15:15:20.000114+00:00",
  "market": "us",
  "news": {
   "at": "2026-12-14T15:10:20.001034+00:00",
@@ -427,16 +439,48 @@
    {
     "against": [],
     "blocked": null,
-    "chg_pct": 1.79,
+    "chg_pct": 1.28,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+0.64%)",
+     "stronger than QQQ (+0.24%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 67 healthy",
+     "RSI 73 healthy",
+     "volume 1.7x normal"
+    ],
+    "levels": {
+     "orh": 254.25,
+     "orl": 250.74,
+     "pdh": 255.895,
+     "pdl": 250.6,
+     "pivot": 252.905,
+     "st_line": 252.4757,
+     "vwap": 254.0656
+    },
+    "max": 10,
+    "price": 255.46,
+    "regime": "volatile",
+    "score": 10,
+    "side": "long",
+    "symbol": "AMZN",
+    "watch": "buy on a 5-min close above 255.90"
+   },
+   {
+    "against": [],
+    "blocked": null,
+    "chg_pct": 2.07,
+    "for": [
+     "QQQ bullish",
+     "stronger than QQQ (+1.03%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above VWAP",
+     "above CPR pivot",
+     "RSI 66 healthy",
      "volume 1.1x normal"
     ],
     "levels": {
@@ -446,10 +490,10 @@
      "pdl": 59.79,
      "pivot": 60.46,
      "st_line": 60.787,
-     "vwap": 61.4229
+     "vwap": 61.4391
     },
     "max": 10,
-    "price": 61.46,
+    "price": 61.6299,
     "regime": "volatile",
     "score": 10,
     "side": "long",
@@ -461,7 +505,7 @@
      "low volume today (0.8x)"
     ],
     "blocked": null,
-    "chg_pct": 0.65,
+    "chg_pct": 0.58,
     "for": [
      "SPY bullish",
      "stronger than SPY (+0.00%)",
@@ -470,7 +514,7 @@
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 68 healthy"
+     "RSI 63 healthy"
     ],
     "levels": {
      "orh": 710.93,
@@ -479,10 +523,10 @@
      "pdl": 701.8,
      "pivot": 706.2,
      "st_line": 706.317,
-     "vwap": 709.4702
+     "vwap": 709.4859
     },
     "max": 10,
-    "price": 709.97,
+    "price": 709.49,
     "regime": "choppy",
     "score": 9,
     "side": "long",
@@ -491,19 +535,19 @@
    },
    {
     "against": [
-     "weaker than QQQ (-0.00%)"
+     "below VWAP"
     ],
     "blocked": null,
-    "chg_pct": 1.15,
+    "chg_pct": 1.04,
     "for": [
      "QQQ bullish",
+     "stronger than QQQ (+0.00%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "above VWAP",
      "above CPR pivot",
-     "RSI 74 healthy",
-     "volume 1.5x normal"
+     "RSI 69 healthy",
+     "volume 2.1x normal"
     ],
     "levels": {
      "orh": 649.45,
@@ -512,10 +556,10 @@
      "pdl": 631.675,
      "pivot": 639.1217,
      "st_line": 642.9613,
-     "vwap": 647.4029
+     "vwap": 647.4253
     },
     "max": 10,
-    "price": 647.76,
+    "price": 647.085,
     "regime": "volatile",
     "score": 9,
     "side": "long",
@@ -524,76 +568,43 @@
    },
    {
     "against": [
-     "RSI 84 not ideal"
+     "low volume today (0.9x)"
     ],
     "blocked": null,
-    "chg_pct": 1.55,
+    "chg_pct": 1.52,
     "for": [
      "QQQ bullish",
-     "stronger than QQQ (+0.41%)",
+     "stronger than QQQ (+0.47%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "volume 1.7x normal"
+     "RSI 71 healthy"
     ],
     "levels": {
-     "orh": 254.25,
-     "orl": 250.74,
-     "pdh": 255.895,
-     "pdl": 250.6,
-     "pivot": 252.905,
-     "st_line": 252.4757,
-     "vwap": 253.8794
+     "orh": 275.25,
+     "orl": 269.18,
+     "pdh": 269.72,
+     "pdl": 262.07,
+     "pivot": 266.8567,
+     "st_line": 271.1204,
+     "vwap": 272.4728
     },
     "max": 10,
-    "price": 256.14,
+    "price": 272.855,
     "regime": "volatile",
     "score": 9,
     "side": "long",
-    "symbol": "AMZN",
-    "watch": "buy on a 5-min close above 256.39"
-   },
-   {
-    "against": [
-     "weaker than QQQ (-1.29%)"
-    ],
-    "blocked": null,
-    "chg_pct": -0.14,
-    "for": [
-     "QQQ bullish",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "above VWAP",
-     "above CPR pivot",
-     "RSI 63 healthy",
-     "volume 1.4x normal"
-    ],
-    "levels": {
-     "orh": 690.38,
-     "orl": 678.41,
-     "pdh": 688.0,
-     "pdl": 660.5301,
-     "pivot": 678.67,
-     "st_line": 679.7685,
-     "vwap": 685.8293
-    },
-    "max": 10,
-    "price": 686.52,
-    "regime": "volatile",
-    "score": 9,
-    "side": "long",
-    "symbol": "META",
-    "watch": "buy on a 5-min close above 688.00"
+    "symbol": "GOOGL",
+    "watch": "buy on a 5-min close above 275.25"
    },
    {
     "against": [
      "below VWAP"
     ],
     "blocked": null,
-    "chg_pct": 4.48,
+    "chg_pct": 4.38,
     "for": [
      "QQQ bullish",
      "stronger than QQQ (+3.33%)",
@@ -601,8 +612,8 @@
      "Supertrend agrees",
      "MACD momentum agrees",
      "above CPR pivot",
-     "RSI 74 healthy",
-     "volume 4.3x normal"
+     "RSI 73 healthy",
+     "volume 4.2x normal"
     ],
     "levels": {
      "orh": 370.55,
@@ -611,10 +622,10 @@
      "pdl": 343.6,
      "pivot": 348.5733,
      "st_line": 358.8515,
-     "vwap": 365.7362
+     "vwap": 365.722
     },
     "max": 10,
-    "price": 364.8,
+    "price": 364.45,
     "regime": "volatile",
     "score": 9,
     "side": "long",
@@ -626,14 +637,14 @@
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.652,
+    "chg_pct": 0.584,
     "name": "SPY",
     "pdh": 711.4299926757812,
     "pdl": 701.7999877929688,
     "pivot": 706.2,
-    "price": 709.97,
+    "price": 709.49,
     "reasons": [
-     "up 0.65% vs yesterday",
+     "up 0.58% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -645,33 +656,33 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 1.148,
+    "chg_pct": 1.042,
     "name": "QQQ",
     "pdh": 645.280029296875,
     "pdl": 631.6749877929688,
     "pivot": 639.1217,
-    "price": 647.76,
+    "price": 647.085,
     "reasons": [
-     "up 1.15% vs yesterday",
+     "up 1.04% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
      "MACD rising",
      "above CPR pivot",
-     "above VWAP"
+     "below VWAP"
     ],
-    "score": 7
+    "score": 5
    },
    {
     "bias": "bearish",
-    "chg_pct": -4.784,
+    "chg_pct": -3.472,
     "name": "VIX",
     "pdh": 26.239999771118164,
     "pdl": 22.68000030517578,
     "pivot": 24.18,
-    "price": 22.49,
+    "price": 22.8,
     "reasons": [
-     "down -4.78% vs yesterday",
+     "down -3.47% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -682,14 +693,14 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-14T15:10:20.000124+00:00",
+  "updated": "2026-12-14T15:15:20.000114+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-14",
-  "last_bar": "2026-12-14T15:10:00+00:00",
+  "last_bar": "2026-12-14T15:15:00+00:00",
   "open": {
    "ema_pullback +structure|INTC": {
     "cost_r": 0.0493,
@@ -911,6 +922,17 @@
     "target": 715.7436087472098,
     "trail_atr": 0.0
    },
+   "inside_bar +structure|UBER": {
+    "cost_r": 0.0733,
+    "entry": 61.62990188598633,
+    "initial_stop": 61.13127054486956,
+    "opened_at": "2026-12-14T15:15:00+00:00",
+    "side": "long",
+    "stop": 61.13127054486956,
+    "strategy": "inside_bar +structure",
+    "target": 62.62716456821987,
+    "trail_atr": 0.0
+   },
    "inside_bar|SPY": {
     "cost_r": 0.1633,
     "entry": 711.14501953125,
@@ -920,6 +942,17 @@
     "stop": 708.84572492327,
     "strategy": "inside_bar",
     "target": 715.7436087472098,
+    "trail_atr": 0.0
+   },
+   "inside_bar|UBER": {
+    "cost_r": 0.0733,
+    "entry": 61.62990188598633,
+    "initial_stop": 61.13127054486956,
+    "opened_at": "2026-12-14T15:15:00+00:00",
+    "side": "long",
+    "stop": 61.13127054486956,
+    "strategy": "inside_bar",
+    "target": 62.62716456821987,
     "trail_atr": 0.0
    },
    "orb +structure|INTC": {
@@ -977,6 +1010,17 @@
     "target": 652.7758701869419,
     "trail_atr": 0.0
    },
+   "rsi2|AMD": {
+    "cost_r": 0.0335,
+    "entry": 434.3299865722656,
+    "initial_stop": 427.4813483101981,
+    "opened_at": "2026-12-14T15:15:00+00:00",
+    "side": "long",
+    "stop": 427.4813483101981,
+    "strategy": "rsi2",
+    "target": 448.02726309640065,
+    "trail_atr": 0.0
+   },
    "rsi2|GOOGL": {
     "cost_r": 0.0876,
     "entry": 273.20001220703125,
@@ -1008,6 +1052,17 @@
     "stop": 54.24215602874756,
     "strategy": "smart +structure",
     "target": 56.29068565368652,
+    "trail_atr": 0.0
+   },
+   "smart +structure|PLTR": {
+    "cost_r": 0.0415,
+    "entry": 181.5998992919922,
+    "initial_stop": 179.28794915335519,
+    "opened_at": "2026-12-14T15:15:00+00:00",
+    "side": "long",
+    "stop": 179.28794915335519,
+    "strategy": "smart +structure",
+    "target": 186.2237995692662,
     "trail_atr": 0.0
    },
    "smart +structure|SMCI": {
@@ -1087,6 +1142,17 @@
     "target": 697.9973231724331,
     "trail_atr": 0.0
    },
+   "smart|PLTR": {
+    "cost_r": 0.0415,
+    "entry": 181.5998992919922,
+    "initial_stop": 179.28794915335519,
+    "opened_at": "2026-12-14T15:15:00+00:00",
+    "side": "long",
+    "stop": 179.28794915335519,
+    "strategy": "smart",
+    "target": 186.2237995692662,
+    "trail_atr": 0.0
+   },
    "smart|SMCI": {
     "cost_r": 0.0654,
     "entry": 22.094999313354492,
@@ -1131,17 +1197,6 @@
     "target": 46.127779497419084,
     "trail_atr": 0.0
    },
-   "sweep_reversal|JPM": {
-    "cost_r": 0.1768,
-    "entry": 301.6199951171875,
-    "initial_stop": 300.71842694963726,
-    "opened_at": "2026-12-14T14:45:00+00:00",
-    "side": "long",
-    "stop": 300.71842694963726,
-    "strategy": "sweep_reversal",
-    "target": 303.423131452288,
-    "trail_atr": 0.0
-   },
    "vwap_trend +structure|INTC": {
     "cost_r": 0.0493,
     "entry": 54.92499923706055,
@@ -1151,6 +1206,17 @@
     "stop": 54.24215602874756,
     "strategy": "vwap_trend +structure",
     "target": 56.29068565368652,
+    "trail_atr": 0.0
+   },
+   "vwap_trend +structure|PLTR": {
+    "cost_r": 0.0415,
+    "entry": 181.5998992919922,
+    "initial_stop": 179.28794915335519,
+    "opened_at": "2026-12-14T15:15:00+00:00",
+    "side": "long",
+    "stop": 179.28794915335519,
+    "strategy": "vwap_trend +structure",
+    "target": 186.2237995692662,
     "trail_atr": 0.0
    },
    "vwap_trend +structure|SMCI": {
@@ -1206,6 +1272,17 @@
     "stop": 679.8213457380023,
     "strategy": "vwap_trend",
     "target": 697.9973231724331,
+    "trail_atr": 0.0
+   },
+   "vwap_trend|PLTR": {
+    "cost_r": 0.0415,
+    "entry": 181.5998992919922,
+    "initial_stop": 179.28794915335519,
+    "opened_at": "2026-12-14T15:15:00+00:00",
+    "side": "long",
+    "stop": 179.28794915335519,
+    "strategy": "vwap_trend",
+    "target": 186.2237995692662,
     "trail_atr": 0.0
    },
    "vwap_trend|SMCI": {
