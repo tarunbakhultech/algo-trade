@@ -18,14 +18,20 @@
  "balance": 201631.0088305196,
  "brain": {
   "allow": true,
-  "counts": {},
-  "mood": "unknown",
+  "counts": {
+   "range": 3
+  },
+  "mood": "range",
   "notes": [
    "range: risk x0.75"
   ],
-  "regimes": {},
+  "regimes": {
+   "BANKNIFTY": "range",
+   "NIFTY": "range",
+   "SENSEX": "range"
+  },
   "risk_mult": 0.75,
-  "updated": "2026-12-14T03:49:20.000107+00:00"
+  "updated": "2026-12-14T03:55:20.000112+00:00"
  },
  "capital": 200000.0,
  "day": {
@@ -47,7 +53,7 @@
   "why": null
  },
  "health": {
-  "checked": "2026-12-14T03:49:20.000107+00:00",
+  "checked": "2026-12-14T03:55:20.000112+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -55,7 +61,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-14T03:49:20.000107+00:00",
+    "last": "2026-12-14T03:55:20.000112+00:00",
     "level": "info",
     "since": "2026-12-10T03:45:20.000111+00:00",
     "source": "telegram",
@@ -64,7 +70,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-14T03:49:20.000107+00:00",
+ "last_tick": "2026-12-14T03:55:20.000112+00:00",
  "market": "indexopt",
  "news": {
   "at": "2026-12-14T03:45:23.162537+00:00",
@@ -179,19 +185,182 @@
  },
  "peak_equity": 202710.8241189159,
  "plan": {
-  "candidates": [],
-  "headline": "No index data right now; trading each chart on its own signals.",
-  "indices": [],
-  "iv_pct": 14.0,
+  "candidates": [
+   {
+    "against": [
+     "weaker than NIFTY (-0.11%)",
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": 0.03,
+    "for": [
+     "NIFTY bullish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "above CPR pivot",
+     "RSI 57 healthy"
+    ],
+    "levels": {
+     "orh": 84980.45,
+     "orl": 84540.27,
+     "pdh": 84708.39,
+     "pdl": 83317.45,
+     "pivot": 84205.8133,
+     "st_line": 84496.693
+    },
+    "max": 8,
+    "price": 84615.69,
+    "regime": "range",
+    "score": 6,
+    "side": "long",
+    "symbol": "SENSEX",
+    "watch": "buy SENSEX 84600 CE on a 5-min close above 84708.39"
+   },
+   {
+    "against": [
+     "weaker than NIFTY (-0.26%)",
+     "Supertrend against",
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -0.11,
+    "for": [
+     "NIFTY bullish",
+     "EMA trend agrees",
+     "above CPR pivot",
+     "RSI 53 healthy"
+    ],
+    "levels": {
+     "orh": 64682.6,
+     "orl": 64304.1,
+     "pdh": 64639.85,
+     "pdl": 63439.95,
+     "pivot": 64210.9,
+     "st_line": 64621.355
+    },
+    "max": 8,
+    "price": 64479.05,
+    "regime": "range",
+    "score": 5,
+    "side": "long",
+    "symbol": "BANKNIFTY",
+    "watch": "buy BANKNIFTY 64500 CE on a 5-min close above 64639.85"
+   },
+   {
+    "against": [
+     "stronger than BANKNIFTY (+0.26%)",
+     "EMA trend against",
+     "Supertrend against",
+     "not below CPR pivot",
+     "RSI 64 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.14,
+    "for": [
+     "BANKNIFTY bearish",
+     "MACD momentum agrees"
+    ],
+    "levels": {
+     "orh": 26046.4,
+     "orl": 25911.45,
+     "pdh": 25953.9,
+     "pdl": 25549.9,
+     "pivot": 25808.5333,
+     "st_line": 25901.8
+    },
+    "max": 8,
+    "price": 25958.75,
+    "regime": "range",
+    "score": 3,
+    "side": "short",
+    "symbol": "NIFTY",
+    "watch": "buy NIFTY 25950 PE on a 5-min close below 25911.45"
+   }
+  ],
+  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
+  "indices": [
+   {
+    "bias": "bullish",
+    "chg_pct": 0.143,
+    "name": "NIFTY",
+    "pdh": 25953.9,
+    "pdl": 25549.9,
+    "pivot": 25808.5333,
+    "price": 25958.75,
+    "reasons": [
+     "up 0.14% vs yesterday",
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD falling",
+     "above CPR pivot"
+    ],
+    "score": 2
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": -0.114,
+    "name": "BANKNIFTY",
+    "pdh": 64639.85,
+    "pdl": 63439.95,
+    "pivot": 64210.9,
+    "price": 64479.05,
+    "reasons": [
+     "down -0.11% vs yesterday",
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend down",
+     "MACD falling",
+     "above CPR pivot"
+    ],
+    "score": -2
+   },
+   {
+    "bias": "neutral",
+    "chg_pct": 0.028,
+    "name": "SENSEX",
+    "pdh": 84708.39,
+    "pdl": 83317.45,
+    "pivot": 84205.8133,
+    "price": 84615.69,
+    "reasons": [
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD falling",
+     "above CPR pivot"
+    ],
+    "score": 1
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": 1.953,
+    "name": "VIX",
+    "pdh": 15.39,
+    "pdl": 14.02,
+    "pivot": 14.7533,
+    "price": 15.14,
+    "reasons": [
+     "up 1.95% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 6
+   }
+  ],
+  "iv_pct": 15.14,
   "min_score": 6,
-  "updated": "2026-12-14T03:49:20.000107+00:00",
+  "updated": "2026-12-14T03:55:20.000112+00:00",
   "vix_note": null
  },
  "pool_peak": 202424.7369,
  "positions": {},
  "shadow": {
   "date": "2026-12-14",
-  "last_bar": null,
+  "last_bar": "2026-12-14T09:25:00+05:30",
   "open": {}
  },
  "week": {
