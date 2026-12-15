@@ -32,7 +32,7 @@
    "SPY": "choppy"
   },
   "risk_mult": 0.0,
-  "updated": "2026-12-15T18:07:20.000118+00:00"
+  "updated": "2026-12-15T18:13:20.000122+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -131,14 +131,14 @@
  },
  "equity": 49921.444,
  "gate": {
-  "active": "ema_pullback [live shadow] (probation, half size)",
+  "active": null,
   "breaker": null,
   "dd_pct": 0.83,
-  "paused": false,
-  "why": null
+  "paused": true,
+  "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
  "health": {
-  "checked": "2026-12-15T18:07:20.000118+00:00",
+  "checked": "2026-12-15T18:13:20.000122+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -146,7 +146,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-15T18:07:20.000118+00:00",
+    "last": "2026-12-15T18:13:20.000122+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -155,11 +155,18 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-15T18:07:20.000118+00:00",
+ "last_tick": "2026-12-15T18:13:20.000122+00:00",
  "market": "usopt",
  "news": {
-  "at": "2026-12-15T17:59:20.418911+00:00",
+  "at": "2026-12-15T18:10:20.739529+00:00",
   "items": [
+   {
+    "high": true,
+    "source": "The Washington Post",
+    "t": "2026-12-15T18:02:02+00:00",
+    "title": "Fed up with Flock, some cities are banning all license plate readers - The Washington Post",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "Nasdaq",
@@ -170,8 +177,22 @@
    {
     "high": false,
     "source": "Nasdaq",
+    "t": "2026-12-15T17:44:00+00:00",
+    "title": "Dollar Supported by Better-Than-Expected US Economic News - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
     "t": "2026-12-15T17:42:00+00:00",
     "title": "Swiss Market Ends Lower On Weak Data, Growth Worries - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Reuters",
+    "t": "2026-12-15T17:38:27+00:00",
+    "title": "S&P 500 tumbles as bank, energy losses blunt AI gains; Oracle rises - Reuters",
     "tone": "neutral"
    },
    {
@@ -190,9 +211,23 @@
    },
    {
     "high": false,
+    "source": "Google",
+    "t": "2026-12-15T17:33:12+00:00",
+    "title": "Cerebras Systems Inc (CBRS: NASDAQ) Stock Price & News - Google",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
     "source": "Bloomberg.com",
     "t": "2026-12-15T17:30:15+00:00",
     "title": "JPMorgan Slashes S&P 500 Target to Street-Low 7,700 for 2027 - Bloomberg.com",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Yahoo Finance",
+    "t": "2026-12-15T17:30:00+00:00",
+    "title": "How bitcoin is being affected as hot PPI lifts Fed hike odds - Yahoo Finance",
     "tone": "neutral"
    },
    {
@@ -200,13 +235,6 @@
     "source": "Nasdaq",
     "t": "2026-12-15T17:29:00+00:00",
     "title": "Greenway Technology Announces Resignation of Director C. Dunham Biles - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "The Washington Post",
-    "t": "2026-12-15T17:21:20+00:00",
-    "title": "Fed up with Flock, some cities are banning all license-plate readers - The Washington Post",
     "tone": "neutral"
    },
    {
@@ -233,36 +261,8 @@
    {
     "high": false,
     "source": "Nasdaq",
-    "t": "2026-12-15T17:15:00+00:00",
-    "title": "Dollar Supported by Better-Than-Expected US Economic News - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
     "t": "2026-12-15T17:09:00+00:00",
     "title": "Tuesday Sector Leaders: Department Stores, Beverages & Wineries - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-15T17:09:00+00:00",
-    "title": "Alphabet Takes Over #12 Spot From Comfort Systems USA - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-15T17:05:00+00:00",
-    "title": "Stocks Climb as Oracle Earnings Boost Market Sentiment - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-15T17:01:00+00:00",
-    "title": "Why Anthropic Stock Was Climbing Again Today - Nasdaq",
     "tone": "neutral"
    }
   ],
@@ -273,18 +273,18 @@
   "candidates": [
    {
     "against": [
-     "QQQ neutral",
-     "MACD momentum against"
+     "weaker than QQQ (-0.82%)",
+     "EMA trend against",
+     "below VWAP",
+     "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": -0.42,
+    "chg_pct": -0.33,
     "for": [
-     "weaker than QQQ (-0.81%)",
-     "EMA trend agrees",
+     "QQQ bullish",
      "Supertrend agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 43 healthy",
+     "MACD momentum agrees",
+     "RSI 53 healthy",
      "volume 1.3x normal"
     ],
     "levels": {
@@ -293,32 +293,32 @@
      "pdh": 711.64,
      "pdl": 697.35,
      "pivot": 702.1267,
-     "st_line": 694.5078,
-     "vwap": 696.3376
+     "st_line": 692.2233,
+     "vwap": 696.3185
     },
     "max": 10,
-    "price": 694.444,
+    "price": 695.09,
     "regime": "choppy",
-    "score": 7,
-    "side": "short",
+    "score": 6,
+    "side": "long",
     "symbol": "SPY",
-    "watch": "buy SPY 694 PE on a 5-min close below 691.96"
+    "watch": "buy SPY 695 CE on a 5-min close above 701.89"
    },
    {
     "against": [
-     "stronger than SPY (+0.81%)",
+     "stronger than SPY (+0.83%)",
+     "Supertrend against",
      "MACD momentum against",
-     "above VWAP"
+     "above VWAP",
+     "not below CPR pivot",
+     "RSI 55 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.38,
+    "chg_pct": 0.5,
     "for": [
      "SPY bearish",
      "EMA trend agrees",
-     "Supertrend agrees",
-     "below CPR pivot",
-     "RSI 44 healthy",
-     "volume 6.4x normal"
+     "volume 6.3x normal"
     ],
     "levels": {
      "orh": 639.23,
@@ -326,99 +326,87 @@
      "pdh": 650.15,
      "pdl": 631.76,
      "pivot": 637.89,
-     "st_line": 634.5369,
-     "vwap": 634.0501
+     "st_line": 631.6308,
+     "vwap": 634.0511
     },
     "max": 10,
-    "price": 634.19,
+    "price": 634.89,
     "regime": "choppy",
-    "score": 7,
+    "score": 4,
     "side": "short",
     "symbol": "QQQ",
-    "watch": "buy QQQ 634 PE on a 5-min close below 631.76"
+    "watch": "buy QQQ 635 PE on a 5-min close below 631.76"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.422,
+    "chg_pct": -0.33,
     "name": "SPY",
     "pdh": 711.6400146484375,
     "pdl": 697.3499755859375,
     "pivot": 702.1267,
-    "price": 694.444,
+    "price": 695.09,
     "reasons": [
-     "down -0.42% vs yesterday",
+     "down -0.33% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
-     "Supertrend down",
+     "Supertrend up",
      "MACD rising",
      "below CPR pivot",
      "below VWAP"
     ],
-    "score": -5
+    "score": -3
    },
    {
-    "bias": "neutral",
-    "chg_pct": 0.385,
+    "bias": "bullish",
+    "chg_pct": 0.495,
     "name": "QQQ",
     "pdh": 650.1500244140625,
     "pdl": 631.760009765625,
     "pivot": 637.89,
-    "price": 634.19,
+    "price": 634.89,
     "reasons": [
-     "up 0.38% vs yesterday",
+     "up 0.50% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
-     "Supertrend down",
+     "Supertrend up",
      "MACD rising",
-     "below CPR pivot",
      "above VWAP"
     ],
-    "score": -1
+    "score": 2
    },
    {
     "bias": "bullish",
-    "chg_pct": 7.538,
+    "chg_pct": 7.751,
     "name": "VIX",
     "pdh": 24.190000534057617,
     "pdl": 22.81999969482422,
     "pivot": 23.4967,
-    "price": 25.25,
+    "price": 25.3,
     "reasons": [
-     "up 7.54% vs yesterday",
+     "up 7.75% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
-     "Supertrend down",
+     "Supertrend up",
      "MACD rising",
      "above CPR pivot"
     ],
-    "score": 4
+    "score": 6
    }
   ],
-  "iv_pct": 25.25,
+  "iv_pct": 25.3,
   "min_score": 6,
-  "updated": "2026-12-15T18:07:20.000118+00:00",
+  "updated": "2026-12-15T18:13:20.000122+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-15",
-  "last_bar": "2026-12-15T18:05:00+00:00",
+  "last_bar": "2026-12-15T18:10:00+00:00",
   "open": {
-   "ema_pullback +structure|QQQ": {
-    "cost_r": 0.08,
-    "entry": 633.0700073242188,
-    "initial_stop": 635.1759163992746,
-    "opened_at": "2026-12-15T17:15:00+00:00",
-    "side": "short",
-    "stop": 635.1759163992746,
-    "strategy": "ema_pullback +structure",
-    "target": 628.8581891741071,
-    "trail_atr": 0.0
-   },
    "ema_pullback +structure|SPY": {
     "cost_r": 0.08,
     "entry": 695.1099853515625,
@@ -430,17 +418,6 @@
     "target": 690.6217433384487,
     "trail_atr": 0.0
    },
-   "ema_pullback|QQQ": {
-    "cost_r": 0.08,
-    "entry": 633.0700073242188,
-    "initial_stop": 635.1759163992746,
-    "opened_at": "2026-12-15T17:15:00+00:00",
-    "side": "short",
-    "stop": 635.1759163992746,
-    "strategy": "ema_pullback",
-    "target": 628.8581891741071,
-    "trail_atr": 0.0
-   },
    "ema_pullback|SPY": {
     "cost_r": 0.08,
     "entry": 695.1099853515625,
@@ -450,72 +427,6 @@
     "stop": 697.3541063581195,
     "strategy": "ema_pullback",
     "target": 690.6217433384487,
-    "trail_atr": 0.0
-   },
-   "engulf_level +structure|QQQ": {
-    "cost_r": 0.08,
-    "entry": 633.0700073242188,
-    "initial_stop": 635.1759163992746,
-    "opened_at": "2026-12-15T17:15:00+00:00",
-    "side": "short",
-    "stop": 635.1759163992746,
-    "strategy": "engulf_level +structure",
-    "target": 628.8581891741071,
-    "trail_atr": 0.0
-   },
-   "engulf_level|QQQ": {
-    "cost_r": 0.08,
-    "entry": 633.0700073242188,
-    "initial_stop": 635.1759163992746,
-    "opened_at": "2026-12-15T17:15:00+00:00",
-    "side": "short",
-    "stop": 635.1759163992746,
-    "strategy": "engulf_level",
-    "target": 628.8581891741071,
-    "trail_atr": 0.0
-   },
-   "rsi2 +structure|QQQ": {
-    "cost_r": 0.08,
-    "entry": 632.7150268554688,
-    "initial_stop": 634.2218671526227,
-    "opened_at": "2026-12-15T17:50:00+00:00",
-    "side": "short",
-    "stop": 634.2218671526227,
-    "strategy": "rsi2 +structure",
-    "target": 629.7013462611607,
-    "trail_atr": 0.0
-   },
-   "rsi2 +structure|SPY": {
-    "cost_r": 0.08,
-    "entry": 694.4439697265625,
-    "initial_stop": 695.7555018833706,
-    "opened_at": "2026-12-15T18:05:00+00:00",
-    "side": "short",
-    "stop": 695.7555018833706,
-    "strategy": "rsi2 +structure",
-    "target": 691.8209054129464,
-    "trail_atr": 0.0
-   },
-   "rsi2|QQQ": {
-    "cost_r": 0.08,
-    "entry": 632.7150268554688,
-    "initial_stop": 634.2218671526227,
-    "opened_at": "2026-12-15T17:50:00+00:00",
-    "side": "short",
-    "stop": 634.2218671526227,
-    "strategy": "rsi2",
-    "target": 629.7013462611607,
-    "trail_atr": 0.0
-   },
-   "rsi2|SPY": {
-    "cost_r": 0.08,
-    "entry": 694.4439697265625,
-    "initial_stop": 695.7555018833706,
-    "opened_at": "2026-12-15T18:05:00+00:00",
-    "side": "short",
-    "stop": 695.7555018833706,
-    "strategy": "rsi2",
-    "target": 691.8209054129464,
     "trail_atr": 0.0
    },
    "smart +structure|QQQ": {
