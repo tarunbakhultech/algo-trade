@@ -1,5 +1,6 @@
 {
  "_health_seen": [
+  "news:news",
   "telegram:telegram"
  ],
  "_lab_ran_at": "2026-12-16T02:18:00.917534+00:00",
@@ -15,25 +16,27 @@
   "day:2026-12-11",
   "open:5bdb029a2936",
   "close:5bdb029a2936:time:100",
-  "day:2026-12-15"
+  "day:2026-12-15",
+  "health:news:news:2026-12-16T17:31:20.000176+00:00"
  ],
  "_telegram": "not set up (no TELEGRAM_BOT_TOKEN)",
  "balance": 49921.44403566081,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 2
+   "choppy": 1,
+   "range": 1
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
    "QQQ": "choppy",
-   "SPY": "choppy"
+   "SPY": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-16T17:29:20.000122+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-16T17:35:20.000097+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -85,15 +88,27 @@
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
  "health": {
-  "checked": "2026-12-16T17:29:20.000122+00:00",
+  "checked": "2026-12-16T17:35:20.000097+00:00",
   "issues": [
+   {
+    "code": "news",
+    "count": 1,
+    "detail": "HTTP Error 429: Too Many Requests",
+    "fix": "News headlines could not be loaded. Trading continues without the news pause.",
+    "id": "news:news",
+    "last": "2026-12-16T17:35:20.000097+00:00",
+    "level": "info",
+    "since": "2026-12-16T17:31:20.000176+00:00",
+    "source": "news",
+    "title": "News feed down"
+   },
    {
     "code": "telegram",
     "count": 1,
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-16T17:29:20.000122+00:00",
+    "last": "2026-12-16T17:35:20.000097+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -102,10 +117,11 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-16T17:29:20.000122+00:00",
+ "last_tick": "2026-12-16T17:35:20.000097+00:00",
  "market": "usopt",
  "news": {
-  "at": "2026-12-16T17:21:20.001101+00:00",
+  "at": "2026-12-16T17:31:20.001178+00:00",
+  "error": "HTTP Error 429: Too Many Requests",
   "items": [
    {
     "high": false,
@@ -213,25 +229,26 @@
     "tone": "neutral"
    }
   ],
-  "ok": true
+  "ok": false
  },
  "peak_equity": 50146.272495551144,
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "not above CPR pivot"
+    ],
     "blocked": null,
-    "chg_pct": 1.05,
+    "chg_pct": 1.01,
     "for": [
      "SPY bullish",
-     "stronger than SPY (+0.48%)",
+     "stronger than SPY (+0.46%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
-     "above CPR pivot",
-     "RSI 63 healthy",
-     "volume 6.3x normal"
+     "RSI 60 healthy",
+     "volume 6.1x normal"
     ],
     "levels": {
      "orh": 636.32,
@@ -240,30 +257,30 @@
      "pdl": 626.34,
      "pivot": 630.6367,
      "st_line": 628.809,
-     "vwap": 631.7513
+     "vwap": 631.7531
     },
     "max": 10,
-    "price": 632.91,
+    "price": 632.675,
     "regime": "choppy",
-    "score": 10,
+    "score": 9,
     "side": "long",
     "symbol": "QQQ",
     "watch": "buy QQQ 633 CE on a 5-min close above 636.32"
    },
    {
     "against": [
-     "weaker than QQQ (-0.48%)",
+     "weaker than QQQ (-0.46%)",
      "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.57,
+    "chg_pct": 0.55,
     "for": [
      "QQQ bullish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
-     "RSI 66 healthy",
+     "RSI 65 healthy",
      "volume 1.2x normal"
     ],
     "levels": {
@@ -272,30 +289,30 @@
      "pdh": 701.89,
      "pdl": 688.46,
      "pivot": 692.96,
-     "st_line": 688.9682,
-     "vwap": 690.993
+     "st_line": 689.1239,
+     "vwap": 691.0223
     },
     "max": 10,
-    "price": 692.45,
-    "regime": "choppy",
+    "price": 692.35,
+    "regime": "range",
     "score": 8,
     "side": "long",
     "symbol": "SPY",
-    "watch": "buy SPY 692 CE on a 5-min close above 693.61"
+    "watch": "buy SPY 692 CE on a 5-min close above 692.39"
    }
   ],
   "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.569,
+    "chg_pct": 0.555,
     "name": "SPY",
     "pdh": 701.8900146484375,
     "pdl": 688.4600219726562,
     "pivot": 692.96,
-    "price": 692.45,
+    "price": 692.35,
     "reasons": [
-     "up 0.57% vs yesterday",
+     "up 0.55% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -306,33 +323,32 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 1.049,
+    "chg_pct": 1.011,
     "name": "QQQ",
     "pdh": 639.22998046875,
     "pdl": 626.3400268554688,
     "pivot": 630.6367,
-    "price": 632.91,
+    "price": 632.675,
     "reasons": [
-     "up 1.05% vs yesterday",
+     "up 1.01% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
      "MACD rising",
-     "above CPR pivot",
      "above VWAP"
     ],
-    "score": 5
+    "score": 4
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.017,
+    "chg_pct": -0.732,
     "name": "VIX",
     "pdh": 24.700000762939453,
     "pdl": 24.1200008392334,
     "pivot": 24.47,
-    "price": 24.34,
+    "price": 24.41,
     "reasons": [
-     "down -1.02% vs yesterday",
+     "down -0.73% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -342,37 +358,37 @@
     "score": -6
    }
   ],
-  "iv_pct": 24.34,
+  "iv_pct": 24.41,
   "min_score": 6,
-  "updated": "2026-12-16T17:29:20.000122+00:00",
+  "updated": "2026-12-16T17:35:20.000097+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-16",
-  "last_bar": "2026-12-16T17:25:00+00:00",
+  "last_bar": "2026-12-16T17:35:00+00:00",
   "open": {
-   "gap_fill|QQQ": {
+   "ema_pullback +structure|QQQ": {
     "cost_r": 0.08,
-    "entry": 632.6099853515625,
-    "initial_stop": 636.6017826625279,
-    "opened_at": "2026-12-16T15:35:00+00:00",
-    "side": "short",
-    "stop": 636.6017826625279,
-    "strategy": "gap_fill",
-    "target": 626.3400268554688,
+    "entry": 632.6749877929688,
+    "initial_stop": 630.4828687395368,
+    "opened_at": "2026-12-16T17:35:00+00:00",
+    "side": "long",
+    "stop": 630.4828687395368,
+    "strategy": "ema_pullback +structure",
+    "target": 637.0592258998325,
     "trail_atr": 0.0
    },
-   "orb|QQQ": {
+   "ema_pullback|QQQ": {
     "cost_r": 0.08,
-    "entry": 632.6099853515625,
-    "initial_stop": 636.6017826625279,
-    "opened_at": "2026-12-16T15:35:00+00:00",
-    "side": "short",
-    "stop": 636.6017826625279,
-    "strategy": "orb",
-    "target": 624.6263907296317,
+    "entry": 632.6749877929688,
+    "initial_stop": 630.4828687395368,
+    "opened_at": "2026-12-16T17:35:00+00:00",
+    "side": "long",
+    "stop": 630.4828687395368,
+    "strategy": "ema_pullback",
+    "target": 637.0592258998325,
     "trail_atr": 0.0
    },
    "orb|SPY": {
