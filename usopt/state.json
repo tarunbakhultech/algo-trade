@@ -22,19 +22,17 @@
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 1,
-   "range": 1
+   "trend": 1,
+   "volatile": 1
   },
-  "mood": "range",
-  "notes": [
-   "range: risk x0.75"
-  ],
+  "mood": "trend",
+  "notes": [],
   "regimes": {
-   "QQQ": "choppy",
-   "SPY": "range"
+   "QQQ": "volatile",
+   "SPY": "trend"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-16T14:49:20.000114+00:00"
+  "risk_mult": 1.0,
+  "updated": "2026-12-16T14:55:20.000149+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -56,7 +54,7 @@
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
  "health": {
-  "checked": "2026-12-16T14:49:20.000114+00:00",
+  "checked": "2026-12-16T14:55:20.000149+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -64,7 +62,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-16T14:49:20.000114+00:00",
+    "last": "2026-12-16T14:55:20.000149+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -73,11 +71,18 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-16T14:49:20.000114+00:00",
+ "last_tick": "2026-12-16T14:55:20.000149+00:00",
  "market": "usopt",
  "news": {
-  "at": "2026-12-16T14:41:20.358126+00:00",
+  "at": "2026-12-16T14:52:20.000928+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Bloomberg.com",
+    "t": "2026-12-16T14:35:46+00:00",
+    "title": "US Futures Rise as Tech Leads Fresh Recovery Bid: Markets Wrap - Bloomberg.com",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "Yahoo Finance",
@@ -104,13 +109,6 @@
     "source": "Nasdaq",
     "t": "2026-12-16T14:08:00+00:00",
     "title": "Harmony Biosciences to Acquire Neurelis - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-16T14:05:00+00:00",
-    "title": "Nvidia Stock Is Down 33% in 2026. Is It a Buy Before the New Year? - Nasdaq",
     "tone": "neutral"
    },
    {
@@ -171,17 +169,17 @@
    },
    {
     "high": false,
-    "source": "Bloomberg.com",
-    "t": "2026-12-16T13:42:35+00:00",
-    "title": "US Futures Rise as Tech Leads Fresh Recovery Bid: Markets Wrap - Bloomberg.com",
-    "tone": "neutral"
+    "source": "Nasdaq",
+    "t": "2026-12-16T13:42:00+00:00",
+    "title": "Bargain Hunting May Lead To Another Rebound Attempt On Wall Street - Nasdaq",
+    "tone": "bullish"
    },
    {
     "high": false,
     "source": "Nasdaq",
     "t": "2026-12-16T13:42:00+00:00",
-    "title": "Bargain Hunting May Lead To Another Rebound Attempt On Wall Street - Nasdaq",
-    "tone": "bullish"
+    "title": "Weak Precious Metals Prices Likely To Weigh On Canadian Stocks - Nasdaq",
+    "tone": "neutral"
    }
   ],
   "ok": true
@@ -191,19 +189,19 @@
   "candidates": [
    {
     "against": [
-     "stronger than SPY (+0.80%)",
+     "stronger than SPY (+0.74%)",
      "EMA trend against",
      "Supertrend against",
      "MACD momentum against",
-     "not below CPR pivot",
-     "RSI 52 not ideal"
+     "not below CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 1.17,
+    "chg_pct": 0.77,
     "for": [
      "SPY bearish",
      "below VWAP",
-     "volume 1.4x normal"
+     "RSI 48 healthy",
+     "volume 1.3x normal"
     ],
     "levels": {
      "orh": 636.32,
@@ -212,31 +210,31 @@
      "pdl": 626.34,
      "pivot": 630.6367,
      "st_line": 628.5726,
-     "vwap": 635.2887
+     "vwap": 634.8413
     },
     "max": 10,
-    "price": 633.685,
-    "regime": "choppy",
-    "score": 4,
+    "price": 631.15,
+    "regime": "volatile",
+    "score": 5,
     "side": "short",
     "symbol": "QQQ",
-    "watch": "buy QQQ 634 PE on a 5-min close below 633.40"
+    "watch": "buy QQQ 631 PE on a 5-min close below 630.66"
    },
    {
     "against": [
-     "weaker than QQQ (-0.80%)",
+     "weaker than QQQ (-0.74%)",
      "EMA trend against",
      "Supertrend against",
      "MACD momentum against",
      "below VWAP",
      "not above CPR pivot",
-     "RSI 37 not ideal",
-     "low volume today (0.9x)"
+     "RSI 32 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.37,
+    "chg_pct": 0.03,
     "for": [
-     "QQQ bullish"
+     "QQQ bullish",
+     "volume 1.0x normal"
     ],
     "levels": {
      "orh": 692.372,
@@ -245,85 +243,130 @@
      "pdl": 688.46,
      "pivot": 692.96,
      "st_line": 692.6995,
-     "vwap": 691.6474
+     "vwap": 691.069
     },
     "max": 10,
-    "price": 691.11,
-    "regime": "range",
-    "score": 2,
+    "price": 688.7501,
+    "regime": "trend",
+    "score": 3,
     "side": "long",
     "symbol": "SPY",
-    "watch": "buy SPY 691 CE on a 5-min close above 692.37"
+    "watch": "buy SPY 689 CE on a 5-min close above 692.37"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": 0.375,
+    "chg_pct": 0.032,
     "name": "SPY",
     "pdh": 701.8900146484375,
     "pdl": 688.4600219726562,
     "pivot": 692.96,
-    "price": 691.11,
+    "price": 688.7501,
     "reasons": [
-     "up 0.37% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
      "MACD falling",
+     "below CPR pivot",
      "below VWAP"
     ],
-    "score": -4
+    "score": -6
    },
    {
     "bias": "bullish",
-    "chg_pct": 1.173,
+    "chg_pct": 0.768,
     "name": "QQQ",
     "pdh": 639.22998046875,
     "pdl": 626.3400268554688,
     "pivot": 630.6367,
-    "price": 633.685,
+    "price": 631.15,
     "reasons": [
-     "up 1.17% vs yesterday",
+     "up 0.77% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
      "MACD rising",
-     "above CPR pivot",
      "below VWAP"
     ],
-    "score": 3
+    "score": 2
    },
    {
-    "bias": "neutral",
-    "chg_pct": -0.366,
+    "bias": "bearish",
+    "chg_pct": -1.383,
     "name": "VIX",
     "pdh": 24.700000762939453,
     "pdl": 24.1200008392334,
     "pivot": 24.47,
-    "price": 24.5,
+    "price": 24.25,
     "reasons": [
-     "down -0.37% vs yesterday",
+     "down -1.38% vs yesterday",
      "below today's open",
-     "EMA 9 above 21",
-     "Supertrend up",
-     "MACD rising"
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD falling",
+     "below CPR pivot"
     ],
-    "score": 1
+    "score": -6
    }
   ],
-  "iv_pct": 24.5,
+  "iv_pct": 24.25,
   "min_score": 6,
-  "updated": "2026-12-16T14:49:20.000114+00:00",
+  "updated": "2026-12-16T14:55:20.000149+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-16",
-  "last_bar": "2026-12-16T14:45:00+00:00",
-  "open": {}
+  "last_bar": "2026-12-16T14:55:00+00:00",
+  "open": {
+   "gap_fill +structure|QQQ": {
+    "cost_r": 0.08,
+    "entry": 632.030029296875,
+    "initial_stop": 635.2099042619977,
+    "opened_at": "2026-12-16T14:50:00+00:00",
+    "side": "short",
+    "stop": 635.2099042619977,
+    "strategy": "gap_fill +structure",
+    "target": 626.3400268554688,
+    "trail_atr": 0.0
+   },
+   "gap_fill|QQQ": {
+    "cost_r": 0.08,
+    "entry": 632.030029296875,
+    "initial_stop": 635.2099042619977,
+    "opened_at": "2026-12-16T14:50:00+00:00",
+    "side": "short",
+    "stop": 635.2099042619977,
+    "strategy": "gap_fill",
+    "target": 626.3400268554688,
+    "trail_atr": 0.0
+   },
+   "orb +structure|QQQ": {
+    "cost_r": 0.08,
+    "entry": 632.030029296875,
+    "initial_stop": 635.2099042619977,
+    "opened_at": "2026-12-16T14:50:00+00:00",
+    "side": "short",
+    "stop": 635.2099042619977,
+    "strategy": "orb +structure",
+    "target": 625.6702793666294,
+    "trail_atr": 0.0
+   },
+   "orb|QQQ": {
+    "cost_r": 0.08,
+    "entry": 632.030029296875,
+    "initial_stop": 635.2099042619977,
+    "opened_at": "2026-12-16T14:50:00+00:00",
+    "side": "short",
+    "stop": 635.2099042619977,
+    "strategy": "orb",
+    "target": 625.6702793666294,
+    "trail_atr": 0.0
+   }
+  }
  },
  "week": {
   "id": "2026-W51",
