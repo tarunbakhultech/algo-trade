@@ -1,6 +1,5 @@
 {
  "_health_seen": [
-  "news:news",
   "telegram:telegram"
  ],
  "_lab_ran_at": "2026-12-16T02:18:00.917534+00:00",
@@ -24,19 +23,18 @@
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 1,
-   "range": 1
+   "range": 2
   },
   "mood": "range",
   "notes": [
    "range: risk x0.75"
   ],
   "regimes": {
-   "QQQ": "choppy",
+   "QQQ": "range",
    "SPY": "range"
   },
   "risk_mult": 0.75,
-  "updated": "2026-12-16T17:41:20.000099+00:00"
+  "updated": "2026-12-16T17:47:20.000122+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -75,6 +73,39 @@
     "symbol": "SPY",
     "t": "2026-12-16T17:40:00+00:00",
     "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 8,
+    "setup": "smart:donchian",
+    "side": "long",
+    "structure": null,
+    "symbol": "SPY",
+    "t": "2026-12-16T17:45:00+00:00",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 10,
+    "setup": "smart:cpr",
+    "side": "long",
+    "structure": null,
+    "symbol": "QQQ",
+    "t": "2026-12-16T17:40:00+00:00",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 10,
+    "setup": "smart:donchian",
+    "side": "long",
+    "structure": null,
+    "symbol": "QQQ",
+    "t": "2026-12-16T17:45:00+00:00",
+    "why": "paused: no strategy is working in the recent market (backtest + live shadow), watch only"
    }
   ],
   "halted": null,
@@ -82,10 +113,13 @@
   "seen_signals": [
    "2026-12-16T16:50:00+00:00|SPY",
    "2026-12-16T17:05:00+00:00|SPY",
-   "2026-12-16T17:40:00+00:00|SPY"
+   "2026-12-16T17:40:00+00:00|SPY",
+   "2026-12-16T17:45:00+00:00|SPY",
+   "2026-12-16T17:40:00+00:00|QQQ",
+   "2026-12-16T17:45:00+00:00|QQQ"
   ],
   "signals_skipped": {
-   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 3
+   "paused: no strategy is working in the recent market (backtest + live shadow), watch only": 6
   },
   "start_equity": 49921.44403566081,
   "traded_symbols": [],
@@ -100,27 +134,15 @@
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
  "health": {
-  "checked": "2026-12-16T17:41:20.000099+00:00",
+  "checked": "2026-12-16T17:47:20.000122+00:00",
   "issues": [
-   {
-    "code": "news",
-    "count": 1,
-    "detail": "HTTP Error 429: Too Many Requests",
-    "fix": "News headlines could not be loaded. Trading continues without the news pause.",
-    "id": "news:news",
-    "last": "2026-12-16T17:41:20.000099+00:00",
-    "level": "info",
-    "since": "2026-12-16T17:31:20.000176+00:00",
-    "source": "news",
-    "title": "News feed down"
-   },
    {
     "code": "telegram",
     "count": 1,
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-16T17:41:20.000099+00:00",
+    "last": "2026-12-16T17:47:20.000122+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -129,17 +151,37 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-16T17:41:20.000099+00:00",
+ "last_tick": "2026-12-16T17:47:20.000122+00:00",
  "market": "usopt",
  "news": {
-  "at": "2026-12-16T17:31:20.001178+00:00",
-  "error": "HTTP Error 429: Too Many Requests",
+  "at": "2026-12-16T17:42:20.001184+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-16T17:29:00+00:00",
+    "title": "Freightos Limited Announces Results of 2026 Annual General Meeting - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Yahoo Finance",
+    "t": "2026-12-16T17:22:01+00:00",
+    "title": "Wall St inches up in choppy trade as AI rebound wobbles, Fed hike bets linger - Yahoo Finance",
+    "tone": "bullish"
+   },
    {
     "high": false,
     "source": "Nasdaq",
     "t": "2026-12-16T17:13:00+00:00",
     "title": "Nordson Q4 Earnings Call Highlights - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Axios",
+    "t": "2026-12-16T17:10:53+00:00",
+    "title": "The Fed's \"family fight,\" in two speeches - Axios",
     "tone": "neutral"
    },
    {
@@ -179,6 +221,13 @@
    },
    {
     "high": false,
+    "source": "Bloomberg.com",
+    "t": "2026-12-16T16:49:28+00:00",
+    "title": "The Long Bond Is About to Make a Comeback - Bloomberg.com",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
     "source": "Nasdaq",
     "t": "2026-12-16T16:42:00+00:00",
     "title": "Flat Market? Rule Breakers Want Stocks That Ran! - Nasdaq",
@@ -208,40 +257,12 @@
    {
     "high": false,
     "source": "Nasdaq",
-    "t": "2026-12-16T16:30:00+00:00",
-    "title": "Can the Santa Claus Rally Break Its Three-Year Losing Streak? - Nasdaq",
-    "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-16T16:28:00+00:00",
-    "title": "C&F Financial Corporation Authorized a New Share Repurchase Program - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-16T16:28:00+00:00",
-    "title": "Chemung Financial Corporation Amends Bylaws to Decrease Board Size - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-16T16:23:00+00:00",
-    "title": "U.S. Stocks Mixed As Weak Economic Data Offsets AI Rally - Nasdaq",
-    "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-16T16:22:00+00:00",
-    "title": "Castle Biosciences Grants Inducement RSUs To 140 New Employees - Nasdaq",
+    "t": "2026-12-16T16:35:00+00:00",
+    "title": "Own the S&P 500 and the Nasdaq-100? You Might Be Taking More Risk Than You Realize. - Nasdaq",
     "tone": "neutral"
    }
   ],
-  "ok": false
+  "ok": true
  },
  "peak_equity": 50146.272495551144,
  "plan": {
@@ -249,17 +270,17 @@
    {
     "against": [],
     "blocked": null,
-    "chg_pct": 1.15,
+    "chg_pct": 1.33,
     "for": [
      "SPY bullish",
-     "stronger than SPY (+0.49%)",
+     "stronger than SPY (+0.54%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 69 healthy",
-     "volume 6.1x normal"
+     "RSI 70 healthy",
+     "volume 6.0x normal"
     ],
     "levels": {
      "orh": 636.32,
@@ -267,24 +288,24 @@
      "pdh": 639.23,
      "pdl": 626.34,
      "pivot": 630.6367,
-     "st_line": 629.1951,
-     "vwap": 631.7542
+     "st_line": 629.8952,
+     "vwap": 631.757
     },
     "max": 10,
-    "price": 633.56,
-    "regime": "choppy",
+    "price": 634.64,
+    "regime": "range",
     "score": 10,
     "side": "long",
     "symbol": "QQQ",
-    "watch": "buy QQQ 634 CE on a 5-min close above 636.32"
+    "watch": "buy QQQ 635 CE on a 5-min close above 636.32"
    },
    {
     "against": [
-     "weaker than QQQ (-0.49%)",
+     "weaker than QQQ (-0.54%)",
      "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.66,
+    "chg_pct": 0.78,
     "for": [
      "QQQ bullish",
      "EMA trend agrees",
@@ -300,30 +321,30 @@
      "pdh": 701.89,
      "pdl": 688.46,
      "pivot": 692.96,
-     "st_line": 689.5649,
-     "vwap": 691.0325
+     "st_line": 690.1848,
+     "vwap": 691.0647
     },
     "max": 10,
-    "price": 693.09,
+    "price": 693.93,
     "regime": "range",
     "score": 8,
     "side": "long",
     "symbol": "SPY",
-    "watch": "buy SPY 693 CE on a 5-min close above 693.61"
+    "watch": "buy SPY 694 CE on a 5-min close above 693.97"
    }
   ],
   "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.662,
+    "chg_pct": 0.784,
     "name": "SPY",
     "pdh": 701.8900146484375,
     "pdl": 688.4600219726562,
     "pivot": 692.96,
-    "price": 693.09,
+    "price": 693.93,
     "reasons": [
-     "up 0.66% vs yesterday",
+     "up 0.78% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -334,14 +355,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 1.153,
+    "chg_pct": 1.325,
     "name": "QQQ",
     "pdh": 639.22998046875,
     "pdl": 626.3400268554688,
     "pivot": 630.6367,
-    "price": 633.56,
+    "price": 634.64,
     "reasons": [
-     "up 1.15% vs yesterday",
+     "up 1.33% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -353,14 +374,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.017,
+    "chg_pct": -1.098,
     "name": "VIX",
     "pdh": 24.700000762939453,
     "pdl": 24.1200008392334,
     "pivot": 24.47,
-    "price": 24.34,
+    "price": 24.32,
     "reasons": [
-     "down -1.02% vs yesterday",
+     "down -1.10% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -370,16 +391,16 @@
     "score": -6
    }
   ],
-  "iv_pct": 24.34,
+  "iv_pct": 24.32,
   "min_score": 6,
-  "updated": "2026-12-16T17:41:20.000099+00:00",
+  "updated": "2026-12-16T17:47:20.000122+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-16",
-  "last_bar": "2026-12-16T17:40:00+00:00",
+  "last_bar": "2026-12-16T17:45:00+00:00",
   "open": {
    "ema_pullback +structure|QQQ": {
     "cost_r": 0.08,
