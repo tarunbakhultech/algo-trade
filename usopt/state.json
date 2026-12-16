@@ -22,19 +22,19 @@
  "brain": {
   "allow": true,
   "counts": {
-   "range": 1,
-   "volatile": 1
+   "choppy": 1,
+   "range": 1
   },
   "mood": "range",
   "notes": [
    "range: risk x0.75"
   ],
   "regimes": {
-   "QQQ": "volatile",
+   "QQQ": "choppy",
    "SPY": "range"
   },
   "risk_mult": 0.75,
-  "updated": "2026-12-16T15:43:20.000113+00:00"
+  "updated": "2026-12-16T15:49:20.000111+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -56,7 +56,7 @@
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
  "health": {
-  "checked": "2026-12-16T15:43:20.000113+00:00",
+  "checked": "2026-12-16T15:49:20.000111+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -64,7 +64,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-16T15:43:20.000113+00:00",
+    "last": "2026-12-16T15:49:20.000111+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -73,16 +73,58 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-16T15:43:20.000113+00:00",
+ "last_tick": "2026-12-16T15:49:20.000111+00:00",
  "market": "usopt",
  "news": {
-  "at": "2026-12-16T15:34:20.000985+00:00",
+  "at": "2026-12-16T15:45:20.698692+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-16T15:35:00+00:00",
+    "title": "Did Oracle Just Save the AI Trade? - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-16T15:28:00+00:00",
+    "title": "MBody AI Ltd. Reports H1 2026 Revenue of $1.58 Million - Nasdaq",
+    "tone": "neutral"
+   },
    {
     "high": true,
     "source": "BullionVault",
     "t": "2026-12-16T15:23:04+00:00",
     "title": "Gold and Silver Fall as US Fed Risks 2027 'Policy Mistake' Raising Rates - BullionVault",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "KTVU",
+    "t": "2026-12-16T15:22:19+00:00",
+    "title": "Year's loss for the S&P 500 and impact to retirement accounts - KTVU",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "WSJ",
+    "t": "2026-12-16T15:21:44+00:00",
+    "title": "Nasdaq Jumps on Chip Hopes - WSJ",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-16T15:18:00+00:00",
+    "title": "The Progressive Corporation Reports November 2026 Financial Results - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-16T15:18:00+00:00",
+    "title": "Ex-Div Reminder for Omnicom Group (OMC) - Nasdaq",
     "tone": "neutral"
    },
    {
@@ -140,48 +182,6 @@
     "t": "2026-12-16T15:08:00+00:00",
     "title": "Wheat Fading Back Lower on Wednesday Morning - Nasdaq",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-16T14:58:00+00:00",
-    "title": "Parke Bancorp, Inc. Announces Cash Dividend - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "CNBC",
-    "t": "2026-12-16T14:52:58+00:00",
-    "title": "Fed's Michelle Bowman: AI buildout poses risk to financial stability - CNBC",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "WSJ",
-    "t": "2026-12-16T14:50:00+00:00",
-    "title": "Nasdaq Jumps on Chip Hopes - WSJ",
-    "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "Barron's",
-    "t": "2026-12-16T14:44:00+00:00",
-    "title": "Jabil Stock Is Today\u2019s Best in S&P 500 as It Expects AI Revenue to Grow 92% - Barron's",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-16T14:41:00+00:00",
-    "title": "U.S. Industrial Production Unexpectedly Edges Slightly Lower In November - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "WSJ",
-    "t": "2026-12-16T14:41:00+00:00",
-    "title": "Fed\u2019s Bowman: I Am More Focused on Upside Risks to Inflation - WSJ",
-    "tone": "neutral"
    }
   ],
   "ok": true
@@ -191,18 +191,18 @@
   "candidates": [
    {
     "against": [
-     "weaker than QQQ (-0.75%)",
-     "EMA trend against",
-     "Supertrend against",
-     "below VWAP",
-     "not above CPR pivot"
+     "QQQ neutral",
+     "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": 0.24,
+    "chg_pct": 0.16,
     "for": [
-     "QQQ bullish",
-     "MACD momentum agrees",
-     "RSI 57 healthy",
+     "weaker than QQQ (-0.62%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 38 healthy",
      "volume 1.1x normal"
     ],
     "levels": {
@@ -212,31 +212,31 @@
      "pdl": 688.46,
      "pivot": 692.96,
      "st_line": 692.6995,
-     "vwap": 690.8553
+     "vwap": 690.8247
     },
     "max": 10,
-    "price": 690.2,
+    "price": 689.645,
     "regime": "range",
-    "score": 5,
-    "side": "long",
+    "score": 7,
+    "side": "short",
     "symbol": "SPY",
-    "watch": "buy SPY 690 CE on a 5-min close above 692.39"
+    "watch": "buy SPY 690 PE on a 5-min close below 688.46"
    },
    {
     "against": [
-     "stronger than SPY (+0.75%)",
+     "stronger than SPY (+0.62%)",
      "EMA trend against",
      "Supertrend against",
-     "MACD momentum against",
-     "not below CPR pivot",
-     "RSI 64 not ideal"
+     "not below CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.99,
+    "chg_pct": 0.78,
     "for": [
      "SPY bearish",
+     "MACD momentum agrees",
      "below VWAP",
-     "volume 2.4x normal"
+     "RSI 33 healthy",
+     "volume 3.1x normal"
     ],
     "levels": {
      "orh": 636.32,
@@ -245,29 +245,29 @@
      "pdl": 626.34,
      "pivot": 630.6367,
      "st_line": 628.8088,
-     "vwap": 633.7582
+     "vwap": 633.2409
     },
     "max": 10,
-    "price": 632.54,
-    "regime": "volatile",
-    "score": 4,
+    "price": 631.2082,
+    "regime": "choppy",
+    "score": 6,
     "side": "short",
     "symbol": "QQQ",
-    "watch": "buy QQQ 633 PE on a 5-min close below 630.62"
+    "watch": "buy QQQ 631 PE on a 5-min close below 630.62"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": 0.243,
+    "chg_pct": 0.162,
     "name": "SPY",
     "pdh": 701.8900146484375,
     "pdl": 688.4600219726562,
     "pivot": 692.96,
-    "price": 690.2,
+    "price": 689.645,
     "reasons": [
-     "up 0.24% vs yesterday",
+     "up 0.16% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -278,52 +278,64 @@
     "score": -3
    },
    {
-    "bias": "bullish",
-    "chg_pct": 0.99,
+    "bias": "neutral",
+    "chg_pct": 0.777,
     "name": "QQQ",
     "pdh": 639.22998046875,
     "pdl": 626.3400268554688,
     "pivot": 630.6367,
-    "price": 632.54,
+    "price": 631.2082,
     "reasons": [
-     "up 0.99% vs yesterday",
+     "up 0.78% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
-     "MACD rising",
+     "MACD falling",
      "below VWAP"
     ],
-    "score": 2
+    "score": 0
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.244,
+    "chg_pct": 1.179,
     "name": "VIX",
     "pdh": 24.700000762939453,
     "pdl": 24.1200008392334,
     "pivot": 24.47,
-    "price": 24.65,
+    "price": 24.88,
     "reasons": [
-     "up 0.24% vs yesterday",
+     "up 1.18% vs yesterday",
+     "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
-     "MACD falling",
+     "MACD rising",
      "above CPR pivot"
     ],
-    "score": 3
+    "score": 6
    }
   ],
-  "iv_pct": 24.65,
+  "iv_pct": 24.88,
   "min_score": 6,
-  "updated": "2026-12-16T15:43:20.000113+00:00",
+  "updated": "2026-12-16T15:49:20.000111+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-16",
-  "last_bar": "2026-12-16T15:40:00+00:00",
+  "last_bar": "2026-12-16T15:45:00+00:00",
   "open": {
+   "engulf_level|QQQ": {
+    "cost_r": 0.08,
+    "entry": 631.2081909179688,
+    "initial_stop": 634.1178479875837,
+    "opened_at": "2026-12-16T15:45:00+00:00",
+    "side": "short",
+    "stop": 634.1178479875837,
+    "strategy": "engulf_level",
+    "target": 625.3888767787388,
+    "trail_atr": 0.0
+   },
    "engulf_level|SPY": {
     "cost_r": 0.08,
     "entry": 691.5800170898438,
