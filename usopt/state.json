@@ -22,18 +22,19 @@
  "brain": {
   "allow": true,
   "counts": {
-   "volatile": 2
+   "range": 1,
+   "volatile": 1
   },
-  "mood": "volatile",
+  "mood": "range",
   "notes": [
-   "volatile: risk x0.50"
+   "range: risk x0.75"
   ],
   "regimes": {
    "QQQ": "volatile",
-   "SPY": "volatile"
+   "SPY": "range"
   },
-  "risk_mult": 0.5,
-  "updated": "2026-12-16T15:37:20.000111+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-16T15:43:20.000113+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -55,7 +56,7 @@
   "why": "no strategy is working in the recent market (backtest + live shadow), watch only"
  },
  "health": {
-  "checked": "2026-12-16T15:37:20.000111+00:00",
+  "checked": "2026-12-16T15:43:20.000113+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -63,7 +64,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-16T15:37:20.000111+00:00",
+    "last": "2026-12-16T15:43:20.000113+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -72,7 +73,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-16T15:37:20.000111+00:00",
+ "last_tick": "2026-12-16T15:43:20.000113+00:00",
  "market": "usopt",
  "news": {
   "at": "2026-12-16T15:34:20.000985+00:00",
@@ -190,18 +191,18 @@
   "candidates": [
    {
     "against": [
-     "weaker than QQQ (-0.72%)",
+     "weaker than QQQ (-0.75%)",
      "EMA trend against",
      "Supertrend against",
      "below VWAP",
-     "not above CPR pivot",
-     "RSI 49 not ideal"
+     "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.28,
+    "chg_pct": 0.24,
     "for": [
      "QQQ bullish",
      "MACD momentum agrees",
+     "RSI 57 healthy",
      "volume 1.1x normal"
     ],
     "levels": {
@@ -211,31 +212,31 @@
      "pdl": 688.46,
      "pivot": 692.96,
      "st_line": 692.6995,
-     "vwap": 690.8758
+     "vwap": 690.8553
     },
     "max": 10,
-    "price": 690.49,
-    "regime": "volatile",
-    "score": 4,
+    "price": 690.2,
+    "regime": "range",
+    "score": 5,
     "side": "long",
     "symbol": "SPY",
     "watch": "buy SPY 690 CE on a 5-min close above 692.39"
    },
    {
     "against": [
-     "stronger than SPY (+0.72%)",
+     "stronger than SPY (+0.75%)",
      "EMA trend against",
      "Supertrend against",
      "MACD momentum against",
      "not below CPR pivot",
-     "RSI 56 not ideal"
+     "RSI 64 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 1.0,
+    "chg_pct": 0.99,
     "for": [
      "SPY bearish",
      "below VWAP",
-     "volume 1.9x normal"
+     "volume 2.4x normal"
     ],
     "levels": {
      "orh": 636.32,
@@ -244,10 +245,10 @@
      "pdl": 626.34,
      "pivot": 630.6367,
      "st_line": 628.8088,
-     "vwap": 634.29
+     "vwap": 633.7582
     },
     "max": 10,
-    "price": 632.61,
+    "price": 632.54,
     "regime": "volatile",
     "score": 4,
     "side": "short",
@@ -259,14 +260,14 @@
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": 0.285,
+    "chg_pct": 0.243,
     "name": "SPY",
     "pdh": 701.8900146484375,
     "pdl": 688.4600219726562,
     "pivot": 692.96,
-    "price": 690.49,
+    "price": 690.2,
     "reasons": [
-     "up 0.28% vs yesterday",
+     "up 0.24% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -278,14 +279,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 1.001,
+    "chg_pct": 0.99,
     "name": "QQQ",
     "pdh": 639.22998046875,
     "pdl": 626.3400268554688,
     "pivot": 630.6367,
-    "price": 632.61,
+    "price": 632.54,
     "reasons": [
-     "up 1.00% vs yesterday",
+     "up 0.99% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -295,33 +296,33 @@
     "score": 2
    },
    {
-    "bias": "neutral",
-    "chg_pct": 0.0,
+    "bias": "bullish",
+    "chg_pct": 0.244,
     "name": "VIX",
     "pdh": 24.700000762939453,
     "pdl": 24.1200008392334,
     "pivot": 24.47,
-    "price": 24.59,
+    "price": 24.65,
     "reasons": [
-     "below today's open",
+     "up 0.24% vs yesterday",
      "EMA 9 above 21",
      "Supertrend up",
      "MACD falling",
      "above CPR pivot"
     ],
-    "score": 1
+    "score": 3
    }
   ],
-  "iv_pct": 24.59,
+  "iv_pct": 24.65,
   "min_score": 6,
-  "updated": "2026-12-16T15:37:20.000111+00:00",
+  "updated": "2026-12-16T15:43:20.000113+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-16",
-  "last_bar": "2026-12-16T15:35:00+00:00",
+  "last_bar": "2026-12-16T15:40:00+00:00",
   "open": {
    "engulf_level|SPY": {
     "cost_r": 0.08,
