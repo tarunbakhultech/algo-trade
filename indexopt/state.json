@@ -1,6 +1,5 @@
 {
  "_health_seen": [
-  "news:news",
   "telegram:telegram"
  ],
  "_lab_ran_at": "2026-12-16T20:04:22.777006+00:00",
@@ -30,26 +29,27 @@
   "day:2026-12-16",
   "open:c4392d54da62",
   "close:c4392d54da62:stop:65",
-  "health:news:news:2026-12-17T06:01:20.000099+00:00"
+  "health:news:news:2026-12-17T06:01:20.000099+00:00",
+  "open:4d3af2ad72bd"
  ],
  "_telegram": "not set up (no TELEGRAM_BOT_TOKEN)",
  "balance": 198969.81728909237,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 3
+   "range": 3
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
-   "BANKNIFTY": "choppy",
-   "NIFTY": "choppy",
-   "SENSEX": "choppy"
+   "BANKNIFTY": "range",
+   "NIFTY": "range",
+   "SENSEX": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-17T06:10:20.000114+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-17T06:15:20.000102+00:00"
  },
  "capital": 200000.0,
  "day": {
@@ -132,6 +132,17 @@
     "symbol": "BANKNIFTY",
     "t": "2026-12-17T10:10:00+05:30",
     "why": "paused: big news just now, waiting 20 min: Indian markets open lower as rising dollar, US rate hike concerns weigh on sentiment - Chi"
+   },
+   {
+    "candle": null,
+    "decision": "TRADE",
+    "score": 5,
+    "setup": "smart:cpr",
+    "side": "short",
+    "structure": "5m down, 15m range, 1h range",
+    "symbol": "BANKNIFTY",
+    "t": "2026-12-17T11:45:00+05:30",
+    "why": "smart +structure [live shadow] (probation, half size): BANKNIFTY 29DEC 63300 PE"
    }
   ],
   "halted": null,
@@ -145,7 +156,8 @@
    "2026-12-17T09:55:00+05:30|NIFTY",
    "2026-12-17T09:55:00+05:30|SENSEX",
    "2026-12-17T10:10:00+05:30|NIFTY",
-   "2026-12-17T10:10:00+05:30|BANKNIFTY"
+   "2026-12-17T10:10:00+05:30|BANKNIFTY",
+   "2026-12-17T11:45:00+05:30|BANKNIFTY"
   ],
   "signals_skipped": {
    "already traded today": 2,
@@ -155,9 +167,10 @@
   },
   "start_equity": 200738.90697750592,
   "traded_symbols": [
-   "NIFTY"
+   "NIFTY",
+   "BANKNIFTY"
   ],
-  "trades": 1
+  "trades": 2
  },
  "equity": 198969.8173,
  "gate": {
@@ -168,27 +181,15 @@
   "why": null
  },
  "health": {
-  "checked": "2026-12-17T06:10:20.000114+00:00",
+  "checked": "2026-12-17T06:15:20.000102+00:00",
   "issues": [
-   {
-    "code": "news",
-    "count": 1,
-    "detail": "HTTP Error 429: Too Many Requests",
-    "fix": "News headlines could not be loaded. Trading continues without the news pause.",
-    "id": "news:news",
-    "last": "2026-12-17T06:10:20.000114+00:00",
-    "level": "info",
-    "since": "2026-12-17T06:01:20.000099+00:00",
-    "source": "news",
-    "title": "News feed down"
-   },
    {
     "code": "telegram",
     "count": 1,
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-17T06:10:20.000114+00:00",
+    "last": "2026-12-17T06:15:20.000102+00:00",
     "level": "info",
     "since": "2026-12-10T03:45:20.000111+00:00",
     "source": "telegram",
@@ -197,17 +198,65 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-17T06:10:20.000114+00:00",
+ "last_tick": "2026-12-17T06:15:20.000102+00:00",
  "market": "indexopt",
  "news": {
-  "at": "2026-12-17T06:01:20.001386+00:00",
-  "error": "HTTP Error 429: Too Many Requests",
+  "at": "2026-12-17T06:12:20.001458+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "IBTimes India",
+    "t": "2026-12-17T05:54:19+00:00",
+    "title": "Sensex Today: Sensex Falls Over 500 Points, Nifty Below 25,500 As Strong Dollar And IT Stocks Weigh On Markets - IBTimes India",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "TradingView",
+    "t": "2026-12-17T05:53:00+00:00",
+    "title": "IndiGo shares fall 2% to emerge as top Nifty loser as crude oil prices extend gains - TradingView",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "BusinessLine",
+    "t": "2026-12-17T05:49:45+00:00",
+    "title": "Mirae Asset launches Nifty NBFC ETF; NFO opens on Dec 18 - BusinessLine",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Awaz The Voice",
+    "t": "2026-12-17T05:48:35+00:00",
+    "title": "Sensex, Nifty open lower as dollar strength weighs on sentiment - Awaz The Voice",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-17T05:46:54+00:00",
+    "title": "Unimech Aerospace shares jump 9% on \u20b9320-crore semiconductor facility - Business Standard",
+    "tone": "bullish"
+   },
    {
     "high": false,
     "source": "INDToday",
     "t": "2026-12-17T05:43:35+00:00",
     "title": "Sensex, Nifty Fall in Early Trade as Rupee Weakens - INDToday",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-17T05:40:23+00:00",
+    "title": "NSE extends rally to 8th straight day; hits new high, up 45% from IPO price - Business Standard",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "National Herald",
+    "t": "2026-12-17T05:38:06+00:00",
+    "title": "Sensex tumbles over 500 points, Nifty tests 25,500 as IT stocks slide - National Herald",
     "tone": "bearish"
    },
    {
@@ -228,7 +277,7 @@
     "high": false,
     "source": "Moneycontrol.com",
     "t": "2026-12-17T05:13:49+00:00",
-    "title": "Sensex rises 450 pts from day's low, Nifty near 25,600: Key reasons behind markets paring losses - Moneycontrol.com",
+    "title": "Sensex rises 500 pts from day's low, Nifty reclaims 25,600: Key reasons behind sharp market reversal - Moneycontrol.com",
     "tone": "neutral"
    },
    {
@@ -258,101 +307,52 @@
     "t": "2026-12-17T04:53:00+00:00",
     "title": "Sensex, Nifty open lower despite global tech rebound - TradingView",
     "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "The Economic Times",
-    "t": "2026-12-17T04:48:34+00:00",
-    "title": "Sensex gains 103 points, Nifty near 21K; Wockhardt soars 14% - The Economic Times",
-    "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "HDFC Sky",
-    "t": "2026-12-17T04:46:56+00:00",
-    "title": "Sensex Falls 380 Points, Nifty Below 25,600 as Oil Rises - HDFC Sky",
-    "tone": "bearish"
-   },
-   {
-    "high": false,
-    "source": "NDTV Profit",
-    "t": "2026-12-17T04:44:10+00:00",
-    "title": "Patanjali Foods Shares Hit 52-Week Low Despite Rs 965 Crore Buyback, Stock Down 44% In 2026. Is The Rs 400 Price Enough? - NDTV Profit",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Rediff MoneyWiz",
-    "t": "2026-12-17T04:41:07+00:00",
-    "title": "Stock Markets Fall Amid Rising Crude Oil Prices, Fed Hike Fears - Rediff MoneyWiz",
-    "tone": "bearish"
-   },
-   {
-    "high": false,
-    "source": "The New Indian Express",
-    "t": "2026-12-17T04:40:18+00:00",
-    "title": "Stock markets fall in early trade amid rising crude oil prices - The New Indian Express",
-    "tone": "bearish"
-   },
-   {
-    "high": false,
-    "source": "News18",
-    "t": "2026-12-17T04:40:11+00:00",
-    "title": "Why Is Share Market Falling Today? 5 Key Reasons Behind Sensex, Nifty Decline On December 17 - News18",
-    "tone": "bearish"
-   },
-   {
-    "high": false,
-    "source": "Business Standard",
-    "t": "2026-12-17T04:35:50+00:00",
-    "title": "Lalbaba Engineering shares list at a strong 26% premium over IPO price - Business Standard",
-    "tone": "neutral"
    }
   ],
-  "ok": false
+  "ok": true
  },
  "peak_equity": 205823.9375465163,
  "plan": {
   "candidates": [
    {
     "against": [
-     "weaker than BANKNIFTY (-0.51%)",
+     "stronger than NIFTY (+0.50%)",
      "EMA trend against",
-     "Supertrend against",
-     "not above CPR pivot"
+     "Supertrend against"
     ],
     "blocked": null,
-    "chg_pct": -0.35,
+    "chg_pct": 0.14,
     "for": [
-     "BANKNIFTY bullish",
+     "NIFTY bearish",
      "MACD momentum agrees",
-     "RSI 55 healthy"
+     "below CPR pivot",
+     "RSI 48 healthy"
     ],
     "levels": {
-     "orh": 25596.2,
-     "orl": 25503.2,
-     "pdh": 25880.4,
-     "pdl": 25637.0,
-     "pivot": 25728.0333,
-     "st_line": 25630.475
+     "orh": 63207.65,
+     "orl": 62882.8,
+     "pdh": 64008.95,
+     "pdl": 63070.8,
+     "pivot": 63443.5667,
+     "st_line": 63140.815
     },
     "max": 8,
-    "price": 25577.45,
-    "regime": "choppy",
-    "score": 4,
-    "side": "long",
-    "symbol": "NIFTY",
-    "watch": "buy NIFTY 25600 CE on a 5-min close above 25596.20"
+    "price": 63337.15,
+    "regime": "range",
+    "score": 5,
+    "side": "short",
+    "symbol": "BANKNIFTY",
+    "watch": "buy BANKNIFTY 63300 PE on a 5-min close below 63070.80"
    },
    {
     "against": [
-     "stronger than NIFTY (+0.11%)",
+     "stronger than NIFTY (+0.13%)",
      "EMA trend against",
      "MACD momentum against",
-     "RSI 54 not ideal"
+     "RSI 51 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.24,
+    "chg_pct": -0.23,
     "for": [
      "NIFTY bearish",
      "Supertrend agrees",
@@ -367,8 +367,8 @@
      "st_line": 83501.697
     },
     "max": 8,
-    "price": 83339.03,
-    "regime": "choppy",
+    "price": 83340.32,
+    "regime": "range",
     "score": 4,
     "side": "short",
     "symbol": "SENSEX",
@@ -376,47 +376,47 @@
    },
    {
     "against": [
-     "stronger than NIFTY (+0.51%)",
+     "weaker than BANKNIFTY (-0.50%)",
      "EMA trend against",
      "Supertrend against",
-     "not below CPR pivot",
-     "RSI 53 not ideal"
+     "not above CPR pivot",
+     "RSI 47 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.16,
+    "chg_pct": -0.36,
     "for": [
-     "NIFTY bearish",
+     "BANKNIFTY bullish",
      "MACD momentum agrees"
     ],
     "levels": {
-     "orh": 63207.65,
-     "orl": 62882.8,
-     "pdh": 64008.95,
-     "pdl": 63070.8,
-     "pivot": 63443.5667,
-     "st_line": 63139.415
+     "orh": 25596.2,
+     "orl": 25503.2,
+     "pdh": 25880.4,
+     "pdl": 25637.0,
+     "pivot": 25728.0333,
+     "st_line": 25630.475
     },
     "max": 8,
-    "price": 63354.3,
-    "regime": "choppy",
+    "price": 25573.75,
+    "regime": "range",
     "score": 3,
-    "side": "short",
-    "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 63400 PE on a 5-min close below 63070.80"
+    "side": "long",
+    "symbol": "NIFTY",
+    "watch": "buy NIFTY 25550 CE on a 5-min close above 25596.20"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.348,
+    "chg_pct": -0.362,
     "name": "NIFTY",
     "pdh": 25880.4,
     "pdl": 25637.0,
     "pivot": 25728.0333,
-    "price": 25577.45,
+    "price": 25573.75,
     "reasons": [
-     "down -0.35% vs yesterday",
+     "down -0.36% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -427,31 +427,32 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.163,
+    "chg_pct": 0.136,
     "name": "BANKNIFTY",
     "pdh": 64008.95,
     "pdl": 63070.8,
     "pivot": 63443.5667,
-    "price": 63354.3,
+    "price": 63337.15,
     "reasons": [
-     "up 0.16% vs yesterday",
+     "up 0.14% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
-     "MACD falling"
+     "MACD falling",
+     "below CPR pivot"
     ],
-    "score": 3
+    "score": 2
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.236,
+    "chg_pct": -0.235,
     "name": "SENSEX",
     "pdh": 84334.64,
     "pdl": 83449.81,
     "pivot": 83773.6533,
-    "price": 83339.03,
+    "price": 83340.32,
     "reasons": [
-     "down -0.24% vs yesterday",
+     "down -0.23% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend down",
@@ -480,14 +481,103 @@
   ],
   "iv_pct": 14.45,
   "min_score": 6,
-  "updated": "2026-12-17T06:10:20.000114+00:00",
+  "updated": "2026-12-17T06:15:20.000102+00:00",
   "vix_note": null
  },
  "pool_peak": 205537.8503,
- "positions": {},
+ "positions": {
+  "BANKNIFTY": {
+   "brain_notes": [
+    "range: risk x0.75"
+   ],
+   "broker": "sim",
+   "entry": 648.38935,
+   "entry_fees": 32.246933339387006,
+   "features": {
+    "against": [
+     "stronger than NIFTY (+0.50%)",
+     "EMA trend against",
+     "Supertrend against"
+    ],
+    "atr_pct": 0.1206,
+    "capital_used_pct": 9.8,
+    "chg_pct": 0.136,
+    "dist_vwap_pct": 0.0,
+    "er": 0.157,
+    "hedge_why": null,
+    "hedged": false,
+    "hour": 11,
+    "index": "NIFTY",
+    "index_bias": "bearish",
+    "iv": 15.82,
+    "mins_from_open": 150,
+    "mood": "range",
+    "option": "BANKNIFTY 29DEC 63300 PE",
+    "regime": "range",
+    "risk_mult": 0.75,
+    "risk_pct": 0.88,
+    "rsi": 47.58,
+    "rvol_day": null,
+    "score": 5,
+    "score_max": 8,
+    "setup": "smart:cpr",
+    "side": "short",
+    "stop_pct": 0.1809,
+    "structure": "5m down, 15m range, 1h range",
+    "trigger": "CPR pivot",
+    "view": "bearish",
+    "vol_x": 1.09,
+    "weekday": 3,
+    "why": [
+     "NIFTY bearish",
+     "MACD momentum agrees",
+     "below CPR pivot",
+     "RSI 48 healthy"
+    ]
+   },
+   "floor": 453.872545,
+   "id": "4d3af2ad72bd",
+   "initial_stop": 594.4831485565519,
+   "iv": 0.15824479420569465,
+   "last_bar": "2026-12-17T11:45:00+05:30",
+   "last_price": 648.38935,
+   "mc": null,
+   "opened_at": "2026-12-17T11:45:00+05:30",
+   "option": {
+    "delta": -0.457,
+    "expiry": "2026-12-29",
+    "hedge_key": null,
+    "hedge_strike": null,
+    "key": "NSE_FO|59942",
+    "kind": "PE",
+    "lot": 30,
+    "lots": 1,
+    "strike": 63300,
+    "view": "bearish"
+   },
+   "option_name": "BANKNIFTY 29DEC 63300 PE",
+   "params_version": 0,
+   "price_source": "upstox",
+   "qty": 30,
+   "side": "long",
+   "spot": {
+    "entry": 63333.9,
+    "initial_stop": 63448.4625,
+    "opened_at": "2026-12-17T11:45:00+05:30",
+    "side": "short",
+    "stop": 63448.4625,
+    "target": 63162.05625,
+    "trail_atr": 1.5,
+    "trail_start_r": 1.0
+   },
+   "stop": 594.4831485565519,
+   "symbol": "BANKNIFTY",
+   "target": 727.5258881506634
+  }
+ },
  "shadow": {
   "date": "2026-12-17",
-  "last_bar": "2026-12-17T11:40:00+05:30",
+  "last_bar": "2026-12-17T11:45:00+05:30",
   "open": {
    "engulf_level +structure|BANKNIFTY": {
     "cost_r": 0.08,
@@ -586,6 +676,28 @@
     "stop": 83658.435,
     "strategy": "rsi2",
     "target": 83097.69,
+    "trail_atr": 0.0
+   },
+   "smart +structure|BANKNIFTY": {
+    "cost_r": 0.08,
+    "entry": 63337.15,
+    "initial_stop": 63451.7125,
+    "opened_at": "2026-12-17T11:45:00+05:30",
+    "side": "short",
+    "stop": 63451.7125,
+    "strategy": "smart +structure",
+    "target": 63108.025,
+    "trail_atr": 0.0
+   },
+   "smart|BANKNIFTY": {
+    "cost_r": 0.08,
+    "entry": 63337.15,
+    "initial_stop": 63451.7125,
+    "opened_at": "2026-12-17T11:45:00+05:30",
+    "side": "short",
+    "stop": 63451.7125,
+    "strategy": "smart",
+    "target": 63108.025,
     "trail_atr": 0.0
    }
   }
