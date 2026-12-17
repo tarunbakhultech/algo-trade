@@ -70,8 +70,8 @@
   "allow": true,
   "counts": {
    "range": 1,
-   "trend": 1,
-   "volatile": 4
+   "trend": 2,
+   "volatile": 3
   },
   "mood": "volatile",
   "notes": [
@@ -79,31 +79,20 @@
   ],
   "regimes": {
    "AUDUSD=X": "trend",
-   "EURUSD=X": "volatile",
+   "EURUSD=X": "range",
    "GBPUSD=X": "volatile",
-   "USDCAD=X": "range",
+   "USDCAD=X": "trend",
    "USDCHF=X": "volatile",
    "USDJPY=X": "volatile"
   },
   "risk_mult": 0.5,
-  "updated": "2026-12-17T16:35:20.000123+00:00"
+  "updated": "2026-12-17T16:45:20.446306+00:00"
  },
  "capital": 50000.0,
  "day": {
   "consecutive_losses": 3,
   "date": "2026-12-17",
   "decisions": [
-   {
-    "candle": null,
-    "decision": "TRADE",
-    "score": 8,
-    "setup": "smart:donchian",
-    "side": "short",
-    "structure": "5m down, 15m range, 1h range",
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-17T08:20:00+00:00",
-    "why": "smart +structure (probation, half size), risk 0.19%"
-   },
    {
     "candle": null,
     "decision": "skipped",
@@ -532,6 +521,17 @@
     "symbol": "GBPUSD=X",
     "t": "2026-12-17T16:35:00+00:00",
     "why": "halted: 3 losses in a row"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 6,
+    "setup": "smart:pdh",
+    "side": "long",
+    "structure": "5m range, 15m range, 1h range",
+    "symbol": "GBPUSD=X",
+    "t": "2026-12-17T16:45:00+00:00",
+    "why": "paused: big news just now, waiting 20 min: The Money Supply and Its Evolving Role in Viewing Inflation - Federal Reserve Bank of Atla"
    }
   ],
   "halted": "3 losses in a row",
@@ -585,7 +585,8 @@
    "2026-12-17T16:20:00+00:00|AUDUSD=X",
    "2026-12-17T16:25:00+00:00|USDCHF=X",
    "2026-12-17T16:25:00+00:00|AUDUSD=X",
-   "2026-12-17T16:30:00+00:00|GBPUSD=X"
+   "2026-12-17T16:30:00+00:00|GBPUSD=X",
+   "2026-12-17T16:40:00+00:00|GBPUSD=X"
   ],
   "signals_skipped": {
    "halted: 2 losses in a row": 3,
@@ -603,6 +604,7 @@
    "paused: big news just now, waiting 20 min: Markets price in two ECB hikes by March, easing after summer - WKZO": 2,
    "paused: big news just now, waiting 20 min: PODCAST: ECB and BOE face rate decisions - Reuters": 1,
    "paused: big news just now, waiting 20 min: Santa Rally in Doubt; BoE & ECB Take Centre Stage - FXEmpire": 1,
+   "paused: big news just now, waiting 20 min: The Money Supply and Its Evolving Role in Viewing Inflation - Federal Reserve Bank of Atla": 1,
    "paused: big news just now, waiting 20 min: US Dollar Price Forecast: DXY Holds 106.38 as EUR/USD, GBP/USD Wait on ECB and BoE - FXEmp": 2,
    "paused: big news just now, waiting 20 min: USD/CHF Forecast: Dollar Retreats After Fed Rate Hike As SNB Decision Looms - InsuranceNew": 1,
    "paused: big news just now, waiting 20 min: Why is the Canadian Dollar rising despite soft CPI inflation data? - FXStreet": 1
@@ -620,11 +622,11 @@
   "active": "smart +structure (probation, half size)",
   "breaker": null,
   "dd_pct": 0.73,
-  "paused": false,
-  "why": null
+  "paused": true,
+  "why": "big news just now, waiting 20 min: The Money Supply and Its Evolving Role in Viewing Inflation - Federal Reserve Bank of Atla"
  },
  "health": {
-  "checked": "2026-12-17T16:35:20.000123+00:00",
+  "checked": "2026-12-17T16:45:20.446306+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -632,7 +634,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-17T16:35:20.000123+00:00",
+    "last": "2026-12-17T16:45:20.446306+00:00",
     "level": "info",
     "since": "2026-12-10T11:15:20.000125+00:00",
     "source": "telegram",
@@ -641,11 +643,39 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-17T16:35:20.000123+00:00",
+ "last_tick": "2026-12-17T16:45:20.446306+00:00",
  "market": "forex",
  "news": {
-  "at": "2026-12-17T16:25:20.432336+00:00",
+  "at": "2026-12-17T16:40:20.001180+00:00",
   "items": [
+   {
+    "high": true,
+    "source": "Federal Reserve Bank of Atlanta",
+    "t": "2026-12-17T16:30:05+00:00",
+    "title": "The Money Supply and Its Evolving Role in Viewing Inflation - Federal Reserve Bank of Atlanta",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "BullionVault",
+    "t": "2026-12-17T16:26:41+00:00",
+    "title": "Dollar's Big DXY Rebound Cuts Gold's 15% Annual Loss in Half for UK, Euro Investors - BullionVault",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "GoldSilver",
+    "t": "2026-12-17T16:25:15+00:00",
+    "title": "The Crowded Dollar Trade and What It Means for Gold and Silver - GoldSilver",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Mirage News",
+    "t": "2026-12-17T16:20:00+00:00",
+    "title": "Federal Reserve Ends Enforcement Action Against Peoples-Marion Bancorp and Peoples Bank - Mirage News",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "Good Jobs First",
@@ -690,9 +720,9 @@
    },
    {
     "high": false,
-    "source": "Orange County Register",
-    "t": "2026-12-17T16:00:44+00:00",
-    "title": "Real estate news: Beach-adjacent apartments sell for top dollar in Surf City - Orange County Register",
+    "source": "Department of Justice (.gov)",
+    "t": "2026-12-17T15:55:06+00:00",
+    "title": "Clinic owner sentenced in multimillion-dollar fraud scheme involving non-existent psychotherapy services - Department of Justice (.gov)",
     "tone": "neutral"
    },
    {
@@ -722,34 +752,6 @@
     "t": "2026-12-17T15:36:52+00:00",
     "title": "Dollar retreats, pound falls after BoE meeting - TradingView",
     "tone": "bearish"
-   },
-   {
-    "high": false,
-    "source": "Nerdist",
-    "t": "2026-12-17T15:31:37+00:00",
-    "title": "TikTok Hit With $2 Billion Dollar Fine for \u2018Addictive\u2019 Design - Nerdist",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "TradingView",
-    "t": "2026-12-17T15:27:45+00:00",
-    "title": "ECB eyes further hike in March if outlook confirmed, source says - TradingView",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Euronews.com",
-    "t": "2026-12-17T15:27:21+00:00",
-    "title": "Lagarde defends ECB hike, warns of 'cloud of uncertainty' - Euronews.com",
-    "tone": "bearish"
-   },
-   {
-    "high": true,
-    "source": "Morningstar",
-    "t": "2026-12-17T15:26:08+00:00",
-    "title": "ECB Raises Rates; Boosted Inflation Forecast Strengthens Case for Further Hikes - Morningstar",
-    "tone": "neutral"
    }
   ],
   "ok": true
@@ -760,45 +762,15 @@
    {
     "against": [],
     "blocked": null,
-    "chg_pct": -0.47,
+    "chg_pct": 0.32,
     "for": [
      "DXY bearish",
-     "weaker than DXY (-0.14%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 36 healthy"
-    ],
-    "levels": {
-     "orh": 0.8727,
-     "orl": 0.8724,
-     "pdh": 0.873,
-     "pdl": 0.872,
-     "pivot": 0.8726,
-     "st_line": 0.8701
-    },
-    "max": 8,
-    "price": 0.8687,
-    "regime": "volatile",
-    "score": 8,
-    "side": "short",
-    "symbol": "USDCHF=X",
-    "watch": "short on a 5-min close below 0.86733"
-   },
-   {
-    "against": [
-     "weaker than DXY (-0.06%)"
-    ],
-    "blocked": null,
-    "chg_pct": 0.27,
-    "for": [
-     "DXY bearish",
+     "stronger than DXY (+0.05%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above CPR pivot",
-     "RSI 64 healthy"
+     "RSI 62 healthy"
     ],
     "levels": {
      "orh": 1.0684,
@@ -809,26 +781,25 @@
      "st_line": 1.0704
     },
     "max": 8,
-    "price": 1.0709,
-    "regime": "volatile",
-    "score": 7,
+    "price": 1.0715,
+    "regime": "range",
+    "score": 8,
     "side": "long",
     "symbol": "EURUSD=X",
     "watch": "buy on a 5-min close above 1.07227"
    },
    {
-    "against": [
-     "RSI 82 not ideal"
-    ],
+    "against": [],
     "blocked": null,
-    "chg_pct": 0.48,
+    "chg_pct": 0.49,
     "for": [
      "DXY bearish",
-     "stronger than DXY (+0.15%)",
+     "stronger than DXY (+0.21%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "above CPR pivot"
+     "above CPR pivot",
+     "RSI 74 healthy"
     ],
     "levels": {
      "orh": 0.6408,
@@ -836,23 +807,52 @@
      "pdh": 0.6417,
      "pdl": 0.6393,
      "pivot": 0.6405,
-     "st_line": 0.643
+     "st_line": 0.6431
     },
     "max": 8,
-    "price": 0.6435,
+    "price": 0.6436,
     "regime": "trend",
-    "score": 7,
+    "score": 8,
     "side": "long",
     "symbol": "AUDUSD=X",
     "watch": "buy on a 5-min close above 0.64425"
    },
    {
+    "against": [],
+    "blocked": null,
+    "chg_pct": -0.51,
+    "for": [
+     "DXY bearish",
+     "weaker than DXY (-0.23%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below CPR pivot",
+     "RSI 41 healthy"
+    ],
+    "levels": {
+     "orh": 0.8727,
+     "orl": 0.8724,
+     "pdh": 0.873,
+     "pdl": 0.872,
+     "pivot": 0.8726,
+     "st_line": 0.8701
+    },
+    "max": 8,
+    "price": 0.8683,
+    "regime": "volatile",
+    "score": 8,
+    "side": "short",
+    "symbol": "USDCHF=X",
+    "watch": "short on a 5-min close below 0.86733"
+   },
+   {
     "against": [
-     "weaker than DXY (-0.30%)",
-     "RSI 90 not ideal"
+     "weaker than DXY (-0.20%)",
+     "RSI 92 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.03,
+    "chg_pct": 0.08,
     "for": [
      "DXY bearish",
      "EMA trend agrees",
@@ -866,29 +866,29 @@
      "pdh": 1.2775,
      "pdl": 1.2755,
      "pivot": 1.2766,
-     "st_line": 1.2757
+     "st_line": 1.2766
     },
     "max": 8,
-    "price": 1.2772,
+    "price": 1.2778,
     "regime": "volatile",
     "score": 6,
     "side": "long",
     "symbol": "GBPUSD=X",
-    "watch": "buy on a 5-min close above 1.27748"
+    "watch": "buy on a 5-min close above 1.27943"
    },
    {
     "against": [
-     "stronger than DXY (+0.19%)",
+     "stronger than DXY (+0.12%)",
      "Supertrend against"
     ],
     "blocked": null,
-    "chg_pct": -0.14,
+    "chg_pct": -0.15,
     "for": [
      "DXY bearish",
      "EMA trend agrees",
      "MACD momentum agrees",
      "below CPR pivot",
-     "RSI 27 healthy"
+     "RSI 30 healthy"
     ],
     "levels": {
      "orh": 1.4467,
@@ -899,8 +899,8 @@
      "st_line": 1.4436
     },
     "max": 8,
-    "price": 1.4446,
-    "regime": "range",
+    "price": 1.4444,
+    "regime": "trend",
     "score": 6,
     "side": "short",
     "symbol": "USDCAD=X",
@@ -908,16 +908,16 @@
    },
    {
     "against": [
-     "stronger than DXY (+0.04%)",
      "EMA trend against",
      "Supertrend against",
      "MACD momentum against",
-     "RSI 61 not ideal"
+     "RSI 66 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.29,
+    "chg_pct": -0.3,
     "for": [
      "DXY bearish",
+     "weaker than DXY (-0.02%)",
      "below CPR pivot"
     ],
     "levels": {
@@ -926,12 +926,12 @@
      "pdh": 162.179,
      "pdl": 161.998,
      "pivot": 162.095,
-     "st_line": 161.3827
+     "st_line": 161.4501
     },
     "max": 8,
-    "price": 161.63,
+    "price": 161.628,
     "regime": "volatile",
-    "score": 3,
+    "score": 4,
     "side": "short",
     "symbol": "USDJPY=X",
     "watch": "short on a 5-min close below 161.04"
@@ -941,14 +941,14 @@
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.33,
+    "chg_pct": -0.276,
     "name": "DXY",
     "pdh": 106.56500244140625,
     "pdl": 106.44599914550781,
     "pivot": 106.503,
-    "price": 106.147,
+    "price": 106.204,
     "reasons": [
-     "down -0.33% vs yesterday",
+     "down -0.28% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -959,14 +959,14 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-17T16:35:20.000123+00:00",
+  "updated": "2026-12-17T16:45:20.446306+00:00",
   "vix_note": null
  },
  "pool_peak": 50745.599,
  "positions": {},
  "shadow": {
   "date": "2026-12-17",
-  "last_bar": "2026-12-17T16:35:00+00:00",
+  "last_bar": "2026-12-17T16:45:00+00:00",
   "open": {
    "ema_pullback +structure|USDCAD=X": {
     "cost_r": 0.0838,
@@ -1078,17 +1078,6 @@
     "target": 1.0733689526081085,
     "trail_atr": 0.0
    },
-   "engulf_level|GBPUSD=X": {
-    "cost_r": 0.0833,
-    "entry": 1.2733663320541382,
-    "initial_stop": 1.2710742726564408,
-    "opened_at": "2026-12-17T14:55:00+00:00",
-    "side": "long",
-    "stop": 1.2710742726564408,
-    "strategy": "engulf_level",
-    "target": 1.2779504508495332,
-    "trail_atr": 0.0
-   },
    "engulf_level|USDCAD=X": {
     "cost_r": 0.0837,
     "entry": 1.4450199604034424,
@@ -1188,6 +1177,17 @@
     "target": 0.6452774196863175,
     "trail_atr": 0.0
    },
+   "rsi2 +structure|GBPUSD=X": {
+    "cost_r": 0.0831,
+    "entry": 1.2773185968399048,
+    "initial_stop": 1.275019423365593,
+    "opened_at": "2026-12-17T16:40:00+00:00",
+    "side": "long",
+    "stop": 1.275019423365593,
+    "strategy": "rsi2 +structure",
+    "target": 1.2819169437885285,
+    "trail_atr": 0.0
+   },
    "rsi2 +structure|USDCAD=X": {
     "cost_r": 0.0837,
     "entry": 1.4456100463867188,
@@ -1241,6 +1241,17 @@
     "stop": 1.0680504914045335,
     "strategy": "rsi2",
     "target": 1.0738283642292024,
+    "trail_atr": 0.0
+   },
+   "rsi2|GBPUSD=X": {
+    "cost_r": 0.0831,
+    "entry": 1.2773185968399048,
+    "initial_stop": 1.275019423365593,
+    "opened_at": "2026-12-17T16:40:00+00:00",
+    "side": "long",
+    "stop": 1.275019423365593,
+    "strategy": "rsi2",
+    "target": 1.2819169437885285,
     "trail_atr": 0.0
    },
    "rsi2|USDCAD=X": {
