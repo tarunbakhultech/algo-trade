@@ -1,5 +1,6 @@
 {
  "_health_seen": [
+  "news:news",
   "telegram:telegram"
  ],
  "_lab_ran_at": "2026-12-17T16:58:17.579431+00:00",
@@ -34,27 +35,28 @@
   "close:4d3af2ad72bd:stop:30",
   "health:news:news:2026-12-17T08:31:20.000103+00:00",
   "day:2026-12-17",
-  "open:8eca7985444d"
+  "open:8eca7985444d",
+  "health:news:news:2026-12-18T05:43:20.000115+00:00"
  ],
  "_telegram": "not set up (no TELEGRAM_BOT_TOKEN)",
  "balance": 196806.45818672943,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 2,
-   "range": 1
+   "choppy": 1,
+   "range": 2
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
    "BANKNIFTY": "choppy",
    "NIFTY": "range",
-   "SENSEX": "choppy"
+   "SENSEX": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-18T05:38:20.000117+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-18T05:43:20.000115+00:00"
  },
  "capital": 200000.0,
  "day": {
@@ -93,6 +95,17 @@
     "symbol": "NIFTY",
     "t": "2026-12-18T11:05:00+05:30",
     "why": "already in position"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 7,
+    "setup": "smart:orb",
+    "side": "long",
+    "structure": "5m range, 15m range, 1h up",
+    "symbol": "BANKNIFTY",
+    "t": "2026-12-18T11:05:00+05:30",
+    "why": "same direction already open (indices move together)"
    }
   ],
   "halted": null,
@@ -100,10 +113,12 @@
   "seen_signals": [
    "2026-12-18T10:50:00+05:30|NIFTY",
    "2026-12-18T11:00:00+05:30|NIFTY",
-   "2026-12-18T11:05:00+05:30|NIFTY"
+   "2026-12-18T11:05:00+05:30|NIFTY",
+   "2026-12-18T11:05:00+05:30|BANKNIFTY"
   ],
   "signals_skipped": {
-   "already in position": 2
+   "already in position": 2,
+   "same direction already open (indices move together)": 1
   },
   "start_equity": 196806.45818672943,
   "traded_symbols": [
@@ -111,24 +126,36 @@
   ],
   "trades": 1
  },
- "equity": 197922.2189,
+ "equity": 197246.2189,
  "gate": {
   "active": "smart +structure [live shadow] (probation, half size)",
   "breaker": null,
-  "dd_pct": 4.1,
+  "dd_pct": 4.38,
   "paused": false,
   "why": null
  },
  "health": {
-  "checked": "2026-12-18T05:38:20.000117+00:00",
+  "checked": "2026-12-18T05:43:20.000115+00:00",
   "issues": [
+   {
+    "code": "news",
+    "count": 1,
+    "detail": "The read operation timed out",
+    "fix": "News headlines could not be loaded. Trading continues without the news pause.",
+    "id": "news:news",
+    "last": "2026-12-18T05:43:20.000115+00:00",
+    "level": "info",
+    "since": "2026-12-18T05:43:20.000115+00:00",
+    "source": "news",
+    "title": "News feed down"
+   },
    {
     "code": "telegram",
     "count": 1,
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-18T05:38:20.000117+00:00",
+    "last": "2026-12-18T05:43:20.000115+00:00",
     "level": "info",
     "since": "2026-12-10T03:45:20.000111+00:00",
     "source": "telegram",
@@ -137,10 +164,11 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-18T05:38:20.000117+00:00",
+ "last_tick": "2026-12-18T05:43:20.000115+00:00",
  "market": "indexopt",
  "news": {
-  "at": "2026-12-18T05:32:20.442148+00:00",
+  "at": "2026-12-18T05:43:20.001239+00:00",
+  "error": "The read operation timed out",
   "items": [
    {
     "high": false,
@@ -248,23 +276,24 @@
     "tone": "neutral"
    }
   ],
-  "ok": true
+  "ok": false
  },
  "peak_equity": 205823.9375465163,
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "RSI 76 not ideal"
+    ],
     "blocked": null,
-    "chg_pct": 0.36,
+    "chg_pct": 0.38,
     "for": [
      "BANKNIFTY bullish",
      "stronger than BANKNIFTY (+0.13%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "above CPR pivot",
-     "RSI 74 healthy"
+     "above CPR pivot"
     ],
     "levels": {
      "orh": 25716.7,
@@ -272,22 +301,22 @@
      "pdh": 25679.65,
      "pdl": 25455.9,
      "pivot": 25598.6,
-     "st_line": 25649.365
+     "st_line": 25680.045
     },
     "max": 8,
-    "price": 25751.45,
+    "price": 25758.6,
     "regime": "range",
-    "score": 8,
+    "score": 7,
     "side": "long",
     "symbol": "NIFTY",
-    "watch": "buy NIFTY 25750 CE on a 5-min close above 25752.50"
+    "watch": "buy NIFTY 25750 CE on a 5-min close above 25768.90"
    },
    {
     "against": [
      "weaker than NIFTY (-0.13%)"
     ],
     "blocked": null,
-    "chg_pct": 0.23,
+    "chg_pct": 0.25,
     "for": [
      "NIFTY bullish",
      "EMA trend agrees",
@@ -302,23 +331,23 @@
      "pdh": 63702.7,
      "pdl": 62860.15,
      "pivot": 63380.8667,
-     "st_line": 63335.49
+     "st_line": 63452.435
     },
     "max": 8,
-    "price": 63724.05,
+    "price": 63737.85,
     "regime": "choppy",
     "score": 7,
     "side": "long",
     "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 63700 CE on a 5-min close above 63732.15"
+    "watch": "buy BANKNIFTY 63700 CE on a 5-min close above 63798.30"
    },
    {
     "against": [
-     "weaker than NIFTY (-0.11%)",
-     "RSI 76 not ideal"
+     "weaker than NIFTY (-0.08%)",
+     "RSI 78 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.25,
+    "chg_pct": 0.31,
     "for": [
      "NIFTY bullish",
      "EMA trend agrees",
@@ -332,29 +361,29 @@
      "pdh": 83669.79,
      "pdl": 82946.72,
      "pivot": 83405.9133,
-     "st_line": 83507.499
+     "st_line": 83601.059
     },
     "max": 8,
-    "price": 83808.19,
-    "regime": "choppy",
+    "price": 83858.64,
+    "regime": "range",
     "score": 6,
     "side": "long",
     "symbol": "SENSEX",
-    "watch": "buy SENSEX 83800 CE on a 5-min close above 83810.97"
+    "watch": "buy SENSEX 83900 CE on a 5-min close above 83888.56"
    }
   ],
   "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.355,
+    "chg_pct": 0.383,
     "name": "NIFTY",
     "pdh": 25679.65,
     "pdl": 25455.9,
     "pivot": 25598.6,
-    "price": 25751.45,
+    "price": 25758.6,
     "reasons": [
-     "up 0.36% vs yesterday",
+     "up 0.38% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -365,30 +394,12 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.227,
+    "chg_pct": 0.249,
     "name": "BANKNIFTY",
     "pdh": 63702.7,
     "pdl": 62860.15,
     "pivot": 63380.8667,
-    "price": 63724.05,
-    "reasons": [
-     "up 0.23% vs yesterday",
-     "above today's open",
-     "EMA 9 above 21",
-     "Supertrend up",
-     "MACD rising",
-     "above CPR pivot"
-    ],
-    "score": 6
-   },
-   {
-    "bias": "bullish",
-    "chg_pct": 0.248,
-    "name": "SENSEX",
-    "pdh": 83669.79,
-    "pdl": 82946.72,
-    "pivot": 83405.9133,
-    "price": 83808.19,
+    "price": 63737.85,
     "reasons": [
      "up 0.25% vs yesterday",
      "above today's open",
@@ -400,15 +411,33 @@
     "score": 6
    },
    {
+    "bias": "bullish",
+    "chg_pct": 0.308,
+    "name": "SENSEX",
+    "pdh": 83669.79,
+    "pdl": 82946.72,
+    "pivot": 83405.9133,
+    "price": 83858.64,
+    "reasons": [
+     "up 0.31% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 6
+   },
+   {
     "bias": "bearish",
-    "chg_pct": -2.258,
+    "chg_pct": -2.541,
     "name": "VIX",
     "pdh": 14.95,
     "pdl": 14.09,
     "pivot": 14.4033,
-    "price": 13.85,
+    "price": 13.81,
     "reasons": [
-     "down -2.26% vs yesterday",
+     "down -2.54% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -418,9 +447,9 @@
     "score": -6
    }
   ],
-  "iv_pct": 13.85,
+  "iv_pct": 13.81,
   "min_score": 6,
-  "updated": "2026-12-18T05:38:20.000117+00:00",
+  "updated": "2026-12-18T05:43:20.000115+00:00",
   "vix_note": null
  },
  "pool_peak": 205537.8503,
@@ -477,9 +506,9 @@
    "floor": 89.97411499999998,
    "id": "8eca7985444d",
    "initial_stop": 105.38328158114018,
-   "iv": 0.11753737967144148,
-   "last_bar": "2026-12-18T11:05:00+05:30",
-   "last_price": 145.7,
+   "iv": 0.11431537323811103,
+   "last_bar": "2026-12-18T11:10:00+05:30",
+   "last_price": 135.3,
    "mc": null,
    "opened_at": "2026-12-18T10:50:00+05:30",
    "option": {
@@ -516,7 +545,7 @@
  },
  "shadow": {
   "date": "2026-12-18",
-  "last_bar": "2026-12-18T11:05:00+05:30",
+  "last_bar": "2026-12-18T11:10:00+05:30",
   "open": {
    "ema_pullback +structure|BANKNIFTY": {
     "cost_r": 0.08,
@@ -538,17 +567,6 @@
     "stop": 63462.15714285714,
     "strategy": "ema_pullback",
     "target": 63901.93571428572,
-    "trail_atr": 0.0
-   },
-   "engulf_level +structure|BANKNIFTY": {
-    "cost_r": 0.08,
-    "entry": 63434.2,
-    "initial_stop": 63297.22857142857,
-    "opened_at": "2026-12-18T10:40:00+05:30",
-    "side": "long",
-    "stop": 63297.22857142857,
-    "strategy": "engulf_level +structure",
-    "target": 63708.142857142855,
     "trail_atr": 0.0
    },
    "inside_bar +structure|BANKNIFTY": {
@@ -661,6 +679,17 @@
     "target": 84027.78785714286,
     "trail_atr": 0.0
    },
+   "smart +structure|BANKNIFTY": {
+    "cost_r": 0.08,
+    "entry": 63787.8,
+    "initial_stop": 63635.078571428574,
+    "opened_at": "2026-12-18T11:10:00+05:30",
+    "side": "long",
+    "stop": 63635.078571428574,
+    "strategy": "smart +structure",
+    "target": 64093.24285714286,
+    "trail_atr": 0.0
+   },
    "smart +structure|NIFTY": {
     "cost_r": 0.08,
     "entry": 25735.55,
@@ -681,6 +710,17 @@
     "stop": 83643.94107142858,
     "strategy": "smart +structure",
     "target": 84027.78785714286,
+    "trail_atr": 0.0
+   },
+   "smart|BANKNIFTY": {
+    "cost_r": 0.08,
+    "entry": 63787.8,
+    "initial_stop": 63635.078571428574,
+    "opened_at": "2026-12-18T11:10:00+05:30",
+    "side": "long",
+    "stop": 63635.078571428574,
+    "strategy": "smart",
+    "target": 64093.24285714286,
     "trail_atr": 0.0
    },
    "smart|NIFTY": {
