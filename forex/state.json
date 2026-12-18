@@ -77,49 +77,29 @@
  "brain": {
   "allow": true,
   "counts": {
-   "range": 3,
-   "trend": 3
+   "choppy": 1,
+   "range": 5
   },
-  "mood": "trend",
-  "notes": [],
+  "mood": "range",
+  "notes": [
+   "range: risk x0.75"
+  ],
   "regimes": {
-   "AUDUSD=X": "trend",
+   "AUDUSD=X": "range",
    "EURUSD=X": "range",
-   "GBPUSD=X": "range",
-   "USDCAD=X": "trend",
-   "USDCHF=X": "trend",
+   "GBPUSD=X": "choppy",
+   "USDCAD=X": "range",
+   "USDCHF=X": "range",
    "USDJPY=X": "range"
   },
-  "risk_mult": 1.0,
-  "updated": "2026-12-18T17:45:20.000117+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-18T17:55:20.291581+00:00"
  },
  "capital": 50000.0,
  "day": {
   "consecutive_losses": 3,
   "date": "2026-12-18",
   "decisions": [
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": null,
-    "setup": "engulf_level",
-    "side": "long",
-    "structure": null,
-    "symbol": "USDCAD=X",
-    "t": "2026-12-18T16:05:00+00:00",
-    "why": "halted: 3 losses in a row"
-   },
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": null,
-    "setup": "engulf_level",
-    "side": "short",
-    "structure": null,
-    "symbol": "EURUSD=X",
-    "t": "2026-12-18T16:10:00+00:00",
-    "why": "halted: 3 losses in a row"
-   },
    {
     "candle": null,
     "decision": "skipped",
@@ -537,6 +517,28 @@
     "symbol": "USDCHF=X",
     "t": "2026-12-18T17:40:00+00:00",
     "why": "halted: 3 losses in a row"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "engulf_level",
+    "side": "short",
+    "structure": null,
+    "symbol": "EURUSD=X",
+    "t": "2026-12-18T17:50:00+00:00",
+    "why": "paused: big news just now, waiting 20 min: European stocks rise amid U.S. approval of Novo obesity shot, ECB decision - Investing.com"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "engulf_level",
+    "side": "long",
+    "structure": null,
+    "symbol": "USDCAD=X",
+    "t": "2026-12-18T17:55:00+00:00",
+    "why": "paused: big news just now, waiting 20 min: European stocks rise amid U.S. approval of Novo obesity shot, ECB decision - Investing.com"
    }
   ],
   "halted": "3 losses in a row",
@@ -703,7 +705,9 @@
    "2026-12-18T17:35:00+00:00|USDCAD=X",
    "2026-12-18T17:30:00+00:00|USDCHF=X",
    "2026-12-18T17:35:00+00:00|EURUSD=X",
-   "2026-12-18T17:35:00+00:00|USDCHF=X"
+   "2026-12-18T17:35:00+00:00|USDCHF=X",
+   "2026-12-18T17:50:00+00:00|EURUSD=X",
+   "2026-12-18T17:55:00+00:00|USDCAD=X"
   ],
   "signals_skipped": {
    "already in position": 1,
@@ -724,6 +728,7 @@
    "paused: big news just now, waiting 20 min: Euro Edges Higher on ECB Tightening Signal, Dollar Dips - TradingPedia": 3,
    "paused: big news just now, waiting 20 min: Euro: No further ECB hikes expected - Societe Generale - FXStreet": 4,
    "paused: big news just now, waiting 20 min: European Council Appoints Hern\u00e1ndez de Cos to Lead ECB - The Defiant": 9,
+   "paused: big news just now, waiting 20 min: European stocks rise amid U.S. approval of Novo obesity shot, ECB decision - Investing.com": 2,
    "paused: big news just now, waiting 20 min: Exclusive-ECB policymakers sparred over higher inflation projections, sources say - Street": 1,
    "paused: big news just now, waiting 20 min: Federal Reserve Bank of Atlanta at risk of losing vote on interest rates - 95.5 WSB": 1,
    "paused: big news just now, waiting 20 min: Monticello native Miranda Gillyard-Gilley publishes children\u2019s book - ECB Publishing, Inc.": 4,
@@ -749,11 +754,11 @@
   "active": "engulf_level [live shadow] (probation, half size)",
   "breaker": null,
   "dd_pct": 1.48,
-  "paused": false,
-  "why": null
+  "paused": true,
+  "why": "big news just now, waiting 20 min: European stocks rise amid U.S. approval of Novo obesity shot, ECB decision - Investing.com"
  },
  "health": {
-  "checked": "2026-12-18T17:45:20.000117+00:00",
+  "checked": "2026-12-18T17:55:20.291581+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -761,7 +766,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-18T17:45:20.000117+00:00",
+    "last": "2026-12-18T17:55:20.291581+00:00",
     "level": "info",
     "since": "2026-12-10T11:15:20.000125+00:00",
     "source": "telegram",
@@ -770,22 +775,29 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-18T17:45:20.000117+00:00",
+ "last_tick": "2026-12-18T17:55:20.291581+00:00",
  "market": "forex",
  "news": {
-  "at": "2026-12-18T17:40:20.001377+00:00",
+  "at": "2026-12-18T17:50:20.001404+00:00",
   "items": [
+   {
+    "high": true,
+    "source": "Investing.com",
+    "t": "2026-12-18T17:37:30+00:00",
+    "title": "European stocks rise amid U.S. approval of Novo obesity shot, ECB decision - Investing.com",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "Forbes Middle East",
-    "t": "2026-12-18T17:31:28+00:00",
+    "t": "2026-12-18T17:30:56+00:00",
     "title": "Gold Heads For Second Weekly Loss As Dollar Strengthens - Forbes Middle East",
     "tone": "neutral"
    },
    {
     "high": false,
     "source": "HomePage News",
-    "t": "2026-12-18T17:26:04+00:00",
+    "t": "2026-12-18T17:25:44+00:00",
     "title": "Dollar General Bolsters Leadership Team With New Hires, Promotions - HomePage News",
     "tone": "neutral"
    },
@@ -818,6 +830,13 @@
     "tone": "neutral"
    },
    {
+    "high": true,
+    "source": "Newsquawk",
+    "t": "2026-12-18T17:14:12+00:00",
+    "title": "ECB's Moulin doesn't see inflation spiral, but must be vigilant - Newsquawk",
+    "tone": "neutral"
+   },
+   {
     "high": false,
     "source": "Reuters",
     "t": "2026-12-18T17:12:09+00:00",
@@ -826,9 +845,23 @@
    },
    {
     "high": false,
+    "source": "Forex.com",
+    "t": "2026-12-18T17:09:25+00:00",
+    "title": "U.S. Dollar Gets No Lift from a Bank of England Surprise - Forex.com",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
     "source": "Commercial Dispute Resolution",
     "t": "2026-12-18T17:08:36+00:00",
     "title": "Google hit with billion-dollar Gemini fine - Commercial Dispute Resolution",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Manufacturing Dive",
+    "t": "2026-12-18T16:58:10+00:00",
+    "title": "Micron, Samsung make multibillion-dollar US semiconductor investments - Manufacturing Dive",
     "tone": "neutral"
    },
    {
@@ -847,38 +880,10 @@
    },
    {
     "high": false,
-    "source": "Yahoo Finance",
-    "t": "2026-12-18T16:48:13+00:00",
-    "title": "Micron, Samsung make multibillion-dollar US semiconductor investments - Yahoo Finance",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
     "source": "Oil City News",
     "t": "2026-12-18T16:39:32+00:00",
     "title": "Family Dollar on CY Ave in Casper to close after new year - Oil City News",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Reuters",
-    "t": "2026-12-18T16:36:10+00:00",
-    "title": "UK dealmaking at highest since 2021 on multibillion-dollar foreign takeovers - Reuters",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Yahoo Finance UK",
-    "t": "2026-12-18T16:35:53+00:00",
-    "title": "UK dealmaking at highest since 2021 on multibillion-dollar foreign takeovers - Yahoo Finance UK",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Bloomberg",
-    "t": "2026-12-18T16:29:34+00:00",
-    "title": "Gold Holds Gain as Dollar Softens and Risk Appetite Returns - Bloomberg",
-    "tone": "bullish"
    }
   ],
   "ok": true
@@ -887,13 +892,14 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "EMA trend against"
+    ],
     "blocked": null,
-    "chg_pct": -0.48,
+    "chg_pct": -0.47,
     "for": [
      "DXY bullish",
-     "weaker than DXY (-0.08%)",
-     "EMA trend agrees",
+     "weaker than DXY (-0.10%)",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below CPR pivot",
@@ -908,16 +914,16 @@
      "st_line": 1.0692
     },
     "max": 8,
-    "price": 1.0687,
+    "price": 1.0688,
     "regime": "range",
-    "score": 8,
+    "score": 7,
     "side": "short",
     "symbol": "EURUSD=X",
     "watch": "short on a 5-min close below 1.06724"
    },
    {
     "against": [
-     "stronger than DXY (+0.22%)",
+     "stronger than DXY (+0.19%)",
      "Supertrend against"
     ],
     "blocked": null,
@@ -927,7 +933,7 @@
      "EMA trend agrees",
      "MACD momentum agrees",
      "below CPR pivot",
-     "RSI 39 healthy"
+     "RSI 44 healthy"
     ],
     "levels": {
      "orh": 1.281,
@@ -939,7 +945,7 @@
     },
     "max": 8,
     "price": 1.2779,
-    "regime": "range",
+    "regime": "choppy",
     "score": 6,
     "side": "short",
     "symbol": "GBPUSD=X",
@@ -948,16 +954,16 @@
    {
     "against": [
      "EMA trend against",
-     "MACD momentum against"
+     "MACD momentum against",
+     "RSI 40 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.48,
+    "chg_pct": 0.45,
     "for": [
      "DXY bullish",
      "stronger than DXY (+0.08%)",
      "Supertrend agrees",
-     "above CPR pivot",
-     "RSI 60 healthy"
+     "above CPR pivot"
     ],
     "levels": {
      "orh": 160.913,
@@ -968,26 +974,26 @@
      "st_line": 161.5972
     },
     "max": 8,
-    "price": 161.664,
+    "price": 161.619,
     "regime": "range",
-    "score": 6,
+    "score": 5,
     "side": "long",
     "symbol": "USDJPY=X",
-    "watch": "buy on a 5-min close above 161.77"
+    "watch": "buy on a 5-min close above 161.64"
    },
    {
     "against": [
-     "stronger than DXY (+0.44%)",
+     "stronger than DXY (+0.41%)",
      "EMA trend against",
      "Supertrend against",
      "not below CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.04,
+    "chg_pct": 0.03,
     "for": [
      "DXY bullish",
      "MACD momentum agrees",
-     "RSI 48 healthy"
+     "RSI 38 healthy"
     ],
     "levels": {
      "orh": 0.6475,
@@ -998,8 +1004,8 @@
      "st_line": 0.6471
     },
     "max": 8,
-    "price": 0.6474,
-    "regime": "trend",
+    "price": 0.6473,
+    "regime": "range",
     "score": 4,
     "side": "short",
     "symbol": "AUDUSD=X",
@@ -1007,44 +1013,14 @@
    },
    {
     "against": [
-     "weaker than DXY (-0.08%)",
-     "EMA trend against",
-     "Supertrend against",
-     "RSI 44 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": 0.32,
-    "for": [
-     "DXY bullish",
-     "MACD momentum agrees",
-     "above CPR pivot"
-    ],
-    "levels": {
-     "orh": 0.8659,
-     "orl": 0.8651,
-     "pdh": 0.8676,
-     "pdl": 0.8655,
-     "pivot": 0.8663,
-     "st_line": 0.8691
-    },
-    "max": 8,
-    "price": 0.8685,
-    "regime": "trend",
-    "score": 4,
-    "side": "long",
-    "symbol": "USDCHF=X",
-    "watch": "buy on a 5-min close above 0.87027"
-   },
-   {
-    "against": [
-     "weaker than DXY (-0.40%)",
+     "weaker than DXY (-0.34%)",
      "EMA trend against",
      "Supertrend against",
      "not above CPR pivot",
-     "RSI 43 not ideal"
+     "RSI 49 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.0,
+    "chg_pct": 0.03,
     "for": [
      "DXY bullish",
      "MACD momentum agrees"
@@ -1058,26 +1034,56 @@
      "st_line": 1.4432
     },
     "max": 8,
-    "price": 1.4417,
-    "regime": "trend",
+    "price": 1.4421,
+    "regime": "range",
     "score": 3,
     "side": "long",
     "symbol": "USDCAD=X",
-    "watch": "buy on a 5-min close above 1.44169"
+    "watch": "buy on a 5-min close above 1.44426"
+   },
+   {
+    "against": [
+     "weaker than DXY (-0.06%)",
+     "EMA trend against",
+     "Supertrend against",
+     "MACD momentum against",
+     "RSI 46 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.31,
+    "for": [
+     "DXY bullish",
+     "above CPR pivot"
+    ],
+    "levels": {
+     "orh": 0.8659,
+     "orl": 0.8651,
+     "pdh": 0.8676,
+     "pdl": 0.8655,
+     "pivot": 0.8663,
+     "st_line": 0.8691
+    },
+    "max": 8,
+    "price": 0.8684,
+    "regime": "range",
+    "score": 3,
+    "side": "long",
+    "symbol": "USDCHF=X",
+    "watch": "buy on a 5-min close above 0.87027"
    }
   ],
   "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.404,
+    "chg_pct": 0.373,
     "name": "DXY",
     "pdh": 106.0510025024414,
     "pdl": 105.88500213623047,
     "pivot": 105.9463,
-    "price": 106.331,
+    "price": 106.298,
     "reasons": [
-     "up 0.40% vs yesterday",
+     "up 0.37% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -1088,14 +1094,14 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-18T17:45:20.000117+00:00",
+  "updated": "2026-12-18T17:55:20.291581+00:00",
   "vix_note": null
  },
  "pool_peak": 50745.599,
  "positions": {},
  "shadow": {
   "date": "2026-12-18",
-  "last_bar": "2026-12-18T17:45:00+00:00",
+  "last_bar": "2026-12-18T17:55:00+00:00",
   "open": {
    "ema_pullback +structure|AUDUSD=X": {
     "cost_r": 0.1338,
@@ -1425,39 +1431,6 @@
     "stop": 161.37500156555177,
     "strategy": "inside_bar",
     "target": 162.2479979675293,
-    "trail_atr": 0.0
-   },
-   "orb +structure|AUDUSD=X": {
-    "cost_r": 0.1338,
-    "entry": 0.6470816731452942,
-    "initial_stop": 0.6482464201569558,
-    "opened_at": "2026-12-18T11:55:00+00:00",
-    "side": "short",
-    "stop": 0.6482464201569558,
-    "strategy": "orb +structure",
-    "target": 0.6447521791219711,
-    "trail_atr": 0.0
-   },
-   "orb|AUDUSD=X": {
-    "cost_r": 0.1338,
-    "entry": 0.6470816731452942,
-    "initial_stop": 0.6482464201569558,
-    "opened_at": "2026-12-18T11:55:00+00:00",
-    "side": "short",
-    "stop": 0.6482464201569558,
-    "strategy": "orb",
-    "target": 0.6447521791219711,
-    "trail_atr": 0.0
-   },
-   "orb|GBPUSD=X": {
-    "cost_r": 0.083,
-    "entry": 1.2799016237258911,
-    "initial_stop": 1.2822054466485977,
-    "opened_at": "2026-12-18T11:55:00+00:00",
-    "side": "short",
-    "stop": 1.2822054466485977,
-    "strategy": "orb",
-    "target": 1.275293977880478,
     "trail_atr": 0.0
    },
    "orb|USDCAD=X": {
