@@ -1,34 +1,38 @@
-# forex weekly review, 2026-12-12
+# forex weekly review, 2026-12-19
 
-Closed paper trades: 6, win rate 66.7%, P&L 112.53 USD, avg R 0.340
+Closed paper trades: 31, win rate 64.5%, P&L 6.85 USD, avg R 0.338
 
 ## No changes applied
 
 ## Notes
-- filters: only 6 closed trades, need 20 before filters are learned
-- tuning: train 42 sessions / test 18; best train avgR 0.285; test avgR best 0.226 vs current 0.180; rejected (did not beat current out-of-sample)
+- filters: 18 candidate rules, 0 passed out-of-sample
+- tuning: train 42 sessions / test 18; best train avgR 0.247; test avgR best 0.255 vs current 0.234; rejected (did not beat current out-of-sample)
 
 ## By symbol
 
 | key | trades | win % | P&L | avg R |
 |---|---|---|---|---|
-| AUDUSD=X | 2 | 100.0 | 110.65 | 0.890 |
-| EURUSD=X | 1 | 0.0 | -64.64 | -1.037 |
-| GBPUSD=X | 1 | 0.0 | -62.02 | -1.087 |
-| USDCHF=X | 2 | 100.0 | 128.54 | 1.192 |
+| AUDUSD=X | 9 | 77.8 | 149.86 | 0.469 |
+| EURUSD=X | 7 | 57.1 | 61.86 | 0.554 |
+| GBPUSD=X | 7 | 42.9 | -239.19 | -0.233 |
+| USDCAD=X | 4 | 100.0 | 135.10 | 0.934 |
+| USDCHF=X | 4 | 50.0 | -100.78 | 0.065 |
 
 ## By hour
 
 | key | trades | win % | P&L | avg R |
 |---|---|---|---|---|
-| 7 | 2 | 100.0 | 128.54 | 1.192 |
-| 8 | 3 | 66.7 | 46.01 | 0.248 |
-| 9 | 1 | 0.0 | -62.02 | -1.087 |
+| 10 | 2 | 100.0 | 78.42 | 1.213 |
+| 12 | 2 | 100.0 | 56.68 | 0.655 |
+| 7 | 18 | 55.6 | -280.51 | 0.160 |
+| 8 | 6 | 66.7 | 98.11 | 0.669 |
+| 9 | 3 | 66.7 | 54.16 | -0.053 |
 
 ## By exit reason
 
 | key | trades | win % | P&L | avg R |
 |---|---|---|---|---|
-| partial | 2 | 100.0 | 108.75 | 0.937 |
-| stop | 3 | 33.3 | -74.05 | -0.426 |
-| target | 1 | 100.0 | 77.83 | 1.444 |
+| partial | 9 | 100.0 | 417.25 | 0.939 |
+| stop | 17 | 41.2 | -639.80 | -0.095 |
+| target | 2 | 100.0 | 125.17 | 1.454 |
+| time | 3 | 66.7 | 104.23 | 0.245 |
