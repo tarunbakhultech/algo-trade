@@ -1,4 +1,4 @@
-# india weekly review, 2026-12-12
+# india weekly review, 2026-12-19
 
 Closed paper trades: 3, win rate 33.3%, P&L -286.09 INR, avg R -0.232
 
@@ -6,7 +6,7 @@ Closed paper trades: 3, win rate 33.3%, P&L -286.09 INR, avg R -0.232
 
 ## Notes
 - filters: only 3 closed trades, need 20 before filters are learned
-- tuning: train 20 sessions / test 9; best train avgR -0.007; test avgR best -0.342 vs current -0.369; rejected (did not beat current out-of-sample)
+- tuning: train 21 sessions / test 9; best train avgR -0.110; test avgR best -0.320 vs current -0.321; rejected (did not beat current out-of-sample)
 
 ## By symbol
 
