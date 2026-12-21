@@ -23,40 +23,40 @@
  "_telegram": "not set up (no TELEGRAM_BOT_TOKEN)",
  "balance": 49861.31047563763,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 11,
-   "range": 8,
-   "trend": 1
+   "choppy": 7,
+   "range": 11,
+   "trend": 2
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
-   "AAPL": "choppy",
+   "AAPL": "range",
    "AMD": "choppy",
    "AMZN": "trend",
    "AVGO": "choppy",
    "BAC": "choppy",
-   "COIN": "choppy",
+   "COIN": "range",
    "GOOGL": "choppy",
    "INTC": "range",
    "JPM": "range",
    "META": "range",
-   "MSFT": "choppy",
+   "MSFT": "range",
    "NFLX": "choppy",
    "NVDA": "choppy",
    "PLTR": "range",
    "QQQ": "choppy",
    "SMCI": "range",
    "SPY": "range",
-   "TSLA": "choppy",
-   "UBER": "range",
+   "TSLA": "range",
+   "UBER": "trend",
    "XOM": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-21T20:45:20.415686+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-21T20:50:20.000110+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -109,7 +109,7 @@
   "why": null
  },
  "health": {
-  "checked": "2026-12-21T20:45:20.415686+00:00",
+  "checked": "2026-12-21T20:50:20.000110+00:00",
   "issues": [
    {
     "code": "alpaca",
@@ -117,7 +117,7 @@
     "detail": "HTTP 401 from https://paper-api.alpaca.markets/v2/account: {\"message\": \"unauthorized.\"}\n",
     "fix": "Alpaca rejected the key, so US runs on free Yahoo data with paper fills (works fine). For Alpaca, create a PAPER key (starts with PK) and update ALPACA_API_KEY / ALPACA_API_SECRET.",
     "id": "alpaca:alpaca",
-    "last": "2026-12-21T20:45:20.415686+00:00",
+    "last": "2026-12-21T20:50:20.000110+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "alpaca",
@@ -129,7 +129,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-21T20:45:20.415686+00:00",
+    "last": "2026-12-21T20:50:20.000110+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -138,7 +138,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-21T20:45:20.415686+00:00",
+ "last_tick": "2026-12-21T20:50:20.000110+00:00",
  "market": "us",
  "news": {
   "at": "2026-12-21T20:45:20.416571+00:00",
@@ -255,18 +255,52 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "low volume today (0.8x)"
+    ],
     "blocked": null,
-    "chg_pct": 0.53,
+    "chg_pct": 0.72,
     "for": [
      "SPY bullish",
-     "stronger than SPY (+0.00%)",
+     "stronger than SPY (+0.18%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 70 healthy",
+     "RSI 67 healthy"
+    ],
+    "levels": {
+     "orh": 305.45,
+     "orl": 303.62,
+     "pdh": 306.6399,
+     "pdl": 301.719,
+     "pivot": 304.203,
+     "st_line": 305.6278,
+     "vwap": 305.5158
+    },
+    "max": 10,
+    "price": 306.44,
+    "regime": "range",
+    "score": 9,
+    "side": "long",
+    "symbol": "JPM",
+    "watch": "buy on a 5-min close above 306.62"
+   },
+   {
+    "against": [
+     "weaker than SPY (-0.00%)",
+     "RSI 78 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.54,
+    "for": [
+     "SPY bullish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above VWAP",
+     "above CPR pivot",
      "volume 1.4x normal"
     ],
     "levels": {
@@ -276,81 +310,48 @@
      "pdl": 714.69,
      "pivot": 723.4833,
      "st_line": 730.2776,
-     "vwap": 730.4677
+     "vwap": 730.4743
     },
     "max": 10,
-    "price": 731.19,
+    "price": 731.25,
     "regime": "range",
-    "score": 10,
+    "score": 8,
     "side": "long",
     "symbol": "SPY",
     "watch": "buy on a 5-min close above 733.45"
    },
    {
     "against": [
-     "low volume today (0.8x)"
-    ],
-    "blocked": null,
-    "chg_pct": 0.67,
-    "for": [
-     "SPY bullish",
-     "stronger than SPY (+0.14%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "above VWAP",
-     "above CPR pivot",
-     "RSI 66 healthy"
-    ],
-    "levels": {
-     "orh": 305.45,
-     "orl": 303.62,
-     "pdh": 306.6399,
-     "pdl": 301.719,
-     "pivot": 304.203,
-     "st_line": 305.5178,
-     "vwap": 305.5052
-    },
-    "max": 10,
-    "price": 306.2972,
-    "regime": "range",
-    "score": 9,
-    "side": "long",
-    "symbol": "JPM",
-    "watch": "buy on a 5-min close above 306.51"
-   },
-   {
-    "against": [
      "QQQ neutral"
     ],
     "blocked": null,
-    "chg_pct": 1.87,
+    "chg_pct": 1.22,
     "for": [
-     "stronger than QQQ (+2.09%)",
+     "stronger than QQQ (+1.47%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 72 healthy",
-     "volume 2.0x normal"
+     "RSI 73 healthy",
+     "volume 1.7x normal"
     ],
     "levels": {
-     "orh": 269.5356,
-     "orl": 267.54,
-     "pdh": 266.705,
-     "pdl": 258.8901,
-     "pivot": 263.4217,
-     "st_line": 268.6274,
-     "vwap": 268.2964
+     "orh": 341.44,
+     "orl": 336.11,
+     "pdh": 338.6,
+     "pdl": 326.33,
+     "pivot": 334.32,
+     "st_line": 341.1105,
+     "vwap": 340.867
     },
     "max": 10,
-    "price": 269.61,
-    "regime": "trend",
+    "price": 342.1699,
+    "regime": "range",
     "score": 8,
     "side": "long",
-    "symbol": "AMZN",
-    "watch": "buy on a 5-min close above 269.68"
+    "symbol": "AAPL",
+    "watch": "buy on a 5-min close above 342.25"
    },
    {
     "against": [
@@ -358,15 +359,15 @@
      "low volume today (0.8x)"
     ],
     "blocked": null,
-    "chg_pct": 1.24,
+    "chg_pct": 1.28,
     "for": [
      "SPY bullish",
-     "stronger than SPY (+0.70%)",
+     "stronger than SPY (+0.74%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 57 healthy"
+     "RSI 53 healthy"
     ],
     "levels": {
      "orh": 155.0,
@@ -375,10 +376,10 @@
      "pdl": 151.1565,
      "pivot": 153.2988,
      "st_line": 155.8471,
-     "vwap": 155.4728
+     "vwap": 155.4861
     },
     "max": 10,
-    "price": 156.135,
+    "price": 156.2,
     "regime": "range",
     "score": 8,
     "side": "long",
@@ -391,14 +392,14 @@
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.22,
+    "chg_pct": -0.24,
     "for": [
      "stronger than QQQ (+0.00%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 52 healthy",
+     "RSI 57 healthy",
      "volume 2.5x normal"
     ],
     "levels": {
@@ -408,10 +409,10 @@
      "pdl": 663.335,
      "pivot": 673.005,
      "st_line": 675.7409,
-     "vwap": 676.0286
+     "vwap": 676.0293
     },
     "max": 10,
-    "price": 676.31,
+    "price": 676.14,
     "regime": "choppy",
     "score": 7,
     "side": "long",
@@ -421,49 +422,49 @@
    {
     "against": [
      "QQQ neutral",
-     "RSI 77 not ideal"
+     "RSI 79 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 1.18,
+    "chg_pct": 1.86,
     "for": [
-     "stronger than QQQ (+1.40%)",
+     "stronger than QQQ (+2.11%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "volume 1.7x normal"
+     "volume 2.0x normal"
     ],
     "levels": {
-     "orh": 341.44,
-     "orl": 336.11,
-     "pdh": 338.6,
-     "pdl": 326.33,
-     "pivot": 334.32,
-     "st_line": 340.9185,
-     "vwap": 340.8603
+     "orh": 269.5356,
+     "orl": 267.54,
+     "pdh": 266.705,
+     "pdl": 258.8901,
+     "pivot": 263.4217,
+     "st_line": 268.7095,
+     "vwap": 268.3067
     },
     "max": 10,
-    "price": 342.03,
-    "regime": "choppy",
+    "price": 269.5999,
+    "regime": "trend",
     "score": 7,
     "side": "long",
-    "symbol": "AAPL",
-    "watch": "buy on a 5-min close above 342.15"
+    "symbol": "AMZN",
+    "watch": "buy on a 5-min close above 269.71"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.533,
+    "chg_pct": 0.542,
     "name": "SPY",
     "pdh": 728.4500122070312,
     "pdl": 714.6900024414062,
     "pivot": 723.4833,
-    "price": 731.19,
+    "price": 731.25,
     "reasons": [
-     "up 0.53% vs yesterday",
+     "up 0.54% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -475,14 +476,14 @@
    },
    {
     "bias": "neutral",
-    "chg_pct": -0.22,
+    "chg_pct": -0.245,
     "name": "QQQ",
     "pdh": 677.8800048828125,
     "pdl": 663.3350219726562,
     "pivot": 673.005,
-    "price": 676.31,
+    "price": 676.14,
     "reasons": [
-     "down -0.22% vs yesterday",
+     "down -0.24% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -494,14 +495,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.278,
+    "chg_pct": -1.161,
     "name": "VIX",
     "pdh": 20.309999465942383,
     "pdl": 17.219999313354492,
     "pivot": 18.25,
-    "price": 17.0,
+    "price": 17.02,
     "reasons": [
-     "down -1.28% vs yesterday",
+     "down -1.16% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -512,907 +513,15 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-21T20:45:20.415686+00:00",
+  "updated": "2026-12-21T20:50:20.000110+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-21",
-  "last_bar": "2026-12-21T20:45:00+00:00",
-  "open": {
-   "ema_pullback +structure|AAPL": {
-    "cost_r": 0.1761,
-    "entry": 341.143798828125,
-    "initial_stop": 340.1203674316406,
-    "opened_at": "2026-12-21T19:05:00+00:00",
-    "side": "long",
-    "stop": 340.1203674316406,
-    "strategy": "ema_pullback +structure",
-    "target": 343.19066162109374,
-    "trail_atr": 0.0
-   },
-   "ema_pullback +structure|AMD": {
-    "cost_r": 0.1231,
-    "entry": 498.7300109863281,
-    "initial_stop": 496.5910611833845,
-    "opened_at": "2026-12-21T18:05:00+00:00",
-    "side": "long",
-    "stop": 496.5910611833845,
-    "strategy": "ema_pullback +structure",
-    "target": 503.0079105922154,
-    "trail_atr": 0.0
-   },
-   "ema_pullback +structure|AMZN": {
-    "cost_r": 0.1761,
-    "entry": 268.7601013183594,
-    "initial_stop": 267.9538210144043,
-    "opened_at": "2026-12-21T19:55:00+00:00",
-    "side": "long",
-    "stop": 267.9538210144043,
-    "strategy": "ema_pullback +structure",
-    "target": 270.37266192626953,
-    "trail_atr": 0.0
-   },
-   "ema_pullback +structure|BAC": {
-    "cost_r": 0.2147,
-    "entry": 46.974998474121094,
-    "initial_stop": 46.83407347869873,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 46.83407347869873,
-    "strategy": "ema_pullback +structure",
-    "target": 47.25684846496582,
-    "trail_atr": 0.0
-   },
-   "ema_pullback +structure|JPM": {
-    "cost_r": 0.1761,
-    "entry": 305.6700134277344,
-    "initial_stop": 304.75300338745114,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 304.75300338745114,
-    "strategy": "ema_pullback +structure",
-    "target": 307.5040335083008,
-    "trail_atr": 0.0
-   },
-   "ema_pullback +structure|NFLX": {
-    "cost_r": 0.1965,
-    "entry": 62.891300201416016,
-    "initial_stop": 62.702626300811765,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 62.702626300811765,
-    "strategy": "ema_pullback +structure",
-    "target": 63.26864800262451,
-    "trail_atr": 0.0
-   },
-   "ema_pullback +structure|QQQ": {
-    "cost_r": 0.176,
-    "entry": 676.010009765625,
-    "initial_stop": 673.9819797363281,
-    "opened_at": "2026-12-21T18:15:00+00:00",
-    "side": "long",
-    "stop": 673.9819797363281,
-    "strategy": "ema_pullback +structure",
-    "target": 680.0660698242187,
-    "trail_atr": 0.0
-   },
-   "ema_pullback +structure|SPY": {
-    "cost_r": 0.176,
-    "entry": 730.1799926757812,
-    "initial_stop": 732.3705326538086,
-    "opened_at": "2026-12-21T19:45:00+00:00",
-    "side": "short",
-    "stop": 732.3705326538086,
-    "strategy": "ema_pullback +structure",
-    "target": 725.7989127197266,
-    "trail_atr": 0.0
-   },
-   "ema_pullback|AAPL": {
-    "cost_r": 0.1761,
-    "entry": 341.143798828125,
-    "initial_stop": 340.1203674316406,
-    "opened_at": "2026-12-21T19:05:00+00:00",
-    "side": "long",
-    "stop": 340.1203674316406,
-    "strategy": "ema_pullback",
-    "target": 343.19066162109374,
-    "trail_atr": 0.0
-   },
-   "ema_pullback|AMD": {
-    "cost_r": 0.1231,
-    "entry": 498.7300109863281,
-    "initial_stop": 496.5910611833845,
-    "opened_at": "2026-12-21T18:05:00+00:00",
-    "side": "long",
-    "stop": 496.5910611833845,
-    "strategy": "ema_pullback",
-    "target": 503.0079105922154,
-    "trail_atr": 0.0
-   },
-   "ema_pullback|AMZN": {
-    "cost_r": 0.1761,
-    "entry": 268.7601013183594,
-    "initial_stop": 267.9538210144043,
-    "opened_at": "2026-12-21T19:55:00+00:00",
-    "side": "long",
-    "stop": 267.9538210144043,
-    "strategy": "ema_pullback",
-    "target": 270.37266192626953,
-    "trail_atr": 0.0
-   },
-   "ema_pullback|JPM": {
-    "cost_r": 0.1761,
-    "entry": 305.8399963378906,
-    "initial_stop": 304.92247634887696,
-    "opened_at": "2026-12-21T19:35:00+00:00",
-    "side": "long",
-    "stop": 304.92247634887696,
-    "strategy": "ema_pullback",
-    "target": 307.67503631591796,
-    "trail_atr": 0.0
-   },
-   "ema_pullback|MSFT": {
-    "cost_r": 0.1761,
-    "entry": 459.95001220703125,
-    "initial_stop": 461.32986224365237,
-    "opened_at": "2026-12-21T19:15:00+00:00",
-    "side": "short",
-    "stop": 461.32986224365237,
-    "strategy": "ema_pullback",
-    "target": 457.19031213378906,
-    "trail_atr": 0.0
-   },
-   "ema_pullback|NFLX": {
-    "cost_r": 0.1866,
-    "entry": 62.845001220703125,
-    "initial_stop": 62.64644868033273,
-    "opened_at": "2026-12-21T18:20:00+00:00",
-    "side": "long",
-    "stop": 62.64644868033273,
-    "strategy": "ema_pullback",
-    "target": 63.24210630144392,
-    "trail_atr": 0.0
-   },
-   "ema_pullback|QQQ": {
-    "cost_r": 0.176,
-    "entry": 675.9450073242188,
-    "initial_stop": 673.9171723022461,
-    "opened_at": "2026-12-21T19:20:00+00:00",
-    "side": "long",
-    "stop": 673.9171723022461,
-    "strategy": "ema_pullback",
-    "target": 680.000677368164,
-    "trail_atr": 0.0
-   },
-   "ema_pullback|SPY": {
-    "cost_r": 0.176,
-    "entry": 730.1799926757812,
-    "initial_stop": 732.3705326538086,
-    "opened_at": "2026-12-21T19:45:00+00:00",
-    "side": "short",
-    "stop": 732.3705326538086,
-    "strategy": "ema_pullback",
-    "target": 725.7989127197266,
-    "trail_atr": 0.0
-   },
-   "engulf_level +structure|AVGO": {
-    "cost_r": 0.1761,
-    "entry": 395.1300048828125,
-    "initial_stop": 396.3153948974609,
-    "opened_at": "2026-12-21T19:10:00+00:00",
-    "side": "short",
-    "stop": 396.3153948974609,
-    "strategy": "engulf_level +structure",
-    "target": 392.7592248535156,
-    "trail_atr": 0.0
-   },
-   "engulf_level +structure|JPM": {
-    "cost_r": 0.1761,
-    "entry": 305.6700134277344,
-    "initial_stop": 304.75300338745114,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 304.75300338745114,
-    "strategy": "engulf_level +structure",
-    "target": 307.5040335083008,
-    "trail_atr": 0.0
-   },
-   "engulf_level +structure|QQQ": {
-    "cost_r": 0.176,
-    "entry": 676.010009765625,
-    "initial_stop": 673.9819797363281,
-    "opened_at": "2026-12-21T18:15:00+00:00",
-    "side": "long",
-    "stop": 673.9819797363281,
-    "strategy": "engulf_level +structure",
-    "target": 680.0660698242187,
-    "trail_atr": 0.0
-   },
-   "engulf_level +structure|SPY": {
-    "cost_r": 0.176,
-    "entry": 730.2949829101562,
-    "initial_stop": 732.4858678588868,
-    "opened_at": "2026-12-21T19:25:00+00:00",
-    "side": "short",
-    "stop": 732.4858678588868,
-    "strategy": "engulf_level +structure",
-    "target": 725.9132130126953,
-    "trail_atr": 0.0
-   },
-   "engulf_level|AMD": {
-    "cost_r": 0.1301,
-    "entry": 499.8550109863281,
-    "initial_stop": 501.88421848842074,
-    "opened_at": "2026-12-21T18:30:00+00:00",
-    "side": "short",
-    "stop": 501.88421848842074,
-    "strategy": "engulf_level",
-    "target": 495.79659598214283,
-    "trail_atr": 0.0
-   },
-   "engulf_level|BAC": {
-    "cost_r": 0.2148,
-    "entry": 46.939998626708984,
-    "initial_stop": 46.799178630828855,
-    "opened_at": "2026-12-21T18:35:00+00:00",
-    "side": "long",
-    "stop": 46.799178630828855,
-    "strategy": "engulf_level",
-    "target": 47.221638618469235,
-    "trail_atr": 0.0
-   },
-   "engulf_level|QQQ": {
-    "cost_r": 0.176,
-    "entry": 676.469970703125,
-    "initial_stop": 674.4405607910156,
-    "opened_at": "2026-12-21T18:45:00+00:00",
-    "side": "long",
-    "stop": 674.4405607910156,
-    "strategy": "engulf_level",
-    "target": 680.5287905273437,
-    "trail_atr": 0.0
-   },
-   "engulf_level|SMCI": {
-    "cost_r": 0.2196,
-    "entry": 26.52750015258789,
-    "initial_stop": 26.6254928452628,
-    "opened_at": "2026-12-21T19:35:00+00:00",
-    "side": "short",
-    "stop": 26.6254928452628,
-    "strategy": "engulf_level",
-    "target": 26.331514767238072,
-    "trail_atr": 0.0
-   },
-   "engulf_level|SPY": {
-    "cost_r": 0.176,
-    "entry": 730.2949829101562,
-    "initial_stop": 732.4858678588868,
-    "opened_at": "2026-12-21T19:25:00+00:00",
-    "side": "short",
-    "stop": 732.4858678588868,
-    "strategy": "engulf_level",
-    "target": 725.9132130126953,
-    "trail_atr": 0.0
-   },
-   "gap_fill|MSFT": {
-    "cost_r": 0.1761,
-    "entry": 459.864990234375,
-    "initial_stop": 461.2445852050781,
-    "opened_at": "2026-12-21T18:30:00+00:00",
-    "side": "short",
-    "stop": 461.2445852050781,
-    "strategy": "gap_fill",
-    "target": 452.739990234375,
-    "trail_atr": 0.0
-   },
-   "inside_bar +structure|AAPL": {
-    "cost_r": 0.1761,
-    "entry": 341.69500732421875,
-    "initial_stop": 340.6699223022461,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 340.6699223022461,
-    "strategy": "inside_bar +structure",
-    "target": 343.74517736816404,
-    "trail_atr": 0.0
-   },
-   "inside_bar +structure|NFLX": {
-    "cost_r": 0.1965,
-    "entry": 62.875,
-    "initial_stop": 62.686375,
-    "opened_at": "2026-12-21T19:10:00+00:00",
-    "side": "long",
-    "stop": 62.686375,
-    "strategy": "inside_bar +structure",
-    "target": 63.25225,
-    "trail_atr": 0.0
-   },
-   "inside_bar +structure|QQQ": {
-    "cost_r": 0.176,
-    "entry": 676.3151245117188,
-    "initial_stop": 674.2861791381836,
-    "opened_at": "2026-12-21T18:25:00+00:00",
-    "side": "long",
-    "stop": 674.2861791381836,
-    "strategy": "inside_bar +structure",
-    "target": 680.3730152587891,
-    "trail_atr": 0.0
-   },
-   "inside_bar +structure|XOM": {
-    "cost_r": 0.1763,
-    "entry": 155.97000122070312,
-    "initial_stop": 155.50209121704103,
-    "opened_at": "2026-12-21T19:30:00+00:00",
-    "side": "long",
-    "stop": 155.50209121704103,
-    "strategy": "inside_bar +structure",
-    "target": 156.90582122802735,
-    "trail_atr": 0.0
-   },
-   "inside_bar|AAPL": {
-    "cost_r": 0.1761,
-    "entry": 341.0199890136719,
-    "initial_stop": 339.99692904663084,
-    "opened_at": "2026-12-21T17:55:00+00:00",
-    "side": "long",
-    "stop": 339.99692904663084,
-    "strategy": "inside_bar",
-    "target": 343.0661089477539,
-    "trail_atr": 0.0
-   },
-   "inside_bar|JPM": {
-    "cost_r": 0.1761,
-    "entry": 306.0199890136719,
-    "initial_stop": 305.10192904663086,
-    "opened_at": "2026-12-21T18:00:00+00:00",
-    "side": "long",
-    "stop": 305.10192904663086,
-    "strategy": "inside_bar",
-    "target": 307.8561089477539,
-    "trail_atr": 0.0
-   },
-   "inside_bar|MSFT": {
-    "cost_r": 0.1761,
-    "entry": 459.864990234375,
-    "initial_stop": 461.2445852050781,
-    "opened_at": "2026-12-21T18:30:00+00:00",
-    "side": "short",
-    "stop": 461.2445852050781,
-    "strategy": "inside_bar",
-    "target": 457.10580029296875,
-    "trail_atr": 0.0
-   },
-   "inside_bar|NFLX": {
-    "cost_r": 0.1866,
-    "entry": 62.845001220703125,
-    "initial_stop": 62.64644868033273,
-    "opened_at": "2026-12-21T18:20:00+00:00",
-    "side": "long",
-    "stop": 62.64644868033273,
-    "strategy": "inside_bar",
-    "target": 63.24210630144392,
-    "trail_atr": 0.0
-   },
-   "inside_bar|QQQ": {
-    "cost_r": 0.176,
-    "entry": 676.3151245117188,
-    "initial_stop": 674.2861791381836,
-    "opened_at": "2026-12-21T18:25:00+00:00",
-    "side": "long",
-    "stop": 674.2861791381836,
-    "strategy": "inside_bar",
-    "target": 680.3730152587891,
-    "trail_atr": 0.0
-   },
-   "inside_bar|XOM": {
-    "cost_r": 0.1763,
-    "entry": 155.97000122070312,
-    "initial_stop": 155.50209121704103,
-    "opened_at": "2026-12-21T19:30:00+00:00",
-    "side": "long",
-    "stop": 155.50209121704103,
-    "strategy": "inside_bar",
-    "target": 156.90582122802735,
-    "trail_atr": 0.0
-   },
-   "orb +structure|AAPL": {
-    "cost_r": 0.1761,
-    "entry": 341.69500732421875,
-    "initial_stop": 340.6699223022461,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 340.6699223022461,
-    "strategy": "orb +structure",
-    "target": 343.74517736816404,
-    "trail_atr": 0.0
-   },
-   "orb|AAPL": {
-    "cost_r": 0.1761,
-    "entry": 341.69500732421875,
-    "initial_stop": 340.6699223022461,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 340.6699223022461,
-    "strategy": "orb",
-    "target": 343.74517736816404,
-    "trail_atr": 0.0
-   },
-   "orb|MSFT": {
-    "cost_r": 0.1761,
-    "entry": 459.864990234375,
-    "initial_stop": 461.2445852050781,
-    "opened_at": "2026-12-21T18:30:00+00:00",
-    "side": "short",
-    "stop": 461.2445852050781,
-    "strategy": "orb",
-    "target": 457.10580029296875,
-    "trail_atr": 0.0
-   },
-   "rsi2 +structure|AAPL": {
-    "cost_r": 0.1761,
-    "entry": 341.51348876953125,
-    "initial_stop": 340.4889483032226,
-    "opened_at": "2026-12-21T18:50:00+00:00",
-    "side": "long",
-    "stop": 340.4889483032226,
-    "strategy": "rsi2 +structure",
-    "target": 343.56256970214844,
-    "trail_atr": 0.0
-   },
-   "rsi2 +structure|AMD": {
-    "cost_r": 0.116,
-    "entry": 498.1000061035156,
-    "initial_stop": 495.83277457101,
-    "opened_at": "2026-12-21T18:00:00+00:00",
-    "side": "long",
-    "stop": 495.83277457101,
-    "strategy": "rsi2 +structure",
-    "target": 501.85093026124963,
-    "trail_atr": 0.0
-   },
-   "rsi2 +structure|AMZN": {
-    "cost_r": 0.1761,
-    "entry": 268.8800048828125,
-    "initial_stop": 268.07336486816405,
-    "opened_at": "2026-12-21T19:35:00+00:00",
-    "side": "long",
-    "stop": 268.07336486816405,
-    "strategy": "rsi2 +structure",
-    "target": 270.4932849121094,
-    "trail_atr": 0.0
-   },
-   "rsi2 +structure|GOOGL": {
-    "cost_r": 0.1761,
-    "entry": 288.864990234375,
-    "initial_stop": 287.99839526367185,
-    "opened_at": "2026-12-21T19:35:00+00:00",
-    "side": "long",
-    "stop": 287.99839526367185,
-    "strategy": "rsi2 +structure",
-    "target": 293.4204933044099,
-    "trail_atr": 0.0
-   },
-   "rsi2 +structure|NFLX": {
-    "cost_r": 0.1965,
-    "entry": 62.891300201416016,
-    "initial_stop": 62.702626300811765,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 62.702626300811765,
-    "strategy": "rsi2 +structure",
-    "target": 63.26864800262451,
-    "trail_atr": 0.0
-   },
-   "rsi2 +structure|QQQ": {
-    "cost_r": 0.176,
-    "entry": 675.8699951171875,
-    "initial_stop": 673.842385131836,
-    "opened_at": "2026-12-21T18:00:00+00:00",
-    "side": "long",
-    "stop": 673.842385131836,
-    "strategy": "rsi2 +structure",
-    "target": 679.9252150878906,
-    "trail_atr": 0.0
-   },
-   "rsi2 +structure|TSLA": {
-    "cost_r": 0.1761,
-    "entry": 393.8399963378906,
-    "initial_stop": 392.65847634887695,
-    "opened_at": "2026-12-21T18:35:00+00:00",
-    "side": "long",
-    "stop": 392.65847634887695,
-    "strategy": "rsi2 +structure",
-    "target": 395.80764326329654,
-    "trail_atr": 0.0
-   },
-   "rsi2 +structure|XOM": {
-    "cost_r": 0.1763,
-    "entry": 155.99000549316406,
-    "initial_stop": 155.52203547668458,
-    "opened_at": "2026-12-21T19:50:00+00:00",
-    "side": "long",
-    "stop": 155.52203547668458,
-    "strategy": "rsi2 +structure",
-    "target": 156.92594552612306,
-    "trail_atr": 0.0
-   },
-   "rsi2|AAPL": {
-    "cost_r": 0.1761,
-    "entry": 340.7200012207031,
-    "initial_stop": 339.697841217041,
-    "opened_at": "2026-12-21T18:05:00+00:00",
-    "side": "long",
-    "stop": 339.697841217041,
-    "strategy": "rsi2",
-    "target": 342.76432122802737,
-    "trail_atr": 0.0
-   },
-   "rsi2|AMZN": {
-    "cost_r": 0.1761,
-    "entry": 268.4049987792969,
-    "initial_stop": 267.599783782959,
-    "opened_at": "2026-12-21T18:05:00+00:00",
-    "side": "long",
-    "stop": 267.599783782959,
-    "strategy": "rsi2",
-    "target": 270.01542877197267,
-    "trail_atr": 0.0
-   },
-   "rsi2|BAC": {
-    "cost_r": 0.2147,
-    "entry": 46.98500061035156,
-    "initial_stop": 46.84404560852051,
-    "opened_at": "2026-12-21T18:10:00+00:00",
-    "side": "long",
-    "stop": 46.84404560852051,
-    "strategy": "rsi2",
-    "target": 47.266910614013675,
-    "trail_atr": 0.0
-   },
-   "rsi2|GOOGL": {
-    "cost_r": 0.1761,
-    "entry": 288.864990234375,
-    "initial_stop": 287.99839526367185,
-    "opened_at": "2026-12-21T19:35:00+00:00",
-    "side": "long",
-    "stop": 287.99839526367185,
-    "strategy": "rsi2",
-    "target": 293.4204933044099,
-    "trail_atr": 0.0
-   },
-   "rsi2|META": {
-    "cost_r": 0.176,
-    "entry": 721.4600219726562,
-    "initial_stop": 719.2956419067383,
-    "opened_at": "2026-12-21T19:45:00+00:00",
-    "side": "long",
-    "stop": 719.2956419067383,
-    "strategy": "rsi2",
-    "target": 728.4526201983308,
-    "trail_atr": 0.0
-   },
-   "rsi2|MSFT": {
-    "cost_r": 0.1761,
-    "entry": 458.9549865722656,
-    "initial_stop": 457.57812161254884,
-    "opened_at": "2026-12-21T19:35:00+00:00",
-    "side": "long",
-    "stop": 457.57812161254884,
-    "strategy": "rsi2",
-    "target": 461.25432119728663,
-    "trail_atr": 0.0
-   },
-   "rsi2|NFLX": {
-    "cost_r": 0.1939,
-    "entry": 62.76499938964844,
-    "initial_stop": 62.57413523537772,
-    "opened_at": "2026-12-21T18:05:00+00:00",
-    "side": "long",
-    "stop": 62.57413523537772,
-    "strategy": "rsi2",
-    "target": 63.14672769818987,
-    "trail_atr": 0.0
-   },
-   "rsi2|PLTR": {
-    "cost_r": 0.1762,
-    "entry": 207.80999755859375,
-    "initial_stop": 207.18656756591798,
-    "opened_at": "2026-12-21T19:40:00+00:00",
-    "side": "long",
-    "stop": 207.18656756591798,
-    "strategy": "rsi2",
-    "target": 209.0568575439453,
-    "trail_atr": 0.0
-   },
-   "rsi2|QQQ": {
-    "cost_r": 0.176,
-    "entry": 675.8699951171875,
-    "initial_stop": 673.842385131836,
-    "opened_at": "2026-12-21T18:00:00+00:00",
-    "side": "long",
-    "stop": 673.842385131836,
-    "strategy": "rsi2",
-    "target": 679.9252150878906,
-    "trail_atr": 0.0
-   },
-   "rsi2|SPY": {
-    "cost_r": 0.176,
-    "entry": 730.7000122070312,
-    "initial_stop": 728.5079121704101,
-    "opened_at": "2026-12-21T18:55:00+00:00",
-    "side": "long",
-    "stop": 728.5079121704101,
-    "strategy": "rsi2",
-    "target": 735.0842122802734,
-    "trail_atr": 0.0
-   },
-   "rsi2|TSLA": {
-    "cost_r": 0.1761,
-    "entry": 393.8399963378906,
-    "initial_stop": 392.65847634887695,
-    "opened_at": "2026-12-21T18:35:00+00:00",
-    "side": "long",
-    "stop": 392.65847634887695,
-    "strategy": "rsi2",
-    "target": 395.80764326329654,
-    "trail_atr": 0.0
-   },
-   "rsi2|XOM": {
-    "cost_r": 0.1763,
-    "entry": 155.99000549316406,
-    "initial_stop": 155.52203547668458,
-    "opened_at": "2026-12-21T19:50:00+00:00",
-    "side": "long",
-    "stop": 155.52203547668458,
-    "strategy": "rsi2",
-    "target": 156.92594552612306,
-    "trail_atr": 0.0
-   },
-   "smart +structure|AAPL": {
-    "cost_r": 0.1761,
-    "entry": 341.69500732421875,
-    "initial_stop": 340.6699223022461,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 340.6699223022461,
-    "strategy": "smart +structure",
-    "target": 343.74517736816404,
-    "trail_atr": 0.0
-   },
-   "smart +structure|QQQ": {
-    "cost_r": 0.176,
-    "entry": 676.2100219726562,
-    "initial_stop": 674.1813919067383,
-    "opened_at": "2026-12-21T17:40:00+00:00",
-    "side": "long",
-    "stop": 674.1813919067383,
-    "strategy": "smart +structure",
-    "target": 680.2672821044922,
-    "trail_atr": 0.0
-   },
-   "smart +structure|SPY": {
-    "cost_r": 0.176,
-    "entry": 730.469970703125,
-    "initial_stop": 728.2785607910156,
-    "opened_at": "2026-12-21T19:55:00+00:00",
-    "side": "long",
-    "stop": 728.2785607910156,
-    "strategy": "smart +structure",
-    "target": 734.8527905273437,
-    "trail_atr": 0.0
-   },
-   "smart +structure|XOM": {
-    "cost_r": 0.1763,
-    "entry": 156.02999877929688,
-    "initial_stop": 155.561908782959,
-    "opened_at": "2026-12-21T19:35:00+00:00",
-    "side": "long",
-    "stop": 155.561908782959,
-    "strategy": "smart +structure",
-    "target": 156.96617877197266,
-    "trail_atr": 0.0
-   },
-   "smart|AAPL": {
-    "cost_r": 0.1761,
-    "entry": 341.69500732421875,
-    "initial_stop": 340.6699223022461,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 340.6699223022461,
-    "strategy": "smart",
-    "target": 343.74517736816404,
-    "trail_atr": 0.0
-   },
-   "smart|AMZN": {
-    "cost_r": 0.1761,
-    "entry": 268.2300109863281,
-    "initial_stop": 267.4253209533691,
-    "opened_at": "2026-12-21T17:40:00+00:00",
-    "side": "long",
-    "stop": 267.4253209533691,
-    "strategy": "smart",
-    "target": 269.83939105224607,
-    "trail_atr": 0.0
-   },
-   "smart|AVGO": {
-    "cost_r": 0.1569,
-    "entry": 394.0498962402344,
-    "initial_stop": 392.7234769548689,
-    "opened_at": "2026-12-21T18:20:00+00:00",
-    "side": "long",
-    "stop": 392.7234769548689,
-    "strategy": "smart",
-    "target": 396.7027348109654,
-    "trail_atr": 0.0
-   },
-   "smart|QQQ": {
-    "cost_r": 0.176,
-    "entry": 676.2100219726562,
-    "initial_stop": 674.1813919067383,
-    "opened_at": "2026-12-21T17:40:00+00:00",
-    "side": "long",
-    "stop": 674.1813919067383,
-    "strategy": "smart",
-    "target": 680.2672821044922,
-    "trail_atr": 0.0
-   },
-   "smart|SPY": {
-    "cost_r": 0.176,
-    "entry": 730.75,
-    "initial_stop": 728.55775,
-    "opened_at": "2026-12-21T18:45:00+00:00",
-    "side": "long",
-    "stop": 728.55775,
-    "strategy": "smart",
-    "target": 735.1345,
-    "trail_atr": 0.0
-   },
-   "smart|XOM": {
-    "cost_r": 0.1763,
-    "entry": 156.02999877929688,
-    "initial_stop": 155.561908782959,
-    "opened_at": "2026-12-21T19:35:00+00:00",
-    "side": "long",
-    "stop": 155.561908782959,
-    "strategy": "smart",
-    "target": 156.96617877197266,
-    "trail_atr": 0.0
-   },
-   "sweep_reversal|BAC": {
-    "cost_r": 0.505,
-    "entry": 47.06290054321289,
-    "initial_stop": 47.12290054321289,
-    "opened_at": "2026-12-21T19:40:00+00:00",
-    "side": "short",
-    "stop": 47.12290054321289,
-    "strategy": "sweep_reversal",
-    "target": 46.94290054321289,
-    "trail_atr": 0.0
-   },
-   "vwap_revert +structure|GOOGL": {
-    "cost_r": 0.1761,
-    "entry": 288.7099914550781,
-    "initial_stop": 287.8438614807129,
-    "opened_at": "2026-12-21T19:45:00+00:00",
-    "side": "long",
-    "stop": 287.8438614807129,
-    "strategy": "vwap_revert +structure",
-    "target": 293.36306219916935,
-    "trail_atr": 0.0
-   },
-   "vwap_revert|AMZN": {
-    "cost_r": 0.1761,
-    "entry": 269.07000732421875,
-    "initial_stop": 269.8772173461914,
-    "opened_at": "2026-12-21T19:30:00+00:00",
-    "side": "short",
-    "stop": 269.8772173461914,
-    "strategy": "vwap_revert",
-    "target": 268.2256107897389,
-    "trail_atr": 0.0
-   },
-   "vwap_revert|GOOGL": {
-    "cost_r": 0.1761,
-    "entry": 288.7099914550781,
-    "initial_stop": 287.8438614807129,
-    "opened_at": "2026-12-21T19:45:00+00:00",
-    "side": "long",
-    "stop": 287.8438614807129,
-    "strategy": "vwap_revert",
-    "target": 293.36306219916935,
-    "trail_atr": 0.0
-   },
-   "vwap_revert|META": {
-    "cost_r": 0.176,
-    "entry": 722.375,
-    "initial_stop": 720.207875,
-    "opened_at": "2026-12-21T19:50:00+00:00",
-    "side": "long",
-    "stop": 720.207875,
-    "strategy": "vwap_revert",
-    "target": 728.385929187415,
-    "trail_atr": 0.0
-   },
-   "vwap_trend +structure|JPM": {
-    "cost_r": 0.1761,
-    "entry": 305.6700134277344,
-    "initial_stop": 304.75300338745114,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 304.75300338745114,
-    "strategy": "vwap_trend +structure",
-    "target": 307.5040335083008,
-    "trail_atr": 0.0
-   },
-   "vwap_trend +structure|QQQ": {
-    "cost_r": 0.176,
-    "entry": 676.0,
-    "initial_stop": 673.972,
-    "opened_at": "2026-12-21T18:35:00+00:00",
-    "side": "long",
-    "stop": 673.972,
-    "strategy": "vwap_trend +structure",
-    "target": 680.056,
-    "trail_atr": 0.0
-   },
-   "vwap_trend +structure|SPY": {
-    "cost_r": 0.176,
-    "entry": 730.469970703125,
-    "initial_stop": 728.2785607910156,
-    "opened_at": "2026-12-21T19:55:00+00:00",
-    "side": "long",
-    "stop": 728.2785607910156,
-    "strategy": "vwap_trend +structure",
-    "target": 734.8527905273437,
-    "trail_atr": 0.0
-   },
-   "vwap_trend|AMZN": {
-    "cost_r": 0.1761,
-    "entry": 268.2300109863281,
-    "initial_stop": 267.4253209533691,
-    "opened_at": "2026-12-21T17:40:00+00:00",
-    "side": "long",
-    "stop": 267.4253209533691,
-    "strategy": "vwap_trend",
-    "target": 269.83939105224607,
-    "trail_atr": 0.0
-   },
-   "vwap_trend|JPM": {
-    "cost_r": 0.1761,
-    "entry": 305.6700134277344,
-    "initial_stop": 304.75300338745114,
-    "opened_at": "2026-12-21T18:40:00+00:00",
-    "side": "long",
-    "stop": 304.75300338745114,
-    "strategy": "vwap_trend",
-    "target": 307.5040335083008,
-    "trail_atr": 0.0
-   },
-   "vwap_trend|QQQ": {
-    "cost_r": 0.176,
-    "entry": 676.0,
-    "initial_stop": 673.972,
-    "opened_at": "2026-12-21T18:35:00+00:00",
-    "side": "long",
-    "stop": 673.972,
-    "strategy": "vwap_trend",
-    "target": 680.056,
-    "trail_atr": 0.0
-   },
-   "vwap_trend|SPY": {
-    "cost_r": 0.176,
-    "entry": 730.75,
-    "initial_stop": 728.55775,
-    "opened_at": "2026-12-21T18:45:00+00:00",
-    "side": "long",
-    "stop": 728.55775,
-    "strategy": "vwap_trend",
-    "target": 735.1345,
-    "trail_atr": 0.0
-   }
-  }
+  "last_bar": "2026-12-21T20:50:00+00:00",
+  "open": {}
  },
  "week": {
   "id": "2026-W52",
