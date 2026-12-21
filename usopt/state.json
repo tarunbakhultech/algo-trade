@@ -28,20 +28,21 @@
  "_telegram": "not set up (no TELEGRAM_BOT_TOKEN)",
  "balance": 50021.54376685479,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "range": 2
+   "choppy": 1,
+   "range": 1
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
    "QQQ": "range",
-   "SPY": "range"
+   "SPY": "choppy"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-21T19:39:20.000097+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-21T19:45:20.000104+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -109,7 +110,7 @@
   "why": null
  },
  "health": {
-  "checked": "2026-12-21T19:39:20.000097+00:00",
+  "checked": "2026-12-21T19:45:20.000104+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -117,7 +118,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-21T19:39:20.000097+00:00",
+    "last": "2026-12-21T19:45:20.000104+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -126,7 +127,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-21T19:39:20.000097+00:00",
+ "last_tick": "2026-12-21T19:45:20.000104+00:00",
  "market": "usopt",
  "news": {
   "at": "2026-12-21T19:35:21.286996+00:00",
@@ -245,17 +246,17 @@
    {
     "against": [
      "QQQ neutral",
+     "EMA trend against",
      "MACD momentum against",
-     "below VWAP",
-     "RSI 46 not ideal"
+     "below VWAP"
     ],
     "blocked": null,
-    "chg_pct": 0.43,
+    "chg_pct": 0.39,
     "for": [
-     "stronger than QQQ (+0.67%)",
-     "EMA trend agrees",
+     "stronger than QQQ (+0.71%)",
      "Supertrend agrees",
      "above CPR pivot",
+     "RSI 51 healthy",
      "volume 1.5x normal"
     ],
     "levels": {
@@ -265,11 +266,11 @@
      "pdl": 714.69,
      "pivot": 723.4833,
      "st_line": 729.5067,
-     "vwap": 730.4477
+     "vwap": 730.4466
     },
     "max": 10,
-    "price": 730.44,
-    "regime": "range",
+    "price": 730.18,
+    "regime": "choppy",
     "score": 5,
     "side": "long",
     "symbol": "SPY",
@@ -278,17 +279,17 @@
    {
     "against": [
      "SPY neutral",
-     "weaker than SPY (-0.67%)",
-     "MACD momentum against",
-     "RSI 47 not ideal"
+     "EMA trend against",
+     "Supertrend against",
+     "not below CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": -0.24,
+    "chg_pct": -0.32,
     "for": [
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "above VWAP",
-     "above CPR pivot",
+     "weaker than SPY (-0.71%)",
+     "MACD momentum agrees",
+     "below VWAP",
+     "RSI 42 healthy",
      "volume 2.8x normal"
     ],
     "levels": {
@@ -298,29 +299,48 @@
      "pdl": 663.335,
      "pivot": 673.005,
      "st_line": 675.0319,
-     "vwap": 676.014
+     "vwap": 676.0114
     },
     "max": 10,
-    "price": 676.18,
+    "price": 675.6501,
     "regime": "range",
     "score": 5,
-    "side": "long",
+    "side": "short",
     "symbol": "QQQ",
-    "watch": "buy QQQ 676 CE on a 5-min close above 677.88"
+    "watch": "buy QQQ 676 PE on a 5-min close below 672.93"
    }
   ],
   "headline": "Indices flat / mixed: only taking A+ setups where almost everything agrees.",
   "indices": [
    {
     "bias": "neutral",
-    "chg_pct": 0.43,
+    "chg_pct": 0.395,
     "name": "SPY",
     "pdh": 728.4500122070312,
     "pdl": 714.6900024414062,
     "pivot": 723.4833,
-    "price": 730.44,
+    "price": 730.18,
     "reasons": [
-     "up 0.43% vs yesterday",
+     "up 0.39% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend up",
+     "MACD falling",
+     "above CPR pivot",
+     "below VWAP"
+    ],
+    "score": -1
+   },
+   {
+    "bias": "neutral",
+    "chg_pct": -0.317,
+    "name": "QQQ",
+    "pdh": 677.8800048828125,
+    "pdl": 663.3350219726562,
+    "pivot": 673.005,
+    "price": 675.6501,
+    "reasons": [
+     "down -0.32% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -328,37 +348,18 @@
      "above CPR pivot",
      "below VWAP"
     ],
-    "score": 1
-   },
-   {
-    "bias": "neutral",
-    "chg_pct": -0.239,
-    "name": "QQQ",
-    "pdh": 677.8800048828125,
-    "pdl": 663.3350219726562,
-    "pivot": 673.005,
-    "price": 676.18,
-    "reasons": [
-     "down -0.24% vs yesterday",
-     "below today's open",
-     "EMA 9 above 21",
-     "Supertrend up",
-     "MACD falling",
-     "above CPR pivot",
-     "above VWAP"
-    ],
-    "score": 1
+    "score": -1
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.212,
+    "chg_pct": -1.154,
     "name": "VIX",
     "pdh": 17.850000381469727,
     "pdl": 17.270000457763672,
     "pivot": 17.4833,
-    "price": 17.12,
+    "price": 17.13,
     "reasons": [
-     "down -1.21% vs yesterday",
+     "down -1.15% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -368,16 +369,16 @@
     "score": -4
    }
   ],
-  "iv_pct": 17.12,
+  "iv_pct": 17.13,
   "min_score": 6,
-  "updated": "2026-12-21T19:39:20.000097+00:00",
+  "updated": "2026-12-21T19:45:20.000104+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-21",
-  "last_bar": "2026-12-21T19:35:00+00:00",
+  "last_bar": "2026-12-21T19:45:00+00:00",
   "open": {
    "ema_pullback +structure|QQQ": {
     "cost_r": 0.08,
@@ -412,17 +413,6 @@
     "target": 732.4077758789062,
     "trail_atr": 0.0
    },
-   "engulf_level +structure|QQQ": {
-    "cost_r": 0.08,
-    "entry": 676.39501953125,
-    "initial_stop": 677.6082371303013,
-    "opened_at": "2026-12-21T17:45:00+00:00",
-    "side": "short",
-    "stop": 677.6082371303013,
-    "strategy": "engulf_level +structure",
-    "target": 673.9685843331473,
-    "trail_atr": 0.0
-   },
    "engulf_level +structure|SPY": {
     "cost_r": 0.08,
     "entry": 730.2000732421875,
@@ -432,17 +422,6 @@
     "stop": 730.7989131382534,
     "strategy": "engulf_level +structure",
     "target": 729.0023934500558,
-    "trail_atr": 0.0
-   },
-   "engulf_level|QQQ": {
-    "cost_r": 0.08,
-    "entry": 676.39501953125,
-    "initial_stop": 677.6082371303013,
-    "opened_at": "2026-12-21T17:45:00+00:00",
-    "side": "short",
-    "stop": 677.6082371303013,
-    "strategy": "engulf_level",
-    "target": 673.9685843331473,
     "trail_atr": 0.0
    },
    "engulf_level|SPY": {
