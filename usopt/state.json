@@ -28,16 +28,19 @@
  "brain": {
   "allow": true,
   "counts": {
-   "trend": 2
+   "choppy": 1,
+   "range": 1
   },
-  "mood": "trend",
-  "notes": [],
+  "mood": "range",
+  "notes": [
+   "range: risk x0.75"
+  ],
   "regimes": {
-   "QQQ": "trend",
-   "SPY": "trend"
+   "QQQ": "choppy",
+   "SPY": "range"
   },
-  "risk_mult": 1.0,
-  "updated": "2026-12-21T14:37:20.000112+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-21T14:43:20.000114+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -56,10 +59,10 @@
   "breaker": null,
   "dd_pct": 0.3,
   "paused": true,
-  "why": "big news just now, waiting 20 min: Gold falls on hawkish Fed rate outlook ahead of US inflation data - Kitco"
+  "why": "big news just now, waiting 20 min: Above the Noise: Fed fears, AI demand, and valuations - Invesco"
  },
  "health": {
-  "checked": "2026-12-21T14:37:20.000112+00:00",
+  "checked": "2026-12-21T14:43:20.000114+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -67,7 +70,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-21T14:37:20.000112+00:00",
+    "last": "2026-12-21T14:43:20.000114+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -76,17 +79,38 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-21T14:37:20.000112+00:00",
+ "last_tick": "2026-12-21T14:43:20.000114+00:00",
  "market": "usopt",
  "news": {
-  "at": "2026-12-21T14:30:20.789675+00:00",
+  "at": "2026-12-21T14:41:20.561543+00:00",
   "items": [
    {
+    "high": false,
+    "source": "24/7 Wall St.",
+    "t": "2026-12-21T14:37:00+00:00",
+    "title": "SpaceX Stock Fell 22% in Its First Month in the Nasdaq-100. Now It\u2019s Anthropic\u2019s Turn - 24/7 Wall St.",
+    "tone": "neutral"
+   },
+   {
     "high": true,
-    "source": "Kitco",
-    "t": "2026-12-21T14:21:53+00:00",
-    "title": "Gold falls on hawkish Fed rate outlook ahead of US inflation data - Kitco",
+    "source": "Invesco",
+    "t": "2026-12-21T14:36:28+00:00",
+    "title": "Above the Noise: Fed fears, AI demand, and valuations - Invesco",
     "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "The Motley Fool",
+    "t": "2026-12-21T14:33:01+00:00",
+    "title": "Berkshire Hathaway Stock Fell Less Than the Nasdaq in Every Correction Since 1992. History Says It Usually Lags the Rebound. - The Motley Fool",
+    "tone": "bullish"
+   },
+   {
+    "high": true,
+    "source": "The Globe and Mail",
+    "t": "2026-12-21T14:25:26+00:00",
+    "title": "Stock Market Today: Trump Demands Rate Cuts, but Fed Isn\u2019t In the Mood - The Globe and Mail",
+    "tone": "bullish"
    },
    {
     "high": false,
@@ -101,13 +125,6 @@
     "t": "2026-12-21T14:19:00+00:00",
     "title": "Trane Technologies plc to Acquire Baltimore Aircoil Company for $6,750,000,000 - Nasdaq",
     "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "24/7 Wall St.",
-    "t": "2026-12-21T14:15:00+00:00",
-    "title": "Stock Market Today: Trump Demands Rate Cuts, but Fed Isn\u2019t In the Mood - 24/7 Wall St.",
-    "tone": "bullish"
    },
    {
     "high": false,
@@ -167,23 +184,9 @@
    },
    {
     "high": false,
-    "source": "ChartMill",
-    "t": "2026-12-21T13:36:01+00:00",
-    "title": "S&P 500 Premarket Gainers on December 21, 2026: Vistra, Oracle and Alphabet - ChartMill",
-    "tone": "bullish"
-   },
-   {
-    "high": false,
     "source": "Quartz",
     "t": "2026-12-21T13:32:52+00:00",
     "title": "Anthropic stock set to slip on its first day as a Nasdaq 100 member - Quartz",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Seeking Alpha",
-    "t": "2026-12-21T13:32:00+00:00",
-    "title": "The Fed Tightens And Eases At The Same Time (SPY) - Seeking Alpha",
     "tone": "neutral"
    }
   ],
@@ -191,58 +194,125 @@
  },
  "peak_equity": 50146.272495551144,
  "plan": {
-  "candidates": [],
-  "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
+  "candidates": [
+   {
+    "against": [
+     "QQQ neutral",
+     "below VWAP",
+     "low volume today (0.9x)"
+    ],
+    "blocked": null,
+    "chg_pct": 0.43,
+    "for": [
+     "stronger than QQQ (+0.55%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above CPR pivot",
+     "RSI 65 healthy"
+    ],
+    "levels": {
+     "orh": 733.445,
+     "orl": 730.38,
+     "pdh": 728.45,
+     "pdl": 714.69,
+     "pivot": 723.4833,
+     "st_line": 728.657,
+     "vwap": 732.2249
+    },
+    "max": 10,
+    "price": 730.46,
+    "regime": "range",
+    "score": 6,
+    "side": "long",
+    "symbol": "SPY",
+    "watch": "buy SPY 730 CE on a 5-min close above 733.45"
+   },
+   {
+    "against": [
+     "weaker than SPY (-0.55%)",
+     "below VWAP",
+     "RSI 49 not ideal",
+     "low volume today (1.0x)"
+    ],
+    "blocked": null,
+    "chg_pct": -0.12,
+    "for": [
+     "SPY bullish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above CPR pivot"
+    ],
+    "levels": {
+     "orh": 681.6039,
+     "orl": 676.73,
+     "pdh": 677.88,
+     "pdl": 663.335,
+     "pivot": 673.005,
+     "st_line": 676.7745,
+     "vwap": 679.7189
+    },
+    "max": 10,
+    "price": 676.98,
+    "regime": "choppy",
+    "score": 6,
+    "side": "long",
+    "symbol": "QQQ",
+    "watch": "buy QQQ 677 CE on a 5-min close above 677.88"
+   }
+  ],
+  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.736,
+    "chg_pct": 0.433,
     "name": "SPY",
     "pdh": 728.4500122070312,
     "pdl": 714.6900024414062,
     "pivot": 723.4833,
-    "price": 732.6617,
+    "price": 730.46,
     "reasons": [
-     "up 0.74% vs yesterday",
-     "above today's open",
+     "up 0.43% vs yesterday",
+     "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
      "MACD rising",
      "above CPR pivot",
-     "above VWAP"
+     "below VWAP"
     ],
-    "score": 7
+    "score": 3
    },
    {
-    "bias": "bullish",
-    "chg_pct": 0.338,
+    "bias": "neutral",
+    "chg_pct": -0.121,
     "name": "QQQ",
     "pdh": 677.8800048828125,
     "pdl": 663.3350219726562,
     "pivot": 673.005,
-    "price": 680.0884,
+    "price": 676.98,
     "reasons": [
-     "up 0.34% vs yesterday",
-     "above today's open",
+     "down -0.12% vs yesterday",
+     "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
      "MACD rising",
      "above CPR pivot",
-     "above VWAP"
+     "below VWAP"
     ],
-    "score": 7
+    "score": 1
    }
   ],
   "iv_pct": 14.0,
   "min_score": 6,
-  "updated": "2026-12-21T14:37:20.000112+00:00",
+  "updated": "2026-12-21T14:43:20.000114+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-21",
-  "last_bar": "2026-12-21T14:35:00+00:00",
+  "last_bar": "2026-12-21T14:40:00+00:00",
   "open": {}
  },
  "week": {
