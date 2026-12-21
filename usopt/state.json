@@ -28,7 +28,7 @@
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 1,
+   "range": 1,
    "volatile": 1
   },
   "mood": "volatile",
@@ -36,11 +36,11 @@
    "volatile: risk x0.50"
   ],
   "regimes": {
-   "QQQ": "choppy",
+   "QQQ": "range",
    "SPY": "volatile"
   },
   "risk_mult": 0.5,
-  "updated": "2026-12-21T14:55:20.000205+00:00"
+  "updated": "2026-12-21T15:01:20.000196+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -58,11 +58,11 @@
   "active": "smart +structure (probation, half size)",
   "breaker": null,
   "dd_pct": 0.3,
-  "paused": true,
-  "why": "big news just now, waiting 20 min: Above the Noise: Fed fears, AI demand, and valuations - Invesco"
+  "paused": false,
+  "why": null
  },
  "health": {
-  "checked": "2026-12-21T14:55:20.000205+00:00",
+  "checked": "2026-12-21T15:01:20.000196+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -70,7 +70,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-21T14:55:20.000205+00:00",
+    "last": "2026-12-21T15:01:20.000196+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -79,7 +79,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-21T14:55:20.000205+00:00",
+ "last_tick": "2026-12-21T15:01:20.000196+00:00",
  "market": "usopt",
  "news": {
   "at": "2026-12-21T14:52:20.001058+00:00",
@@ -197,19 +197,19 @@
   "candidates": [
    {
     "against": [
-     "stronger than QQQ (+0.77%)",
+     "stronger than QQQ (+0.82%)",
      "EMA trend against",
      "Supertrend against",
      "MACD momentum against",
      "not below CPR pivot",
-     "RSI 66 not ideal",
-     "low volume today (0.8x)"
+     "RSI 66 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.4,
+    "chg_pct": 0.31,
     "for": [
      "QQQ bearish",
-     "below VWAP"
+     "below VWAP",
+     "volume 1.3x normal"
     ],
     "levels": {
      "orh": 733.445,
@@ -218,29 +218,29 @@
      "pdl": 714.69,
      "pivot": 723.4833,
      "st_line": 728.642,
-     "vwap": 731.7807
+     "vwap": 731.1675
     },
     "max": 10,
-    "price": 730.19,
+    "price": 729.6,
     "regime": "volatile",
-    "score": 3,
+    "score": 4,
     "side": "short",
     "symbol": "SPY",
-    "watch": "buy SPY 730 PE on a 5-min close below 729.84"
+    "watch": "buy SPY 730 PE on a 5-min close below 729.24"
    },
    {
     "against": [
-     "weaker than SPY (-0.77%)",
+     "weaker than SPY (-0.82%)",
      "EMA trend against",
      "Supertrend against",
      "MACD momentum against",
      "below VWAP",
      "not above CPR pivot",
-     "RSI 45 not ideal",
+     "RSI 42 not ideal",
      "low volume today (0.9x)"
     ],
     "blocked": null,
-    "chg_pct": -0.38,
+    "chg_pct": -0.5,
     "for": [
      "SPY bullish"
     ],
@@ -250,30 +250,30 @@
      "pdh": 677.88,
      "pdl": 663.335,
      "pivot": 673.005,
-     "st_line": 680.6495,
-     "vwap": 678.7288
+     "st_line": 680.155,
+     "vwap": 678.4206
     },
     "max": 10,
-    "price": 675.24,
-    "regime": "choppy",
+    "price": 674.4,
+    "regime": "range",
     "score": 2,
     "side": "long",
     "symbol": "QQQ",
-    "watch": "buy QQQ 675 CE on a 5-min close above 677.88"
+    "watch": "buy QQQ 674 CE on a 5-min close above 677.88"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.396,
+    "chg_pct": 0.315,
     "name": "SPY",
     "pdh": 728.4500122070312,
     "pdl": 714.6900024414062,
     "pivot": 723.4833,
-    "price": 730.19,
+    "price": 729.6,
     "reasons": [
-     "up 0.40% vs yesterday",
+     "up 0.31% vs yesterday",
      "below today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -285,14 +285,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.378,
+    "chg_pct": -0.502,
     "name": "QQQ",
     "pdh": 677.8800048828125,
     "pdl": 663.3350219726562,
     "pivot": 673.005,
-    "price": 675.24,
+    "price": 674.4,
     "reasons": [
-     "down -0.38% vs yesterday",
+     "down -0.50% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -303,33 +303,56 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 1.327,
+    "chg_pct": 2.25,
     "name": "VIX",
     "pdh": 17.850000381469727,
     "pdl": 17.270000457763672,
     "pivot": 17.4833,
-    "price": 17.56,
+    "price": 17.72,
     "reasons": [
-     "up 1.33% vs yesterday",
+     "up 2.25% vs yesterday",
      "above today's open",
-     "EMA 9 below 21",
+     "EMA 9 above 21",
      "Supertrend up",
-     "MACD rising"
+     "MACD rising",
+     "above CPR pivot"
     ],
-    "score": 3
+    "score": 6
    }
   ],
-  "iv_pct": 17.56,
+  "iv_pct": 17.72,
   "min_score": 6,
-  "updated": "2026-12-21T14:55:20.000205+00:00",
+  "updated": "2026-12-21T15:01:20.000196+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-21",
-  "last_bar": "2026-12-21T14:55:00+00:00",
+  "last_bar": "2026-12-21T15:00:00+00:00",
   "open": {
+   "gap_fill|SPY": {
+    "cost_r": 0.08,
+    "entry": 729.5999755859375,
+    "initial_stop": 731.8328290666852,
+    "opened_at": "2026-12-21T15:00:00+00:00",
+    "side": "short",
+    "stop": 731.8328290666852,
+    "strategy": "gap_fill",
+    "target": 727.3099975585938,
+    "trail_atr": 0.0
+   },
+   "orb|SPY": {
+    "cost_r": 0.08,
+    "entry": 729.5999755859375,
+    "initial_stop": 731.8328290666852,
+    "opened_at": "2026-12-21T15:00:00+00:00",
+    "side": "short",
+    "stop": 731.8328290666852,
+    "strategy": "orb",
+    "target": 725.1342686244419,
+    "trail_atr": 0.0
+   },
    "rsi2 +structure|QQQ": {
     "cost_r": 0.08,
     "entry": 675.239990234375,
