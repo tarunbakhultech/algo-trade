@@ -93,8 +93,8 @@
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 1,
-   "range": 5
+   "choppy": 2,
+   "range": 4
   },
   "mood": "range",
   "notes": [
@@ -106,10 +106,10 @@
    "GBPUSD=X": "range",
    "USDCAD=X": "choppy",
    "USDCHF=X": "range",
-   "USDJPY=X": "range"
+   "USDJPY=X": "choppy"
   },
   "risk_mult": 0.75,
-  "updated": "2026-12-22T06:35:20.467172+00:00"
+  "updated": "2026-12-22T06:45:20.000108+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -127,11 +127,11 @@
   "active": "engulf_level [live shadow] (probation, half size)",
   "breaker": null,
   "dd_pct": 0.91,
-  "paused": false,
-  "why": null
+  "paused": true,
+  "why": "big news just now, waiting 20 min: ECB's Kazaks says rate hikes may be necessary - Breakingthenews.net"
  },
  "health": {
-  "checked": "2026-12-22T06:35:20.467172+00:00",
+  "checked": "2026-12-22T06:45:20.000108+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -139,7 +139,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-22T06:35:20.467172+00:00",
+    "last": "2026-12-22T06:45:20.000108+00:00",
     "level": "info",
     "since": "2026-12-10T11:15:20.000125+00:00",
     "source": "telegram",
@@ -148,16 +148,37 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-22T06:35:20.467172+00:00",
+ "last_tick": "2026-12-22T06:45:20.000108+00:00",
  "market": "forex",
  "news": {
-  "at": "2026-12-22T06:30:20.001183+00:00",
+  "at": "2026-12-22T06:40:20.001197+00:00",
   "items": [
+   {
+    "high": true,
+    "source": "Breakingthenews.net",
+    "t": "2026-12-22T06:36:00+00:00",
+    "title": "ECB's Kazaks says rate hikes may be necessary - Breakingthenews.net",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "France 24",
     "t": "2026-12-22T06:21:37+00:00",
     "title": "Malawi's muddy gold rush offers a glint of hope in dollar drought - France 24",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "The Economic Times",
+    "t": "2026-12-22T06:20:48+00:00",
+    "title": "Yuan holds steady against dollar as investors await US inflation data - The Economic Times",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "Bloomberg.com",
+    "t": "2026-12-22T06:18:00+00:00",
+    "title": "ECB\u2019s Kazaks Says Some Rate Increase May Be Still Be Needed - Bloomberg.com",
     "tone": "neutral"
    },
    {
@@ -168,17 +189,17 @@
     "tone": "neutral"
    },
    {
+    "high": false,
+    "source": "\u4e00\u8d22\u5168\u7403Yicai Global",
+    "t": "2026-12-22T05:59:05+00:00",
+    "title": "[Opinion] How Much More Can the US Dollar Rise - \u4e00\u8d22\u5168\u7403Yicai Global",
+    "tone": "neutral"
+   },
+   {
     "high": true,
     "source": "Zawya",
     "t": "2026-12-22T05:57:00+00:00",
     "title": "Dollar steadies ahead of key US inflation reading - Zawya",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Yicai Global",
-    "t": "2026-12-22T05:56:40+00:00",
-    "title": "[Opinion] How Much More Can the US Dollar Rise - Yicai Global",
     "tone": "neutral"
    },
    {
@@ -231,32 +252,11 @@
     "tone": "neutral"
    },
    {
-    "high": false,
-    "source": "Investing.com",
-    "t": "2026-12-22T04:57:10+00:00",
-    "title": "Asian currencies mixed as dollar holds near 21-month high; won reverses gains - Investing.com",
-    "tone": "bullish"
-   },
-   {
     "high": true,
     "source": "FXStreet",
     "t": "2026-12-22T04:28:46+00:00",
     "title": "US Dollar Index (DXY) holds above 106.00 as bulls await US PCE for Fed rate cues - FXStreet",
     "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "WJHG",
-    "t": "2026-12-22T04:28:00+00:00",
-    "title": "Destination Panama City introduces Discovery Dollar program - WJHG",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Robinhood",
-    "t": "2026-12-22T04:18:05+00:00",
-    "title": "Canadian Dollar to US Dollar Exchange Rate December 23 2026 - Robinhood",
-    "tone": "neutral"
    }
   ],
   "ok": true
@@ -265,17 +265,18 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "RSI 20 not ideal"
+    ],
     "blocked": null,
-    "chg_pct": -0.05,
+    "chg_pct": -0.06,
     "for": [
      "DXY bullish",
      "weaker than DXY (-0.02%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 40 healthy"
+     "below CPR pivot"
     ],
     "levels": {
      "orh": 1.0691,
@@ -283,28 +284,29 @@
      "pdh": 1.0708,
      "pdl": 1.0686,
      "pivot": 1.0695,
-     "st_line": 1.069
+     "st_line": 1.0688
     },
     "max": 8,
-    "price": 1.0685,
+    "price": 1.0684,
     "regime": "range",
-    "score": 8,
+    "score": 7,
     "side": "short",
     "symbol": "EURUSD=X",
-    "watch": "short on a 5-min close below 1.06849"
+    "watch": "short on a 5-min close below 1.06826"
    },
    {
-    "against": [],
+    "against": [
+     "RSI 23 not ideal"
+    ],
     "blocked": null,
-    "chg_pct": -0.08,
+    "chg_pct": -0.11,
     "for": [
      "DXY bullish",
-     "weaker than DXY (-0.04%)",
+     "weaker than DXY (-0.07%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 44 healthy"
+     "below CPR pivot"
     ],
     "levels": {
      "orh": 1.2766,
@@ -312,28 +314,29 @@
      "pdh": 1.2778,
      "pdl": 1.2752,
      "pivot": 1.2765,
-     "st_line": 1.2764
+     "st_line": 1.2758
     },
     "max": 8,
-    "price": 1.2755,
+    "price": 1.2751,
     "regime": "range",
-    "score": 8,
+    "score": 7,
     "side": "short",
     "symbol": "GBPUSD=X",
-    "watch": "short on a 5-min close below 1.27548"
+    "watch": "short on a 5-min close below 1.27497"
    },
    {
-    "against": [],
+    "against": [
+     "RSI 86 not ideal"
+    ],
     "blocked": null,
-    "chg_pct": 0.05,
+    "chg_pct": 0.07,
     "for": [
      "DXY bullish",
-     "stronger than DXY (+0.02%)",
+     "stronger than DXY (+0.03%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "above CPR pivot",
-     "RSI 56 healthy"
+     "above CPR pivot"
     ],
     "levels": {
      "orh": 0.8662,
@@ -341,59 +344,29 @@
      "pdh": 0.8671,
      "pdl": 0.8654,
      "pivot": 0.8662,
-     "st_line": 0.8658
+     "st_line": 0.8659
     },
     "max": 8,
-    "price": 0.8665,
+    "price": 0.8666,
     "regime": "range",
-    "score": 8,
+    "score": 7,
     "side": "long",
     "symbol": "USDCHF=X",
-    "watch": "buy on a 5-min close above 0.86651"
+    "watch": "buy on a 5-min close above 0.86673"
    },
    {
     "against": [
-     "Supertrend against"
+     "Supertrend against",
+     "not above CPR pivot"
     ],
     "blocked": null,
     "chg_pct": 0.05,
     "for": [
      "DXY bullish",
-     "stronger than DXY (+0.02%)",
+     "stronger than DXY (+0.00%)",
      "EMA trend agrees",
      "MACD momentum agrees",
-     "above CPR pivot",
-     "RSI 50 healthy"
-    ],
-    "levels": {
-     "orh": 161.587,
-     "orl": 161.542,
-     "pdh": 161.803,
-     "pdl": 161.502,
-     "pivot": 161.626,
-     "st_line": 161.6591
-    },
-    "max": 8,
-    "price": 161.657,
-    "regime": "range",
-    "score": 7,
-    "side": "long",
-    "symbol": "USDJPY=X",
-    "watch": "buy on a 5-min close above 161.67"
-   },
-   {
-    "against": [
-     "EMA trend against",
-     "Supertrend against",
-     "not above CPR pivot"
-    ],
-    "blocked": null,
-    "chg_pct": 0.04,
-    "for": [
-     "DXY bullish",
-     "stronger than DXY (+0.01%)",
-     "MACD momentum agrees",
-     "RSI 51 healthy"
+     "RSI 65 healthy"
     ],
     "levels": {
      "orh": 1.4364,
@@ -404,21 +377,51 @@
      "st_line": 1.4379
     },
     "max": 8,
-    "price": 1.4367,
+    "price": 1.4368,
     "regime": "choppy",
-    "score": 5,
+    "score": 6,
     "side": "long",
     "symbol": "USDCAD=X",
-    "watch": "buy on a 5-min close above 1.43677"
+    "watch": "buy on a 5-min close above 1.43687"
    },
    {
     "against": [
-     "stronger than DXY (+0.05%)",
+     "weaker than DXY (-0.01%)",
+     "Supertrend against",
+     "not above CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": 0.03,
+    "for": [
+     "DXY bullish",
+     "EMA trend agrees",
+     "MACD momentum agrees",
+     "RSI 54 healthy"
+    ],
+    "levels": {
+     "orh": 161.587,
+     "orl": 161.542,
+     "pdh": 161.803,
+     "pdl": 161.502,
+     "pivot": 161.626,
+     "st_line": 161.6591
+    },
+    "max": 8,
+    "price": 161.628,
+    "regime": "choppy",
+    "score": 5,
+    "side": "long",
+    "symbol": "USDJPY=X",
+    "watch": "buy on a 5-min close above 161.67"
+   },
+   {
+    "against": [
+     "stronger than DXY (+0.06%)",
      "EMA trend against",
      "Supertrend against",
      "MACD momentum against",
      "not below CPR pivot",
-     "RSI 73 not ideal"
+     "RSI 56 not ideal"
     ],
     "blocked": null,
     "chg_pct": 0.02,
@@ -446,12 +449,12 @@
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.033,
+    "chg_pct": 0.042,
     "name": "DXY",
     "pdh": 106.30000305175781,
     "pdl": 106.13899993896484,
     "pivot": 106.2263,
-    "price": 106.275,
+    "price": 106.285,
     "reasons": [
      "above today's open",
      "EMA 9 above 21",
@@ -463,14 +466,14 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-22T06:35:20.467172+00:00",
+  "updated": "2026-12-22T06:45:20.000108+00:00",
   "vix_note": null
  },
  "pool_peak": 50745.599,
  "positions": {},
  "shadow": {
   "date": "2026-12-22",
-  "last_bar": "2026-12-22T06:35:00+00:00",
+  "last_bar": "2026-12-22T06:45:00+00:00",
   "open": {}
  },
  "week": {
