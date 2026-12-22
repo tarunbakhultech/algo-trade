@@ -32,17 +32,19 @@
  "brain": {
   "allow": true,
   "counts": {
-   "trend": 1,
+   "range": 1,
    "volatile": 1
   },
-  "mood": "trend",
-  "notes": [],
+  "mood": "range",
+  "notes": [
+   "range: risk x0.75"
+  ],
   "regimes": {
    "QQQ": "volatile",
-   "SPY": "trend"
+   "SPY": "range"
   },
-  "risk_mult": 1.0,
-  "updated": "2026-12-22T14:43:20.000157+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-22T14:49:20.000108+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -60,11 +62,11 @@
   "active": "smart +structure (probation, half size)",
   "breaker": null,
   "dd_pct": 0.47,
-  "paused": true,
-  "why": "big news just now, waiting 20 min: The Fed expects inflation to cool in 2027. But it was wrong about 2026. - The Washington P"
+  "paused": false,
+  "why": null
  },
  "health": {
-  "checked": "2026-12-22T14:43:20.000157+00:00",
+  "checked": "2026-12-22T14:49:20.000108+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -72,7 +74,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-22T14:43:20.000157+00:00",
+    "last": "2026-12-22T14:49:20.000108+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -81,7 +83,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-22T14:43:20.000157+00:00",
+ "last_tick": "2026-12-22T14:49:20.000108+00:00",
  "market": "usopt",
  "news": {
   "at": "2026-12-22T14:40:21.663261+00:00",
@@ -199,14 +201,14 @@
   "candidates": [
    {
     "against": [
-     "RSI 23 not ideal",
-     "low volume today (0.8x)"
+     "RSI 24 not ideal",
+     "low volume today (0.9x)"
     ],
     "blocked": null,
-    "chg_pct": -1.5,
+    "chg_pct": -1.47,
     "for": [
      "SPY bearish",
-     "weaker than SPY (-0.96%)",
+     "weaker than SPY (-0.97%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
@@ -215,67 +217,86 @@
     ],
     "levels": {
      "orh": 670.27,
-     "orl": 667.5,
+     "orl": 666.58,
      "pdh": 681.6039,
      "pdl": 672.93,
      "pivot": 677.5113,
-     "st_line": 674.371,
-     "vwap": 668.6331
+     "st_line": 673.4521,
+     "vwap": 668.469
     },
     "max": 10,
-    "price": 667.825,
+    "price": 668.03,
     "regime": "volatile",
     "score": 8,
     "side": "short",
     "symbol": "QQQ",
-    "watch": "buy QQQ 668 PE on a 5-min close below 667.50"
+    "watch": "buy QQQ 668 PE on a 5-min close below 666.58"
    },
    {
     "against": [
-     "stronger than QQQ (+0.96%)",
-     "RSI 24 not ideal",
+     "stronger than QQQ (+0.97%)",
+     "above VWAP",
      "low volume today (0.5x)"
     ],
     "blocked": null,
-    "chg_pct": -0.54,
+    "chg_pct": -0.5,
     "for": [
      "QQQ bearish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot"
+     "below CPR pivot",
+     "RSI 28 healthy"
     ],
     "levels": {
-     "orh": 728.94,
-     "orl": 727.04,
+     "orh": 728.95,
+     "orl": 727.035,
      "pdh": 733.445,
      "pdl": 728.35,
      "pivot": 731.1117,
-     "st_line": 730.5339,
-     "vwap": 727.7681
+     "st_line": 730.5189,
+     "vwap": 727.7478
     },
     "max": 10,
-    "price": 727.56,
-    "regime": "trend",
+    "price": 727.91,
+    "regime": "range",
     "score": 7,
     "side": "short",
     "symbol": "SPY",
-    "watch": "buy SPY 728 PE on a 5-min close below 727.04"
+    "watch": "buy SPY 728 PE on a 5-min close below 727.03"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.544,
+    "chg_pct": -0.496,
     "name": "SPY",
     "pdh": 733.4450073242188,
     "pdl": 728.3499755859375,
     "pivot": 731.1117,
-    "price": 727.56,
+    "price": 727.91,
     "reasons": [
-     "down -0.54% vs yesterday",
+     "down -0.50% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD falling",
+     "below CPR pivot",
+     "above VWAP"
+    ],
+    "score": -5
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": -1.47,
+    "name": "QQQ",
+    "pdh": 681.6038818359375,
+    "pdl": 672.9299926757812,
+    "pivot": 677.5113,
+    "price": 668.03,
+    "reasons": [
+     "down -1.47% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -286,35 +307,33 @@
     "score": -7
    },
    {
-    "bias": "bearish",
-    "chg_pct": -1.501,
-    "name": "QQQ",
-    "pdh": 681.6038818359375,
-    "pdl": 672.9299926757812,
-    "pivot": 677.5113,
-    "price": 667.825,
+    "bias": "neutral",
+    "chg_pct": 1.197,
+    "name": "VIX",
+    "pdh": 18.139999389648438,
+    "pdl": 17.459999084472656,
+    "pivot": 17.7133,
+    "price": 17.75,
     "reasons": [
-     "down -1.50% vs yesterday",
-     "below today's open",
+     "up 1.20% vs yesterday",
+     "above today's open",
      "EMA 9 below 21",
-     "Supertrend down",
-     "MACD falling",
-     "below CPR pivot",
-     "below VWAP"
+     "Supertrend up",
+     "MACD falling"
     ],
-    "score": -7
+    "score": 1
    }
   ],
-  "iv_pct": 14.0,
+  "iv_pct": 17.75,
   "min_score": 6,
-  "updated": "2026-12-22T14:43:20.000157+00:00",
+  "updated": "2026-12-22T14:49:20.000108+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-22",
-  "last_bar": "2026-12-22T14:40:00+00:00",
+  "last_bar": "2026-12-22T14:45:00+00:00",
   "open": {}
  },
  "week": {
