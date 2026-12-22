@@ -44,7 +44,7 @@
    "SPY": "trend"
   },
   "risk_mult": 1.0,
-  "updated": "2026-12-22T16:23:20.000093+00:00"
+  "updated": "2026-12-22T16:29:20.000142+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -105,6 +105,17 @@
     "symbol": "QQQ",
     "t": "2026-12-22T16:10:00+00:00",
     "why": "already traded today"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 8,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": "5m range, 15m down, 1h range",
+    "symbol": "SPY",
+    "t": "2026-12-22T16:25:00+00:00",
+    "why": "already in position"
    }
   ],
   "halted": null,
@@ -115,10 +126,11 @@
    "2026-12-22T15:35:00+00:00|SPY",
    "2026-12-22T16:00:00+00:00|SPY",
    "2026-12-22T16:10:00+00:00|SPY",
-   "2026-12-22T16:10:00+00:00|QQQ"
+   "2026-12-22T16:10:00+00:00|QQQ",
+   "2026-12-22T16:25:00+00:00|SPY"
   ],
   "signals_skipped": {
-   "already in position": 2,
+   "already in position": 3,
    "already traded today": 1
   },
   "start_equity": 50021.54376685479,
@@ -128,16 +140,16 @@
   ],
   "trades": 2
  },
- "equity": 50017.1551,
+ "equity": 50052.8757,
  "gate": {
   "active": "smart +structure (probation, half size)",
   "breaker": null,
-  "dd_pct": 0.79,
+  "dd_pct": 0.7,
   "paused": false,
   "why": null
  },
  "health": {
-  "checked": "2026-12-22T16:23:20.000093+00:00",
+  "checked": "2026-12-22T16:29:20.000142+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -145,7 +157,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-22T16:23:20.000093+00:00",
+    "last": "2026-12-22T16:29:20.000142+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -154,11 +166,32 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-22T16:23:20.000093+00:00",
+ "last_tick": "2026-12-22T16:29:20.000142+00:00",
  "market": "usopt",
  "news": {
-  "at": "2026-12-22T16:14:20.442317+00:00",
+  "at": "2026-12-22T16:25:20.493309+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-22T16:09:00+00:00",
+    "title": "First Internet Bancorp Appoints Michael Langellier to Board of Directors - Nasdaq",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-22T16:05:00+00:00",
+    "title": "Prediction: This Vanguard ETF Will Beat the S&P 500 in 2027 - Nasdaq",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-22T16:02:00+00:00",
+    "title": "Why Micron Stock Dropped on Tuesday - Nasdaq",
+    "tone": "bearish"
+   },
    {
     "high": false,
     "source": "Nasdaq",
@@ -172,6 +205,13 @@
     "t": "2026-12-22T16:01:01+00:00",
     "title": "Here\u2019s the S&P 500\u2019s Bull Case for 2027 - Bloomberg.com",
     "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-22T15:59:00+00:00",
+    "title": "SHLD, GD, NOC, ESLT: ETF Outflow Alert - Nasdaq",
+    "tone": "neutral"
    },
    {
     "high": false,
@@ -235,34 +275,6 @@
     "t": "2026-12-22T15:21:00+00:00",
     "title": "MDT Ex-Dividend Reminder - 12/23/26 - Nasdaq",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-22T15:18:00+00:00",
-    "title": "CaliberTokenizes Three More Securities, Bringing Its Total to Seven - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-22T15:16:00+00:00",
-    "title": "3 Things to Know About Rekor's Q3 - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Bloomberg.com",
-    "t": "2026-12-22T15:12:11+00:00",
-    "title": "US Stocks Set to Snap Four-Day Advance on Stricter Chip Rules - Bloomberg.com",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Nasdaq",
-    "t": "2026-12-22T15:12:00+00:00",
-    "title": "Lululemon Is Walking Away From Shoes. Here's Why Shareholders Should Cheer. - Nasdaq",
-    "tone": "neutral"
    }
   ],
   "ok": true
@@ -271,20 +283,19 @@
  "plan": {
   "candidates": [
    {
-    "against": [
-     "MACD momentum against"
-    ],
+    "against": [],
     "blocked": null,
-    "chg_pct": -1.86,
+    "chg_pct": -1.96,
     "for": [
      "SPY bearish",
-     "weaker than SPY (-1.16%)",
+     "weaker than SPY (-1.18%)",
      "EMA trend agrees",
      "Supertrend agrees",
+     "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 47 healthy",
-     "volume 1.8x normal"
+     "RSI 41 healthy",
+     "volume 2.5x normal"
     ],
     "levels": {
      "orh": 670.27,
@@ -292,32 +303,32 @@
      "pdh": 681.6039,
      "pdl": 672.93,
      "pivot": 677.5113,
-     "st_line": 669.3362,
-     "vwap": 667.4512
+     "st_line": 668.4702,
+     "vwap": 666.662
     },
     "max": 10,
-    "price": 665.3572,
+    "price": 664.7,
     "regime": "trend",
-    "score": 9,
+    "score": 10,
     "side": "short",
     "symbol": "QQQ",
-    "watch": "buy QQQ 665 PE on a 5-min close below 665.31"
+    "watch": "buy QQQ 665 PE on a 5-min close below 664.50"
    },
    {
     "against": [
-     "stronger than QQQ (+1.16%)",
-     "RSI 53 not ideal",
+     "stronger than QQQ (+1.18%)",
      "low volume today (0.6x)"
     ],
     "blocked": null,
-    "chg_pct": -0.7,
+    "chg_pct": -0.78,
     "for": [
      "QQQ bearish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
-     "below CPR pivot"
+     "below CPR pivot",
+     "RSI 41 healthy"
     ],
     "levels": {
      "orh": 728.95,
@@ -325,30 +336,30 @@
      "pdh": 733.445,
      "pdl": 728.35,
      "pivot": 731.1117,
-     "st_line": 728.7634,
-     "vwap": 727.442
+     "st_line": 728.117,
+     "vwap": 727.4015
     },
     "max": 10,
-    "price": 726.41,
+    "price": 725.8,
     "regime": "trend",
-    "score": 7,
+    "score": 8,
     "side": "short",
     "symbol": "SPY",
-    "watch": "buy SPY 726 PE on a 5-min close below 725.87"
+    "watch": "buy SPY 726 PE on a 5-min close below 725.72"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.701,
+    "chg_pct": -0.785,
     "name": "SPY",
     "pdh": 733.4450073242188,
     "pdl": 728.3499755859375,
     "pivot": 731.1117,
-    "price": 726.41,
+    "price": 725.8,
     "reasons": [
-     "down -0.70% vs yesterday",
+     "down -0.78% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -360,45 +371,44 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.865,
+    "chg_pct": -1.962,
     "name": "QQQ",
     "pdh": 681.6038818359375,
     "pdl": 672.9299926757812,
     "pivot": 677.5113,
-    "price": 665.3572,
+    "price": 664.7,
     "reasons": [
-     "down -1.86% vs yesterday",
+     "down -1.96% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD rising",
+     "MACD falling",
      "below CPR pivot",
      "below VWAP"
     ],
-    "score": -5
+    "score": -7
    },
    {
     "bias": "neutral",
-    "chg_pct": 0.171,
+    "chg_pct": 0.627,
     "name": "VIX",
     "pdh": 18.139999389648438,
     "pdl": 17.459999084472656,
     "pivot": 17.7133,
-    "price": 17.57,
+    "price": 17.65,
     "reasons": [
-     "up 0.17% vs yesterday",
+     "up 0.63% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD rising",
-     "below CPR pivot"
+     "MACD rising"
     ],
-    "score": 0
+    "score": 1
    }
   ],
-  "iv_pct": 17.57,
+  "iv_pct": 17.65,
   "min_score": 6,
-  "updated": "2026-12-22T16:23:20.000093+00:00",
+  "updated": "2026-12-22T16:29:20.000142+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
@@ -458,8 +468,8 @@
    "id": "c18c863a0927",
    "initial_stop": 2.0335242809846275,
    "iv": 0.1743,
-   "last_bar": "2026-12-22T16:20:00+00:00",
-   "last_price": 3.6638683790267237,
+   "last_bar": "2026-12-22T16:25:00+00:00",
+   "last_price": 4.021074105022308,
    "mc": null,
    "opened_at": "2026-12-22T15:35:00+00:00",
    "option": {
@@ -496,7 +506,7 @@
  },
  "shadow": {
   "date": "2026-12-22",
-  "last_bar": "2026-12-22T16:20:00+00:00",
+  "last_bar": "2026-12-22T16:25:00+00:00",
   "open": {
    "ema_pullback +structure|SPY": {
     "cost_r": 0.08,
