@@ -100,8 +100,7 @@
   "allow": true,
   "counts": {
    "choppy": 2,
-   "range": 3,
-   "trend": 1
+   "range": 4
   },
   "mood": "range",
   "notes": [
@@ -109,31 +108,20 @@
   ],
   "regimes": {
    "AUDUSD=X": "choppy",
-   "EURUSD=X": "trend",
+   "EURUSD=X": "range",
    "GBPUSD=X": "range",
    "USDCAD=X": "range",
    "USDCHF=X": "choppy",
    "USDJPY=X": "range"
   },
   "risk_mult": 0.75,
-  "updated": "2026-12-22T11:55:20.361612+00:00"
+  "updated": "2026-12-22T12:05:20.000152+00:00"
  },
  "capital": 50000.0,
  "day": {
   "consecutive_losses": 3,
   "date": "2026-12-22",
   "decisions": [
-   {
-    "candle": null,
-    "decision": "skipped",
-    "score": null,
-    "setup": "engulf_level",
-    "side": "long",
-    "structure": null,
-    "symbol": "AUDUSD=X",
-    "t": "2026-12-22T08:45:00+00:00",
-    "why": "paused: big news just now, waiting 20 min: US Dollar Index Price Forecast: Rally stalls but Fed rate hike bets support further upside"
-   },
    {
     "candle": null,
     "decision": "skipped",
@@ -562,6 +550,17 @@
     "symbol": "USDCAD=X",
     "t": "2026-12-22T11:55:00+00:00",
     "why": "halted: 3 losses in a row"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "engulf_level",
+    "side": "short",
+    "structure": null,
+    "symbol": "USDJPY=X",
+    "t": "2026-12-22T12:00:00+00:00",
+    "why": "halted: 3 losses in a row"
    }
   ],
   "halted": "3 losses in a row",
@@ -637,12 +636,13 @@
    "2026-12-22T11:30:00+00:00|USDCAD=X",
    "2026-12-22T11:50:00+00:00|USDJPY=X",
    "2026-12-22T11:40:00+00:00|USDCAD=X",
-   "2026-12-22T11:50:00+00:00|USDCAD=X"
+   "2026-12-22T11:50:00+00:00|USDCAD=X",
+   "2026-12-22T12:00:00+00:00|USDJPY=X"
   ],
   "signals_skipped": {
    "already in position": 2,
    "halted: 2 losses in a row": 2,
-   "halted: 3 losses in a row": 19,
+   "halted: 3 losses in a row": 20,
    "paused: big news just now, waiting 20 min: Commerzbank chiefs offer to step down amid UniCredit takeover; CrediaBank wins ECB approva": 4,
    "paused: big news just now, waiting 20 min: Dollar Holds Firm Ahead of US Inflation Data... - www.jordannews.jo": 3,
    "paused: big news just now, waiting 20 min: ECB clears Lagarde for WEF role - Breakingthenews.net": 8,
@@ -673,7 +673,7 @@
   "why": null
  },
  "health": {
-  "checked": "2026-12-22T11:55:20.361612+00:00",
+  "checked": "2026-12-22T12:05:20.000152+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -681,7 +681,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-22T11:55:20.361612+00:00",
+    "last": "2026-12-22T12:05:20.000152+00:00",
     "level": "info",
     "since": "2026-12-10T11:15:20.000125+00:00",
     "source": "telegram",
@@ -690,7 +690,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-22T11:55:20.361612+00:00",
+ "last_tick": "2026-12-22T12:05:20.000152+00:00",
  "market": "forex",
  "news": {
   "at": "2026-12-22T11:55:20.363003+00:00",
@@ -808,17 +808,47 @@
   "candidates": [
    {
     "against": [
-     "DXY neutral"
+     "DXY neutral",
+     "EMA trend against"
     ],
     "blocked": null,
-    "chg_pct": 0.2,
+    "chg_pct": 0.14,
     "for": [
-     "stronger than DXY (+0.13%)",
-     "EMA trend agrees",
+     "stronger than DXY (+0.06%)",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above CPR pivot",
-     "RSI 64 healthy"
+     "RSI 53 healthy"
+    ],
+    "levels": {
+     "orh": 1.0691,
+     "orl": 1.0687,
+     "pdh": 1.0708,
+     "pdl": 1.0686,
+     "pivot": 1.0695,
+     "st_line": 1.0697
+    },
+    "max": 8,
+    "price": 1.0705,
+    "regime": "range",
+    "score": 5,
+    "side": "long",
+    "symbol": "EURUSD=X",
+    "watch": "buy on a 5-min close above 1.07078"
+   },
+   {
+    "against": [
+     "DXY neutral",
+     "RSI 86 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.25,
+    "for": [
+     "stronger than DXY (+0.18%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above CPR pivot"
     ],
     "levels": {
      "orh": 1.2766,
@@ -826,59 +856,29 @@
      "pdh": 1.2778,
      "pdl": 1.2752,
      "pivot": 1.2765,
-     "st_line": 1.278
+     "st_line": 1.2785
     },
     "max": 8,
-    "price": 1.279,
+    "price": 1.2797,
     "regime": "range",
-    "score": 6,
+    "score": 5,
     "side": "long",
     "symbol": "GBPUSD=X",
-    "watch": "buy on a 5-min close above 1.27908"
+    "watch": "buy on a 5-min close above 1.27974"
    },
    {
     "against": [
      "DXY neutral",
-     "stronger than DXY (+0.03%)"
+     "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": -0.04,
+    "chg_pct": 0.02,
     "for": [
+     "stronger than DXY (+0.10%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 47 healthy"
-    ],
-    "levels": {
-     "orh": 1.4364,
-     "orl": 1.4356,
-     "pdh": 1.4381,
-     "pdl": 1.4356,
-     "pivot": 1.4366,
-     "st_line": 1.4377
-    },
-    "max": 8,
-    "price": 1.4356,
-    "regime": "range",
-    "score": 5,
-    "side": "short",
-    "symbol": "USDCAD=X",
-    "watch": "short on a 5-min close below 1.43560"
-   },
-   {
-    "against": [
-     "DXY neutral",
-     "not above CPR pivot",
-     "RSI 81 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": 0.05,
-    "for": [
-     "stronger than DXY (+0.11%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees"
+     "RSI 63 healthy"
     ],
     "levels": {
      "orh": 161.587,
@@ -889,9 +889,9 @@
      "st_line": 161.5443
     },
     "max": 8,
-    "price": 161.65,
+    "price": 161.613,
     "regime": "range",
-    "score": 4,
+    "score": 5,
     "side": "long",
     "symbol": "USDJPY=X",
     "watch": "buy on a 5-min close above 161.67"
@@ -899,16 +899,16 @@
    {
     "against": [
      "DXY neutral",
-     "MACD momentum against",
-     "RSI 43 not ideal"
+     "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": 0.25,
+    "chg_pct": 0.31,
     "for": [
-     "stronger than DXY (+0.19%)",
+     "stronger than DXY (+0.23%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "above CPR pivot"
+     "above CPR pivot",
+     "RSI 61 healthy"
     ],
     "levels": {
      "orh": 0.6486,
@@ -919,9 +919,9 @@
      "st_line": 0.6501
     },
     "max": 8,
-    "price": 0.6502,
+    "price": 0.6506,
     "regime": "choppy",
-    "score": 4,
+    "score": 5,
     "side": "long",
     "symbol": "AUDUSD=X",
     "watch": "buy on a 5-min close above 0.65079"
@@ -929,46 +929,46 @@
    {
     "against": [
      "DXY neutral",
-     "stronger than DXY (+0.01%)",
-     "not below CPR pivot",
-     "RSI 18 not ideal"
+     "stronger than DXY (+0.03%)"
     ],
     "blocked": null,
-    "chg_pct": 0.07,
+    "chg_pct": -0.05,
     "for": [
      "EMA trend agrees",
      "Supertrend agrees",
-     "MACD momentum agrees"
+     "MACD momentum agrees",
+     "below CPR pivot",
+     "RSI 43 healthy"
     ],
     "levels": {
-     "orh": 1.0691,
-     "orl": 1.0687,
-     "pdh": 1.0708,
-     "pdl": 1.0686,
-     "pivot": 1.0695,
-     "st_line": 1.0704
+     "orh": 1.4364,
+     "orl": 1.4356,
+     "pdh": 1.4381,
+     "pdl": 1.4356,
+     "pivot": 1.4366,
+     "st_line": 1.4377
     },
     "max": 8,
-    "price": 1.0699,
-    "regime": "trend",
-    "score": 3,
+    "price": 1.4354,
+    "regime": "range",
+    "score": 5,
     "side": "short",
-    "symbol": "EURUSD=X",
-    "watch": "short on a 5-min close below 1.06872"
+    "symbol": "USDCAD=X",
+    "watch": "short on a 5-min close below 1.43500"
    },
    {
     "against": [
      "DXY neutral",
-     "weaker than DXY (-0.07%)",
-     "EMA trend against",
-     "not above CPR pivot"
+     "Supertrend against"
     ],
     "blocked": null,
-    "chg_pct": -0.13,
+    "chg_pct": -0.19,
     "for": [
-     "Supertrend agrees",
+     "weaker than DXY (-0.11%)",
+     "EMA trend agrees",
      "MACD momentum agrees",
-     "RSI 56 healthy"
+     "below CPR pivot",
+     "RSI 43 healthy"
     ],
     "levels": {
      "orh": 0.8662,
@@ -979,24 +979,24 @@
      "st_line": 0.8641
     },
     "max": 8,
-    "price": 0.8649,
+    "price": 0.8644,
     "regime": "choppy",
-    "score": 3,
-    "side": "long",
+    "score": 5,
+    "side": "short",
     "symbol": "USDCHF=X",
-    "watch": "buy on a 5-min close above 0.86622"
+    "watch": "short on a 5-min close below 0.86410"
    }
   ],
   "headline": "Indices flat / mixed: only taking A+ setups where almost everything agrees.",
   "indices": [
    {
     "bias": "neutral",
-    "chg_pct": -0.062,
+    "chg_pct": -0.076,
     "name": "DXY",
     "pdh": 106.30000305175781,
     "pdl": 106.13899993896484,
     "pivot": 106.2263,
-    "price": 106.174,
+    "price": 106.159,
     "reasons": [
      "below today's open",
      "EMA 9 above 21",
@@ -1008,14 +1008,14 @@
    }
   ],
   "min_score": 7,
-  "updated": "2026-12-22T11:55:20.361612+00:00",
+  "updated": "2026-12-22T12:05:20.000152+00:00",
   "vix_note": null
  },
  "pool_peak": 50745.599,
  "positions": {},
  "shadow": {
   "date": "2026-12-22",
-  "last_bar": "2026-12-22T11:55:00+00:00",
+  "last_bar": "2026-12-22T12:05:00+00:00",
   "open": {
    "ema_pullback +structure|AUDUSD=X": {
     "cost_r": 0.1335,
@@ -1312,6 +1312,17 @@
     "stop": 0.8665570095539094,
     "strategy": "inside_bar",
     "target": 0.8618860095024109,
+    "trail_atr": 0.0
+   },
+   "orb +structure|USDCAD=X": {
+    "cost_r": 0.0841,
+    "entry": 1.4354000091552734,
+    "initial_stop": 1.437983729171753,
+    "opened_at": "2026-12-22T12:05:00+00:00",
+    "side": "short",
+    "stop": 1.437983729171753,
+    "strategy": "orb +structure",
+    "target": 1.4302325691223146,
     "trail_atr": 0.0
    },
    "orb +structure|USDJPY=X": {
