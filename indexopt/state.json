@@ -50,22 +50,20 @@
  "brain": {
   "allow": true,
   "counts": {
-   "range": 2,
-   "trend": 1
+   "trend": 3
   },
-  "mood": "range",
+  "mood": "trend",
   "notes": [
-   "range: risk x0.75",
    "recent trades weak: risk x0.5",
    "drawdown 6.0%: risk x0.5"
   ],
   "regimes": {
    "BANKNIFTY": "trend",
-   "NIFTY": "range",
-   "SENSEX": "range"
+   "NIFTY": "trend",
+   "SENSEX": "trend"
   },
-  "risk_mult": 0.188,
-  "updated": "2026-12-22T05:29:20.000119+00:00"
+  "risk_mult": 0.25,
+  "updated": "2026-12-22T05:35:20.000110+00:00"
  },
  "breaker": {
   "at": "2026-12-21T05:07:20.001523+00:00",
@@ -197,6 +195,17 @@
     "symbol": "SENSEX",
     "t": "2026-12-22T10:35:00+05:30",
     "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 5,
+    "setup": "smart:orb",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-22T11:05:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
    }
   ],
   "halted": null,
@@ -212,10 +221,11 @@
    "2026-12-22T09:45:00+05:30|SENSEX",
    "2026-12-22T10:10:00+05:30|BANKNIFTY",
    "2026-12-22T10:35:00+05:30|NIFTY",
-   "2026-12-22T10:35:00+05:30|SENSEX"
+   "2026-12-22T10:35:00+05:30|SENSEX",
+   "2026-12-22T11:05:00+05:30|NIFTY"
   ],
   "signals_skipped": {
-   "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass": 11
+   "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass": 12
   },
   "start_equity": 193415.57860166882,
   "traded_symbols": [],
@@ -234,7 +244,7 @@
   "why": "circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
  },
  "health": {
-  "checked": "2026-12-22T05:29:20.000119+00:00",
+  "checked": "2026-12-22T05:35:20.000110+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -242,7 +252,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-22T05:29:20.000119+00:00",
+    "last": "2026-12-22T05:35:20.000110+00:00",
     "level": "info",
     "since": "2026-12-10T03:45:20.000111+00:00",
     "source": "telegram",
@@ -251,10 +261,10 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-22T05:29:20.000119+00:00",
+ "last_tick": "2026-12-22T05:35:20.000110+00:00",
  "market": "indexopt",
  "news": {
-  "at": "2026-12-22T05:20:20.392438+00:00",
+  "at": "2026-12-22T05:30:21.339409+00:00",
   "items": [
    {
     "high": false,
@@ -369,17 +379,17 @@
   "candidates": [
    {
     "against": [
-     "MACD momentum against",
-     "RSI 55 not ideal"
+     "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.64,
+    "chg_pct": -0.7,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.21%)",
+     "weaker than NIFTY (-0.22%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "below CPR pivot"
+     "below CPR pivot",
+     "RSI 48 healthy"
     ],
     "levels": {
      "orh": 63053.55,
@@ -390,9 +400,9 @@
      "st_line": 62656.35
     },
     "max": 8,
-    "price": 62505.05,
+    "price": 62468.45,
     "regime": "trend",
-    "score": 6,
+    "score": 7,
     "side": "short",
     "symbol": "BANKNIFTY",
     "watch": "buy BANKNIFTY 62500 PE on a 5-min close below 62385.90"
@@ -400,13 +410,13 @@
    {
     "against": [
      "MACD momentum against",
-     "RSI 58 not ideal"
+     "RSI 54 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.55,
+    "chg_pct": -0.59,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.12%)",
+     "weaker than NIFTY (-0.11%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "below CPR pivot"
@@ -420,8 +430,8 @@
      "st_line": 82924.244
     },
     "max": 8,
-    "price": 82816.01,
-    "regime": "range",
+    "price": 82783.88,
+    "regime": "trend",
     "score": 6,
     "side": "short",
     "symbol": "SENSEX",
@@ -431,10 +441,10 @@
     "against": [
      "stronger than BANKNIFTY (+0.21%)",
      "MACD momentum against",
-     "RSI 61 not ideal"
+     "RSI 55 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.43,
+    "chg_pct": -0.48,
     "for": [
      "BANKNIFTY bearish",
      "EMA trend agrees",
@@ -450,26 +460,26 @@
      "st_line": 25487.5
     },
     "max": 8,
-    "price": 25452.7,
-    "regime": "range",
+    "price": 25439.25,
+    "regime": "trend",
     "score": 5,
     "side": "short",
     "symbol": "NIFTY",
-    "watch": "buy NIFTY 25450 PE on a 5-min close below 25448.85"
+    "watch": "buy NIFTY 25450 PE on a 5-min close below 25403.35"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.43,
+    "chg_pct": -0.482,
     "name": "NIFTY",
     "pdh": 25761.15,
     "pdl": 25532.85,
     "pivot": 25618.85,
-    "price": 25452.7,
+    "price": 25439.25,
     "reasons": [
-     "down -0.43% vs yesterday",
+     "down -0.48% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -480,14 +490,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.639,
+    "chg_pct": -0.697,
     "name": "BANKNIFTY",
     "pdh": 63918.45,
     "pdl": 62876.5,
     "pivot": 63233.9667,
-    "price": 62505.05,
+    "price": 62468.45,
     "reasons": [
-     "down -0.64% vs yesterday",
+     "down -0.70% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -498,14 +508,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.555,
+    "chg_pct": -0.593,
     "name": "SENSEX",
     "pdh": 83802.17,
     "pdl": 83109.14,
     "pivot": 83396.3767,
-    "price": 82816.01,
+    "price": 82783.88,
     "reasons": [
-     "down -0.55% vs yesterday",
+     "down -0.59% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -516,14 +526,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -2.498,
+    "chg_pct": -2.278,
     "name": "VIX",
     "pdh": 14.17,
     "pdl": 13.23,
     "pivot": 13.67,
-    "price": 13.27,
+    "price": 13.3,
     "reasons": [
-     "down -2.50% vs yesterday",
+     "down -2.28% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -533,16 +543,16 @@
     "score": -6
    }
   ],
-  "iv_pct": 13.27,
+  "iv_pct": 13.3,
   "min_score": 6,
-  "updated": "2026-12-22T05:29:20.000119+00:00",
+  "updated": "2026-12-22T05:35:20.000110+00:00",
   "vix_note": null
  },
  "pool_peak": 205537.8503,
  "positions": {},
  "shadow": {
   "date": "2026-12-22",
-  "last_bar": "2026-12-22T10:55:00+05:30",
+  "last_bar": "2026-12-22T11:05:00+05:30",
   "open": {
    "ema_pullback +structure|NIFTY": {
     "cost_r": 0.08,
@@ -555,6 +565,28 @@
     "target": 25345.285714285714,
     "trail_atr": 0.0
    },
+   "ema_pullback +structure|SENSEX": {
+    "cost_r": 0.08,
+    "entry": 82783.88,
+    "initial_stop": 82887.725,
+    "opened_at": "2026-12-22T11:05:00+05:30",
+    "side": "short",
+    "stop": 82887.725,
+    "strategy": "ema_pullback +structure",
+    "target": 82576.19,
+    "trail_atr": 0.0
+   },
+   "ema_pullback|BANKNIFTY": {
+    "cost_r": 0.08,
+    "entry": 62473.55,
+    "initial_stop": 62588.482142857145,
+    "opened_at": "2026-12-22T11:00:00+05:30",
+    "side": "short",
+    "stop": 62588.482142857145,
+    "strategy": "ema_pullback",
+    "target": 62243.68571428571,
+    "trail_atr": 0.0
+   },
    "ema_pullback|NIFTY": {
     "cost_r": 0.08,
     "entry": 25434.45,
@@ -564,6 +596,17 @@
     "stop": 25479.032142857144,
     "strategy": "ema_pullback",
     "target": 25345.285714285714,
+    "trail_atr": 0.0
+   },
+   "ema_pullback|SENSEX": {
+    "cost_r": 0.08,
+    "entry": 82783.88,
+    "initial_stop": 82887.725,
+    "opened_at": "2026-12-22T11:05:00+05:30",
+    "side": "short",
+    "stop": 82887.725,
+    "strategy": "ema_pullback",
+    "target": 82576.19,
     "trail_atr": 0.0
    },
    "engulf_level +structure|BANKNIFTY": {
@@ -665,6 +708,17 @@
     "target": 62235.142857142855,
     "trail_atr": 0.0
    },
+   "orb +structure|NIFTY": {
+    "cost_r": 0.08,
+    "entry": 25439.25,
+    "initial_stop": 25474.923214285714,
+    "opened_at": "2026-12-22T11:05:00+05:30",
+    "side": "short",
+    "stop": 25474.923214285714,
+    "strategy": "orb +structure",
+    "target": 25367.903571428567,
+    "trail_atr": 0.0
+   },
    "orb +structure|SENSEX": {
     "cost_r": 0.08,
     "entry": 82824.97,
@@ -685,6 +739,17 @@
     "stop": 62649.30357142857,
     "strategy": "orb",
     "target": 62235.142857142855,
+    "trail_atr": 0.0
+   },
+   "orb|NIFTY": {
+    "cost_r": 0.08,
+    "entry": 25439.25,
+    "initial_stop": 25474.923214285714,
+    "opened_at": "2026-12-22T11:05:00+05:30",
+    "side": "short",
+    "stop": 25474.923214285714,
+    "strategy": "orb",
+    "target": 25367.903571428567,
     "trail_atr": 0.0
    },
    "orb|SENSEX": {
