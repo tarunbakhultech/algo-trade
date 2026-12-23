@@ -49,16 +49,23 @@
  "balance": 193415.57860166882,
  "brain": {
   "allow": true,
-  "counts": {},
-  "mood": "unknown",
+  "counts": {
+   "range": 2,
+   "trend": 1
+  },
+  "mood": "range",
   "notes": [
    "range: risk x0.75",
    "recent trades weak: risk x0.5",
    "drawdown 6.0%: risk x0.5"
   ],
-  "regimes": {},
+  "regimes": {
+   "BANKNIFTY": "trend",
+   "NIFTY": "range",
+   "SENSEX": "range"
+  },
   "risk_mult": 0.188,
-  "updated": "2026-12-23T03:49:20.000124+00:00"
+  "updated": "2026-12-23T03:55:20.000122+00:00"
  },
  "breaker": {
   "at": "2026-12-21T05:07:20.001523+00:00",
@@ -89,7 +96,7 @@
   "why": "circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
  },
  "health": {
-  "checked": "2026-12-23T03:49:20.000124+00:00",
+  "checked": "2026-12-23T03:55:20.000122+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -97,7 +104,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-23T03:49:20.000124+00:00",
+    "last": "2026-12-23T03:55:20.000122+00:00",
     "level": "info",
     "since": "2026-12-10T03:45:20.000111+00:00",
     "source": "telegram",
@@ -106,11 +113,18 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-23T03:49:20.000124+00:00",
+ "last_tick": "2026-12-23T03:55:20.000122+00:00",
  "market": "indexopt",
  "news": {
-  "at": "2026-12-23T03:45:20.881381+00:00",
+  "at": "2026-12-23T03:55:21.093359+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "India Today",
+    "t": "2026-12-23T03:49:30+00:00",
+    "title": "Sensex opens 200 points lower, Nifty below 25,500; Maruti down 1% - India Today",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "Investment Guru India",
@@ -208,32 +222,187 @@
     "t": "2026-12-23T02:25:33+00:00",
     "title": "GIFT Nifty down 25 pts; Svatantra Microfin, Grasim, L&T, Maruti, DRL, NSE among top stocks in focus - Business Today",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Business Standard",
-    "t": "2026-12-23T02:20:35+00:00",
-    "title": "25,820 key resistance for Nifty, says Vinay Rajani; shares 2 stock ideas - Business Standard",
-    "tone": "neutral"
    }
   ],
   "ok": true
  },
  "peak_equity": 205823.9375465163,
  "plan": {
-  "candidates": [],
-  "headline": "No index data right now; trading each chart on its own signals.",
-  "indices": [],
-  "iv_pct": 14.0,
+  "candidates": [
+   {
+    "against": [
+     "weaker than BANKNIFTY (-0.08%)",
+     "MACD momentum against",
+     "not above CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": -0.17,
+    "for": [
+     "BANKNIFTY bullish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "RSI 52 healthy"
+    ],
+    "levels": {
+     "orh": 25448.3,
+     "orl": 25354.6,
+     "pdh": 25609.55,
+     "pdl": 25247.85,
+     "pivot": 25440.8667,
+     "st_line": 25399.62
+    },
+    "max": 8,
+    "price": 25422.2,
+    "regime": "range",
+    "score": 5,
+    "side": "long",
+    "symbol": "NIFTY",
+    "watch": "buy NIFTY 25400 CE on a 5-min close above 25448.30"
+   },
+   {
+    "against": [
+     "NIFTY neutral",
+     "MACD momentum against",
+     "RSI 50 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -0.08,
+    "for": [
+     "stronger than NIFTY (+0.08%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "above CPR pivot"
+    ],
+    "levels": {
+     "orh": 62801.35,
+     "orl": 62315.2,
+     "pdh": 63053.55,
+     "pdl": 61822.9,
+     "pivot": 62538.4833,
+     "st_line": 62575.81
+    },
+    "max": 8,
+    "price": 62685.8,
+    "regime": "trend",
+    "score": 4,
+    "side": "long",
+    "symbol": "BANKNIFTY",
+    "watch": "buy BANKNIFTY 62700 CE on a 5-min close above 62801.35"
+   },
+   {
+    "against": [
+     "NIFTY neutral",
+     "stronger than NIFTY (+0.06%)",
+     "EMA trend against"
+    ],
+    "blocked": null,
+    "chg_pct": -0.1,
+    "for": [
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below CPR pivot",
+     "RSI 49 healthy"
+    ],
+    "levels": {
+     "orh": 82791.67,
+     "orl": 82502.09,
+     "pdh": 83375.72,
+     "pdl": 82152.71,
+     "pivot": 82778.3267,
+     "st_line": 82864.107
+    },
+    "max": 8,
+    "price": 82720.23,
+    "regime": "range",
+    "score": 4,
+    "side": "short",
+    "symbol": "SENSEX",
+    "watch": "buy SENSEX 82700 PE on a 5-min close below 82502.09"
+   }
+  ],
+  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
+  "indices": [
+   {
+    "bias": "neutral",
+    "chg_pct": -0.169,
+    "name": "NIFTY",
+    "pdh": 25609.55,
+    "pdl": 25247.85,
+    "pivot": 25440.8667,
+    "price": 25422.2,
+    "reasons": [
+     "down -0.17% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD falling",
+     "below CPR pivot"
+    ],
+    "score": 0
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": -0.085,
+    "name": "BANKNIFTY",
+    "pdh": 63053.55,
+    "pdl": 61822.9,
+    "pivot": 62538.4833,
+    "price": 62685.8,
+    "reasons": [
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD falling",
+     "above CPR pivot"
+    ],
+    "score": 3
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": -0.104,
+    "name": "SENSEX",
+    "pdh": 83375.72,
+    "pdl": 82152.71,
+    "pivot": 82778.3267,
+    "price": 82720.23,
+    "reasons": [
+     "down -0.10% vs yesterday",
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend down",
+     "MACD falling",
+     "below CPR pivot"
+    ],
+    "score": -4
+   },
+   {
+    "bias": "neutral",
+    "chg_pct": 0.975,
+    "name": "VIX",
+    "pdh": 13.9,
+    "pdl": 13.21,
+    "pivot": 13.48,
+    "price": 13.46,
+    "reasons": [
+     "up 0.98% vs yesterday",
+     "above today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD rising"
+    ],
+    "score": 1
+   }
+  ],
+  "iv_pct": 13.46,
   "min_score": 6,
-  "updated": "2026-12-23T03:49:20.000124+00:00",
+  "updated": "2026-12-23T03:55:20.000122+00:00",
   "vix_note": null
  },
  "pool_peak": 205537.8503,
  "positions": {},
  "shadow": {
   "date": "2026-12-23",
-  "last_bar": null,
+  "last_bar": "2026-12-23T09:25:00+05:30",
   "open": {}
  },
  "week": {
