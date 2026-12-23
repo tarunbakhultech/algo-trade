@@ -378,6 +378,7 @@ def cmd_lab(name, days=0):
         print("   [%s] %s" % ("ok" if v else "--", k))
     from core import notify
     pr = rep.get("probation")
+    print("[lab %s] probation: %s" % (name, pr and "%s, last 10 days %s, last 3 %s" % (pr["label"], pr["last10"], pr["last3"])))
     verdict = ("✅ PASS: <b>%s</b> (full size)" % rep["pick_label"]) if rep["passed"] else \
         ("🟡 PROBATION: <b>%s</b> (half size)" % pr["label"]) if pr else "⏸ no strategy works now: watch only"
     notify.send_simple("🧪 <b>Strategy Lab %s</b>\n%s\nUnseen days: %d trades, %.2f%%, PF %.2f" % (
@@ -519,8 +520,9 @@ def publish(name, force=False):
     import json
     with open(path, "w") as f:
         json.dump(doc, f, separators=(",", ":"), default=str)
-    if os.environ.get("GITHUB_ACTIONS") != "true":
-        print("[publish] wrote %s (not pushing outside Actions)" % path)
+    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF_NAME") != "main":
+        # a research run on another branch must never push that branch's code to main
+        print("[publish] wrote %s (only runs on main push it)" % path)
         return
     run = lambda *a: subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True)
     run("config", "user.name", "algo-trade-bot")
