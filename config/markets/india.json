@@ -52,7 +52,12 @@
     "probation_risk": 0.5,
     "news_monitor": true,
     "news_pause_min": 20,
-    "skip_fake": true
+    "skip_fake": true,
+    "structure_stop": true,
+    "require_trend_agree": true,
+    "shadow_min_trades": 12,
+    "shadow_min_lab_pf": 0.9,
+    "claude_brain": true
   },
   "tune_days": 25,
   "holidays": [
@@ -68,7 +73,7 @@
   ],
   "_holidays_note": "Check the official NSE holiday list each year; a day with no candles is also treated as closed.",
   "schedule_text": "Bot stays on from 9:15 AM to 3:30 PM IST (Mon-Fri) and checks after every 5-minute candle. All trades close by 3:15 PM. (If the GitHub repo is private it checks every 15 min instead.)",
-  "about": "Live NSE prices come from your Upstox account. Orders are NOT sent to Upstox: the bot fills them on paper at the live price and deducts Upstox's real intraday charges (brokerage, STT, GST...). Stocks share ONE Rs 2,00,000 paper pool with the index options (NIFTY/BANKNIFTY/SENSEX) below. Stocks use 5x intraday (MIS) margin like Upstox gives, and each stock trade risks only 0.5% (Rs 1,000). STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker.",
+  "about": "Live NSE prices come from your Upstox account. Orders are NOT sent to Upstox: the bot fills them on paper at the live price and deducts Upstox's real intraday charges (brokerage, STT, GST...). Stocks share ONE Rs 2,00,000 paper pool with the index options (NIFTY/BANKNIFTY/SENSEX) below. Stocks use 5x intraday (MIS) margin like Upstox gives, and each stock trade risks only 0.5% (Rs 1,000). STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker. CLAUDE BRAIN (Dec 2026): Claude makes a pre-market plan, reads big events and gives a final yes/no before each trade, with a stop behind chart structure and a realistic target. It can only make the bot more careful: it cannot open a trade the rules did not find, raise the risk, or bypass the breaker. Without an API key or credit the rules run alone.",
   "context": {
     "indices": {
       "NIFTY": "NSE_INDEX|Nifty 50",

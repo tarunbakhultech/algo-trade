@@ -27,7 +27,7 @@ import datetime as dt
 import math
 import uuid
 
-from . import analysis, brain, pool
+from . import analysis, brain, claude_brain, pool
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
@@ -476,6 +476,9 @@ def tick(market, store, now=None, log=print, bars=None):
         return state
     open_dt, close_dt = sess
     if now < open_dt:
+        if claude_brain.on(market, p) and claude_brain.plan_due(store, market, now) \
+                and now >= open_dt - dt.timedelta(minutes=30):  # pre-market plan
+            claude_brain.session_plan(market, store, state, p, bars or market.fetch_all(market.symbols, now), now, log)
         log("[%s] before open" % market.name)
         return state
     interval = p["interval_min"]
@@ -604,6 +607,11 @@ def tick(market, store, now=None, log=print, bars=None):
     except Exception as e:
         log("[%s] shadow error: %r" % (market.name, e))
     vmult, vnote = analysis.vix_mult(reads, p)
+    if now < close_dt - dt.timedelta(minutes=p.get("no_entries_last_min", 60)):
+        claude_brain.mark_start(market, store, p, now)
+        claude_brain.session_plan(market, store, state, p, bars, now, log)  # if the pre-market one was missed
+        claude_brain.watch_events(market, store, state, p, split, reads, now, log)
+    cl_block, cl_mult, cl_note = claude_brain.stance(market, store, p, now)
     if now < close_dt:
         for sym, (day, hist) in split.items():
             if not day:
@@ -634,6 +642,8 @@ def tick(market, store, now=None, log=print, bars=None):
             dec = brain.decide(state, p, reg, recent, equity, state.get("peak_equity"), mood)
             if ok and not dec["allow"]:
                 ok, why = False, dec["notes"][0]
+            if ok and cl_block:
+                ok, why = False, cl_block
             sk = state["day"].setdefault("signals_skipped", {})
             if not ok:
                 sk[why] = sk.get(why, 0) + 1
@@ -646,9 +656,12 @@ def tick(market, store, now=None, log=print, bars=None):
                 continue
             used = sum(pp["entry"] * pp["qty"] for pp in state["positions"].values())
             o_pnl, o_used = pool.others(market, store)  # shared capital pool (stocks + F&O)
-            order, why = plan_trade(market, sym, sig, now, iv_at(reads, market.underlyings[sym]), equity + o_pnl,
-                                    state["balance"] + o_pnl - used - o_used, p, dec["risk_mult"] * vmult,
-                                    getattr(market, "option_quote", None))
+            iv, cash = iv_at(reads, market.underlyings[sym]), state["balance"] + o_pnl - used - o_used
+            quote = getattr(market, "option_quote", None)
+            if cl_note:
+                dec["notes"] = dec["notes"] + [cl_note]
+            mult = dec["risk_mult"] * vmult * cl_mult
+            order, why = plan_trade(market, sym, sig, now, iv, equity + o_pnl, cash, p, mult, quote)
             if not order:
                 sk["1 lot too risky"] = sk.get("1 lot too risky", 0) + 1
                 note_decision(state, sym, sig, "skipped", "no strike fits the risk limit")
@@ -659,6 +672,23 @@ def tick(market, store, now=None, log=print, bars=None):
                 sk[g] = sk.get(g, 0) + 1
                 log("[%s] skip %s: %s" % (market.name, sym, g))
                 continue
+            chk = claude_brain.final_check(market, store, state, p, sig, day, hist, reads, reg, now, order, log)
+            if chk:
+                why = None if chk["take"] else chk["why"]
+                if not why:  # fresh price, Claude's levels, and the normal sizing rules again
+                    fresh = (market.index_ltp() if hasattr(market, "index_ltp") else {}).get(sym) or latest
+                    if not claude_brain.rebase(sig, fresh):
+                        why = "price moved too far during the Claude check"
+                    else:
+                        order, no = plan_trade(market, sym, sig, now, iv, equity + o_pnl, cash, p,
+                                               mult * chk["risk_mult"], quote)
+                        why = risk_guard(state, sig, order, p) if order else "Claude's stop does not fit the risk limit (%s)" % no
+                if why:
+                    sk["Claude check"] = sk.get("Claude check", 0) + 1
+                    note_decision(state, sym, sig, "skipped", why)
+                    continue
+                dec["risk_mult"] = round(dec["risk_mult"] * chk["risk_mult"], 3)
+                dec["notes"] = dec["notes"] + [chk["why"]]
             pos = _new_position(market, sym, sig, order, reg, mood, dec, p, now.isoformat(), info.get(sym, {}), vnote)
             state["positions"][sym] = pos
             state["day"]["trades"] += 1

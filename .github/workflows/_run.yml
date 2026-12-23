@@ -24,6 +24,8 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+      # Claude brain: India jobs and the nightly lab only. Never stored in the repo.
+      ANTHROPIC_API_KEY: ${{ (inputs.cmd == 'lab' || inputs.market == 'india' || inputs.market == 'indexopt' || inputs.market == 'all') && secrets.ANTHROPIC_API_KEY || '' }}
       ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
       ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
     steps:
@@ -36,5 +38,10 @@ jobs:
         run: |
           git -C data config user.name "algo-trade-bot"
           git -C data config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Claude SDK (optional, trading continues without it)
+        if: env.ANTHROPIC_API_KEY != ''
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python3 -m pip install -q --break-system-packages "anthropic==2.25.0"
       - name: run
         run: python3 scripts/run.py ${{ inputs.cmd }} ${{ inputs.market }} ${{ inputs.args }}

@@ -11,4 +11,5 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: cd tests && python3 -m unittest -v test_core
+      - run: python3 -m pip install -q --break-system-packages "anthropic==2.25.0"
+      - run: cd tests && python3 -m unittest -v test_core test_claude

@@ -266,8 +266,11 @@ def _shadow_pick(store, p):
     10 sessions with >= 8 trades, avg R >= 0.15 and win-rate-adjusted profit."""
     from . import shadow
     best = None
+    lab_pf = {r["name"]: r.get("pf", 0) for r in (store.read_json("lab.json", {}) or {}).get("leaderboard") or []}
     for name, st in (shadow.stats(store, days=10) or {}).items():
-        if st["trades"] >= 8 and st["avg_r"] >= 0.15 and st["pf"] >= 1.2:
+        if lab_pf.get(name, 0) < p.get("shadow_min_lab_pf", 0):
+            continue  # best of 20 over 10 days is often luck: the long backtest must not contradict it
+        if st["trades"] >= p.get("shadow_min_trades", 8) and st["avg_r"] >= 0.15 and st["pf"] >= 1.2:
             if best is None or st["avg_r"] > best[0]:
                 best = (st["avg_r"], name, st)
     if not best:

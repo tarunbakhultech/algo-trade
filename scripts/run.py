@@ -343,6 +343,13 @@ def cmd_backtest(name, days):
     print("[%s] backtest %d sessions, %d symbols: %s" % (name, len(sessions), len(bars), s))
 
 
+def cmd_nightly(days=80):
+    """India only: score the day's Claude checks, Claude's review, tested experiments."""
+    from core import nightly
+    ms = {n: get_market(n, DATA_DIR) for n in pool_members("india")}
+    return nightly.run(DATA_DIR, ms, {n: Store(DATA_DIR, n) for n in ms}, dt.datetime.now(UTC), days)
+
+
 LAB_DAYS = {"india": 80, "indexopt": 80}
 
 
@@ -490,6 +497,12 @@ def publish(name, force=False):
             trades[o] = ost.read_lines("trades.jsonl")
             doc["backtest_index"] = ost.read_json("backtest.json")
         doc["summary"] = summ = build_pool_summary(m.pool, parts, trades)
+        if name == "india":
+            from core import claude_brain, traffic
+            summ["claude"] = cl = claude_brain.summary(DATA_DIR, now)
+            summ["traffic"] = traffic.signal(
+                trades, m.pool["capital"], {n: ((parts[n].get("lab") or {}).get("passed")) for n in parts}, cl["since"],
+                {pp["id"] for n in parts for pp in parts[n]["open_positions"]})
     if old and not force:
         os_ = old.get("summary", {})
         changed = (os_.get("stats", {}).get("trades") != summ.get("stats", {}).get("trades")
@@ -557,6 +570,14 @@ def cmd_verify(name):
                             strike = round(spot / r["step"]) * r["step"]
                             q = m.option_quote(u, k, strike, r["_live_expiry"])
                             print("[%s] %s %s %s quote: %s" % (n, u, strike, k, q and q.get("ltp")))
+            if n == "indexopt":  # extra facts for the Claude brain
+                from core import claude_api
+                from markets.india.intel import Intel
+                it, cfg = Intel(m, DATA_DIR), claude_api.config()
+                print("[indexopt] option chain NIFTY:", it.chain("NIFTY", now))
+                print("[indexopt] FII/DII:", it.flows())
+                print("[indexopt] heavyweights:", it.heavyweights(cfg["heavyweights"]))
+                print("[indexopt] Claude key set: %s" % claude_api.has_key())
             for s, b in m.fetch_context(now, days=3).items():
                 print("[%s] context %s: %d bars, last %s close %s" % (n, s, len(b), b[-1].t.isoformat(), b[-1].c))
         except Exception as e:
@@ -567,7 +588,7 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab"])
+    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab", "nightly"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
@@ -580,6 +601,11 @@ def main():
     if a.cmd == "keeper":
         cmd_keeper(a.minutes)
         return
+    if a.cmd == "nightly":
+        cmd_nightly(a.days if a.days != 20 else 80)
+        git_commit("nightly india")
+        publish("india", force=True)
+        return
     if a.cmd == "lab":
         done = []
         for n in lab_markets(a.market):
@@ -589,6 +615,12 @@ def main():
             except Exception as e:
                 print("[lab %s] failed: %r" % (n, e))
             git_commit("lab %s %s" % (n, dt.datetime.now(UTC).isoformat(timespec="minutes")))
+        if any(n in pool_members("india") for n in done):
+            try:
+                cmd_nightly()
+            except Exception as e:
+                print("[nightly] failed: %r" % (e,))
+            git_commit("nightly india %s" % dt.datetime.now(UTC).isoformat(timespec="minutes"))
         pubs = []
         for n in done:
             for x in pool_members(n):

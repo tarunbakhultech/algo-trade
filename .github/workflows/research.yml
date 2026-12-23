@@ -4,6 +4,7 @@ name: research
 on:
   workflow_dispatch:
     inputs:
+      cmd: {description: "sweep | lab | nightly | verify (nothing is saved)", default: "sweep"}
       market: {description: "india | indexopt | us | usopt | forex", default: "india"}
       days: {description: "sessions", default: "20"}
       grid: {description: "JSON grid, e.g. {\"min_score\": [7, 8]}", default: "{\"min_score\": [7, 8, 9]}"}
@@ -21,7 +22,10 @@ jobs:
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
       ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
       ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
+      CMD: ${{ inputs.cmd }}
+      MARKET: ${{ inputs.market }}
+      DAYS: ${{ inputs.days }}
       GRID: ${{ inputs.grid }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/run.py sweep "${{ inputs.market }}" --days "${{ inputs.days }}" --grid "$GRID"
+      - run: python3 scripts/run.py "$CMD" "$MARKET" --days "$DAYS" --grid "$GRID"
