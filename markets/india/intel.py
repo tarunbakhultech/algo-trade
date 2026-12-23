@@ -36,7 +36,9 @@ def summarize_chain(rows, spot=None):
 
 def summarize_flows(fii_cash, dii_cash, fii_fut):
     """Net crores for the last 3 sessions + FII index-futures long share."""
-    cr = lambda rows: [round(((r.get("buy_amount") or 0) - (r.get("sell_amount") or 0)) / 1e7) for r in (rows or [])[:3]]
+    def cr(rows):  # the feed sends crores; plain rupees would be far above 1e7
+        net = [((r.get("buy_amount") or 0), (r.get("sell_amount") or 0)) for r in rows[:3]]
+        return [round((b - s) / (1e7 if b > 1e7 else 1)) for b, s in net]
     out = {}
     if fii_cash:
         out["fii_cash_net_cr_newest_first"] = cr(fii_cash)

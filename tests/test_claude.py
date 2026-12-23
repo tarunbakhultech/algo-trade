@@ -243,6 +243,8 @@ class Intel(unittest.TestCase):
         self.assertEqual((s["pcr"], s["max_pain"], s["call_oi_walls"][0], s["put_oi_walls"][0]), (1.0, 25000, 25100, 24900))
         self.assertEqual(s["put_writing_today"], [])
         self.assertIsNone(summarize_chain([]))
+        self.assertEqual(summarize_flows([{"buy_amount": 12000.5, "sell_amount": 14001.0}], None, None),
+                         {"fii_cash_net_cr_newest_first": [-2000]})
         f = summarize_flows([{"buy_amount": 3e7, "sell_amount": 5e7}], None, [{"total_long_contracts": 1, "total_short_contracts": 3}])
         self.assertEqual(f, {"fii_cash_net_cr_newest_first": [-2], "fii_index_futures_long_pct": 25.0})
 

@@ -476,9 +476,8 @@ def tick(market, store, now=None, log=print, bars=None):
         return state
     open_dt, close_dt = sess
     if now < open_dt:
-        if claude_brain.on(market, p) and claude_brain.plan_due(store, market, now) \
-                and now >= open_dt - dt.timedelta(minutes=30):  # pre-market plan
-            claude_brain.session_plan(market, store, state, p, bars or market.fetch_all(market.symbols, now), now, log)
+        if now >= open_dt - dt.timedelta(minutes=30):
+            claude_brain.session_plan(market, store, state, p, lambda: bars or market.fetch_all(market.symbols, now), now, log)
         log("[%s] before open" % market.name)
         return state
     interval = p["interval_min"]
@@ -609,7 +608,7 @@ def tick(market, store, now=None, log=print, bars=None):
     vmult, vnote = analysis.vix_mult(reads, p)
     if now < close_dt - dt.timedelta(minutes=p.get("no_entries_last_min", 60)):
         claude_brain.mark_start(market, store, p, now)
-        claude_brain.session_plan(market, store, state, p, bars, now, log)  # if the pre-market one was missed
+        claude_brain.session_plan(market, store, state, p, lambda: bars, now, log)  # if the pre-market one was missed
         claude_brain.watch_events(market, store, state, p, split, reads, now, log)
     cl_block, cl_mult, cl_note = claude_brain.stance(market, store, p, now)
     if now < close_dt:

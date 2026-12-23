@@ -141,8 +141,9 @@ def plan_due(store, market, now):
     return st.get("plan", {}).get("date") != _today(market, now)
 
 
-def session_plan(market, store, state, p, bars, now, log=print, client=None):
-    """One Claude call per day (one retry later if it fails). bars: raw 5-min bars."""
+def session_plan(market, store, state, p, get_bars, now, log=print, client=None):
+    """One Claude call per day (one retry later if it fails). get_bars() -> raw 5-min bars,
+    only called when the plan is really going to be made."""
     if not on(market, p) or not plan_due(store, market, now):
         return
     st = live(store)
@@ -154,7 +155,7 @@ def session_plan(market, store, state, p, bars, now, log=print, client=None):
         return
     pay = dict(_common(market, store, state, now, cfg), task="Plan for today's session",
                now=now.astimezone(market.tz).strftime("%Y-%m-%d %H:%M IST %A"),
-               daily_ohlc={k.lstrip("@"): _days(b, market.tz) for k, b in bars.items() if k.startswith("@")},
+               daily_ohlc={k.lstrip("@"): _days(b, market.tz) for k, b in get_bars().items() if k.startswith("@")},
                option_chain={i: intel(market, store).chain(i, now) for i in ("NIFTY", "BANKNIFTY")})
     ans, err = claude_api.ask(_dir(store), "plan", SYSTEM, pay, PLAN_SCHEMA, now, client=client, log=log)
     st["plan_try"] = now.isoformat()
