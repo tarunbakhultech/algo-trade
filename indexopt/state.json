@@ -49,21 +49,23 @@
  "_telegram": "not set up (no TELEGRAM_BOT_TOKEN)",
  "balance": 193415.57860166882,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 3
+   "range": 3
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75",
+   "recent trades weak: risk x0.5",
+   "drawdown 6.0%: risk x0.5"
   ],
   "regimes": {
-   "BANKNIFTY": "choppy",
-   "NIFTY": "choppy",
-   "SENSEX": "choppy"
+   "BANKNIFTY": "range",
+   "NIFTY": "range",
+   "SENSEX": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-23T06:07:20.606290+00:00"
+  "risk_mult": 0.188,
+  "updated": "2026-12-23T06:13:20.000125+00:00"
  },
  "breaker": {
   "at": "2026-12-21T05:07:20.001523+00:00",
@@ -268,7 +270,7 @@
   "why": "circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
  },
  "health": {
-  "checked": "2026-12-23T06:07:20.606290+00:00",
+  "checked": "2026-12-23T06:13:20.000125+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -276,7 +278,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-23T06:07:20.606290+00:00",
+    "last": "2026-12-23T06:13:20.000125+00:00",
     "level": "info",
     "since": "2026-12-10T03:45:20.000111+00:00",
     "source": "telegram",
@@ -285,11 +287,18 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-23T06:07:20.606290+00:00",
+ "last_tick": "2026-12-23T06:13:20.000125+00:00",
  "market": "indexopt",
  "news": {
-  "at": "2026-12-23T06:02:20.001730+00:00",
+  "at": "2026-12-23T06:13:20.001693+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Business Today",
+    "t": "2026-12-23T06:04:22+00:00",
+    "title": "Nifty Metal Near 9-Month Low: Which Sector Could Fall Further? | Chandan Taparia - Business Today",
+    "tone": "bearish"
+   },
    {
     "high": false,
     "source": "Hindusthan Samachar English",
@@ -387,13 +396,6 @@
     "t": "2026-12-23T05:07:50+00:00",
     "title": "Stock Markets Today: Sensex, Nifty slip on high crude and FII outflows - Rediff.com",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "The Economic Times",
-    "t": "2026-12-23T05:00:13+00:00",
-    "title": "Multibagger stocks: Sensex, Nifty down 3% but these 10 stocks rallied up to 430% in 2026. Do you own any? - The Economic Times",
-    "tone": "neutral"
    }
   ],
   "ok": true
@@ -403,14 +405,14 @@
   "candidates": [
    {
     "against": [
-     "stronger than BANKNIFTY (+0.02%)",
      "MACD momentum against",
-     "RSI 59 not ideal"
+     "RSI 61 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.39,
+    "chg_pct": -0.42,
     "for": [
      "BANKNIFTY bearish",
+     "weaker than BANKNIFTY (-0.05%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "below CPR pivot"
@@ -424,51 +426,21 @@
      "st_line": 25424.72
     },
     "max": 8,
-    "price": 25365.25,
-    "regime": "choppy",
-    "score": 5,
+    "price": 25357.5,
+    "regime": "range",
+    "score": 6,
     "side": "short",
     "symbol": "NIFTY",
     "watch": "buy NIFTY 25350 PE on a 5-min close below 25354.60"
    },
    {
     "against": [
+     "stronger than NIFTY (+0.08%)",
      "MACD momentum against",
-     "not below CPR pivot",
-     "RSI 61 not ideal"
+     "RSI 64 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.41,
-    "for": [
-     "NIFTY bearish",
-     "weaker than NIFTY (-0.02%)",
-     "EMA trend agrees",
-     "Supertrend agrees"
-    ],
-    "levels": {
-     "orh": 62801.35,
-     "orl": 62315.2,
-     "pdh": 63053.55,
-     "pdl": 61822.9,
-     "pivot": 62538.4833,
-     "st_line": 62618.94
-    },
-    "max": 8,
-    "price": 62479.65,
-    "regime": "choppy",
-    "score": 5,
-    "side": "short",
-    "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 62500 PE on a 5-min close below 62315.20"
-   },
-   {
-    "against": [
-     "stronger than NIFTY (+0.07%)",
-     "MACD momentum against",
-     "RSI 60 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": -0.32,
+    "chg_pct": -0.34,
     "for": [
      "NIFTY bearish",
      "EMA trend agrees",
@@ -484,26 +456,56 @@
      "st_line": 82682.762
     },
     "max": 8,
-    "price": 82543.82,
-    "regime": "choppy",
+    "price": 82522.98,
+    "regime": "range",
     "score": 5,
     "side": "short",
     "symbol": "SENSEX",
     "watch": "buy SENSEX 82500 PE on a 5-min close below 82502.09"
+   },
+   {
+    "against": [
+     "stronger than NIFTY (+0.05%)",
+     "MACD momentum against",
+     "not below CPR pivot",
+     "RSI 70 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": -0.37,
+    "for": [
+     "NIFTY bearish",
+     "EMA trend agrees",
+     "Supertrend agrees"
+    ],
+    "levels": {
+     "orh": 62801.35,
+     "orl": 62315.2,
+     "pdh": 63053.55,
+     "pdl": 61822.9,
+     "pivot": 62538.4833,
+     "st_line": 62618.94
+    },
+    "max": 8,
+    "price": 62506.2,
+    "regime": "range",
+    "score": 4,
+    "side": "short",
+    "symbol": "BANKNIFTY",
+    "watch": "buy BANKNIFTY 62500 PE on a 5-min close below 62315.20"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.392,
+    "chg_pct": -0.423,
     "name": "NIFTY",
     "pdh": 25609.55,
     "pdl": 25247.85,
     "pivot": 25440.8667,
-    "price": 25365.25,
+    "price": 25357.5,
     "reasons": [
-     "down -0.39% vs yesterday",
+     "down -0.42% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -514,14 +516,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.413,
+    "chg_pct": -0.371,
     "name": "BANKNIFTY",
     "pdh": 63053.55,
     "pdl": 61822.9,
     "pivot": 62538.4833,
-    "price": 62479.65,
+    "price": 62506.2,
     "reasons": [
-     "down -0.41% vs yesterday",
+     "down -0.37% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -531,14 +533,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.317,
+    "chg_pct": -0.342,
     "name": "SENSEX",
     "pdh": 83375.72,
     "pdl": 82152.71,
     "pivot": 82778.3267,
-    "price": 82543.82,
+    "price": 82522.98,
     "reasons": [
-     "down -0.32% vs yesterday",
+     "down -0.34% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -568,14 +570,14 @@
   ],
   "iv_pct": 13.3,
   "min_score": 6,
-  "updated": "2026-12-23T06:07:20.606290+00:00",
+  "updated": "2026-12-23T06:13:20.000125+00:00",
   "vix_note": null
  },
  "pool_peak": 205537.8503,
  "positions": {},
  "shadow": {
   "date": "2026-12-23",
-  "last_bar": "2026-12-23T11:35:00+05:30",
+  "last_bar": "2026-12-23T11:40:00+05:30",
   "open": {
    "ema_pullback +structure|BANKNIFTY": {
     "cost_r": 0.08,
@@ -751,6 +753,17 @@
     "stop": 82599.58142857143,
     "strategy": "smart",
     "target": 82209.72714285714,
+    "trail_atr": 0.0
+   },
+   "sweep_reversal|SENSEX": {
+    "cost_r": 0.08,
+    "entry": 82522.98,
+    "initial_stop": 82612.13457142857,
+    "opened_at": "2026-12-23T11:40:00+05:30",
+    "side": "short",
+    "stop": 82612.13457142857,
+    "strategy": "sweep_reversal",
+    "target": 82344.67085714285,
     "trail_atr": 0.0
    }
   }
