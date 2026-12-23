@@ -401,6 +401,13 @@ def lab_markets(arg):
     return out
 
 
+_SWEEP = None
+
+
+def _sweep_one(combo):
+    return _SWEEP(combo)
+
+
 def cmd_sweep(name, days, grid_json):
     """Research only (changes nothing): backtests a small grid of settings on
     the last `days` sessions, split 70/30 so you can see if a setting also
@@ -415,7 +422,9 @@ def cmd_sweep(name, days, grid_json):
     cut = int(len(sessions) * 0.7)
     grid = json.loads(grid_json)
     keys = sorted(grid)
-    for combo in itertools.product(*(grid[k] for k in keys)):
+    combos = list(itertools.product(*(grid[k] for k in keys)))
+
+    def one(combo):
         q = dict(p)
         for k, v in zip(keys, combo):
             if k.startswith("brain."):
@@ -426,9 +435,20 @@ def cmd_sweep(name, days, grid_json):
         for part in (sessions[:cut], sessions[cut:]):
             tr = backtest.run(m, bars, q, part)
             st_ = stats(tr)
+            days_ = {}
+            for t in tr:
+                days_[t["exit_time"][:7]] = days_.get(t["exit_time"][:7], 0.0) + t["pnl"]
             res.append("n=%3d win=%4.0f%% ret=%6.2f%% avgR=%6.3f PF=%s" % (
-                st_["trades"], st_["win_rate"], sum(t["pnl"] for t in tr) / m.capital * 100, st_["avg_r"], st_["profit_factor"]))
-        print("[sweep %s] %s | old: %s | new: %s" % (name, " ".join("%s=%s" % kv for kv in zip(keys, combo)), res[0], res[1]))
+                st_["trades"], st_["win_rate"], sum(t["pnl"] for t in tr) / m.capital * 100, st_["avg_r"], st_["profit_factor"]) + " " + " ".join(
+                    "%s:%+.0f" % (k[5:], v) for k, v in sorted(days_.items())))
+        return "[sweep %s] %s | old: %s | new: %s" % (name, " ".join("%s=%s" % kv for kv in zip(keys, combo)), res[0], res[1])
+
+    import multiprocessing as mp
+    global _SWEEP
+    _SWEEP = one
+    with mp.get_context("fork").Pool(min(len(combos), os.cpu_count() or 1)) as pool_:
+        for line in pool_.imap(_sweep_one, combos):
+            print(line)
 
 
 def publish(name, force=False):

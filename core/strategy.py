@@ -13,7 +13,7 @@ from __future__ import annotations
 import datetime as dt
 
 from . import analysis
-from . import candles, pa
+from . import candles, pa, smc
 from .indicators import atr, ema, rsi, vwap
 
 DEFAULT_PARAMS = {
@@ -46,6 +46,13 @@ DEFAULT_PARAMS = {
     "allow_short": False,
     "blocked_symbols": [],
     "blocked_hours": [],         # local market hours (int) where new entries are skipped
+    # quality filters + dynamic levels (off by default; India turns them on)
+    "rsi_exhaust": 0,            # N > 0: no momentum buys above RSI 100-N, no momentum shorts below N (chasing)
+    "require_trend_agree": False,  # momentum setups: EMA 9/21 AND Supertrend must both agree
+    "structure_stop": False,     # stop beyond the last swing (+0.25 ATR), between stop_atr and max_stop_atr
+    "max_stop_atr": 3.5,
+    "liquidity_target": False,   # target no further than the next liquidity level, if that is >= min_target_r away
+    "min_target_r": 1.3,
     "min_mc_prob": 0.0,          # Time Machine gate: P(target before stop); 0 = off
     # risk + sizing
     "risk_per_trade_pct": 0.5,
@@ -83,7 +90,55 @@ def _hour_local(t, tz):
     return t.astimezone(tz).hour
 
 
+MOMENTUM = ("smart", "orb", "breakout", "vwap_trend", "ema_pullback", "inside_bar")
+
+
 def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0, ctx=None):
+    """The raw setup, then the quality filters and dynamic stop / target."""
+    sig = _raw_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread, ctx)
+    if not sig:
+        return None
+    return refine(sig, (history or [])[-300:] + day_bars, p, analysis.prev_day(history, tz))
+
+
+def refine(sig, combined, p, pday=(None, None, None)):
+    """Drops exhausted / counter-trend momentum entries, then puts the stop behind
+    real structure and the target at the next liquidity level. Reward is never
+    stretched beyond the setup's own R multiple, and the stop never goes below
+    the setup's own distance. All of it is off unless the market's config says so."""
+    long = sig["side"] == "long"
+    if p["setup"] in MOMENTUM:
+        n = p.get("rsi_exhaust") or 0
+        r = sig["features"].get("rsi")
+        if n and r is not None and ((long and r > 100 - n) or (not long and r < n)):
+            return None
+        if p.get("require_trend_agree"):
+            closes = [b.c for b in combined[-200:]]
+            ef, es = _ema_last(sig["symbol"], combined, closes, p["ema_fast"]), \
+                _ema_last(sig["symbol"], combined, closes, p["ema_slow"])
+            st, _ = analysis.supertrend(combined[-120:], int(p.get("st_n", 10)), float(p.get("st_mult", 3.0)))
+            if (long and (ef <= es or st < 0)) or (not long and (ef >= es or st > 0)):
+                return None
+    a, entry = sig["atr"], sig["entry"]
+    if p.get("structure_stop"):
+        sl = smc.structure_stop(combined, sig["side"], entry, a, abs(entry - sig["stop"]),
+                                p.get("max_stop_atr", 3.5) * a)
+        k = abs(entry - sl) / abs(entry - sig["stop"])
+        if not sig["features"].get("revert_to"):
+            sig["target"] = entry + (sig["target"] - entry) * k
+        sig["stop"] = sl
+        sig["features"]["stop_pct"] = round(abs(entry - sl) / entry * 100, 4)
+    if p.get("liquidity_target"):
+        dist = abs(entry - sig["stop"])
+        lv = smc.next_liquidity(combined, sig["side"], entry, extra=[x for x in pday[:2] if x],
+                                min_dist=p.get("min_target_r", 1.3) * dist)
+        if lv is not None and abs(lv - entry) < abs(sig["target"] - entry):
+            sig["target"] = lv
+            sig["features"]["target_at"] = "next liquidity"
+    return sig
+
+
+def _raw_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0, ctx=None):
     """day_bars: today's completed bars (oldest first). history: completed bars
     from earlier sessions. Returns a signal dict or None."""
     if len(day_bars) < 2:
