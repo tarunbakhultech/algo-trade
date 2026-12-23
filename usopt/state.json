@@ -38,17 +38,19 @@
  "brain": {
   "allow": true,
   "counts": {
-   "trend": 1,
+   "range": 1,
    "volatile": 1
   },
-  "mood": "trend",
-  "notes": [],
+  "mood": "range",
+  "notes": [
+   "range: risk x0.75"
+  ],
   "regimes": {
    "QQQ": "volatile",
-   "SPY": "trend"
+   "SPY": "range"
   },
-  "risk_mult": 1.0,
-  "updated": "2026-12-23T15:07:20.000118+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-23T15:13:20.290741+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -67,10 +69,10 @@
   "breaker": null,
   "dd_pct": 0.72,
   "paused": true,
-  "why": "big news just now, waiting 20 min: Core inflation hits three-year high, putting more Fed hikes in play - mpamag.com"
+  "why": "big news just now, waiting 20 min: S&P 500 Today: What Investors Need to Know as Rate Hike Fears Grow - 24/7 Wall St."
  },
  "health": {
-  "checked": "2026-12-23T15:07:20.000118+00:00",
+  "checked": "2026-12-23T15:13:20.290741+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -78,7 +80,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-23T15:07:20.000118+00:00",
+    "last": "2026-12-23T15:13:20.290741+00:00",
     "level": "info",
     "since": "2026-12-09T18:48:12.451684+00:00",
     "source": "telegram",
@@ -87,16 +89,37 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-23T15:07:20.000118+00:00",
+ "last_tick": "2026-12-23T15:13:20.290741+00:00",
  "market": "usopt",
  "news": {
-  "at": "2026-12-23T15:02:20.001510+00:00",
+  "at": "2026-12-23T15:13:20.291755+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "24/7 Wall St.",
+    "t": "2026-12-23T15:02:00+00:00",
+    "title": "Stock Market Today: Dow, S&P 500, and Nasdaq in Focus in Morning Trading - 24/7 Wall St.",
+    "tone": "neutral"
+   },
+   {
+    "high": true,
+    "source": "24/7 Wall St.",
+    "t": "2026-12-23T14:59:00+00:00",
+    "title": "S&P 500 Today: What Investors Need to Know as Rate Hike Fears Grow - 24/7 Wall St.",
+    "tone": "bearish"
+   },
    {
     "high": true,
     "source": "mpamag.com",
     "t": "2026-12-23T14:55:48+00:00",
     "title": "Core inflation hits three-year high, putting more Fed hikes in play - mpamag.com",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Nasdaq",
+    "t": "2026-12-23T14:46:00+00:00",
+    "title": "ERock's Q3: 3 Takeaways on Capacity and Cash - Nasdaq",
     "tone": "neutral"
    },
    {
@@ -125,13 +148,6 @@
     "source": "Nasdaq",
     "t": "2026-12-23T14:31:00+00:00",
     "title": "3 Things to Know About Vista Gold's Artemis Deal - Nasdaq",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Kitco",
-    "t": "2026-12-23T14:28:14+00:00",
-    "title": "S&P 500 set for subdued open after inflation data; AI worries linger - Kitco",
     "tone": "neutral"
    },
    {
@@ -182,20 +198,6 @@
     "t": "2026-12-23T14:12:00+00:00",
     "title": "3 Things Long-Term Investors Should Know About Kyntra Bio's Earnings - Nasdaq",
     "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Bloomberg.com",
-    "t": "2026-12-23T14:10:00+00:00",
-    "title": "US Stock Futures Steady Ahead of Inflation Report: Markets Wrap - Bloomberg.com",
-    "tone": "neutral"
-   },
-   {
-    "high": true,
-    "source": "Nasdaq",
-    "t": "2026-12-23T14:09:00+00:00",
-    "title": "Telos Corporation Reports Amendments to Performance-Based Restricted Share Unit Awards - Nasdaq",
-    "tone": "neutral"
    }
   ],
   "ok": true
@@ -205,14 +207,47 @@
   "candidates": [
    {
     "against": [
-     "RSI 78 not ideal",
+     "weaker than QQQ (-0.31%)",
+     "low volume today (0.5x)"
+    ],
+    "blocked": null,
+    "chg_pct": 0.24,
+    "for": [
+     "QQQ bullish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above VWAP",
+     "above CPR pivot",
+     "RSI 71 healthy"
+    ],
+    "levels": {
+     "orh": 731.57,
+     "orl": 726.94,
+     "pdh": 729.06,
+     "pdl": 724.55,
+     "pivot": 727.43,
+     "st_line": 727.9483,
+     "vwap": 729.6915
+    },
+    "max": 10,
+    "price": 730.4,
+    "regime": "range",
+    "score": 8,
+    "side": "long",
+    "symbol": "SPY",
+    "watch": "buy SPY 730 CE on a 5-min close above 731.57"
+   },
+   {
+    "against": [
+     "RSI 77 not ideal",
      "low volume today (0.9x)"
     ],
     "blocked": null,
-    "chg_pct": 0.54,
+    "chg_pct": 0.55,
     "for": [
      "SPY bullish",
-     "stronger than SPY (+0.26%)",
+     "stronger than SPY (+0.32%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
@@ -226,62 +261,29 @@
      "pdl": 663.36,
      "pivot": 667.6017,
      "st_line": 667.8463,
-     "vwap": 669.4514
+     "vwap": 669.5608
     },
     "max": 10,
-    "price": 672.76,
+    "price": 672.8637,
     "regime": "volatile",
     "score": 8,
     "side": "long",
     "symbol": "QQQ",
     "watch": "buy QQQ 673 CE on a 5-min close above 672.95"
-   },
-   {
-    "against": [
-     "weaker than QQQ (-0.26%)",
-     "RSI 75 not ideal",
-     "low volume today (0.5x)"
-    ],
-    "blocked": null,
-    "chg_pct": 0.27,
-    "for": [
-     "QQQ bullish",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "above VWAP",
-     "above CPR pivot"
-    ],
-    "levels": {
-     "orh": 731.57,
-     "orl": 726.94,
-     "pdh": 729.06,
-     "pdl": 724.55,
-     "pivot": 727.43,
-     "st_line": 727.9483,
-     "vwap": 729.6455
-    },
-    "max": 10,
-    "price": 730.67,
-    "regime": "trend",
-    "score": 7,
-    "side": "long",
-    "symbol": "SPY",
-    "watch": "buy SPY 731 CE on a 5-min close above 731.57"
    }
   ],
   "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.273,
+    "chg_pct": 0.236,
     "name": "SPY",
     "pdh": 729.0599975585938,
     "pdl": 724.5499877929688,
     "pivot": 727.43,
-    "price": 730.67,
+    "price": 730.4,
     "reasons": [
-     "up 0.27% vs yesterday",
+     "up 0.24% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -293,14 +295,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.536,
+    "chg_pct": 0.551,
     "name": "QQQ",
     "pdh": 670.27001953125,
     "pdl": 663.3599853515625,
     "pivot": 667.6017,
-    "price": 672.76,
+    "price": 672.8637,
     "reasons": [
-     "up 0.54% vs yesterday",
+     "up 0.55% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -312,14 +314,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -3.571,
+    "chg_pct": -3.975,
     "name": "VIX",
     "pdh": 17.3799991607666,
     "pdl": 16.989999771118164,
     "pivot": 17.2433,
-    "price": 16.74,
+    "price": 16.67,
     "reasons": [
-     "down -3.57% vs yesterday",
+     "down -3.97% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -329,16 +331,16 @@
     "score": -6
    }
   ],
-  "iv_pct": 16.74,
+  "iv_pct": 16.67,
   "min_score": 6,
-  "updated": "2026-12-23T15:07:20.000118+00:00",
+  "updated": "2026-12-23T15:13:20.290741+00:00",
   "vix_note": null
  },
  "pool_peak": 50117.1943,
  "positions": {},
  "shadow": {
   "date": "2026-12-23",
-  "last_bar": "2026-12-23T15:05:00+00:00",
+  "last_bar": "2026-12-23T15:10:00+00:00",
   "open": {
    "ema_pullback +structure|SPY": {
     "cost_r": 0.08,
@@ -360,6 +362,28 @@
     "stop": 729.506099155971,
     "strategy": "ema_pullback",
     "target": 734.1227504185268,
+    "trail_atr": 0.0
+   },
+   "engulf_level +structure|SPY": {
+    "cost_r": 0.08,
+    "entry": 730.4000244140625,
+    "initial_stop": 728.9411119733538,
+    "opened_at": "2026-12-23T15:10:00+00:00",
+    "side": "long",
+    "stop": 728.9411119733538,
+    "strategy": "engulf_level +structure",
+    "target": 733.31784929548,
+    "trail_atr": 0.0
+   },
+   "engulf_level|SPY": {
+    "cost_r": 0.08,
+    "entry": 730.4000244140625,
+    "initial_stop": 728.9411119733538,
+    "opened_at": "2026-12-23T15:10:00+00:00",
+    "side": "long",
+    "stop": 728.9411119733538,
+    "strategy": "engulf_level",
+    "target": 733.31784929548,
     "trail_atr": 0.0
    },
    "rsi2 +structure|QQQ": {
