@@ -544,7 +544,7 @@ def publish(name, force=False):
     path = os.path.join(out_dir, name + ".json")
     old = None
     try:
-            with open(path) as f:
+        with open(path) as f:
             old = json.load(f)
     except Exception:
         pass
