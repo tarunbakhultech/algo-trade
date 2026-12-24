@@ -40,6 +40,8 @@ jobs:
         with:
           path: /tmp/study
           key: signals-${{ inputs.market }}-${{ hashFiles('core/strategy.py', 'core/features.py', 'core/smc.py', 'core/pa.py', 'core/study.py', 'core/options.py', 'core/exits.py', 'config/markets/*.json') }}
+      - if: inputs.cmd == 'study'
+        run: python3 -m pip install -q --break-system-packages "numpy==2.5.3"
       - run: python3 scripts/run.py "$CMD" "$MARKET" --days "$DAYS" --grid "$GRID"
       - uses: actions/upload-artifact@v4
         if: inputs.cmd == 'study'

@@ -380,15 +380,19 @@ def cmd_lab(name, days=0):
 def cmd_study(name, folder):
     """Every setup on every 5-minute candle since 2022 (see core/study.py). Candles are
     cached in HIST_DIR; the signal table goes to `folder`."""
+    path = os.path.join(folder, "signals-%s.csv.gz" % name)
+    if not os.path.exists(path):
+        _scan_history(name, path)
+    from core import proof
+    rep = proof.run(path, name)
+    Store(DATA_DIR, name).write_json("study.json", rep)
+
+
+def _scan_history(name, path):
     import csv
     import gzip
     from core import history, study
     from core.strategy import LAB_SETUPS
-    path = os.path.join(folder, "signals-%s.csv.gz" % name)
-    if os.path.exists(path):
-        from core import explore
-        explore.show(path)
-        return
     m = get_market(name, DATA_DIR)
     ctx = m.config.get("context") or {}
     keys = m.instrument_keys()
@@ -399,13 +403,11 @@ def cmd_study(name, folder):
     bars.update({"@" + n: bars[n] for n in (ctx.get("indices") or {}) if n in bars})
     print("[study %s] %d candles" % (name, sum(len(b) for k, b in bars.items() if k[1:] not in bars)))
     rows = study.scan(m, m.params, bars, ("smart", "orb") + LAB_SETUPS)
-    os.makedirs(folder, exist_ok=True)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with gzip.open(path, "wt", newline="") as f:
         w = csv.writer(f)
         w.writerow(study.COLUMNS)
         w.writerows(rows)
-    from core import explore
-    explore.show(path)
 
 
 def lab_due(name, hours=20):
