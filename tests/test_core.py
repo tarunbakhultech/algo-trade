@@ -5,6 +5,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 from helpers import FakeMarket, day_bars, history, UTC
 from core import backtest, engine, learn
@@ -16,6 +17,15 @@ from core.strategy import find_signal, merged
 from core.timemachine import p_target_first
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def setUpModule():
+    """Never read today's real headlines: a big one pauses entries and fails tests at random."""
+    p = mock.patch("core.news.fetch", lambda *a, **k: [])
+    p.start()
+    unittest.addModuleCleanup(p.stop)
+
+
 DAY = dt.date(2026, 11, 24)  # a Tuesday
 OPEN = dt.datetime(2026, 11, 24, 14, 30, tzinfo=UTC)
 CLOSE = dt.datetime(2026, 11, 24, 21, 0, tzinfo=UTC)
