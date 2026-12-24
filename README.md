@@ -49,7 +49,7 @@ vendor/day-trader-skill/  the original 11 Claude skills (MIT), unchanged
 * `lab.yml`: after each close, the walk-forward Strategy Lab and the nightly audit.
 * `study.yml`: Saturday 13:30 IST, the trainer (below).
 * `review.yml`: Saturday 09:30 IST, the learning review. `verify.yml`: keys and data before the open.
-* State and the journal live on the **`data` branch**; the dashboard reads `dashboard/data/india.json`.
+* State and the journal live on the **`data` branch**; the dashboard reads `india.json`, `session.json` and `train.json` from the **`live` branch** (one commit, replaced every minute). `dashboard/data/india.json` is a daily backup.
 
 ## Always-on server (optional)
 

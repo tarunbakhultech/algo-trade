@@ -17,7 +17,7 @@ async function liveLoad() {
   let at = "live"; // without the exact commit GitHub may serve a copy up to 5 minutes old
   try {
     const r = await fetch(`https://api.github.com/repos/${LREPO}/commits/live`, { headers: { Accept: "application/vnd.github.sha" }, cache: "no-store" });
-    if (r.ok) { const h = (await r.text()).trim(); if (/^[0-9a-f]{40}$/.test(h)) at = h; }
+    if (r.ok) { const h = (await r.text()).trim(); if (/^[0-9a-f]{40}$/.test(h)) { at = h; const first = !window.LIVE_AT; window.LIVE_AT = h; if (first) load(); } }
   } catch (e) { /* fall back to the branch name */ }
   const get = async f => { try { const r = await fetch(raw + at + "/" + f); return r.ok ? await r.json() : null; } catch (e) { return null; } };
   const [s, t] = await Promise.all([get("session.json"), get("train.json")]);

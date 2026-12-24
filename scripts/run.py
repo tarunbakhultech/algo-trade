@@ -280,11 +280,10 @@ def cmd_loop(name, minutes, every, commit_every):
         if changed or time.time() - last_commit >= commit_every * 60:
             lease.note(DATA_DIR, host, now)
             git_commit("%s tick %s" % (name, now.isoformat(timespec="minutes")))
-            for n in names:
-                try:
-                    publish(n, force=changed)
-                except Exception as e:
-                    print("[publish] %r" % (e,))
+            try:
+                publish(name)
+            except Exception as e:
+                print("[publish] %r" % (e,))
             last_commit = time.time()
             ok, why = lease.may_trade(DATA_DIR, host, now)  # the push above also pulled the other side's report
             if not ok:
@@ -602,11 +601,15 @@ def _commit_on_main(run, path, msg):
     return run("commit-tree", tree, "-p", base, "-m", msg).stdout.strip() if tree else None
 
 
-def publish(name, force=False):
-    """Copy the market's summary + backtest into dashboard/data/<market>.json on
-    main, which Vercel redeploys on push. Throttled: pushes when trades or
-    positions changed, or the last publish is 15+ minutes old."""
+_BACKED_UP = set()
+
+
+def publish(name):
+    """Puts the dashboard's data on the `live` branch, where the page reads it directly.
+    Main gets a backup copy once a day only: every push to main is a Vercel deployment, and
+    the free plan allows 100 a day (publishing there every 15 minutes used them all up)."""
     from core.summary import upcoming_sessions
+    name = pool_members(name)[0]  # one page per capital pool, kept by its first market
     store = Store(DATA_DIR, name)
     m = get_market(name, DATA_DIR)
     from core.summary import build_summary
@@ -649,25 +652,21 @@ def publish(name, force=False):
             studies = {n: Store(DATA_DIR, n).read_json("study.json", {}) or {} for n in parts}
             summ["team"] = team.roster(parts, cl, studies, now)
             summ["study"] = {n: dict({k: v for k, v in x.items() if k not in ("setups", "model")}, setups_n=len(x.get("setups") or [])) for n, x in studies.items() if x}
-    if old and not force:
-        os_ = old.get("summary", {})
-        changed = (os_.get("stats", {}).get("trades") != summ.get("stats", {}).get("trades")
-                   or os_.get("capital") != summ.get("capital")
-                   or len(os_.get("open_positions", [])) != len(summ.get("open_positions", []))
-                   or (old.get("backtest") or {}).get("ran_at") != (doc["backtest"] or {}).get("ran_at"))
-        try:
-            age = (now - dt.datetime.fromisoformat(old["published_at"])).total_seconds() / 60
-        except Exception:
-            age = 999
-        if not changed and age < 15:
-            print("[publish] %s unchanged, last publish %.0f min ago, skipping" % (name, age))
-            return
     with open(path, "w") as f:
         json.dump(doc, f, separators=(",", ":"), default=str)
     if os.environ.get("ALGO_SERVER") != "1" and (os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF_NAME") != "main"):
         # a research run on another branch must never push that branch's code to main
         print("[publish] wrote %s (only runs on main push it)" % path)
         return
+    from core import live
+    print("[publish] %s to live: %s" % (name, "ok" if live.push(ROOT, name + ".json", doc) else "failed"))
+    try:
+        age = (now - dt.datetime.fromisoformat(old["published_at"])).total_seconds() / 3600
+    except Exception:
+        age = 999
+    if age < 20 or name in _BACKED_UP:
+        return
+    _BACKED_UP.add(name)
     run = lambda *a, env=None: subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True,
                                               env=dict(os.environ, **(env or {})))
     run("config", "user.name", "algo-trade-bot")
@@ -675,7 +674,7 @@ def publish(name, force=False):
     for i in range(5):
         sha = _commit_on_main(run, path, "dashboard data: %s %s" % (name, now.isoformat(timespec="minutes")))
         if sha and run("push", "-q", "origin", sha + ":refs/heads/main").returncode == 0:
-            print("[publish] pushed dashboard data for %s" % name)
+            print("[publish] daily backup on main for %s" % name)
             return
         time.sleep(3 * (i + 1))
     print("[publish] push failed")
@@ -744,8 +743,7 @@ def main():
         for n in markets(a.market):
             cmd_study(n, os.environ.get("OUT_DIR", "/tmp/study"))
         git_commit("study %s" % a.market)
-        for n in pool_members("india")[::-1]:
-            publish(n, force=True)
+        publish("india")
         return
     if a.cmd == "book":
         cmd_book(a.market, a.grid)
@@ -753,7 +751,7 @@ def main():
     if a.cmd == "nightly":
         cmd_nightly(a.days if a.days != 20 else 80)
         git_commit("nightly india")
-        publish("india", force=True)
+        publish("india")
         return
     if a.cmd == "lab":
         done = []
@@ -772,12 +770,11 @@ def main():
             git_commit("nightly india %s" % dt.datetime.now(UTC).isoformat(timespec="minutes"))
         pubs = []
         for n in done:
-            for x in pool_members(n):
-                if x not in pubs:
-                    pubs.append(x)
-        for n in pubs[::-1]:
+            if pool_members(n)[0] not in pubs:
+                pubs.append(pool_members(n)[0])
+        for n in pubs:
             try:
-                publish(n, force=True)
+                publish(n)
             except Exception as e:
                 print("[publish] %s failed: %r" % (n, e))
         return
@@ -795,17 +792,16 @@ def main():
         elif a.cmd == "sweep":
             cmd_sweep(n, a.days, a.grid)
         elif a.cmd == "publish":
-            publish(n, force=True)
+            publish(n)
     if a.cmd in ("tick", "auto", "review", "backtest", "loop"):
         git_commit("%s %s %s" % (a.market, a.cmd, dt.datetime.now(UTC).isoformat(timespec="minutes")))
         pubs = []
         for n in markets(a.market):
-            for x in pool_members(n):
-                if x not in pubs:
-                    pubs.append(x)
-        for n in pubs[::-1]:  # pool lead last, so it merges the members' fresh files
+            if pool_members(n)[0] not in pubs:
+                pubs.append(pool_members(n)[0])
+        for n in pubs:
             try:
-                publish(n, force=a.cmd not in ("tick", "auto"))
+                publish(n)
             except Exception as e:
                 print("[publish] %s failed: %r" % (n, e))
 

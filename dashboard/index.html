@@ -191,8 +191,12 @@ async function load() {
   FETCH_ERR = {};
   await Promise.all(MARKETS.map(async ([k]) => {
     try {
-      const r = await fetch(`data/${k}.json?t=${Date.now()}`, {cache: "no-store"});
-      if (r.ok) out[k] = await r.json(); else FETCH_ERR[k] = "HTTP " + r.status;
+      // the live branch has the newest copy; the one shipped with the page is a daily backup
+      const get = async u => { try { const r = await fetch(u, {cache: "no-store"}); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+      const copies = [await get(`https://raw.githubusercontent.com/tarunbakhultech/algo-trade/${window.LIVE_AT || "live"}/${k}.json`), DATA[k]];
+      if (!copies[0] && !copies[1]) copies.push(await get(`data/${k}.json?t=${Date.now()}`));
+      const best = copies.filter(Boolean).sort((a, b) => new Date(b.published_at) - new Date(a.published_at))[0];
+      if (best) out[k] = best; else FETCH_ERR[k] = "no answer";
     } catch (e) { FETCH_ERR[k] = String(e); if (DATA[k]) out[k] = DATA[k]; }
   }));
   DATA = out; LOADED = true;

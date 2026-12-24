@@ -195,6 +195,28 @@ class Publish(unittest.TestCase):
             self.assertEqual((show("x.json"), show("code.py")), ("4", "new"))  # our data, their code
 
 
+class PublishRoute(unittest.TestCase):
+    def test_live_every_time_main_once_a_day(self):
+        import json
+        import os
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        import run as cli
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cli, "ROOT", d), mock.patch.object(cli, "DATA_DIR", d + "/data"), \
+                mock.patch.dict(os.environ, {"ALGO_SERVER": "1"}), mock.patch("core.live.push", return_value=True) as live, \
+                mock.patch.object(cli, "_commit_on_main", return_value="sha") as main, \
+                mock.patch.object(cli.subprocess, "run", return_value=mock.Mock(returncode=0)):
+            cli._BACKED_UP.clear()
+            os.makedirs(d + "/dashboard/data")
+            for hours, pushes in ((1, 0), (30, 1), (30, 1)):  # fresh backup, old backup, already done by this run
+                with open(d + "/dashboard/data/india.json", "w") as f:
+                    json.dump({"published_at": (dt.datetime.now(UTC) - dt.timedelta(hours=hours)).isoformat()}, f)
+                cli.publish("indexopt")
+                self.assertEqual(live.call_args[0][1], "india.json")
+                self.assertEqual(main.call_count, pushes)
+            self.assertEqual(live.call_count, 3)
+
+
 class Team(unittest.TestCase):
     def test_roster_with_and_without_data(self):
         now = dt.datetime.now(UTC)
