@@ -185,6 +185,25 @@ def cmd_loop(name, minutes, every, commit_every):
     still_open = False
     first = True
     last_watch = 0.0
+    from core import lease
+    host = lease.me()
+
+    def claim():
+        """Reports in and pushes it, then says whether this machine may trade."""
+        now = dt.datetime.now(UTC)
+        ok, why = lease.may_trade(DATA_DIR, host, now)
+        lease.note(DATA_DIR, host, now, trading=ok)
+        return ok, why
+
+    sess0 = ms[names[0]].session(dt.datetime.now(UTC))
+    if host != "local" and sess0 and sess0[0] - dt.timedelta(minutes=30) <= dt.datetime.now(UTC) <= sess0[1] + dt.timedelta(minutes=5):
+        ok, why = claim()
+        git_commit("%s: %s" % (host, "trading" if ok else "waiting"))
+        if ok:  # the push also pulled: somebody may have started in the same minute
+            ok, why = claim()
+        if not ok:
+            print("[%s] not trading here: %s" % (name, why))
+            return False
     while True:
         if time.time() - last_watch >= 15 * 60:
             watchdog(names)
@@ -227,6 +246,7 @@ def cmd_loop(name, minutes, every, commit_every):
             changed = changed or after != before
         first = False
         if changed or time.time() - last_commit >= commit_every * 60:
+            lease.note(DATA_DIR, host, now)
             git_commit("%s tick %s" % (name, now.isoformat(timespec="minutes")))
             for n in names:
                 try:
@@ -234,6 +254,11 @@ def cmd_loop(name, minutes, every, commit_every):
                 except Exception as e:
                     print("[publish] %r" % (e,))
             last_commit = time.time()
+            ok, why = lease.may_trade(DATA_DIR, host, now)  # the push above also pulled the other side's report
+            if not ok:
+                print("[%s] handing over: %s" % (name, why))
+                lease.note(DATA_DIR, host, now, trading=False)
+                break
         if time.time() + max(every, 300) > end:
             still_open = True
             break
@@ -602,7 +627,7 @@ def publish(name, force=False):
             return
     with open(path, "w") as f:
         json.dump(doc, f, separators=(",", ":"), default=str)
-    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF_NAME") != "main":
+    if os.environ.get("ALGO_SERVER") != "1" and (os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF_NAME") != "main"):
         # a research run on another branch must never push that branch's code to main
         print("[publish] wrote %s (only runs on main push it)" % path)
         return

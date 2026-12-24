@@ -4,7 +4,7 @@ import unittest
 from unittest import mock
 
 from helpers import UTC
-from core import engine, lab, playbook, smc, team
+from core import engine, lab, lease, playbook, smc, team
 from core.bars import Bar
 from core.store import Store
 from core.strategy import merged
@@ -124,6 +124,46 @@ class Structure(unittest.TestCase):
         self.assertLess(down["trend"], 0)
 
 
+class Lease(unittest.TestCase):
+    def test_never_two_traders_and_backup_takes_over(self):
+        t0 = dt.datetime(2026, 12, 24, 5, tzinfo=UTC)
+        at = lambda m: t0 + dt.timedelta(minutes=m)
+        with tempfile.TemporaryDirectory() as d:
+            can = lambda h, m: lease.may_trade(d, h, at(m))[0]
+            self.assertTrue(can("github", 0))          # no server yet: as before
+            lease.note(d, "github", at(0))
+            self.assertFalse(can("server", 1))         # server arrives, waits
+            lease.note(d, "server", at(1), trading=False)
+            self.assertFalse(can("github", 5))         # GitHub sees it and stops
+            lease.note(d, "github", at(5), trading=False)
+            self.assertTrue(can("server", 6))
+            lease.note(d, "server", at(6))
+            self.assertFalse(can("github", 10))
+            self.assertTrue(can("github", 30))         # server died: backup takes over
+            lease.note(d, "github", at(30))
+            self.assertFalse(can("server", 31))        # and back again only after a hand-over
+
+
+class ServerLoop(unittest.TestCase):
+    def test_loop_waits_for_the_other_machine_and_trades_when_free(self):
+        import os
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        import run as cli
+        now = dt.datetime.now(UTC)
+        m = mock.Mock(options_engine=False, tz=UTC, session=lambda t: (now - dt.timedelta(hours=1), now + dt.timedelta(hours=1)))
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ALGO_SERVER": "1"}), \
+                mock.patch.object(cli, "DATA_DIR", d), mock.patch.object(cli, "get_market", lambda *a: m), \
+                mock.patch.object(cli, "pool_members", lambda n: [n]), mock.patch.object(cli, "git_commit"), \
+                mock.patch.object(cli, "publish"), mock.patch.object(cli.engine, "tick") as tick:
+            lease.note(d, "github", now)
+            self.assertFalse(cli.cmd_loop("india", 1, 0, 5))
+            tick.assert_not_called()
+            lease.note(d, "github", now, trading=False)
+            self.assertTrue(cli.cmd_loop("india", 1, 0, 5))
+            tick.assert_called_once()
+
+
 class Publish(unittest.TestCase):
     def test_survives_someone_else_changing_the_same_file(self):
         import os
@@ -160,7 +200,7 @@ class Team(unittest.TestCase):
         self.assertIn("Risk manager", names)
         r = {x["name"]: x for x in team.roster({"i": {"gate": {"breaker": {"at": "x"}, "dd_pct": 7}}}, {"meter": {"status": "no_key"}},
              {"i": {"at": now.isoformat(), "signals": 10, "candles": 5, "playbook": dict(BOOK, approved=True)}}, now)}
-        self.assertEqual((r["Risk manager"]["state"], r["Trainer"]["state"], r["Claude (strategist)"]["state"]), ("stop", "ok", "off"))
+        self.assertEqual((r["Risk manager"]["state"], r["Trainer"]["state"], r["Strategist (AI)"]["state"]), ("stop", "ok", "off"))
 
 
 if __name__ == "__main__":

@@ -91,6 +91,54 @@ class Api(unittest.TestCase):
                 self.assertEqual(ask(self.d, t, now=NOW + dt.timedelta(minutes=62))[1], "timeout")
                 self.assertGreater(claude_api.usage_rows(self.d)[-1]["usd"], 0)
 
+    def _gemini(self, replies, env, kind="check", now=NOW):
+        """Runs ask() against a fake Gemini server; replies = [(status, body)]."""
+        import io
+        import urllib.error
+        seen = []
+
+        def urlopen(req, timeout):
+            seen.append(req)
+            code, body = replies[min(len(seen), len(replies)) - 1]
+            raw = json.dumps(body).encode()
+            if code != 200:
+                raise urllib.error.HTTPError(req.full_url, code, "x", {}, io.BytesIO(raw))
+            return io.BytesIO(raw)
+        with mock.patch.dict(os.environ, dict({"ANTHROPIC_API_KEY": "", "GEMINI_API_KEY": ""}, **env)), \
+                mock.patch.object(claude_api.urllib.request, "urlopen", urlopen):
+            ans = claude_api.ask(self.d, kind, "sys", {"a": 1}, claude_brain.CHECK_SCHEMA, now, cfg=self.cfg, log=lambda *_: None)
+            return ans, seen, claude_api.meter(self.d, now)
+
+    @staticmethod
+    def reply(ans, reason="STOP"):
+        return 200, {"candidates": [{"finishReason": reason, "content": {"parts": [{"text": json.dumps(ans)}]}}],
+                     "usageMetadata": {"promptTokenCount": 9, "candidatesTokenCount": 3}}
+
+    def test_gemini_is_used_when_only_its_key_is_set(self):
+        (ans, err), seen, m = self._gemini([self.reply(TAKE)], {"GEMINI_API_KEY": "g"})
+        self.assertEqual((ans, err), (TAKE, None))
+        self.assertNotIn("=g", seen[0].full_url)  # the key travels in a header, not in the address
+        self.assertEqual((m["provider"], m["status"], m["inr_month"], m["calls_today"]), ("Gemini", "on", 0, 1))
+
+    def test_gemini_failures_never_reach_the_trade(self):
+        g = {"GEMINI_API_KEY": "g"}
+        self.assertEqual(self._gemini([(404, {}), self.reply(TAKE)], g)[0], (TAKE, None))  # model retired: next one
+        self.assertEqual(self._gemini([(429, {})], g)[0], (None, "rate limited"))
+        self.assertIn("form", self._gemini([self.reply(dict(TAKE, action="double"))], g)[0][1])
+        self.assertIn("stopped", self._gemini([self.reply(TAKE, "SAFETY")], g)[0][1])
+        self.assertEqual(self._gemini([(400, {"reason": "API_KEY_INVALID"})], g)[0], (None, "key rejected"))
+        self.assertIn("within the hour", self._gemini([self.reply(TAKE)], g)[0][1])
+
+    def test_claude_first_and_gemini_when_claude_has_no_credit(self):
+        both, rows = {"ANTHROPIC_API_KEY": "a", "GEMINI_API_KEY": "g"}, []
+        with mock.patch.dict(os.environ, both):
+            self.assertEqual(claude_api.provider(rows, NOW), "claude")
+            rows = [{"t": NOW.isoformat(), "kind": "check", "model": "claude-sonnet-5-6", "ok": False, "err": "no credit"}]
+            self.assertEqual(claude_api.provider(rows, NOW), "gemini")
+            self.assertEqual(claude_api.provider(rows, NOW + dt.timedelta(hours=2)), "claude")
+            rows[0].update(err=None, usd=1000)
+            self.assertEqual(claude_api.provider(rows, NOW), "gemini")
+
     def test_key_only_from_environment(self):
         with open(os.path.join(ROOT, "config", "keys.json")) as f:
             self.assertNotIn("ANTHROPIC_API_KEY", json.load(f))
@@ -195,7 +243,7 @@ class BrainRules(unittest.TestCase):
         for a in (self.answer("skip"), self.answer(conf=55)):
             d, c, st, rows = self.run_day(a)
             self.assertEqual(rows, [])
-            self.assertTrue(any("Claude" in x["why"] for x in st["day"]["decisions"]))
+            self.assertTrue(any("AI" in x["why"] for x in st["day"]["decisions"]))
             self.assertFalse(Store(d, "claude").read_json("live.json")["checks"][0]["take"])
 
     def test_plan_can_stop_the_day_but_never_raises_risk(self):

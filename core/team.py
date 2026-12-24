@@ -39,7 +39,7 @@ def roster(parts, claude, studies, now):
     m = claude.get("meter") or {}
     plan = claude.get("plan") or {}
     on = m.get("status") == "on"
-    add("Claude (strategist)", "Subah ka plan aur trade se pehle aakhri haan / na", "ok" if on else "off",
+    add("Strategist (%s)" % (m.get("provider") or "AI"), "Subah ka plan aur trade se pehle aakhri haan / na", "ok" if on else "off",
         plan.get("summary") or ("Agle session mein plan dega" if on else "API key ka intezaar" if m.get("status") == "no_key" else "Abhi band, rules chal rahe hain"),
         "sirf rok sakta hai ya risk ghata sakta hai")
 

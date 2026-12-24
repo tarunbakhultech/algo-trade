@@ -51,6 +51,17 @@ vendor/day-trader-skill/  the original 11 Claude skills (MIT), unchanged
 * `review.yml`: Saturday 09:30 IST, the learning review. `verify.yml`: keys and data before the open.
 * State and the journal live on the **`data` branch**; the dashboard reads `dashboard/data/india.json`.
 
+## Always-on server (optional)
+
+`server/setup.sh` puts the bot on any Ubuntu server (for example Oracle's Always
+Free VM) as a systemd service. The server is then the trader and GitHub Actions
+the backup: `core/lease.py` makes sure only one of them trades, and GitHub takes
+over when the server has been silent. Training and the Lab stay on GitHub.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tarunbakhultech/algo-trade/main/server/setup.sh -o setup.sh && sudo bash setup.sh
+```
+
 ## The trainer and the playbook
 
 Every Saturday each setup is replayed on all 5-minute candles since 2022 with
@@ -99,9 +110,11 @@ The weekly review (`core/learn.py`) also learns per mood and direction:
 it can switch off a mood or the short side if that keeps losing, and tunes
 the stop settings, applying a change only when it also wins out-of-sample.
 
-## Claude brain (`core/claude_brain.py`)
+## AI brain (`core/claude_brain.py`)
 
-Claude sits on top of the rules above and can only make the bot more careful:
+The AI is Claude when `ANTHROPIC_API_KEY` is set, else Gemini's free tier with
+`GEMINI_API_KEY` (also the stand-in when Claude has no credit). It sits on top of
+the rules above and can only make the bot more careful:
 
 | when | model | what it may do |
 |---|---|---|
@@ -115,8 +128,8 @@ limits, circuit breaker or Strategy Lab. `config/claude.json` holds the caps
 (22 live + 3 nightly calls a day, Rs 1,400 a month by our own estimate). Without a key, or when
 a cap is hit, the rules run alone.
 
-The key is read only from the environment: add the repository secret
-`ANTHROPIC_API_KEY` (Settings > Secrets and variables > Actions). Never commit it.
+Keys are read only from the environment: add the repository secret
+`GEMINI_API_KEY` or `ANTHROPIC_API_KEY` (Settings > Secrets and variables > Actions). Never commit it.
 
 `core/nightly.py` backtests experiments every night and adopts one only if it
 helped in at least 2 of 3 older time blocks and in the newest one, at most once

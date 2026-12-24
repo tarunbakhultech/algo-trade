@@ -228,14 +228,14 @@ def stance(market, store, p, now):
     st = live(store)
     pu = st.get("paused_until")
     if pu and now < dt.datetime.fromisoformat(pu):
-        return "Claude pause till %s: %s" % (dt.datetime.fromisoformat(pu).astimezone(market.tz).strftime("%H:%M"),
+        return "AI pause till %s: %s" % (dt.datetime.fromisoformat(pu).astimezone(market.tz).strftime("%H:%M"),
                                             (st.get("event") or {}).get("summary", "")[:90]), 0.0, None
     pl = st.get("plan") or {}
     if pl.get("date") == _today(market, now):
         if pl.get("risk_mode") == "no_trade":
-            return "Claude plan: aaj no trade. " + pl.get("summary", "")[:90], 0.0, None
+            return "AI plan: aaj no trade. " + pl.get("summary", "")[:90], 0.0, None
         if pl.get("risk_mode") == "half":
-            return None, 0.5, "Claude plan: half risk"
+            return None, 0.5, "AI plan: half risk"
     return None, 1.0, None
 
 
@@ -270,7 +270,7 @@ def final_check(market, store, state, p, sig, day, hist, reads, regime, now, ord
     if prev and not prev["take"]:
         t = dt.datetime.fromisoformat(prev["t"])
         if (now - t).total_seconds() < cfg.get("recheck_min", 45) * 60 or (blocked and _today(market, t) == _today(market, now)):
-            return {"take": False, "risk_mult": 1.0, "why": "Claude ne %s par roka tha: %s" % (
+            return {"take": False, "risk_mult": 1.0, "why": "AI ne %s par roka tha: %s" % (
                 t.astimezone(market.tz).strftime("%H:%M"), prev["reason"][:120])}
     if blocked:
         return None
@@ -318,7 +318,7 @@ def final_check(market, store, state, p, sig, day, hist, reads, regime, now, ord
         "stop": round(sig["stop"], 2), "target": round(sig["target"], 2), "setup": f.get("setup")}])[-60:]
     _save(store, st)
     log("[claude] check %s %s: %s, confidence %d" % (sig["symbol"], sig["side"], "take" if take else "skip", conf))
-    return {"take": take, "risk_mult": mult, "why": "Claude %s (%d%%): %s" % ("haan" if take else "ne roka", conf, ans["reason"][:160])}
+    return {"take": take, "risk_mult": mult, "why": "AI %s (%d%%): %s" % ("haan" if take else "ne roka", conf, ans["reason"][:160])}
 
 
 def rebase(sig, latest, max_drift_r=0.35):

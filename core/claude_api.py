@@ -1,6 +1,10 @@
-"""One guarded door to the Claude API: every call goes through ask().
+"""One guarded door to the AI: every call goes through ask().
 
-* key only from the environment (ANTHROPIC_API_KEY, a GitHub Actions secret);
+Two providers, picked on every call by which key is in the environment:
+  ANTHROPIC_API_KEY -> Claude (paid, preferred);
+  GEMINI_API_KEY    -> Gemini (free tier), also while Claude's key or credit has a problem.
+
+* keys only from the environment (GitHub Actions secrets);
 * hard caps BEFORE each call: calls per day (total and per kind) and a monthly
   budget, counting the worst case of the call that is about to be made;
 * every attempt is written to a usage log (tokens, cost, result), which feeds
@@ -18,6 +22,8 @@ import datetime as dt
 import importlib.util
 import json
 import os
+import urllib.error
+import urllib.request
 
 from .market import ROOT
 from .store import Store
@@ -27,6 +33,8 @@ WRITERS = ("live", "nightly")
 MAX_TOKENS = {"plan": 6000, "event": 2000, "check": 4000, "review": 9000}
 EFFORT = {"plan": "medium", "event": "low", "check": "low", "review": "medium"}
 SMALL = ("event",)
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
+KEYS = {"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}
 
 
 def config():
@@ -76,26 +84,51 @@ def meter(data_dir, now, cfg=None):
         out["status"] = "off"
     elif not has_key():
         out["status"] = "no_key"
-    elif not importlib.util.find_spec("anthropic"):
+    elif provider(rows, now) == "claude" and not importlib.util.find_spec("anthropic"):
         out["status"] = "sdk_missing"
-    elif usd_m * fx >= cfg.get("monthly_budget_inr", 0):
+    elif usd_m * fx >= cfg.get("monthly_budget_inr", 0) and not _key("gemini"):
         out["status"] = "budget_used"
     elif len(today) >= out["calls_cap"]:
         out["status"] = "cap_hit"
-    elif _blocked(rows, now):
+    elif _blocked(rows, now, provider(rows, now)):
         out["status"] = "key_or_credit_problem"
     else:
         out["status"] = "on"
+    out["provider"] = {"claude": "Claude", "gemini": "Gemini"}.get(provider(rows, now, cfg))
     return out
 
 
+def _key(who):
+    return os.environ.get(KEYS[who], "").strip()
+
+
 def has_key():
-    return bool(os.environ.get("ANTHROPIC_API_KEY", "").strip())
+    return bool(_key("claude") or _key("gemini"))
 
 
-def _blocked(rows, now):
+def _who(row):
+    return "gemini" if row.get("model", "").startswith("gemini") else "claude"
+
+
+def provider(rows, now, cfg=None):
+    """Claude when its key works and the monthly budget lasts, else Gemini, else None."""
+    if _key("claude") and not (_key("gemini") and (_blocked(rows, now, "claude") or _budget_gone(rows, now, cfg or config()))):
+        return "claude"
+    return "gemini" if _key("gemini") else None
+
+
+def _month_usd(rows, now):
+    m = now.astimezone(IST).strftime("%Y-%m")
+    return sum(r.get("usd", 0) for r in rows if _local(r["t"]).strftime("%Y-%m") == m)
+
+
+def _budget_gone(rows, now, cfg):
+    return _month_usd(rows, now) * cfg.get("inr_per_usd", 93) >= cfg.get("monthly_budget_inr", 0) * 0.95
+
+
+def _blocked(rows, now, who):
     """After a rejected key or empty credit, wait an hour instead of burning calls."""
-    last = rows[-1] if rows else None
+    last = next((r for r in reversed(rows) if _who(r) == who), None)
     return bool(last and last.get("err") in ("key rejected", "no credit")
                 and (now - dt.datetime.fromisoformat(last["t"])).total_seconds() < 3600)
 
@@ -118,10 +151,10 @@ def allowed(data_dir, kind, writer, now, cfg, worst_usd):
         return "daily call cap reached"
     if sum(1 for r in today if r["kind"] == kind) >= cfg["daily_calls_by_kind"].get(kind, 0):
         return "daily cap for '%s' calls reached" % kind
-    spent = sum(r.get("usd", 0) for r in rows if _local(r["t"]).strftime("%Y-%m") == ist.strftime("%Y-%m"))
-    if (spent + worst_usd) * cfg["inr_per_usd"] > cfg["monthly_budget_inr"]:
+    who = provider(rows, now, cfg)
+    if who == "claude" and (_month_usd(rows, now) + worst_usd) * cfg["inr_per_usd"] > cfg["monthly_budget_inr"]:
         return "monthly budget used up"
-    if _blocked(rows, now):
+    if _blocked(rows, now, who):
         return "API key or credit problem, retrying within the hour"
     return None
 
@@ -132,8 +165,69 @@ def _client(cfg):
     return anthropic.Anthropic(timeout=float(cfg.get("timeout_s", 45)), max_retries=0)
 
 
+class GeminiError(Exception):
+    pass
+
+
+def _gemini(cfg, kind, system, body, schema):
+    """(answer, tokens in, tokens out, model). Tries the next model when one is gone or busy."""
+    err = None
+    for model in cfg["gemini"]["models"]:
+        req = urllib.request.Request(GEMINI_URL % model, method="POST", headers={
+            "x-goog-api-key": _key("gemini"), "Content-Type": "application/json"}, data=json.dumps({
+                "systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": "user", "parts": [{"text": body}]}],
+                "generationConfig": {"maxOutputTokens": MAX_TOKENS[kind] * 2,  # its thinking counts too
+                                     "thinkingConfig": {"thinkingLevel": EFFORT[kind]},
+                                     "responseFormat": {"text": {"mimeType": "APPLICATION_JSON", "schema": schema}}}}).encode())
+        try:
+            with urllib.request.urlopen(req, timeout=float(cfg.get("timeout_s", 45))) as r:
+                d = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            txt = e.read().decode("utf-8", "replace")
+            if e.code in (401, 403) or "API_KEY_INVALID" in txt:
+                raise GeminiError("key rejected")
+            err = "rate limited" if e.code == 429 else "HTTP %s" % e.code
+            if e.code in (404, 429, 500, 503):
+                continue
+            raise GeminiError(err)
+        except TimeoutError:
+            raise GeminiError("timeout")
+        except urllib.error.URLError as e:
+            raise GeminiError("timeout" if isinstance(e.reason, TimeoutError) else "network")
+        c = (d.get("candidates") or [{}])[0]
+        if c.get("finishReason") != "STOP":
+            raise GeminiError("stopped: %s" % (c.get("finishReason") or (d.get("promptFeedback") or {}).get("blockReason")))
+        out = json.loads("".join(p.get("text", "") for p in c["content"]["parts"] if not p.get("thought")))
+        if not fits(out, schema):
+            raise GeminiError("answer did not match the form")
+        u = d.get("usageMetadata") or {}
+        return out, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0), model
+    raise GeminiError(err or "no model")
+
+
+def fits(x, schema):
+    """Small check of an answer against our own schemas (types, enums, required fields)."""
+    t = schema.get("type")
+    if "enum" in schema and x not in schema["enum"]:
+        return False
+    if t == "object":
+        return isinstance(x, dict) and all(k in x for k in schema.get("required", [])) and all(
+            fits(x[k], s) for k, s in schema.get("properties", {}).items() if k in x)
+    if t == "array":
+        return isinstance(x, list) and all(fits(v, schema.get("items", {})) for v in x)
+    if t in ("integer", "number"):
+        return isinstance(x, (int, float)) and not isinstance(x, bool) and abs(x) < 1e9
+    return not t or isinstance(x, str)
+
+
 def _error_name(e):
-    import anthropic
+    if isinstance(e, GeminiError):
+        return str(e)
+    try:
+        import anthropic
+    except ImportError:
+        return type(e).__name__
     if isinstance(e, (anthropic.AuthenticationError, anthropic.PermissionDeniedError)):
         return "key rejected"
     if isinstance(e, anthropic.RateLimitError):
@@ -160,6 +254,17 @@ def ask(data_dir, kind, system, payload, schema, now, writer="live", cfg=None, c
     why = allowed(data_dir, kind, writer, now, cfg, worst)
     if why:
         return None, why
+    if client is None and provider(usage_rows(data_dir), now, cfg) == "gemini":
+        row = {"t": now.astimezone(dt.timezone.utc).isoformat(), "kind": kind, "model": cfg["gemini"]["models"][0], "ok": False, "usd": 0.0}
+        out = err = None
+        try:
+            out, row["in"], row["out"], row["model"] = _gemini(cfg, kind, system, body, schema)
+            row["ok"] = True
+        except Exception as e:  # the brain is optional; trading must go on
+            err = row["err"] = _error_name(e)
+            log("[gemini] %s failed: %s" % (kind, err))
+        folder(data_dir).append("usage-%s.jsonl" % writer, row)
+        return out, err
     row = {"t": now.astimezone(dt.timezone.utc).isoformat(), "kind": kind, "model": model, "ok": False, "usd": 0.0}
     out = err = None
     try:
