@@ -13,7 +13,7 @@ from __future__ import annotations
 import datetime as dt
 
 from . import analysis
-from . import candles, pa, smc
+from . import candles, features, pa, smc
 from .indicators import atr, ema, rsi, vwap
 
 DEFAULT_PARAMS = {
@@ -90,15 +90,35 @@ def _hour_local(t, tz):
     return t.astimezone(tz).hour
 
 
+# the study judged raw setups: the older optional filters stay off inside the playbook
+PLAYBOOK_BASE = {"require_trend_agree": False, "rsi_exhaust": 0, "liquidity_target": False, "index_gate": False,
+                 "min_volume_x": 0, "require_structure": False, "require_candle": False, "skip_fake": False}
+
 MOMENTUM = ("smart", "orb", "breakout", "vwap_trend", "ema_pullback", "inside_bar")
 
 
 def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0, ctx=None):
-    """The raw setup, then the quality filters and dynamic stop / target."""
+    """The raw setup, then the quality filters and dynamic stop / target. Setup "playbook"
+    asks every setup the study approved and keeps the one with the most agreement."""
+    if p["setup"] == "playbook":
+        best = None
+        for e in p.get("playbook") or []:
+            q = dict(p, setup=e["setup"], confluence_k=e["k"], **PLAYBOOK_BASE)
+            s = find_signal(symbol, day_bars, history, q, open_dt, close_dt, tz, spread, ctx)
+            if s and (best is None or s["features"]["agree"] > best["features"]["agree"]):
+                best = s
+        return best
     sig = _raw_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread, ctx)
     if not sig:
         return None
-    return refine(sig, (history or [])[-300:] + day_bars, p, analysis.prev_day(history, tz))
+    sig = refine(sig, (history or [])[-300:] + day_bars, p, analysis.prev_day(history, tz))
+    if sig and p.get("confluence"):
+        f = features.describe(sig, day_bars, history, tz, open_dt, ctx)
+        yes = [n for n, rule in p["confluence"] if features.passes(f, [rule])]
+        if len(yes) < p.get("confluence_k", 1):
+            return None
+        sig["features"].update(agree=len(yes), agree_max=len(p["confluence"]), agree_why=yes)
+    return sig
 
 
 def refine(sig, combined, p, pday=(None, None, None)):
@@ -212,7 +232,7 @@ def _raw_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0,
                 side = None
         feats["range_pct"] = round((hi - lo) / last.c * 100, 4)
     elif p["setup"] in LAB_SETUPS:
-        res = _lab_setup(p["setup"], day_bars, combined, p, vw, ef, es, a, mins_from_open)
+        res = _lab_setup(p["setup"], day_bars, combined, p, vw, ef, es, a, mins_from_open, history)
         if not res:
             return None
         side, extra, avg_v = res
@@ -236,7 +256,7 @@ def _raw_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0,
     if vol_x is not None and vol_x < p["min_volume_x"]:
         return None
 
-    if p.get("skip_fake", True) and p["setup"] not in ("sweep_reversal", "engulf_level", "vwap_revert", "rsi2", "gap_fill") \
+    if p.get("skip_fake", True) and p["setup"] not in REVERSAL \
             and pa.fake_breakout(last, side):
         return None  # breakout candle with a long rejection wick = fake move
     if p.get("require_structure"):
@@ -361,7 +381,8 @@ def _smart(symbol, day_bars, history, p, open_dt, tz, spread, ctx, a, bar_close,
 
 # --- Strategy Lab setups (documented, well-known intraday systems) -----------
 LAB_SETUPS = ("vwap_trend", "vwap_revert", "rsi2", "ema_pullback", "inside_bar", "engulf_level",
-              "sweep_reversal", "gap_fill")
+              "sweep_reversal", "gap_fill", "choch", "ob_retest", "fvg_retest", "liq_grab", "noise_band", "day_trend")
+REVERSAL = ("sweep_reversal", "engulf_level", "vwap_revert", "rsi2", "gap_fill", "ob_retest", "fvg_retest", "liq_grab")
 
 
 def _event_ok(p, bar_close, tz):
@@ -372,7 +393,7 @@ def _event_ok(p, bar_close, tz):
     return bar_close.astimezone(tz).date().isoformat() not in set(p.get("event_days") or [])
 
 
-def _lab_setup(name, day, combined, p, vw, ef, es, a, mins_from_open):
+def _lab_setup(name, day, combined, p, vw, ef, es, a, mins_from_open, combined_hist=None):
     """Returns (side, features, avg_volume) or None.
 
     vwap_trend   - Zarattini & Aziz style: trade in the direction price crosses VWAP,
@@ -385,6 +406,16 @@ def _lab_setup(name, day, combined, p, vw, ef, es, a, mins_from_open):
                    bullish candle.
     inside_bar   - inside-bar breakout in the trend direction.
     engulf_level - engulfing / hammer candle at yesterday's high/low or VWAP.
+    choch        - change of character: price closes through the last swing against the trend.
+    ob_retest    - after a structure break, price comes back to the order block (last opposite
+                   candle before the move) in the discount half and closes away from it.
+    fvg_retest   - same, at the fair value gap the move left behind.
+    liq_grab     - Raschke / Connors "Turtle Soup": yesterday's high/low, the opening range or equal
+                   highs/lows are run, then the candle closes back inside.
+    noise_band   - Zarattini, Barbon & Aziz (2024) intraday momentum: price leaves the band it
+                   normally moves in by this time of day (checked every 30 minutes).
+    day_trend    - Gao, Han, Li & Zhou (2018) intraday momentum: at 2 PM IST join a day that has
+                   already moved clearly one way.
     """
     last, prev = day[-1], day[-2]
     closes = [b.c for b in combined[-260:]]
@@ -473,8 +504,89 @@ def _lab_setup(name, day, combined, p, vw, ef, es, a, mins_from_open):
             side = r[0]
             f["revert_to"] = r[1]
             f["gap_pct"] = round((day[0].o - pc) / pc * 100, 3)
+    elif name in ("choch", "ob_retest", "fvg_retest"):
+        ms = smc.market_structure(combined[-160:], 3)
+        n = min(160, len(combined))
+        if ms["events"]:
+            e = ms["events"][-1]
+            up_ = e["dir"] > 0
+            if name == "choch":
+                if e["i"] == n - 1 and e["kind"] == "choch":
+                    side = "long" if up_ else "short"
+            elif 2 <= n - 1 - e["i"] <= 30:
+                zone = e["ob"]
+                if name == "fvg_retest":
+                    want = "bullish" if up_ else "bearish"
+                    zone = next(((lo, hi) for k, lo, hi in smc.fair_value_gaps(combined[:-1], a, 40) if k == want), None)
+                lo, hi = smc.dealing_range(combined, 40)
+                mid = (lo + hi) / 2
+                if zone and (last.l if up_ else last.h) * e["dir"] <= (zone[1] if up_ else zone[0]) * e["dir"] \
+                        and (last.c - (zone[1] if up_ else zone[0])) * e["dir"] > 0 \
+                        and (last.c - last.o) * e["dir"] > 0 and ((last.l if up_ else last.h) - mid) * e["dir"] <= 0:
+                    side = "long" if up_ else "short"
+                    f["stop_at"] = min(zone[0], last.l) - 0.2 * a if up_ else max(zone[1], last.h) + 0.2 * a
+                    f["zone_at"] = [round(zone[0], 2), round(zone[1], 2)]
+    elif name == "liq_grab":
+        hist = combined[:-len(day)]
+        d0 = hist[-1].t.date() if hist else None
+        yd = [b for b in hist[-120:] if b.t.date() == d0]
+        n_or = max(1, p.get("or_minutes", 15) // p.get("interval_min", 5))
+        orb = day[:n_or] if len(day) > n_or else []
+        rng = max(last.h - last.l, 1e-9)
+        for d in (1, -1):
+            lv = smc.equal_levels(combined[:-1], a, -d)
+            for grp in (yd, orb):
+                if grp:
+                    lv.append(min(b.l for b in grp) if d > 0 else max(b.h for b in grp))
+            ext = last.l if d > 0 else last.h
+            hit = [x for x in lv if (x - ext) * d > 0 and (last.c - x) * d > 0 and (prev.c - x) * d > -0.2 * a]
+            wick = (min(last.o, last.c) - last.l) if d > 0 else (last.h - max(last.o, last.c))
+            if hit and wick >= 0.4 * rng and rng >= 0.6 * a:
+                side = "long" if d > 0 else "short"
+                f["swept"] = round(hit[0], 2)
+                f["stop_at"] = ext - 0.2 * a * d
+                break
+    elif name == "noise_band":
+        hist = (combined_hist or [])[-800:]
+        if (mins_from_open % 30) or mins_from_open < 30:
+            return None
+        by = analysis._memo(analysis._ckey("nb", hist), lambda: list(_group_days(hist)))[-14:]
+        i = len(day) - 1
+        mv = [abs(x[i].c / x[0].o - 1) for x in by if len(x) > i]
+        if len(mv) < 7:
+            return None
+        s = sum(mv) / len(mv)
+        pc = hist[-1].c
+        ub, lb = max(day[0].o, pc) * (1 + s), min(day[0].o, pc) * (1 - s)
+        if last.c > ub and last.c > vw:
+            side = "long"
+        elif last.c < lb and last.c < vw:
+            side = "short"
+        f["band_pct"] = round(s * 100, 3)
+    elif name == "day_trend":
+        if not 280 <= mins_from_open <= 285:
+            return None
+        hist = combined[:-len(day)]
+        if not hist:
+            return None
+        mv = last.c / hist[-1].c - 1
+        if abs(mv) >= p.get("day_trend_min", 0.004) and (last.c - day[0].o) * mv > 0:
+            side = "long" if mv > 0 else "short"
+        f["day_move_pct"] = round(mv * 100, 3)
     if side == "short" and not p["allow_short"]:
         return None
     if not side:
         return None
     return side, f, avg_v
+
+
+def _group_days(bars):
+    """Lists of bars per calendar date, oldest first."""
+    cur = []
+    for b in bars:
+        if cur and b.t.date() != cur[-1].t.date():
+            yield cur
+            cur = []
+        cur.append(b)
+    if cur:
+        yield cur

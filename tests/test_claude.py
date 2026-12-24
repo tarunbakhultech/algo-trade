@@ -224,14 +224,6 @@ class BrainRules(unittest.TestCase):
                 st = options.tick(m, store, o + dt.timedelta(minutes=5 * i, seconds=20), lambda *_: None, bars)
         self.assertEqual((st["positions"], st["day"]["trades"]), ({}, 0))
 
-    def test_other_markets_do_not_use_the_brain(self):
-        for n in ("us", "usopt", "forex"):
-            with open(os.path.join(ROOT, "config", "markets", n + ".json")) as f:
-                p = json.load(f)["params"]
-            for k in ("claude_brain", "structure_stop", "lock_costs", "max_cost_r", "shadow_real_cost"):
-                self.assertNotIn(k, p)
-            self.assertFalse(claude_brain.on(types.SimpleNamespace(name=n), {"claude_brain": True}))
-
 
 class Intel(unittest.TestCase):
     def test_chain_and_flows(self):

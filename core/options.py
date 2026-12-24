@@ -36,6 +36,7 @@ from .strategy import find_signal, merged
 
 R_FREE = 0.065
 YEAR = 365.0 * 86400
+HISTORY_DAYS = 12  # the chart facts look back 10 sessions, like the study
 
 
 # --- pricing -----------------------------------------------------------------
@@ -84,11 +85,6 @@ def expiry_for(today, rule, holidays=()):
     """Nearest expiry strictly AFTER today (no same-day expiry trading: gamma
     and theta are brutal on expiry day). rule: {"expiry": weekly|monthly, "weekday": 0-6}."""
     wd = rule.get("weekday", 1)
-    if rule.get("expiry") == "daily":  # SPY / QQQ list an expiry every trading day
-        d = today + dt.timedelta(days=1)
-        while d.weekday() >= 5 or d.isoformat() in holidays:
-            d += dt.timedelta(days=1)
-        return d
     if rule.get("expiry") == "monthly":
         y, m = today.year, today.month
         for _ in range(3):
@@ -110,8 +106,8 @@ def expiry_for(today, rule, holidays=()):
 
 
 def close_time(tz):
-    """Exchange close in the market's own time zone (options expire then)."""
-    return dt.time(16, 0) if "New_York" in str(tz) else dt.time(15, 30)
+    """Exchange close (options expire then)."""
+    return dt.time(15, 30)
 
 
 def years_left(now, expiry, tz):
@@ -139,7 +135,7 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
     atm = round(spot / step) * step
     budget = equity * p["risk_per_trade_pct"] * risk_mult / 100.0
     d_spot = abs(sig["entry"] - sig["stop"])
-    hold_min = p.get("max_hold_minutes", 120)
+    hold_min = min(p.get("max_hold_minutes", 120), 120)  # sizing assumes the stop is hit within an hour
     tried = []
     # ATM first; if one lot risks too much, try up to 2 strikes out of the money (cheaper)
     for k in range(0, 3):
@@ -183,7 +179,7 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
         # owner's choice (small account): allow ONE lot even when it risks more than
         # the per-trade budget, but never above max_trade_risk_pct, and not while the
         # brain has cut risk hard (drawdown / losing streak)
-        if lots < 1 and p.get("min_one_lot") and risk_mult >= 0.5 and \
+        if lots < 1 and p.get("min_one_lot") and risk_mult >= p.get("one_lot_min_mult", 0.5) and \
                 loss_lot <= equity * p.get("max_trade_risk_pct", 0) / 100.0:
             lots = 1
         lots = min(lots, int(p.get("max_lots", 10)))
@@ -477,13 +473,13 @@ def tick(market, store, now=None, log=print, bars=None):
     open_dt, close_dt = sess
     if now < open_dt:
         if now >= open_dt - dt.timedelta(minutes=30):
-            claude_brain.session_plan(market, store, state, p, lambda: bars or market.fetch_all(market.symbols, now), now, log)
+            claude_brain.session_plan(market, store, state, p, lambda: bars or market.fetch_all(market.symbols, now, days=HISTORY_DAYS), now, log)
         log("[%s] before open" % market.name)
         return state
     interval = p["interval_min"]
     step = dt.timedelta(minutes=interval)
     if bars is None:
-        bars = market.fetch_all(market.symbols, now)
+        bars = market.fetch_all(market.symbols, now, days=HISTORY_DAYS)
     split, last_spot = {}, {}
     for sym in market.symbols:
         bl = completed(bars.get(sym, []), now, interval)

@@ -4,8 +4,8 @@ name: research
 on:
   workflow_dispatch:
     inputs:
-      cmd: {description: "sweep | lab | nightly | verify (nothing is saved)", default: "sweep"}
-      market: {description: "india | indexopt | us | usopt | forex", default: "india"}
+      cmd: {description: "sweep | lab | nightly | verify | study | book (nothing is saved)", default: "sweep"}
+      market: {description: "india | indexopt", default: "india"}
       days: {description: "sessions", default: "20"}
       grid: {description: "JSON grid, e.g. {\"min_score\": [7, 8]}", default: "{\"min_score\": [7, 8, 9]}"}
 
@@ -15,17 +15,37 @@ permissions:
 jobs:
   sweep:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       DATA_DIR: /tmp/research-data
+      HIST_DIR: /tmp/history
+      OUT_DIR: /tmp/study
       PYTHONUNBUFFERED: "1"
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
-      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-      ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
       CMD: ${{ inputs.cmd }}
       MARKET: ${{ inputs.market }}
       DAYS: ${{ inputs.days }}
       GRID: ${{ inputs.grid }}
     steps:
       - uses: actions/checkout@v4
+      # study: years of candles stay in the Actions cache, never in the repo
+      - uses: actions/cache@v4
+        if: inputs.cmd == 'study' || inputs.cmd == 'book'
+        with:
+          path: /tmp/history
+          key: history-${{ inputs.market }}-${{ github.run_id }}
+          restore-keys: history-${{ inputs.market }}-
+      - uses: actions/cache@v4
+        if: inputs.cmd == 'study'
+        with:
+          path: /tmp/study
+          key: signals-${{ inputs.market }}-${{ hashFiles('core/strategy.py', 'core/features.py', 'core/smc.py', 'core/pa.py', 'core/study.py', 'core/exits.py', 'config/markets/*.json') }}
+      - if: inputs.cmd == 'study'
+        run: python3 -m pip install -q --break-system-packages "numpy==2.5.3"
       - run: python3 scripts/run.py "$CMD" "$MARKET" --days "$DAYS" --grid "$GRID"
+      - uses: actions/upload-artifact@v4
+        if: inputs.cmd == 'study'
+        with:
+          name: signals-${{ inputs.market }}   # features and results only, no prices
+          path: /tmp/study
+          retention-days: 3

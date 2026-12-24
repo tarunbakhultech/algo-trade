@@ -4,7 +4,7 @@
     python scripts/run.py tick   india            # one tick
     python scripts/run.py auto   india --minutes 170  # public repo: whole session; private: one tick
     python scripts/run.py loop   india --minutes 350 --every 60 --commit-every 10
-    python scripts/run.py review us               # weekly learning review
+    python scripts/run.py review india            # weekly learning review
     python scripts/run.py verify all              # check keys / data access (prints no secrets)
     python scripts/run.py backtest india --days 20
 
@@ -14,6 +14,7 @@ DATA_DIR (default ./data) holds state; in Actions it is a checkout of the
 
 import argparse
 import datetime as dt
+import json
 import os
 import subprocess
 import sys
@@ -34,7 +35,6 @@ DATA_DIR = os.environ.get("DATA_DIR", os.path.join(ROOT, "data"))
 
 def load_keys():
     """Env vars / GitHub secrets win; config/keys.json is the fallback."""
-    import json
     try:
         with open(os.path.join(ROOT, "config", "keys.json")) as f:
             keys = json.load(f)
@@ -104,13 +104,13 @@ _WATCH_MARKETS = {}
 
 def watchdog(running):
     """GitHub's scheduler skips runs. Every running bot checks the OTHER pool
-    leads (india, us, forex): if that market is open and its bot has been
+    leads (now only india): if that market is open and its bot has been
     silent for 20+ minutes with no run queued, it starts that market's
     workflow. Needs only the built-in GITHUB_TOKEN (actions: write)."""
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return
     now = dt.datetime.now(UTC)
-    for lead in ("india", "us", "forex"):
+    for lead in ("india",):
         if lead in running:
             continue
         try:
@@ -242,7 +242,6 @@ def cmd_loop(name, minutes, every, commit_every):
 
 
 def _gh(method, path, body=None):
-    import json
     import urllib.request
     tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     repo = os.environ.get("GITHUB_REPOSITORY")
@@ -377,6 +376,81 @@ def cmd_lab(name, days=0):
     print("[lab %s] probation: %s" % (name, pr and "%s, last 10 days %s, last 3 %s" % (pr["label"], pr["last10"], pr["last3"])))
 
 
+def cmd_study(name, folder):
+    """Every setup on every 5-minute candle since 2022 (see core/study.py). Candles are
+    cached in HIST_DIR; the signal table goes to `folder`."""
+    path = os.path.join(folder, "signals-%s.csv.gz" % name)
+    if not os.path.exists(path):
+        _scan_history(name, path)
+    from core import playbook, proof, study
+    rep = proof.run(path, name)
+    m, bars = _load_history(name)
+    rep["candles"] = sum(len(b) for k, b in bars.items() if k[1:] not in bars)
+    book = playbook.draft(rep) if getattr(m, "options_engine", False) else None  # stocks: study only, the Lab decides
+    if book:
+        old = dict(m.params, entries_paused=False)
+        old["brain"] = dict(old.get("brain") or {}, **playbook.NO_BRAKES)
+        blind = playbook.draft(rep, blind=True) or book
+        lab = {z: "size %.2f%%" % z[0] for z in playbook.SIZES}
+        res = study.portfolio(m, bars, dict({"old rules": old}, **{
+            lab[z]: playbook.params(m.params, dict(book, size=z), replay=True) for z in playbook.SIZES}))
+        size = playbook.pick_size({z: res[lab[z]] for z in playbook.SIZES})
+        same = {(e["setup"], e["k"]) for e in blind["entries"]} == {(e["setup"], e["k"]) for e in book["entries"]}
+        res["playbook"] = res[lab[size]]
+        res["blind"] = res["playbook"] if same else study.portfolio(
+            m, bars, {"blind": playbook.params(m.params, dict(blind, size=size), replay=True)})["blind"]
+        ok, checks = playbook.approve(res["playbook"], res["old rules"], res["blind"])
+        rep["playbook"] = dict(book, size=size, approved=ok, checks=checks, replay=res, blind_same=same)
+        print("[playbook %s] approved=%s %s" % (name, ok, checks))
+    st = Store(DATA_DIR, name)
+    hist = (st.read_json("study.json", {}) or {}).get("history", [])
+    pb = rep.get("playbook") or {}
+    rep["history"] = (hist + [{"at": rep["at"], "signals": rep["signals"], "approved": bool(pb.get("approved")),
+                               "setups": [e["setup"] for e in pb.get("entries", [])]}])[-26:]
+    st.write_json("study.json", rep)
+    print("[report %s] %s" % (name, json.dumps({k: v for k, v in rep.items() if k not in ("setups", "model")})))  # for the Actions log
+
+
+def cmd_book(name, variants_json):
+    """Research: replay the whole book on all years. variants_json: {label: {param: value}};
+    an entry named "base" is applied under every other one."""
+    from core import study
+    m, bars = _load_history(name)
+    vs = json.loads(variants_json)
+    base = dict(m.params, entries_paused=False)
+    common = vs.pop("base", {})
+    study.portfolio(m, bars, {k: dict(base, **dict({} if v.get("live") else common, **v)) for k, v in vs.items()})
+
+
+def _load_history(name):
+    """(market, {symbol: bars since 2022}); downloads only what the cache does not have."""
+    from core import history
+    m = get_market(name, DATA_DIR)
+    ctx = m.config.get("context") or {}
+    keys = m.instrument_keys()
+    names = {s: keys[s] for s in m.symbols if s in keys}
+    names.update({"@" + n: k for n, k in (ctx.get("indices") or {}).items() if n not in names})
+    names["@VIX"] = ctx["vix"]
+    bars = history.load(m, names, os.environ.get("HIST_DIR", os.path.join(DATA_DIR, "history")), dt.datetime.now(m.tz).date())
+    bars.update({"@" + n: bars[n] for n in (ctx.get("indices") or {}) if n in bars})
+    print("[study %s] %d candles" % (name, sum(len(b) for k, b in bars.items() if k[1:] not in bars)))
+    return m, bars
+
+
+def _scan_history(name, path):
+    import csv
+    import gzip
+    from core import study
+    from core.strategy import LAB_SETUPS
+    m, bars = _load_history(name)
+    rows = study.scan(m, m.params, bars, ("smart", "orb") + LAB_SETUPS)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with gzip.open(path, "wt", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(study.COLUMNS)
+        w.writerows(rows)
+
+
 def lab_due(name, hours=20):
     lab = Store(DATA_DIR, name).read_json("lab.json", {}) or {}
     if not lab.get("ran_at"):
@@ -413,7 +487,6 @@ def cmd_sweep(name, days, grid_json):
     the last `days` sessions, split 70/30 so you can see if a setting also
     holds up on the newer days it was not picked on."""
     import itertools
-    import json
     m = get_market(name, DATA_DIR)
     p = engine.effective_params(m, Store(DATA_DIR, name))
     now = dt.datetime.now(UTC)
@@ -471,7 +544,6 @@ def publish(name, force=False):
     path = os.path.join(out_dir, name + ".json")
     old = None
     try:
-        import json
         with open(path) as f:
             old = json.load(f)
     except Exception:
@@ -491,11 +563,14 @@ def publish(name, force=False):
             doc["backtest_index"] = ost.read_json("backtest.json")
         doc["summary"] = summ = build_pool_summary(m.pool, parts, trades)
         if name == "india":
-            from core import claude_brain, traffic
+            from core import claude_brain, team, traffic
             summ["claude"] = cl = claude_brain.summary(DATA_DIR, now)
             summ["traffic"] = traffic.signal(
                 trades, m.pool["capital"], {n: ((parts[n].get("lab") or {}).get("passed")) for n in parts}, cl["since"],
                 {pp["id"] for n in parts for pp in parts[n]["open_positions"]})
+            studies = {n: Store(DATA_DIR, n).read_json("study.json", {}) or {} for n in parts}
+            summ["team"] = team.roster(parts, cl, studies, now)
+            summ["study"] = {n: dict({k: v for k, v in x.items() if k not in ("setups", "model")}, setups_n=len(x.get("setups") or [])) for n, x in studies.items() if x}
     if old and not force:
         os_ = old.get("summary", {})
         changed = (os_.get("stats", {}).get("trades") != summ.get("stats", {}).get("trades")
@@ -509,7 +584,6 @@ def publish(name, force=False):
         if not changed and age < 30:
             print("[publish] %s unchanged, last publish %.0f min ago, skipping" % (name, age))
             return
-    import json
     with open(path, "w") as f:
         json.dump(doc, f, separators=(",", ":"), default=str)
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF_NAME") != "main":
@@ -541,9 +615,6 @@ def cmd_verify(name):
         try:
             m = get_market(n, DATA_DIR)
             print("[%s] broker: %s" % (n, m.broker.name))
-            if n == "us" and m.api is not None:
-                acct = m.api.account()
-                print("[us] alpaca paper account status=%s equity=%s" % (acct.get("status"), acct.get("equity")))
             bars = m.fetch_bars(m.symbols[:2], now, days=3)
             for s, b in bars.items():
                 print("[%s] %s: %d bars, last %s close %s" % (n, s, len(b), b[-1].t.isoformat() if b else "-",
@@ -582,7 +653,7 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab", "nightly"])
+    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab", "nightly", "study", "book"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
@@ -594,6 +665,16 @@ def main():
         sys.exit(cmd_verify(a.market))
     if a.cmd == "keeper":
         cmd_keeper(a.minutes)
+        return
+    if a.cmd == "study":
+        for n in markets(a.market):
+            cmd_study(n, os.environ.get("OUT_DIR", "/tmp/study"))
+        git_commit("study %s" % a.market)
+        for n in pool_members("india")[::-1]:
+            publish(n, force=True)
+        return
+    if a.cmd == "book":
+        cmd_book(a.market, a.grid)
         return
     if a.cmd == "nightly":
         cmd_nightly(a.days if a.days != 20 else 80)

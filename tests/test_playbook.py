@@ -1,0 +1,131 @@
+import datetime as dt
+import tempfile
+import unittest
+
+from helpers import UTC
+from core import engine, lab, playbook, smc, team
+from core.bars import Bar
+from core.store import Store
+from core.strategy import merged
+
+BOOK = {"ideas": [["body", ["body", ">=", 0.1]], ["st", ["st_d", ">=", -1]]],
+        "entries": [{"setup": "orb", "k": 1, "verdict": "practice"}, {"setup": "noise_band", "k": 1, "verdict": "practice"},
+                    {"setup": "rsi2", "k": 1, "verdict": "practice"}], "size": [0.3, 0.6]}
+
+
+def options_market():
+    from test_core import IndexOptions
+    return IndexOptions()._market()
+
+
+def year(ret, dd=10, n=200):
+    return {"return_pct": ret, "max_dd_pct": dd, "trades": n}
+
+
+class Approval(unittest.TestCase):
+    old = {str(y): year(-20) for y in range(2022, 2027)}
+
+    def test_needs_every_condition(self):
+        new = {str(y): year(10) for y in range(2022, 2027)}
+        self.assertTrue(playbook.approve(new, self.old, new)[0])
+        for bad in (dict(new, **{"2026": year(-1)}), dict(new, **{"2024": year(10, dd=20)}),
+                    dict(new, **{"2024": year(10, n=20)}), dict(new, **{"2022": year(-1), "2023": year(-1)})):
+            self.assertFalse(playbook.approve(bad, self.old, new)[0])
+        self.assertFalse(playbook.approve(new, self.old, dict(new, **{"2026": year(-5)}))[0])  # only good after peeking
+
+    def test_size_never_looks_at_the_exam_year(self):
+        ok, deep = {"2025": year(5, 10), "2026": year(5, 90)}, {"2025": year(5, 40), "2026": year(5, 1)}
+        by = {z: deep for z in playbook.SIZES}
+        by[playbook.SIZES[2]] = ok
+        self.assertEqual(playbook.pick_size(by), playbook.SIZES[2])
+        self.assertEqual(playbook.pick_size({z: deep for z in playbook.SIZES}), playbook.SIZES[-1])
+
+    def test_draft(self):
+        s = lambda n, v, t: {"setup": n, "k": 3, "verdict": v, "before_t": t}
+        st = {"confluence": {"ideas": BOOK["ideas"], "setups": [s("all", "practice", 3), s("a", "practice", 2), s("b", "rejected", 2), s("c", "rejected", 1)]}}
+        self.assertEqual([e["setup"] for e in playbook.draft(st)["entries"]], ["a"])
+        self.assertEqual([e["setup"] for e in playbook.draft(st, blind=True)["entries"]], ["a", "b"])
+
+
+class Gate(unittest.TestCase):
+    def gate(self, study=None, **state):
+        m = options_market()
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(d, "indexopt")
+            if study:
+                store.write_json("study.json", study)
+            st = dict(engine.new_state(m), **state)
+            p = dict(merged(m.params), lab_gate=True, news_monitor=False)
+            return lab.gate(m, store, st, p, log=lambda *_: None), m.capital
+
+    def study(self, days_old=1, approved=True):
+        at = dt.datetime.now(UTC) - dt.timedelta(days=days_old)
+        return {"at": at.isoformat(), "playbook": dict(BOOK, approved=approved)}
+
+    def test_only_an_approved_fresh_playbook_trades(self):
+        p, _ = self.gate(self.study())
+        self.assertFalse(p["entries_paused"])
+        self.assertEqual((p["setup"], p["risk_per_trade_pct"], p["max_trade_risk_pct"]), ("playbook", 0.3, 0.6))
+        for st in (self.study(days_old=30), self.study(approved=False), None):
+            p, _ = self.gate(st)
+            self.assertTrue(p["entries_paused"])
+            self.assertNotEqual(p["setup"], "playbook")
+
+    def test_risk_limits_beat_the_playbook(self):
+        cap = options_market().capital
+        p, _ = self.gate(self.study(), equity=cap * 0.93, balance=cap * 0.93)
+        self.assertTrue(p["entries_paused"])
+        self.assertIn("circuit breaker", p["pause_why"])
+        p, _ = self.gate(self.study(), equity=cap * 0.87, balance=cap * 0.87)
+        self.assertIn("HARD STOP", p["pause_why"])
+        # a new lab pass may lift the breaker, but not the hard stop
+        p, _ = self.gate(self.study(), equity=cap * 0.87, balance=cap * 0.87, pool_peak=cap * 0.87)
+        self.assertIn("HARD STOP", p["pause_why"])
+
+
+class LiveTick(unittest.TestCase):
+    def test_playbook_day_ends_flat_and_inside_risk(self):
+        from test_core import IndexOptions
+        from markets.india.market import IST
+        m = options_market()
+        bars, days = IndexOptions()._bars(0.6)
+        m.params = playbook.params(m.params, BOOK)
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(d, "indexopt")
+            t = dt.datetime.combine(days[-1], dt.time(9, 15), tzinfo=IST)
+            for _ in range(77):
+                engine.tick(m, store, t, log=lambda *_: None, bars=bars)
+                for pos in store.read_json("state.json")["positions"].values():
+                    self.assertLessEqual(pos["features"]["risk_pct"], 0.61)
+                t += dt.timedelta(minutes=5)
+            trades = store.read_lines("trades.jsonl")
+            self.assertTrue(trades)
+            self.assertEqual(store.read_json("state.json")["positions"], {})
+            self.assertTrue(all(x["features"]["setup"] in ("orb", "noise_band", "rsi2") for x in trades), trades[0]["features"])
+
+
+class Structure(unittest.TestCase):
+    def test_break_of_structure_up(self):
+        t0, px, out = dt.datetime(2026, 12, 1, 4, tzinfo=UTC), 100.0, []
+        for leg in (3, -1.5) * 6:  # rising zigzag
+            for _ in range(5):
+                o, px = px, px + leg / 5
+                out.append(Bar(t0 + dt.timedelta(minutes=5 * len(out)), o, max(o, px) + 0.05, min(o, px) - 0.05, px, 0))
+        up = smc.market_structure(out, 2)
+        down = smc.market_structure([Bar(b.t, 300 - b.o, 300 - b.l, 300 - b.h, 300 - b.c, 0) for b in out], 2)
+        self.assertGreater(up["trend"], 0)
+        self.assertLess(down["trend"], 0)
+
+
+class Team(unittest.TestCase):
+    def test_roster_with_and_without_data(self):
+        now = dt.datetime.now(UTC)
+        names = [x["name"] for x in team.roster({}, {}, {}, now)]
+        self.assertIn("Risk manager", names)
+        r = {x["name"]: x for x in team.roster({"i": {"gate": {"breaker": {"at": "x"}, "dd_pct": 7}}}, {"meter": {"status": "no_key"}},
+             {"i": {"at": now.isoformat(), "signals": 10, "candles": 5, "playbook": dict(BOOK, approved=True)}}, now)}
+        self.assertEqual((r["Risk manager"]["state"], r["Trainer"]["state"], r["Claude (strategist)"]["state"]), ("stop", "ok", "off"))
+
+
+if __name__ == "__main__":
+    unittest.main()

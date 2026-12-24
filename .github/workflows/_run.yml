@@ -5,7 +5,7 @@ on:
   workflow_call:
     inputs:
       cmd: {type: string, required: true}       # auto | loop | tick | review | verify | backtest
-      market: {type: string, required: true}    # india | us | forex | all
+      market: {type: string, required: true}    # india | indexopt | all
       args: {type: string, default: ""}
       timeout: {type: number, default: 60}
 
@@ -24,8 +24,6 @@ jobs:
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
       # Claude brain: India jobs and the nightly lab only. Never stored in the repo.
       ANTHROPIC_API_KEY: ${{ (inputs.cmd == 'lab' || inputs.market == 'india' || inputs.market == 'indexopt' || inputs.market == 'all') && secrets.ANTHROPIC_API_KEY || '' }}
-      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-      ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

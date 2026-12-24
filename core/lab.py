@@ -226,9 +226,21 @@ def gate(market, store, state, p, log=print):
         br = state["breaker"] = {"at": now.isoformat(), "dd_pct": round(dd, 2),
                                  "why": "pool %.1f%% below its peak" % dd}
         log("[%s] CIRCUIT BREAKER: %s, no new trades until a new lab run passes" % (market.name, br["why"]))
-    if br:
+    from . import playbook
+    book = playbook.active(store, now)
+    # the last line of defence: far below the best level ever, only the owner can restart
+    top = state["all_time_peak"] = max(state.get("all_time_peak") or cap, eq)
+    lost = (top - eq) / cap * 100
+    if lost >= p.get("hard_stop_pct", 12.0):
+        p["entries_paused"] = True
+        p["pause_why"] = "HARD STOP: pool %.1f%% below its best level; stays off until the owner restarts it" % lost
+    elif br:
         p["entries_paused"] = True
         p["pause_why"] = "circuit breaker: %s; waiting for a new Strategy Lab pass" % br["why"]
+    elif book:
+        p = playbook.params(p, book)
+        p["entries_paused"] = False
+        p["lab_active"] = "Playbook: %d strategies, %.2f%% risk" % (len(book["entries"]), p["risk_per_trade_pct"])
     elif not lab:
         p["entries_paused"] = True
         p["pause_why"] = "Strategy Lab has not run yet"
