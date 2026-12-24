@@ -128,6 +128,14 @@ dialog#dlg::backdrop { background: rgba(0,0,0,.45); }
 .traffic .txt { flex: 1; min-width: 230px; }
 .clog { list-style: none; padding: 0; margin: 6px 0 0; } .clog li { padding: 8px 0; border-top: 1px solid var(--border); margin: 0; font-size: 13.5px; }
 footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
+.team { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.member { display: flex; flex-direction: column; gap: 4px; }
+.member h3 { margin: 0; font-size: 15px; }
+.member .now { font-size: 13.5px; margin: 6px 0 0; }
+.member.stop { border-color: var(--loss); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--text-2); margin: 4px 0 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.ideas td:first-child { white-space: normal; min-width: 150px; }
 </style>
 </head>
 <body>
@@ -150,9 +158,11 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 const MARKETS = [
   ["india", "India", "Stocks + NIFTY/BANKNIFTY/SENSEX options"],
 ];
+const VIEWS = [["aaj", "Aaj"], ["trades", "Trades"], ["team", "Team"], ["report", "Report"], ["details", "Details"]];
 const IST = "Asia/Kolkata";
-let DATA = {}; let TAB = "overview"; let LOADED = false;
-try { TAB = localStorage.getItem("tab") || "overview"; } catch (e) {}
+let DATA = {}; let TAB = "aaj"; let LOADED = false;
+try { TAB = localStorage.getItem("tab") || "aaj"; } catch (e) {}
+if (!VIEWS.some(v => v[0] === TAB)) TAB = "aaj";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 function money(v, cur, dec = 2) {
@@ -408,7 +418,7 @@ function botRender() {
   const say = {
     go: "Jo strategy haal ke market mein kaam kar rahi hai, usi se trade kar raha hoon (naye test wali half size par). Har trade ka stop pehle se fix hai.",
     wait: "Abhi koi strategy test pass nahi hui, isliye sirf market dekh raha hoon. Har raat naye backtest chalata hoon; jo strategy un dinon par bhi kamaye jo usne pehle nahi dekhe, wahi live jayegi.",
-    stop: "Capital bachane ke liye circuit breaker laga hai: pool apne peak se 6% gira. Nayi trade tabhi, jab naya Lab test pass ho.",
+    stop: "Capital bachane ke liye circuit breaker laga hai: pool apne peak se kaafi gira. Nayi trade tabhi, jab naya Lab test pass ho.",
     idle: "Data load ho raha hai…"}[mood];
   document.getElementById("bot").innerHTML = robotSvg(mood) +
     `<div class="bubble"><b class="name">TarunBot</b> <span class="tiny">· paper trading robot</span><p style="margin:4px 0 0">${say}</p>${lines.length ? `<ul class="small">${lines.join("")}</ul>` : ""}</div>`;
@@ -424,7 +434,7 @@ function trafficBlock(t, cur, brief) {
   return `<div class="card"><div class="traffic">${lamps}<div class="txt"><h2>Real paisa signal (India)</h2>
     <div style="margin:4px 0 6px"><span class="chip ${chip}">${title}</span>${t.start_inr ? ` <b>Start: ${money(t.start_inr, cur, 0)}</b>` : ""}</div>
     <p class="small" style="margin:0">${esc(t.note)}</p>
-    ${brief ? `<p class="tiny" style="margin:4px 0 0">${t.trades}/100 trades · poori jaankari India tab mein</p>` : `<ul class="checks">${checks}</ul>
+    ${brief ? `<p class="tiny" style="margin:4px 0 0">${t.trades}/100 trades · poori jaankari Aaj tab mein</p>` : `<ul class="checks">${checks}</ul>
     <p class="tiny" style="margin:8px 0 0">Sirf naye system ke trades gine jaate hain${t.since ? " (" + istDay(t.since) + " se)" : ""}. Accuracy giri to signal khud wapas yellow ya red ho jata hai. Dhyan rahe: ek option lot hi aksar ₹5,000-20,000 ka hota hai, isliye chhote capital par ek trade ka risk % bahut bada hota hai. Green bhi profit ki guarantee nahi hai.</p>`}</div></div></div>`;
 }
 const CLSTAT = {on: ["chal raha hai", "go"], no_key: ["API key nahi hai: sirf rules chal rahe hain", "wait"], off: ["band hai", "idle"],
@@ -665,7 +675,7 @@ function backtestBlock(b, cur, title) {
   </div>`;
 }
 
-function marketView(k, name) {
+function marketView(k, name, view) {
   const d = DATA[k];
   if (!d || !d.summary) return `<div class="card"><div class="empty">${LOADED ? "No data for this market yet. It appears after the bot's first run." : "Loading…"}</div></div>`;
   const s = d.summary, cur = s.currency, st = marketStatus(s);
@@ -673,7 +683,8 @@ function marketView(k, name) {
   const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc((x.features || {}).option || x.symbol.replace("=X", "")), (x.features || {}).option ? "Bought " + (x.features.option.endsWith("CE") ? "CE (bullish)" : "PE (bearish)") : sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, setupTxt(x.features), MOOD[(x.features || {}).regime] || "–", ist(x.exit_time)]);
   const learn = (s.learning || []).slice().reverse().map(e => [ist(e.t), "v" + e.version, esc((e.applied || []).join("; ") || "no change"), esc((e.notes || []).join(" | "))]);
   const today = s.today || {};
-  return `
+  const V = {
+  aaj: () => `
   <div class="card"><div class="status">
     <div>${pillFor(st)}</div>
     <div><div class="tiny">Market</div><div class="big">${st.sub}</div></div>
@@ -681,96 +692,127 @@ function marketView(k, name) {
     <div><div class="tiny">Bot runs next</div><div class="big" style="font-size:15px">${nextBotRun(k, st, s)}</div></div>
   </div>
   <p class="small muted" style="margin:10px 0 0">${esc(s.schedule)}</p></div>
-  <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
+  ${gateBanner(s.gate, "Stocks")}
+  ${gateBanner(s.index_gate, "F&O")}
+  ${moneyBlock(s)}
   ${trafficBlock(s.traffic, cur)}
   ${claudeBlock(s.claude, cur)}
-  ${healthCard(k, name, s)}
-  ${gateBanner(s.gate, s.pool ? name + " stocks" : name)}
-  ${s.pool ? gateBanner(s.index_gate, name + " F&O") : ""}
-  ${s.pool ? poolBlock(s) : ""}
-  ${planBlock(s, k, s.pool ? "Aaj ka plan: stocks" : "Aaj ka plan")}
-  ${s.pool ? planBlock({plan: s.index_plan}, (s.pool.markets || [])[1] || "indexopt", "Aaj ka plan: index options (NIFTY / BANKNIFTY / SENSEX)") : ""}
-  ${brainBlock(s, d.backtest)}
-  ${moneyBlock(s)}
+  ${planBlock({plan: s.index_plan}, ((s.pool || {}).markets || [])[1] || "indexopt", "Aaj ka plan: index options (NIFTY / BANKNIFTY / SENSEX)")}
+  ${planBlock(s, k, "Aaj ka plan: stocks")}
+  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">"Odds" = Time Machine chance of hitting target before stop-loss</span></div>${table(["Symbol", "Direction", "Qty", "Bought/sold at", "Price now", "Stop-loss", "Target", "Profit now", "Odds", "Opened"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   <div class="grid2">
     <div class="card"><h2>Account value over time</h2>${curveOrBacktest(s, d.backtest, cur, 220)}</div>
     <div class="card"><h2>Profit / loss per day</h2>${(s.daily_pnl || []).length ? barChart(s.daily_pnl, cur) : (d.backtest && (d.backtest.daily_pnl || []).length ? `<p class="tiny">No closed live trades yet. Showing the backtest days:</p>` + barChart(d.backtest.daily_pnl, cur) : barChart([], cur))}</div>
   </div>
+  ${newsBlock(s.news)}`,
+  trades: () => `
   <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">"Odds" = Time Machine chance of hitting target before stop-loss</span></div>${table(["Symbol", "Direction", "Qty", "Bought/sold at", "Price now", "Stop-loss", "Target", "Profit now", "Odds", "Opened"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   ${perfBlock(s)}
   <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Why it entered", "Mood", "Closed"], trades, "No closed trades yet.")}</div>
-  ${s.pool ? backtestBlock(d.backtest, cur, "Backtest (stocks)") + backtestBlock(d.backtest_index, cur, "Backtest (index options, premiums modelled from India VIX)") : backtestBlock(d.backtest, cur)}
-  ${decisionsBlock(s.decisions, s.pool ? "Today's decisions: stocks" : "Today's decisions")}
-  ${s.pool ? decisionsBlock(s.index_decisions, "Today's decisions: index options") : ""}
-  ${newsBlock(s.news)}
-  ${shadowBlock(s.shadow, s.pool ? "Strategy accuracy live: stocks" : "Strategy accuracy live")}
-  ${s.pool ? shadowBlock(s.index_shadow, "Strategy accuracy live: index (spot)") : ""}
-  ${labBlock(s.lab, cur, s.pool ? "Strategy Lab: stocks" : "Strategy Lab")}
-  ${s.pool ? labBlock(s.index_lab, cur, "Strategy Lab: index options") : ""}
   <div class="grid3">
     <div class="card"><h2>By symbol</h2>${s.by_book ? groupTable(s.by_book, cur, "Book") + "<br>" : ""}${groupTable(s.by_symbol, cur, "Symbol")}</div>
     <div class="card"><h2>By market mood</h2>${groupTable(Object.fromEntries(Object.entries(s.by_regime || {}).map(([k, v]) => [MOOD[k] || k, v])), cur, "Mood")}</div>
     <div class="card"><h2>By exit reason</h2>${groupTable(Object.fromEntries(Object.entries(s.by_reason || {}).map(([k, v]) => [reasonTxt[k] || k, v])), cur, "Reason")}</div>
   </div>
-  <div class="card"><h2>Learning log</h2><p class="small muted">Every Saturday the bot studies its trades. It only changes a rule if the change also works on data it did not learn from. Rules version: v${s.params_version}.</p>${table(["When", "Version", "What changed", "Notes"], learn, "First review runs on Saturday at 9:30 AM IST.")}</div>`;
+  ${decisionsBlock(s.decisions, s.pool ? "Today's decisions: stocks" : "Today's decisions")}
+  ${s.pool ? decisionsBlock(s.index_decisions, "Today's decisions: index options") : ""}
+`,
+  team: () => teamView(s),
+  report: () => reportView(s, cur),
+  details: () => `
+  <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
+  ${healthCard(k, name, s)}
+  ${s.pool ? poolBlock(s) : ""}
+  ${brainBlock(s, d.backtest)}
+  ${s.pool ? backtestBlock(d.backtest, cur, "Backtest (stocks)") + backtestBlock(d.backtest_index, cur, "Backtest (index options, premiums modelled from India VIX)") : backtestBlock(d.backtest, cur)}
+  ${shadowBlock(s.shadow, s.pool ? "Strategy accuracy live: stocks" : "Strategy accuracy live")}
+  ${s.pool ? shadowBlock(s.index_shadow, "Strategy accuracy live: index (spot)") : ""}
+  ${labBlock(s.lab, cur, s.pool ? "Strategy Lab: stocks" : "Strategy Lab")}
+  ${s.pool ? labBlock(s.index_lab, cur, "Strategy Lab: index options") : ""}
+  <div class="card"><h2>Learning log</h2><p class="small muted">Every Saturday the bot studies its trades. It only changes a rule if the change also works on data it did not learn from. Rules version: v${s.params_version}.</p>${table(["When", "Version", "What changed", "Notes"], learn, "First review runs on Saturday at 9:30 AM IST.")}</div>
+  ${guide()}`};
+  return V[view]();
 }
-
-function overview() {
-  const cards = MARKETS.map(([k, name, sub]) => {
-    const d = DATA[k], s = d && d.summary;
-    if (!s) return `<div class="card"><h2>${name} <span class="tiny">${sub}</span></h2><div class="empty">${LOADED ? "Waiting for the first bot run." : "Loading…"}</div></div>`;
-    const st = marketStatus(s), cur = s.currency, used = s.leverage > 1 ? s.margin_in_use : s.capital_in_use;
-    const usedPct = s.equity ? Math.min(100, used / s.equity * 100) : 0;
-    const pnl = s.equity - s.capital, stt = s.stats || {};
-    return `<div class="card" style="cursor:pointer" data-go="${k}">
-      <div class="sec-title"><h2>${name} <span class="tiny">${sub}</span></h2>${pillFor(st)}</div>
-      <p style="margin:-4px 0 6px">${(() => { const a = gateState(s.gate), b = s.pool ? gateState(s.index_gate) : null; return `<span class="chip ${a.k}">${s.pool ? "Stocks: " : ""}${esc(a.t)}</span>` + (b ? ` <span class="chip ${b.k}">F&amp;O: ${esc(b.t)}</span>` : ""); })()}</p>
-      <p class="tiny" style="margin:0 0 10px">${st.sub}${s.brain && s.brain.updated ? ` · mood: <b>${MOOD[s.brain.mood] || s.brain.mood}</b>, ${s.brain.allow ? "trading" : "no trade"}` : ""}</p>
-      <div class="stats" style="grid-template-columns:1fr 1fr">
-        ${stat("Worth now", money(s.equity, cur, 0), "started " + money(s.capital, cur, 0))}
-        ${stat("Profit / loss", signed(pnl, cur), pct(s.return_pct), cls(pnl))}
-        ${stat("Open trades", (s.open_positions || []).length, "capital in use " + usedPct.toFixed(0) + "%")}
-        ${stat("Win rate", stt.trades ? stt.win_rate.toFixed(0) + "%" : "–", (stt.trades || 0) + " closed trades")}
-      </div>
-      <div style="margin-top:10px">${curveOrBacktest(s, d.backtest, cur, 150)}</div>
-      <p class="tiny" style="margin:6px 0 0">Bot last ran ${ago(s.updated)} · tap for details</p></div>`;
-  }).join("");
-  const caps = MARKETS.map(([k, name]) => { const s = DATA[k] && DATA[k].summary; return s ? `${name}: <b>${money(s.capital, s.currency, 0)}</b>` : ""; }).filter(Boolean).join(" · ");
-  return `${caps ? `<div class="info small"><b>Paper capital per market</b> · ${caps}</div>` : ""}${trafficBlock(((DATA.india || {}).summary || {}).traffic, "INR", true)}<div class="grid3">${cards}</div>
-  <details open><summary>New here? How this works (2 minutes)</summary>
-    <ol class="small">
-      <li><b>Fake money, real prices.</b> Each market gets virtual capital: <b>India ₹2,00,000 shared by stocks and NIFTY/BANKNIFTY/SENSEX options</b>, <b>US $50,000 shared by stocks and SPY/QQQ options</b>, $50,000 forex. Stocks can use margin like a real broker (5x India, 4x US, 30x forex) with at most 0.5% risk per trade; an index option trade risks about 1% of its pool (never more than 2%), with a hard stop on the real option price, and only one option trade per direction at a time. Every market books half at +1R (stop to entry), then trails the rest. No real order is ever placed.</li>
-      <li><b>It runs by itself.</b> GitHub's free servers keep the bot on for the whole session and it checks after every 5-minute candle (if the repo is private, it checks every 15 minutes instead). Your laptop can stay off.</li>
-      <li><b>It reads the indices first.</b> India: NIFTY, BANKNIFTY, SENSEX and India VIX. US: SPY, QQQ and VIX. Forex: the US Dollar Index (DXY). Each gets a bullish / bearish / flat call. Bank stocks follow BANKNIFTY, tech stocks follow QQQ.</li>
-      <li><b>What it looks for.</b> A 5-minute candle closing through a key level (first 15 minutes' range, yesterday's high/low, VWAP, CPR pivot, 2-hour high/low), plus a score of chart checks: index direction, strength vs the index, EMA trend, Supertrend, MACD, RSI and volume vs normal. Only high scores are traded, and never against the index.</li>
-      <li><b>Every trade has a plan.</b> A stop-loss (where it gives up) and a target (where it books profit, 2x the risk). It risks only 0.5% of capital per trade and closes everything before the market closes.</li>
-      <li><b>It reads the market's mood first.</b> Every run it checks each stock/pair: trending, sideways, very jumpy or choppy. Choppy = no trade. Trending = bigger target and a trailing stop so winners can run. Sideways = small target, quick profit.</li>
-      <li><b>It adjusts its own risk.</b> Risk goes down (never up) after a weak run of trades, during a drawdown, on jumpy markets, or once the weekly goal is reached. Good days: it lets profit run. Bad days: it takes a small profit or stops early.</li>
-      <li><b>Time Machine odds.</b> Before each trade it simulates the rest of the day 1,000 times using that stock's own recent moves, and records the chance of hitting the target first.</li>
-      <li><b>10 strategies, tested every night.</b> Opening Range Breakout, VWAP trend, VWAP band reversion, Connors RSI-2, EMA pullback, inside-bar breakout, engulfing/hammer at key levels, liquidity-sweep pin bar (fake breakdown), gap fill, and the confluence setup. Each one with and without a 5m/15m/1h market-structure filter (higher highs + higher lows for buys, lower highs + lower lows for sells). Breakout candles with a long rejection wick are treated as fake and skipped.</li>
-      <li><b>Three levels of trust.</b> <b>PASS</b>: works on unseen days in a 15-day/5-day walk-forward → full size. <b>Probation</b>: works on the last 10 days and was not losing in the last 3 (or works in live shadow testing) → half size. Otherwise <b>watch only</b>.</li>
-      <li><b>Live shadow testing.</b> All 10 strategies also run live on every symbol with virtual trades, so you can see which one is working in today's market (table "Strategy accuracy live").</li>
-      <li><b>News monitor.</b> Latest headlines every 10 minutes; a high-impact one pauses new trades for 20 minutes.</li>
-      <li><b>Circuit breaker.</b> If a pool falls 6% below its best level, no new trades until a fresh Lab run passes. Daily loss limit 2% counts the open trades' risk too.</li>
-      <li><b>Claude brain (India).</b> Claude AI makes a plan before the market opens, looks at big events, and gives a final yes/no before a trade. It can only make the bot more careful, never riskier. At most 25 calls a day; without a key or credit the bot runs on its rules.</li>
-      <li><b>Traffic signal (India).</b> Red = learning, yellow = improving, green = 100+ paper trades, profit factor above 1.5, drawdown below 5% and a passed walk-forward test. It turns back by itself when results get worse.</li>
-      <li><b>Learning.</b> Every Saturday it also studies its own journal and switches off symbols and hours that keep losing, but only if the change also works on newer data.</li>
-    </ol>
-    <p class="tiny" style="margin-top:8px">Win rate alone can mislead: a bot that wins 40% of the time can still make money if its wins are bigger than its losses. Look at "Profit factor" (above 1 is good) and the account value chart.</p>
-  </details>`;
+const STATE = {ok: ["go", "kaam par"], off: ["idle", "intezaar"], problem: ["wait", "dikkat"], stop: ["stop", "roka hua"]};
+function teamView(s) {
+  const T = s.team || [];
+  if (!T.length) return `<div class="card"><div class="empty">Team ka haal bot ke agle run ke baad yahan dikhega.</div></div>`;
+  const cards = T.map(m => { const [c, t] = STATE[m.state] || STATE.off;
+    return `<div class="card member ${m.state}"><div class="sec-title" style="margin:0"><h3>${esc(m.name)}</h3><span class="chip ${c}">${t}</span></div>
+      <p class="small muted" style="margin:0">${esc(m.job)}</p><p class="now">${esc(m.now)}</p>${m.power ? `<span class="tiny">Power: ${esc(m.power)}</span>` : ""}</div>`; }).join("");
+  return `<div class="card"><h2>Trading team</h2><p class="small muted" style="margin:0">Har member ek alag kaam karta hai aur apne aap chalta hai. Aakhri faisla hamesha Risk manager ka hai: use na Claude badal sakta hai, na koi strategy.</p></div><div class="team">${cards}</div>`;
 }
-
+const VERD = {proven: ["go", "saabit"], practice: ["wait", "chhote size par"], rejected: ["idle", "reject"], helps: ["go", "madad karta hai"], hurts: ["stop", "nuksaan karta hai"], "no steady help": ["idle", "pakka fayda nahi"]};
+const verd = v => { const [c, t] = VERD[v] || ["idle", v]; return `<span class="chip ${c}">${esc(t)}</span>`; };
+const rr = v => v == null ? "–" : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(2)}R</span>`;
+const CHECKTXT = {"money in the newest year": "Sabse naye saal mein profit", "money in the newest year when picked blind": "Naya saal bina dekhe strategy chuni, tab bhi profit",
+  "money in the last 2 years together": "Pichhle 2 saal milakar profit", "at least 4 of 5 years positive": "5 mein se kam se kam 4 saal profit", "better than the old rules": "Purane rules se behtar",
+  "worst drop in a year below 15%": "Kisi bhi saal 15% se zyada giravat nahi", "enough trades (100+ a year)": "Har saal 100+ trades"};
+function yearChart(old, neu) {
+  const ys = Object.keys(neu).sort(), id = "c" + (++CID), W = Math.round(Math.min(720, Math.max(340, window.innerWidth - 70))), H = 250, L = 44, R = 6, T = 20, B = 26;
+  const vals = ys.flatMap(y => [old[y].return_pct, neu[y].return_pct]), hi = Math.max(5, ...vals) * 1.1, lo = Math.min(-5, ...vals) * 1.15;
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo)), bw = (W - L - R) / ys.length, w = Math.min(34, bw * 0.32);
+  const step = hi - lo > 120 ? 40 : 20; let g = "";
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v ? "--grid" : "--text-3"})"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-3)">${v}%</text>`;
+  const bar = (x, v, c) => { const a = y(Math.max(0, v)), h = Math.max(1, Math.abs(y(v) - y(0))), q = Math.min(4, h);
+    const d = v >= 0 ? `M${x},${a + h}V${a + q}Q${x},${a} ${x + q},${a}H${x + w - q}Q${x + w},${a} ${x + w},${a + q}V${a + h}Z` : `M${x},${a}V${a + h - q}Q${x},${a + h} ${x + q},${a + h}H${x + w - q}Q${x + w},${a + h} ${x + w},${a + h - q}V${a}Z`;
+    return `<path d="${d}" fill="var(${c})"/><text x="${x + w / 2}" y="${v >= 0 ? a - 5 : a + h + 13}" text-anchor="middle" font-size="11" fill="var(--text-2)">${v > 0 ? "+" : ""}${v.toFixed(0)}</text>`; };
+  const cx = i => L + bw * i + bw / 2;
+  ys.forEach((k, i) => { g += bar(cx(i) - w - 1, old[k].return_pct, "--text-3") + bar(cx(i) + 1, neu[k].return_pct, "--s1") + `<text x="${cx(i)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--text-2)">${k}</text>`; });
+  setTimeout(() => hover(id, ys.length, cx, i => y(Math.max(0, neu[ys[i]].return_pct, old[ys[i]].return_pct)), i => `<b>${ys[i]}</b><br>Purane rules: ${pct(old[ys[i]].return_pct)}<br>Playbook: ${pct(neu[ys[i]].return_pct)}`, W, true), 0);
+  return `<div class="legend"><span><i style="background:var(--text-3)"></i>Purane rules</span><span><i style="background:var(--s1)"></i>Naya playbook</span></div><div class="chart" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Yearly return, old rules against the new playbook">${g}<line class="xh" visibility="hidden"/><circle class="dot" r="0" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg><div class="tip"></div></div>`;
+}
+function reportView(s, cur) {
+  const S = s.study || {}, x = S.indexopt, st = S.india, num = v => (v || 0).toLocaleString("en-IN");
+  const n = (s.claude || {}).night || {}, today = s.today || {};
+  const day = `<div class="card"><div class="sec-title"><h2>Aaj ka hisaab</h2><span class="tiny">${istDay(s.updated)}</span></div><div class="stats">
+    ${stat("Aaj trades", today.trades || 0, today.halted ? "ruka: " + esc(today.halted) : "")}${stat("Pool", money(s.equity, cur, 0), pct(s.return_pct) + " shuru se", cls(s.return_pct))}
+    ${stat("Sabse badi giravat", (s.max_drawdown_pct || 0).toFixed(1) + "%", "is account mein")}${stat("Setup dekhe", (s.decisions || []).length + (s.index_decisions || []).length, "aaj ke faisle")}</div></div>`;
+  const learnt = `<div class="card"><h2>Claude ne kya seekha</h2>${(n.lessons || []).length || n.summary ? `${n.summary ? `<p class="small">${esc(n.summary)}</p>` : ""}<ul class="small">${(n.lessons || []).slice(-8).reverse().map(l => `<li>${esc(l.text)} <span class="tiny">${esc(l.date)}</span></li>`).join("")}</ul>`
+    : `<p class="small muted" style="margin:0">Abhi kuch nahi. ANTHROPIC_API_KEY lagne ke baad Claude har raat trades padh kar yahan apni seekh likhega.</p>`}
+    ${(n.experiments || []).length ? `<h3 style="margin-top:12px">Raat ke tests (${esc(n.date)})</h3>` + table(["Setting", "Badlav", "Pehle", "Baad", "Result"], n.experiments.map(e => [esc((e.market === "india" ? "Stocks: " : "F&O: ") + e.param), esc(e.from + " → " + e.to), rr(e.before_avg_r), rr(e.after_avg_r), `<span class="chip ${e.verdict === "adopted" ? "go" : "idle"}">${e.verdict === "adopted" ? "apna liya" : e.verdict === "rejected" ? "reject" : "intezaar"}</span>`]), "") : ""}</div>`;
+  if (!x) return day + learnt + `<div class="card"><div class="empty">Badi training ki report har Saturday ke baad yahan aati hai.</div></div>`;
+  const pb = x.playbook, rp = (pb || {}).replay || {}, o = rp["old rules"], p = rp.playbook;
+  const book = pb && o && p ? `<div class="card"><div class="sec-title"><h2>Kya sudhra: purane rules aur naya playbook</h2><span class="chip ${pb.approved ? "go" : "wait"}">${pb.approved ? "paas, paper par live" : "paas nahi, live nahi"}</span></div>
+      <p class="small muted">Har saal ₹2,00,000 se shuru, sabhi charges ke saath, saal ka return (%). Option ke daam India VIX se andaza kiye gaye hain, isliye asli result alag ho sakta hai. Exit ka tareeka aur size inhi saalon ko dekh kar chune gaye, isliye live mein isse kam ki umeed rakho.</p>${yearChart(o, p)}
+      <div style="margin-top:10px">${table(["Saal", "Purana return", "Naya return", "Purani giravat", "Nayi giravat", "Profit factor", "Trades"], Object.keys(p).sort().map(y => [y, `<span class="${cls(o[y].return_pct)}">${pct(o[y].return_pct)}</span>`, `<span class="${cls(p[y].return_pct)}">${pct(p[y].return_pct)}</span>`, o[y].max_dd_pct.toFixed(1) + "%", p[y].max_dd_pct.toFixed(1) + "%", p[y].pf.toFixed(2), p[y].trades]), "")}</div>
+      <h3 style="margin-top:14px">Live jaane ki sharten</h3><ul class="checks">${Object.entries(pb.checks || {}).map(([k, v]) => `<li class="${v ? "ok" : "no"}" data-m="${v ? "✓" : "✗"}">${esc(CHECKTXT[k] || k)}</li>`).join("")}</ul>
+      ${pb.size ? `<p class="tiny" style="margin:8px 0 0">Size: ek trade mein ${pb.size[0]}% risk, ek lot ke liye zyada se zyada ${pb.size[1]}%.</p>` : ""}</div>` : "";
+  const c = x.confluence || {}, all = c.setups || [], bl = v => rr((v || {}).avg_r);
+  const kept = pb ? pb.entries.map(e => e.setup) : [];
+  const filt = `<div class="card"><h2>Filter kaise hua</h2><p class="small muted">Pehle ke saalon par seekha, uske baad wale saal par jaancha, aur aakhri 12 mahine sirf exam ke liye rakhe. "R" matlab ek trade ka risk: +0.10R yaani har ₹100 risk par ₹10.</p>
+      <div class="stats">${stat("Signals mile", num(x.signals), x.from + " se " + x.to)}${stat("Ideas test hue", (x.ideas || []).length, (c.ideas || []).length + " har saal kaam aaye")}${stat("Strategy test hui", x.setups_n || all.filter(e => e.setup !== "all").length, kept.length + " bachi")}</div>
+      <h3 style="margin-top:14px">Strategy</h3>${table(["Strategy", "Kam se kam ideas", "Seekhne ke saal", "Jaanch ka saal", "Exam saal", "Exam trades", "Faisla"], all.filter(e => e.setup !== "all").map(e => [esc(SETUP[e.setup] || e.setup), e.k + " / " + (c.ideas || []).length, bl(e.blocks.learn), bl(e.blocks.check), bl(e.blocks.exam), e.blocks.exam.n, verd(e.verdict)]), "Koi strategy nahi tiki.")}</div>
+    <div class="card"><h2>Trading ideas ki jaanch</h2><p class="small muted">Idea hone par aur na hone par average R ka farak. Books aur YouTube ki baat tabhi rule banti hai jab teeno hisson mein farak plus ho.</p>
+      <div class="ideas">${table(["Idea", "Seekhne ke saal", "Jaanch", "Exam", "Faisla"], (x.ideas || []).map(i => [`${esc(i.name)}${(c.ideas || []).some(z => z[0] === i.name) ? ` <span class="chip go">playbook mein</span>` : ""}`, rr(i.diff.learn), rr(i.diff.check), rr(i.diff.exam), verd(i.verdict)]), "")}</div></div>`;
+  const hist = [...(x.history || [])].reverse();
+  const data = `<div class="card"><h2>Data</h2><div class="stats">${stat("Index candles", num(x.candles), "5 minute, " + num(x.sessions) + " din")}${st ? stat("Stock candles", num(st.candles), num(st.signals) + " signals") : ""}${stat("Pichhli training", istDay(x.at), "har Saturday 1:30 PM")}</div>
+      ${st ? `<p class="small" style="margin:10px 0 0"><b>Stocks:</b> ${((st.confluence || {}).setups || []).filter(e => e.setup !== "all" && e.verdict !== "rejected").length} strategy exam mein tiki. Stocks par playbook nahi chalta, wahan Strategy Lab faisla karta hai.</p>` : ""}
+      <h3 style="margin-top:12px">Training ka record</h3>${table(["Kab", "Signals", "Playbook", "Strategy"], hist.map(h => [ist(h.at), num(h.signals), h.approved ? "paas" : "paas nahi", esc((h.setups || []).map(q => SETUP[q] || q).join(", ") || "–")]), "")}</div>`;
+  return day + book + learnt + filt + data;
+}
+const SETUP = {smart: "Smart confluence", orb: "Opening range breakout", rsi2: "RSI-2 pullback", noise_band: "Noise band breakout", engulf_level: "Engulfing at level", inside_bar: "Inside bar", vwap_trend: "VWAP trend", vwap_revert: "VWAP reversion", ema_pullback: "EMA pullback", sweep_reversal: "Sweep reversal", gap_fill: "Gap fill", choch: "CHoCH (SMC)", ob_retest: "Order block retest (SMC)", fvg_retest: "FVG retest (SMC)", liq_grab: "Liquidity grab (SMC)", day_trend: "Day trend"};
+function guide() {
+  return `<details><summary>Bot kaise kaam karta hai</summary><ol class="small">
+    <li><b>Nakli paisa, asli bhav.</b> ₹2,00,000 ka ek pool, stocks aur index options dono ke liye. Koi asli order nahi lagta.</li>
+    <li><b>Kab chalta hai.</b> GitHub ke server par poore market samay. Options har minute, stocks har 5 minute ki candle ke baad.</li>
+    <li><b>Kya trade karta hai.</b> Sirf wahi strategy jo saalon ke data par tiki ho (Report tab). Playbook paas na ho to raat ka Strategy Lab faisla karta hai; woh bhi paas na ho to sirf dekhta hai.</li>
+    <li><b>Har trade ka stop pehle se tay.</b> Playbook ki trade mein ek trade ka risk 0.5% ya kam, ek lot par bhi 1% se upar kabhi nahi. +1R ke baad stop peeche peeche chalta hai. Market band hone se pehle sab band.</li>
+    <li><b>Teen taale.</b> Din ki loss limit 2%. Pool apne peak se 6% gire to circuit breaker. 12% gire to poora band, sirf aap dobara chalu kar sakte ho.</li>
+    <li><b>Claude.</b> Subah plan aur trade se pehle haan / na. Woh trade rok sakta hai ya risk ghata sakta hai, badha nahi sakta.</li>
+    <li><b>Khud ki padhai.</b> Har raat din ki trades ka review, har Saturday 2022 se ab tak ke data par poori training. Jo rule kaam karna band kare, woh apne aap hat jata hai.</li>
+  </ol><p class="tiny" style="margin-top:8px">Win rate akela dhokha de sakta hai. Profit factor dekho: 1 se upar matlab kamai nuksaan se zyada.</p></details>`;
+}
 function tabs() {
   const n = document.getElementById("tabs");
-  n.innerHTML = [["overview", "Overview"], ...MARKETS.map(([k, l]) => [k, l])].map(([k, l]) =>
+  n.innerHTML = VIEWS.map(([k, l]) =>
     `<button role="tab" aria-selected="${k === TAB}" data-k="${k}">${l}</button>`).join("");
   n.querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.k));
 }
 function go(k) { TAB = k; try { localStorage.setItem("tab", k); } catch (e) {} render(); window.scrollTo(0, 0); }
 function render() {
   tabs(); CID = 0; botRender(); healthRender(); alertsTick();
-  const m = MARKETS.find(x => x[0] === TAB);
-  document.getElementById("view").innerHTML = m ? marketView(m[0], m[1]) : overview();
+  document.getElementById("view").innerHTML = marketView("india", "India", TAB);
   document.querySelectorAll("[data-go]").forEach(c => c.onclick = () => go(c.dataset.go));
 }
 load();

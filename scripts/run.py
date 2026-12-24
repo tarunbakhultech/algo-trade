@@ -570,7 +570,7 @@ def publish(name, force=False):
                 {pp["id"] for n in parts for pp in parts[n]["open_positions"]})
             studies = {n: Store(DATA_DIR, n).read_json("study.json", {}) or {} for n in parts}
             summ["team"] = team.roster(parts, cl, studies, now)
-            summ["study"] = {n: {k: v for k, v in x.items() if k not in ("setups", "model")} for n, x in studies.items() if x}
+            summ["study"] = {n: dict({k: v for k, v in x.items() if k not in ("setups", "model")}, setups_n=len(x.get("setups") or [])) for n, x in studies.items() if x}
     if old and not force:
         os_ = old.get("summary", {})
         changed = (os_.get("stats", {}).get("trades") != summ.get("stats", {}).get("trades")

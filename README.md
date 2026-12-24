@@ -2,20 +2,19 @@
 
 *(repository name: algo-trade)*
 
-Fully automated **paper** (demo money) day-trading bot for three markets,
-running free on GitHub Actions with a Vercel dashboard. Built to measure how
-accurate a strategy is before any real money is involved.
+Automated **paper** (demo money) day trading for India: NIFTY, BANKNIFTY and
+SENSEX options plus 20 large NSE stocks. Runs on GitHub Actions with a Vercel
+dashboard. Built to measure a strategy before any real money is involved.
 
-> **Paper only.** There is no live-money order path in this repo. India and
-> forex fills are simulated on live data; US orders go to the **Alpaca paper**
-> account and the live Alpaca endpoint is refused in code. Paper results do
-> not predict real returns, and nothing here promises profit.
+> **Paper only.** There is no live-money order path in this repo. Fills are
+> simulated on live Upstox prices with Indian charges. Nothing here promises profit.
 
-| market | data | orders | session |
-|---|---|---|---|
-| `india` | Upstox API v3 candles (your token) | simulated, Upstox intraday charges modelled | NSE 09:15-15:30 IST |
-| `us` | Alpaca IEX feed | **Alpaca paper** bracket orders (stop + target live on Alpaca) | NYSE, Alpaca calendar |
-| `forex` | Yahoo Finance (EURUSD=X ...) | simulated, spread per pair modelled | 06:00-20:00 UTC Mon-Fri |
+| market | trades | data |
+|---|---|---|
+| `indexopt` | ATM CE/PE on the three indices | Upstox candles, option chain and India VIX |
+| `india` | 20 NSE stocks, intraday | Upstox candles |
+
+Both share one Rs 2 lakh pool. Session: NSE 09:15-15:30 IST.
 
 ## Layout
 
@@ -28,30 +27,48 @@ core/            market-agnostic engine (stdlib Python, no pip installs)
   engine.py      one tick: exits bar by bar, new entries, mark to market, journal
   backtest.py    same rules replayed over history
   learn.py       weekly review: filters + parameter tuning, applied only if out-of-sample better
+  smc.py         BOS/CHoCH, order blocks, fair value gaps, liquidity, premium/discount
+  features.py    every chart fact at the moment of a signal (same code in study and live)
+  history.py     5-minute candles since 2022 (Actions cache only, never in the repo)
+  study.py       every setup on all history, and the yearly replay of the real book
+  proof.py       which setups and ideas really held up (learn / check / exam years)
+  playbook.py    turns a passed study into live paper rules
+  team.py        the "team" view on the dashboard
   store.py       JSON state + trade journal per market
   summary.py     stats for the dashboard
-markets/india    Upstox data + simulated fills
-markets/us       Alpaca paper broker + data (Yahoo fallback)
-markets/forex    Yahoo data + simulated fills; mt5_adapter.py (optional, Windows, demo only)
+markets/india, markets/indexopt   Upstox data + simulated fills
 config/markets/  symbols, capital, strategy params per market
 dashboard/       Vercel site: equity curve, P&L, win rate, trades per market
-scripts/run.py   tick | loop | review | backtest | verify
+scripts/run.py   tick | loop | review | backtest | verify | study | book
 vendor/day-trader-skill/  the original 11 Claude skills (MIT), unchanged
 ```
 
 ## How it runs (laptop off)
 
-* `.github/workflows/india.yml`, `us.yml`, `forex.yml`: one tick every 15 min
-  during the session (forex hourly). Exits walk every 5-minute bar since the
-  last run, so a late run still exits at the real stop/target price; US
-  stops/targets live on Alpaca's servers.
-* `review.yml`: Saturday 09:30 IST, the learning review for each market.
-* `verify.yml`: each weekday before the NSE open, checks keys and data.
-* State and the trade journal live on the **`data` branch** (one folder per
-  market: `state.json`, `trades.jsonl`, `equity.jsonl`, `params.json`,
-  `summary.json`, `review.md`). The dashboard reads `summary.json` from there.
+* `india.yml`: the whole session, options every minute, stocks after every 5-minute candle.
+* `lab.yml`: after each close, the walk-forward Strategy Lab and the nightly audit.
+* `study.yml`: Saturday 13:30 IST, the trainer (below).
+* `review.yml`: Saturday 09:30 IST, the learning review. `verify.yml`: keys and data before the open.
+* State and the journal live on the **`data` branch**; the dashboard reads `dashboard/data/india.json`.
 
-The repo is private (keys live in `config/keys.json` on the owner's request), so each market runs one tick every 15 min (forex hourly) to stay inside the free 2,000 Actions min/month.
+## The trainer and the playbook
+
+Every Saturday each setup is replayed on all 5-minute candles since 2022 with
+charges, slippage and time decay. The last 12 months are the exam and are not used
+for choosing. Ideas (SMC, trend, time of day, candle quality...) that helped in
+every earlier year become the confluence list; a setup trades only when enough of
+them agree. The whole book is then replayed in rupees, and the playbook goes live
+on paper only if every condition in `core/playbook.py: approve` holds. The size is
+the largest whose worst earlier year stayed within 15%. An approval older than 16
+days, or a failed training, drops the bot back to the Strategy Lab.
+
+Known limits: option prices in the study are modelled from India VIX, and the exit
+plan and the size ladder were designed while looking at these same years, so
+expect less than the replay shows.
+
+Risk order, strongest first: hard stop at 12% below the best level (only the owner
+restarts it, by clearing `all_time_peak` in the pool state), circuit breaker at 6%,
+daily loss limit 2%, news pause, Claude's veto, then the strategy.
 
 ## The TarunAlgo brain (`core/brain.py`)
 
@@ -81,7 +98,7 @@ The weekly review (`core/learn.py`) also learns per mood and direction:
 it can switch off a mood or the short side if that keeps losing, and tunes
 the stop settings, applying a change only when it also wins out-of-sample.
 
-## Claude brain (India only, `core/claude_brain.py`)
+## Claude brain (`core/claude_brain.py`)
 
 Claude sits on top of the rules above and can only make the bot more careful:
 
@@ -94,7 +111,7 @@ Claude sits on top of the rules above and can only make the bot more careful:
 
 It cannot open a trade the rules did not find, raise risk, or bypass the loss
 limits, circuit breaker or Strategy Lab. `config/claude.json` holds the caps
-(25 calls a day, Rs 1,400 a month by our own estimate). Without a key, or when
+(22 live + 3 nightly calls a day, Rs 1,400 a month by our own estimate). Without a key, or when
 a cap is hit, the rules run alone.
 
 The key is read only from the environment: add the repository secret
@@ -124,11 +141,10 @@ everything is logged in `learning_log.jsonl`, `review.md` and the dashboard.
 
 ## Keys
 
-The Upstox and Alpaca keys are committed in `config/keys.json` on the owner's
+The Upstox key (and an old, unused Alpaca key) is committed in `config/keys.json` on the owner's
 request. **The repository is public now, so treat those keys as exposed**:
 rotate them, put the new ones in GitHub Actions secrets with the same names
-(`UPSTOX_ACCESS_TOKEN`, `ALPACA_API_KEY`, `ALPACA_API_SECRET`; secrets win over
-the file) and empty the file. The Upstox extended token only reads market data.
+(`UPSTOX_ACCESS_TOKEN`; secrets win over the file) and empty the file. The Upstox extended token only reads market data.
 
 The dashboard reads the private `data` branch with a read-only GitHub token
 set as `GITHUB_TOKEN` in the Vercel project's environment variables.
@@ -139,18 +155,10 @@ set as `GITHUB_TOKEN` in the Vercel project's environment variables.
 cp .env.example .env   # fill in, then: set -a; . ./.env; set +a
 python3 scripts/run.py verify all
 python3 scripts/run.py tick india
-python3 scripts/run.py backtest us --days 20
-python3 scripts/run.py review forex
-cd tests && python3 -m unittest -v test_core test_claude
+python3 scripts/run.py backtest indexopt --days 20
+python3 scripts/run.py review india
+cd tests && python3 -m unittest -v test_core test_claude test_playbook
 ```
-
-## Forex: what about OANDA / MT5?
-
-OANDA does not open accounts for Indian residents, so forex runs on our own
-paper engine. `markets/forex/mt5_adapter.py` can later route to a free
-MetaQuotes-Demo account (needs Windows + the MT5 terminal; refuses non-demo
-accounts). For real-money currency trading from India the legal route is NSE
-currency futures (USDINR, EURINR...) through Upstox; not wired in.
 
 ## Credits
 

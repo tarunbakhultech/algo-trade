@@ -17,7 +17,7 @@ MAX_AGE_DAYS = 16          # a playbook that was not re-trained for two weeks is
 _RUN = {"trade": True, "target_r": 50, "trail_atr": 2.5, "trail_start_r": 1.0, "stop_mult": 1.0, "risk_mult": 1.0}
 
 # Same trade in the study, the replay and live: stop behind structure, no fixed target,
-# a 2.5 ATR trailing stop after +1R, out before the close. Risk is half of the old rules.
+# a 2.5 ATR trailing stop after +1R, out before the close. Risk per trade is far below the old rules (see SIZES).
 RULES = {
     "setup": "playbook", "exit_run": True, "target_r": 50, "max_target_r": 50, "max_hold_minutes": 400, "opt_trail_atr": 2.5,
     "opt_trail_start_r": 1.0, "partial_r": 0, "prem_stop_pct": 60, "hedge_mode": "off", "sweep_add": False, "lock_costs": False,
@@ -28,7 +28,7 @@ BRAIN = {"daily_target_pct": 50.0, "regimes": {k: dict(_RUN) for k in ("trend", 
 # (risk per trade %, most for one lot %). The risk manager takes the biggest size whose worst
 # year BEFORE the exam stayed within MAX_DD; the exam year only checks that choice.
 SIZES = ((0.5, 1.0), (0.4, 0.8), (0.3, 0.6), (0.25, 0.5))
-MAX_DD = 25.0
+MAX_DD = 15.0          # close to the live hard stop (12%), so that a normal bad year does not reach far past it
 NO_BRAKES = {"weekly_goal_pct": 100.0, "drawdown_cut_pct": [90.0, 95.0], "recent_bad_avg_r": -9.0}
 
 
@@ -73,7 +73,7 @@ def approve(new, old, blind):
         "money in the last 2 years together": sum(r[-2:]) > 0,
         "at least 4 of 5 years positive": len(r) >= 4 and sum(x > 0 for x in r) >= len(r) - 1,
         "better than the old rules": sum(r) > sum(old[y]["return_pct"] for y in ys),
-        "worst drop in a year below 25%": max(new[y]["max_dd_pct"] for y in ys) < MAX_DD,
+        "worst drop in a year below 15%": max(new[y]["max_dd_pct"] for y in ys) < MAX_DD,
         "enough trades (100+ a year)": min(new[y]["trades"] for y in ys) >= 100,
     }
     return all(checks.values()), checks
