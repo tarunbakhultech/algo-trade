@@ -196,8 +196,8 @@ def portfolio(market, bars, variants, log=print):
         up, dn = sum(t[1] for t in tr if t[1] > 0), -sum(t[1] for t in tr if t[1] < 0)
         out.setdefault(names[i], {})[str(y)] = {"trades": len(tr), "return_pct": round((eq / market.capital - 1) * 100, 2),
                                                "max_dd_pct": round(dd, 2), "pf": round(up / dn, 2) if dn else 0.0,
-                                               "win": round(sum(t[1] > 0 for t in tr) / len(tr) * 100, 1) if tr else 0.0}
+                                               "avg_r": round(sum(t[2] for t in tr) / len(tr), 3) if tr else 0.0, "win": round(sum(t[1] > 0 for t in tr) / len(tr) * 100, 1) if tr else 0.0}
     for n in names:
-        log("[book] %-60s %s" % (n, " | ".join("%s n=%d %+.1f%% dd%.1f pf%.2f" % (
-            y, v["trades"], v["return_pct"], v["max_dd_pct"], v["pf"]) for y, v in out[n].items())))
+        log("[book] %-60s %s" % (n, " | ".join("%s n=%d %+.3fR %+.1f%% dd%.1f pf%.2f" % (
+            y, v["trades"], v["avg_r"], v["return_pct"], v["max_dd_pct"], v["pf"]) for y, v in out[n].items())))
     return out

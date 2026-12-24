@@ -397,7 +397,7 @@ def cmd_book(name, grid_json):
     grid = json.loads(grid_json)
     base = dict(m.params, entries_paused=False, **grid.pop("base", {}))
     keys = sorted(grid)
-    study.portfolio(m, bars, {" ".join("%s=%s" % kv for kv in zip(keys, c)) or "base": dict(base, **dict(zip(keys, c)))
+    study.portfolio(m, bars, {" ".join("%s=%s" % (k, str(v)[:24]) for k, v in zip(keys, c)) or "base": dict(base, **dict(zip(keys, c)))
                               for c in itertools.product(*(grid[k] for k in keys))})
 
 

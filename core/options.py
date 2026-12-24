@@ -134,7 +134,7 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
     atm = round(spot / step) * step
     budget = equity * p["risk_per_trade_pct"] * risk_mult / 100.0
     d_spot = abs(sig["entry"] - sig["stop"])
-    hold_min = p.get("max_hold_minutes", 120)
+    hold_min = min(p.get("max_hold_minutes", 120), 120)  # sizing assumes the stop is hit within an hour
     tried = []
     # ATM first; if one lot risks too much, try up to 2 strikes out of the money (cheaper)
     for k in range(0, 3):
