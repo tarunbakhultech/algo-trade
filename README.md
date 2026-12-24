@@ -60,7 +60,8 @@ every earlier year become the confluence list; a setup trades only when enough o
 them agree. The whole book is then replayed in rupees, and the playbook goes live
 on paper only if every condition in `core/playbook.py: approve` holds. The size is
 the largest whose worst earlier year stayed within 15%. An approval older than 16
-days, or a failed training, drops the bot back to the Strategy Lab.
+days, drops the bot back to the
+Strategy Lab. If no setup at all survived (the 20 stocks, Dec 2026: 8 lakh signals, none), the market only watches.
 
 Known limits: option prices in the study are modelled from India VIX, and the exit
 plan and the size ladder were designed while looking at these same years, so

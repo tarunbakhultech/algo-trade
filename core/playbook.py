@@ -79,6 +79,15 @@ def approve(new, old, blind):
     return all(checks.values()), checks
 
 
+def nothing_works(store, now):
+    """True when a fresh training tried every setup on all history and none survived. The
+    Lab's 20 recent days must not overrule five years, so that market only watches."""
+    st = store.read_json("study.json", {}) or {}
+    if not st.get("at") or "confluence" not in st or now - dt.datetime.fromisoformat(st["at"]) >= dt.timedelta(days=MAX_AGE_DAYS):
+        return False
+    return draft(st) is None
+
+
 def active(store, now):
     """The approved, fresh playbook for live use, or None."""
     st = store.read_json("study.json", {}) or {}

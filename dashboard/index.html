@@ -787,7 +787,7 @@ function reportView(s, cur) {
       <div class="ideas">${table(["Idea", "Seekhne ke saal", "Jaanch", "Exam", "Faisla"], (x.ideas || []).map(i => [`${esc(i.name)}${(c.ideas || []).some(z => z[0] === i.name) ? ` <span class="chip go">playbook mein</span>` : ""}`, rr(i.diff.learn), rr(i.diff.check), rr(i.diff.exam), verd(i.verdict)]), "")}</div></div>`;
   const hist = [...(x.history || [])].reverse();
   const data = `<div class="card"><h2>Data</h2><div class="stats">${stat("Index candles", num(x.candles), "5 minute, " + num(x.sessions) + " din")}${st ? stat("Stock candles", num(st.candles), num(st.signals) + " signals") : ""}${stat("Pichhli training", istDay(x.at), "har Saturday 1:30 PM")}</div>
-      ${st ? `<p class="small" style="margin:10px 0 0"><b>Stocks:</b> ${((st.confluence || {}).setups || []).filter(e => e.setup !== "all" && e.verdict !== "rejected").length} strategy exam mein tiki. Stocks par playbook nahi chalta, wahan Strategy Lab faisla karta hai.</p>` : ""}
+      ${st ? `<p class="small" style="margin:10px 0 0"><b>Stocks:</b> ${((st.confluence || {}).setups || []).filter(e => e.setup !== "all" && e.verdict !== "rejected").length} strategy exam mein tiki. Ek bhi na tike to bot stocks sirf dekhta hai, trade nahi karta.</p>` : ""}
       <h3 style="margin-top:12px">Training ka record</h3>${table(["Kab", "Signals", "Playbook", "Strategy"], hist.map(h => [ist(h.at), num(h.signals), h.approved ? "paas" : "paas nahi", esc((h.setups || []).map(q => SETUP[q] || q).join(", ") || "–")]), "")}</div>`;
   return day + book + learnt + filt + data;
 }

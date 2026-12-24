@@ -72,6 +72,12 @@ class Gate(unittest.TestCase):
             self.assertTrue(p["entries_paused"])
             self.assertNotEqual(p["setup"], "playbook")
 
+    def test_no_survivor_means_watch_only(self):
+        st = dict(self.study(approved=False), confluence={"ideas": BOOK["ideas"], "setups": []})
+        p, _ = self.gate(st)
+        self.assertTrue(p["entries_paused"])
+        self.assertIn("5 saal", p["pause_why"])
+
     def test_risk_limits_beat_the_playbook(self):
         cap = options_market().capital
         p, _ = self.gate(self.study(), equity=cap * 0.93, balance=cap * 0.93)
