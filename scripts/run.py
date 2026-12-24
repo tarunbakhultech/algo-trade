@@ -14,6 +14,7 @@ DATA_DIR (default ./data) holds state; in Actions it is a checkout of the
 
 import argparse
 import datetime as dt
+import json
 import os
 import subprocess
 import sys
@@ -34,7 +35,6 @@ DATA_DIR = os.environ.get("DATA_DIR", os.path.join(ROOT, "data"))
 
 def load_keys():
     """Env vars / GitHub secrets win; config/keys.json is the fallback."""
-    import json
     try:
         with open(os.path.join(ROOT, "config", "keys.json")) as f:
             keys = json.load(f)
@@ -242,7 +242,6 @@ def cmd_loop(name, minutes, every, commit_every):
 
 
 def _gh(method, path, body=None):
-    import json
     import urllib.request
     tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     repo = os.environ.get("GITHUB_REPOSITORY")
@@ -385,11 +384,10 @@ def cmd_study(name, folder):
         _scan_history(name, path)
     from core import playbook, proof, study
     rep = proof.run(path, name)
-    m = get_market(name, DATA_DIR)
-    book = playbook.draft(rep) if getattr(m, "options_engine", False) else None
+    m, bars = _load_history(name)
+    rep["candles"] = sum(len(b) for k, b in bars.items() if k[1:] not in bars)
+    book = playbook.draft(rep) if getattr(m, "options_engine", False) else None  # stocks: study only, the Lab decides
     if book:
-        m, bars = _load_history(name)
-        rep["candles"] = sum(len(b) for k, b in bars.items() if k[1:] not in bars)
         old = dict(m.params, entries_paused=False)
         old["brain"] = dict(old.get("brain") or {}, **playbook.NO_BRAKES)
         blind = playbook.draft(rep, blind=True) or book
@@ -416,7 +414,6 @@ def cmd_study(name, folder):
 def cmd_book(name, variants_json):
     """Research: replay the whole book on all years. variants_json: {label: {param: value}};
     an entry named "base" is applied under every other one."""
-    import json
     from core import study
     m, bars = _load_history(name)
     vs = json.loads(variants_json)
@@ -490,7 +487,6 @@ def cmd_sweep(name, days, grid_json):
     the last `days` sessions, split 70/30 so you can see if a setting also
     holds up on the newer days it was not picked on."""
     import itertools
-    import json
     m = get_market(name, DATA_DIR)
     p = engine.effective_params(m, Store(DATA_DIR, name))
     now = dt.datetime.now(UTC)
@@ -548,8 +544,7 @@ def publish(name, force=False):
     path = os.path.join(out_dir, name + ".json")
     old = None
     try:
-        import json
-        with open(path) as f:
+            with open(path) as f:
             old = json.load(f)
     except Exception:
         pass
@@ -589,7 +584,6 @@ def publish(name, force=False):
         if not changed and age < 30:
             print("[publish] %s unchanged, last publish %.0f min ago, skipping" % (name, age))
             return
-    import json
     with open(path, "w") as f:
         json.dump(doc, f, separators=(",", ":"), default=str)
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF_NAME") != "main":
