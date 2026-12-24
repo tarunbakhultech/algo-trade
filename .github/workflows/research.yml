@@ -4,7 +4,7 @@ name: research
 on:
   workflow_dispatch:
     inputs:
-      cmd: {description: "sweep | lab | nightly | verify | study (nothing is saved)", default: "sweep"}
+      cmd: {description: "sweep | lab | nightly | verify | study | book (nothing is saved)", default: "sweep"}
       market: {description: "india | indexopt", default: "india"}
       days: {description: "sessions", default: "20"}
       grid: {description: "JSON grid, e.g. {\"min_score\": [7, 8]}", default: "{\"min_score\": [7, 8, 9]}"}
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       # study: years of candles stay in the Actions cache, never in the repo
       - uses: actions/cache@v4
-        if: inputs.cmd == 'study'
+        if: inputs.cmd == 'study' || inputs.cmd == 'book'
         with:
           path: /tmp/history
           key: history-${{ inputs.market }}-${{ github.run_id }}

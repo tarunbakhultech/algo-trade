@@ -388,11 +388,21 @@ def cmd_study(name, folder):
     Store(DATA_DIR, name).write_json("study.json", rep)
 
 
-def _scan_history(name, path):
-    import csv
-    import gzip
-    from core import history, study
-    from core.strategy import LAB_SETUPS
+def cmd_book(name, grid_json):
+    """Research: the whole book on all years, one line per combination of the grid."""
+    import itertools
+    import json
+    from core import study
+    m, bars = _load_history(name)
+    grid = json.loads(grid_json)
+    base = dict(m.params, entries_paused=False, **grid.pop("base", {}))
+    keys = sorted(grid)
+    study.portfolio(m, bars, {" ".join("%s=%s" % kv for kv in zip(keys, c)) or "base": dict(base, **dict(zip(keys, c)))
+                              for c in itertools.product(*(grid[k] for k in keys))})
+
+
+def _load_history(name):
+    from core import history
     m = get_market(name, DATA_DIR)
     ctx = m.config.get("context") or {}
     keys = m.instrument_keys()
@@ -402,6 +412,15 @@ def _scan_history(name, path):
     bars = history.load(m, names, os.environ.get("HIST_DIR", os.path.join(DATA_DIR, "history")), dt.datetime.now(m.tz).date())
     bars.update({"@" + n: bars[n] for n in (ctx.get("indices") or {}) if n in bars})
     print("[study %s] %d candles" % (name, sum(len(b) for k, b in bars.items() if k[1:] not in bars)))
+    return m, bars
+
+
+def _scan_history(name, path):
+    import csv
+    import gzip
+    from core import study
+    from core.strategy import LAB_SETUPS
+    m, bars = _load_history(name)
     rows = study.scan(m, m.params, bars, ("smart", "orb") + LAB_SETUPS)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with gzip.open(path, "wt", newline="") as f:
@@ -612,7 +631,7 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab", "nightly", "study"])
+    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab", "nightly", "study", "book"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
@@ -628,6 +647,9 @@ def main():
     if a.cmd == "study":
         for n in markets(a.market):
             cmd_study(n, os.environ.get("OUT_DIR", "/tmp/study"))
+        return
+    if a.cmd == "book":
+        cmd_book(a.market, a.grid)
         return
     if a.cmd == "nightly":
         cmd_nightly(a.days if a.days != 20 else 80)

@@ -13,7 +13,7 @@ from __future__ import annotations
 import datetime as dt
 
 from . import analysis
-from . import candles, pa, smc
+from . import candles, features, pa, smc
 from .indicators import atr, ema, rsi, vwap
 
 DEFAULT_PARAMS = {
@@ -90,15 +90,35 @@ def _hour_local(t, tz):
     return t.astimezone(tz).hour
 
 
+# the study judged raw setups: the older optional filters stay off inside the playbook
+PLAYBOOK_BASE = {"require_trend_agree": False, "rsi_exhaust": 0, "liquidity_target": False, "index_gate": False,
+                 "min_volume_x": 0, "require_structure": False, "require_candle": False, "skip_fake": False}
+
 MOMENTUM = ("smart", "orb", "breakout", "vwap_trend", "ema_pullback", "inside_bar")
 
 
 def find_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread=0.0, ctx=None):
-    """The raw setup, then the quality filters and dynamic stop / target."""
+    """The raw setup, then the quality filters and dynamic stop / target. Setup "playbook"
+    asks every setup the study approved and keeps the one with the most agreement."""
+    if p["setup"] == "playbook":
+        best = None
+        for e in p.get("playbook") or []:
+            q = dict(p, setup=e["setup"], confluence_k=e["k"], **PLAYBOOK_BASE)
+            s = find_signal(symbol, day_bars, history, q, open_dt, close_dt, tz, spread, ctx)
+            if s and (best is None or s["features"]["agree"] > best["features"]["agree"]):
+                best = s
+        return best
     sig = _raw_signal(symbol, day_bars, history, p, open_dt, close_dt, tz, spread, ctx)
     if not sig:
         return None
-    return refine(sig, (history or [])[-300:] + day_bars, p, analysis.prev_day(history, tz))
+    sig = refine(sig, (history or [])[-300:] + day_bars, p, analysis.prev_day(history, tz))
+    if sig and p.get("confluence"):
+        f = features.describe(sig, day_bars, history, tz, open_dt, ctx)
+        yes = [n for n, rule in p["confluence"] if features.passes(f, [rule])]
+        if len(yes) < p.get("confluence_k", 1):
+            return None
+        sig["features"].update(agree=len(yes), agree_max=len(p["confluence"]), agree_why=yes)
+    return sig
 
 
 def refine(sig, combined, p, pday=(None, None, None)):
@@ -527,7 +547,7 @@ def _lab_setup(name, day, combined, p, vw, ef, es, a, mins_from_open, combined_h
                 f["stop_at"] = ext - 0.2 * a * d
                 break
     elif name == "noise_band":
-        hist = combined_hist if combined_hist is not None else combined[:-len(day)]
+        hist = (combined_hist or [])[-800:]
         if (mins_from_open % 30) or mins_from_open < 30:
             return None
         by = analysis._memo(analysis._ckey("nb", hist), lambda: list(_group_days(hist)))[-14:]

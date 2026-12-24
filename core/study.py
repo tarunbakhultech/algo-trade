@@ -158,3 +158,46 @@ def scan(market, p, bars, setups, log=print):
             if i % 20 == 0:
                 log("[study %s] %d/%d day blocks, %d signals, %s" % (market.name, i, len(chunks), len(out), dt.datetime.now() - t0))
     return out
+
+
+# --- the whole book, in rupees ----------------------------------------------------------
+_P = {}
+
+
+def _year_run(job):
+    from . import backtest
+    i, y = job
+    m, bars, variants = _P["m"], _P["bars"], _P["variants"]
+    a, b = dt.date(y, 1, 1), dt.date(y, 12, 31)
+    lo = a - dt.timedelta(days=25)
+    cut = {k: [x for x in bl if lo <= x.t.date() <= b] for k, bl in bars.items()}
+    days = [d for d in backtest._days(m, {k: v for k, v in cut.items() if not k.startswith("@")}) if d >= a]
+    tr = backtest.run(m, cut, variants[i], days)
+    return [(t["exit_time"], t["pnl"], t["r"], t["symbol"], (t.get("features") or {}).get("setup"), t["reason"]) for t in tr]
+
+
+def portfolio(market, bars, variants, log=print):
+    """Replays the real book (lots, position limits, daily stops, charges) year by year, each
+    year starting with the full capital. variants: {label: params}."""
+    years = sorted({b.t.year for b in next(iter(bars.values()))})
+    names = list(variants)
+    _P.update(m=market, bars=bars, variants=[variants[n] for n in names])
+    jobs = [(i, y) for i in range(len(names)) for y in years]
+    with mp.get_context("fork").Pool(os.cpu_count() or 1) as pool:
+        res = pool.map(_year_run, jobs, chunksize=1)
+    out = {}
+    for (i, y), tr in zip(jobs, res):
+        eq = peak = market.capital
+        dd = 0.0
+        for t in tr:
+            eq += t[1]
+            peak = max(peak, eq)
+            dd = max(dd, (peak - eq) / market.capital * 100)
+        up, dn = sum(t[1] for t in tr if t[1] > 0), -sum(t[1] for t in tr if t[1] < 0)
+        out.setdefault(names[i], {})[str(y)] = {"trades": len(tr), "return_pct": round((eq / market.capital - 1) * 100, 2),
+                                               "max_dd_pct": round(dd, 2), "pf": round(up / dn, 2) if dn else 0.0,
+                                               "win": round(sum(t[1] > 0 for t in tr) / len(tr) * 100, 1) if tr else 0.0}
+    for n in names:
+        log("[book] %-60s %s" % (n, " | ".join("%s n=%d %+.1f%% dd%.1f pf%.2f" % (
+            y, v["trades"], v["return_pct"], v["max_dd_pct"], v["pf"]) for y, v in out[n].items())))
+    return out
