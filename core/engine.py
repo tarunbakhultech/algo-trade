@@ -12,7 +12,7 @@ from __future__ import annotations
 import datetime as dt
 import uuid
 
-from . import analysis, brain, manage, pool
+from . import analysis, brain, claude_brain, manage, pool
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
@@ -266,6 +266,7 @@ def tick(market, store, now=None, log=print, bars=None):
     except Exception as e:
         log("[%s] shadow error: %r" % (market.name, e))
     vmult, vnote = analysis.vix_mult(reads_now, p)
+    cl_block, cl_mult, cl_note = claude_brain.stance(market, store, p, now)
     if now < close_dt:
         for sym in market.symbols:
             if sym not in split:
@@ -305,6 +306,8 @@ def tick(market, store, now=None, log=print, bars=None):
             dec = brain.decide(state, p, reg, recent, equity, state.get("peak_equity"), mood)
             if ok and not dec["allow"]:
                 ok, why = False, dec["notes"][0]
+            if ok and cl_block:
+                ok, why = False, cl_block
             if not ok:
                 sk = state["day"].setdefault("signals_skipped", {})
                 sk[why] = sk.get(why, 0) + 1
@@ -324,10 +327,27 @@ def tick(market, store, now=None, log=print, bars=None):
             if vnote:
                 dec["risk_mult"] = round(dec["risk_mult"] * vmult, 3)
                 dec["notes"] = dec["notes"] + [vnote]
+            if cl_mult < 1:
+                dec["risk_mult"] = round(dec["risk_mult"] * cl_mult, 3)
+                dec["notes"] = dec["notes"] + [cl_note]
             sp["risk_per_trade_pct"] = p["risk_per_trade_pct"] * dec["risk_mult"]
             qty = position_size(equity + o_pnl, cash, sig["entry"], sig["stop"], sp, market.lot, market.min_qty)
             if qty <= 0:
                 continue
+            chk = claude_brain.final_check(market, store, state, p, sig, day_bars, history, reads_now, reg, now, None, log)
+            if chk:
+                why = None if chk["take"] else chk["why"]
+                if not why:
+                    dec["risk_mult"] = round(dec["risk_mult"] * chk["risk_mult"], 3)
+                    dec["notes"] = dec["notes"] + [chk["why"]]
+                    sp["risk_per_trade_pct"] = p["risk_per_trade_pct"] * dec["risk_mult"]
+                    qty = position_size(equity + o_pnl, cash, sig["entry"], sig["stop"], sp, market.lot, market.min_qty)
+                    why = None if qty > 0 else "Claude's stop does not fit the risk limit"
+                if why:
+                    sk = state["day"].setdefault("signals_skipped", {})
+                    sk["Claude check"] = sk.get("Claude check", 0) + 1
+                    note_decision(state, sym, sig, "skipped", why)
+                    continue
             fill = market.broker.open(sym, sig["side"], qty, sig["entry"], sig["stop"], sig["target"])
             if not fill:
                 continue

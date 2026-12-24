@@ -27,7 +27,7 @@ import datetime as dt
 import math
 import uuid
 
-from . import analysis, brain, pool
+from . import analysis, brain, claude_brain, pool
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
@@ -193,6 +193,13 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
             tried.append("%s%d: 1 lot needs %.0f premium / risks %.0f (budget %.0f)" % (
                 kind, strike, prem * lot, loss_lot, budget))
             continue
+        if p.get("max_cost_r"):
+            cr = _cost_share(market, shape, lots * lot, prem, hedge, stop_prem, spot_stop, stop_at, e_net, x_net)
+            if cr > p["max_cost_r"] and hedge:  # 4 orders on a tiny position: the hedge costs more than it saves
+                return plan_trade(market, sym, sig, now, iv, equity, cash, dict(p, hedge_mode="off"), risk_mult, quote)
+            if cr > p["max_cost_r"]:
+                tried.append("%s%d: charges + slippage are %.0f%% of the risk" % (kind, strike, cr * 100))
+                continue
         return {
             "kind": kind, "strike": strike, "expiry": expiry.isoformat(), "lot": lot, "lots": lots,
             "qty": lots * lot, "premium": prem, "iv": iv_use, "stop_prem": stop_prem, "floor": floor,
@@ -205,6 +212,32 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
             "risk_pct": round(loss_lot * lots / equity * 100, 2),
         }, None
     return None, "; ".join(tried) or "no strike fits"
+
+
+def _cost_share(market, shape, qty, net_mid, hedge, stop_prem, spot_stop, stop_at, e_net, x_net):
+    """Charges + slippage of the round trip as a share of the planned loss."""
+    long_px = net_mid + (hedge["premium"] if hedge else 0.0)
+    _, ef = entry_cost(market, qty, long_px, hedge and hedge["premium"])
+    _, xf = exit_cost(market, shape, qty, stop_prem, spot_stop, stop_at)
+    slip = ((e_net - net_mid) + (stop_prem - x_net)) * qty
+    loss = (e_net - x_net) * qty + ef + xf
+    return (ef + xf + slip) / loss if loss > 0 else 1.0
+
+
+def round_trip_cost_r(market, sym, spot, dist, when, iv, hold_min=60):
+    """What one ATM lot really costs in R of the index stop: charges, slippage and
+    time decay. The live shadow test uses it so a strategy cannot look good on
+    the index while losing on the option."""
+    rule = market.underlyings[sym]
+    lot = int(rule.get("_live_lot") or rule["lot"])
+    strike = round(spot / rule["step"]) * rule["step"]
+    exp = rule.get("_live_expiry") or expiry_for(when.astimezone(market.tz).date(), rule, market.holidays)
+    t = years_left(when, exp, market.tz)
+    prem = bs(spot, strike, t, iv, "CE")
+    later = bs(spot, strike, max(t - hold_min * 60 / YEAR, 1e-6), iv, "CE")
+    buy, sell = market.fill_price(None, "buy", prem), market.fill_price(None, "sell", later)
+    cost = (buy - sell) * lot + market.fees("buy", lot, buy) + market.fees("sell", lot, sell)
+    return cost / (abs(delta(spot, strike, t, iv, "CE")) * dist * lot)
 
 
 def deploy_size(market, shape, sig, spot, now, lot, e_net, equity, cash, p, risk_mult, long_px, short_px):
@@ -408,7 +441,7 @@ def partial_level(pos, p):
     return sp["entry"] + p["partial_r"] * r if sp["side"] == "long" else sp["entry"] - p["partial_r"] * r
 
 
-def after_partial(pos):
+def after_partial(pos, p=None):
     """Half the lots booked (with 1 lot: nothing sold) and the stop moved to entry,
     so the rest can no longer turn into a loss on the index stop. Returns qty sold."""
     sold = pos["option"]["lots"] // 2
@@ -417,6 +450,12 @@ def after_partial(pos):
     sp = pos["spot"]
     sp["stop"] = max(sp["stop"], sp["entry"]) if sp["side"] == "long" else min(sp["stop"], sp["entry"])
     pos["floor"] = max(pos["floor"], pos["entry"] * 0.9)
+    if not sold and p and p.get("lock_costs"):
+        # one lot: nothing was booked, and a stop AT entry still loses the charges and the
+        # time decay. Lock a small real gain instead.
+        r = abs(sp["entry"] - sp["initial_stop"])
+        lvl = sp["entry"] + (0.35 * r if sp["side"] == "long" else -0.35 * r)
+        sp["stop"] = max(sp["stop"], lvl) if sp["side"] == "long" else min(sp["stop"], lvl)
     return sold * pos["option"]["lot"]
 
 
@@ -437,6 +476,8 @@ def tick(market, store, now=None, log=print, bars=None):
         return state
     open_dt, close_dt = sess
     if now < open_dt:
+        if now >= open_dt - dt.timedelta(minutes=30):
+            claude_brain.session_plan(market, store, state, p, lambda: bars or market.fetch_all(market.symbols, now), now, log)
         log("[%s] before open" % market.name)
         return state
     interval = p["interval_min"]
@@ -490,7 +531,7 @@ def tick(market, store, now=None, log=print, bars=None):
             pos["last_bar"] = (b.t + step).isoformat()
             hit = check_bar(pos, b, p, atr(allb[max(0, i - p["atr_n"]):i + 1], p["atr_n"]), close_dt, market.tz, step)
             if hit and hit[1] == "partial":
-                q = after_partial(pos)
+                q = after_partial(pos, p)
                 if q:
                     fill, fees = exit_cost(market, pos, q, hit[0], hit[2], b.t + step)
                     closed.append(_close_position(market, store, state, sym, fill, fees,
@@ -513,7 +554,7 @@ def tick(market, store, now=None, log=print, bars=None):
             lvl = partial_level(pos, p)
             s_use = s if s is not None else sp["entry"]
             if s is not None and lvl is not None and ((up and s >= lvl) or (not up and s <= lvl)):
-                q = after_partial(pos)
+                q = after_partial(pos, p)
                 if q:
                     fill, fees = exit_cost(market, pos, q, px, s_use, now)
                     closed.append(_close_position(market, store, state, sym, fill, fees,
@@ -565,6 +606,11 @@ def tick(market, store, now=None, log=print, bars=None):
     except Exception as e:
         log("[%s] shadow error: %r" % (market.name, e))
     vmult, vnote = analysis.vix_mult(reads, p)
+    if now < close_dt - dt.timedelta(minutes=p.get("no_entries_last_min", 60)):
+        claude_brain.mark_start(market, store, p, now)
+        claude_brain.session_plan(market, store, state, p, lambda: bars, now, log)  # if the pre-market one was missed
+        claude_brain.watch_events(market, store, state, p, split, reads, now, log)
+    cl_block, cl_mult, cl_note = claude_brain.stance(market, store, p, now)
     if now < close_dt:
         for sym, (day, hist) in split.items():
             if not day:
@@ -595,6 +641,8 @@ def tick(market, store, now=None, log=print, bars=None):
             dec = brain.decide(state, p, reg, recent, equity, state.get("peak_equity"), mood)
             if ok and not dec["allow"]:
                 ok, why = False, dec["notes"][0]
+            if ok and cl_block:
+                ok, why = False, cl_block
             sk = state["day"].setdefault("signals_skipped", {})
             if not ok:
                 sk[why] = sk.get(why, 0) + 1
@@ -607,9 +655,12 @@ def tick(market, store, now=None, log=print, bars=None):
                 continue
             used = sum(pp["entry"] * pp["qty"] for pp in state["positions"].values())
             o_pnl, o_used = pool.others(market, store)  # shared capital pool (stocks + F&O)
-            order, why = plan_trade(market, sym, sig, now, iv_at(reads, market.underlyings[sym]), equity + o_pnl,
-                                    state["balance"] + o_pnl - used - o_used, p, dec["risk_mult"] * vmult,
-                                    getattr(market, "option_quote", None))
+            iv, cash = iv_at(reads, market.underlyings[sym]), state["balance"] + o_pnl - used - o_used
+            quote = getattr(market, "option_quote", None)
+            if cl_note:
+                dec["notes"] = dec["notes"] + [cl_note]
+            mult = dec["risk_mult"] * vmult * cl_mult
+            order, why = plan_trade(market, sym, sig, now, iv, equity + o_pnl, cash, p, mult, quote)
             if not order:
                 sk["1 lot too risky"] = sk.get("1 lot too risky", 0) + 1
                 note_decision(state, sym, sig, "skipped", "no strike fits the risk limit")
@@ -620,6 +671,23 @@ def tick(market, store, now=None, log=print, bars=None):
                 sk[g] = sk.get(g, 0) + 1
                 log("[%s] skip %s: %s" % (market.name, sym, g))
                 continue
+            chk = claude_brain.final_check(market, store, state, p, sig, day, hist, reads, reg, now, order, log)
+            if chk:
+                why = None if chk["take"] else chk["why"]
+                if not why:  # fresh price, Claude's levels, and the normal sizing rules again
+                    fresh = (market.index_ltp() if hasattr(market, "index_ltp") else {}).get(sym) or latest
+                    if not claude_brain.rebase(sig, fresh):
+                        why = "price moved too far during the Claude check"
+                    else:
+                        order, no = plan_trade(market, sym, sig, now, iv, equity + o_pnl, cash, p,
+                                               mult * chk["risk_mult"], quote)
+                        why = risk_guard(state, sig, order, p) if order else "Claude's stop does not fit the risk limit (%s)" % no
+                if why:
+                    sk["Claude check"] = sk.get("Claude check", 0) + 1
+                    note_decision(state, sym, sig, "skipped", why)
+                    continue
+                dec["risk_mult"] = round(dec["risk_mult"] * chk["risk_mult"], 3)
+                dec["notes"] = dec["notes"] + [chk["why"]]
             pos = _new_position(market, sym, sig, order, reg, mood, dec, p, now.isoformat(), info.get(sym, {}), vnote)
             state["positions"][sym] = pos
             state["day"]["trades"] += 1
@@ -737,7 +805,7 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                 hit = check_bar(pos, td[i], p, atr(allb[-(p["atr_n"] + 1):], p["atr_n"]), close_dt, market.tz, step)
                 part_q = None
                 if hit and hit[1] == "partial":
-                    part_q = after_partial(pos)
+                    part_q = after_partial(pos, p)
                     if not part_q:
                         hit = None  # 1 lot: only the stop moved to entry
                 if not hit:

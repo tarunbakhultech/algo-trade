@@ -16,9 +16,12 @@ from .indicators import atr
 from .strategy import find_signal
 
 
-def _cost_r(market, sym, entry, dist):
+def _cost_r(market, sym, entry, dist, p=None, when=None, reads=None):
     if dist <= 0:
         return 0.0
+    if getattr(market, "options_engine", False) and (p or {}).get("shadow_real_cost"):
+        from .options import iv_at, round_trip_cost_r
+        return round_trip_cost_r(market, sym, entry, dist, when, iv_at(reads, market.underlyings[sym]))
     if getattr(market, "options_engine", False):
         return 0.08  # option spread + charges, roughly 0.08R per round trip
     qty = max(1.0, round(100000.0 / entry))
@@ -63,7 +66,8 @@ def update(market, store, state, split, p, csplit, spec, open_dt, close_dt, now,
                     del sh["open"][key]
             if b.t + step >= close_dt - dt.timedelta(minutes=p.get("no_entries_last_min", 60)):
                 continue
-            ctx = analysis.ctx_for(spec, sym, analysis.reads_at(csplit, b.t, market.tz)) if csplit else None
+            reads = analysis.reads_at(csplit, b.t, market.tz) if csplit else {}
+            ctx = analysis.ctx_for(spec, sym, reads) if csplit else None
             spread = market.spread(sym, b.c)
             for name, cp in cands:
                 key = name + "|" + sym
@@ -78,7 +82,7 @@ def update(market, store, state, split, p, csplit, spec, open_dt, close_dt, now,
                 dist = abs(sig["entry"] - sig["stop"])
                 sh["open"][key] = {"strategy": name, "side": sig["side"], "entry": sig["entry"], "stop": sig["stop"],
                                    "initial_stop": sig["stop"], "target": sig["target"], "opened_at": sig["bar_time"],
-                                   "cost_r": round(_cost_r(market, sym, sig["entry"], dist), 4),
+                                   "cost_r": round(_cost_r(market, sym, sig["entry"], dist, p, b.t + step, reads), 4),
                                    "trail_atr": 0.0}
     if newest is not None:
         sh["last_bar"] = (newest + step).isoformat()

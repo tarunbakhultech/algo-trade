@@ -81,6 +81,32 @@ The weekly review (`core/learn.py`) also learns per mood and direction:
 it can switch off a mood or the short side if that keeps losing, and tunes
 the stop settings, applying a change only when it also wins out-of-sample.
 
+## Claude brain (India only, `core/claude_brain.py`)
+
+Claude sits on top of the rules above and can only make the bot more careful:
+
+| when | model | what it may do |
+|---|---|---|
+| before the open | Sonnet | day plan: normal, half risk, or no trade |
+| big headline, index shock, VIX jump | Haiku | pause new entries for up to 60 min |
+| just before a trade the rules already approved | Sonnet | take or skip; stop and target inside fixed limits (stop at least 1 ATR, target 1.2R-3R) |
+| after the close | Sonnet | review, notes, up to 3 experiments for the backtest |
+
+It cannot open a trade the rules did not find, raise risk, or bypass the loss
+limits, circuit breaker or Strategy Lab. `config/claude.json` holds the caps
+(25 calls a day, Rs 1,400 a month by our own estimate). Without a key, or when
+a cap is hit, the rules run alone.
+
+The key is read only from the environment: add the repository secret
+`ANTHROPIC_API_KEY` (Settings > Secrets and variables > Actions). Never commit it.
+
+`core/nightly.py` backtests experiments every night and adopts one only if it
+helped in at least 2 of 3 older time blocks and in the newest one, at most once
+in 5 days. `core/traffic.py` is the red / yellow / green signal: green needs
+100+ paper trades, profit factor above 1.5, drawdown under 5% and a passed
+walk-forward test, and it falls back when results get worse. It is advice only;
+there is no real-money order path.
+
 ## The learning loop
 
 Every closed trade is logged with its features (setup, side, hour, volume
@@ -98,12 +124,11 @@ everything is logged in `learning_log.jsonl`, `review.md` and the dashboard.
 
 ## Keys
 
-On the owner's request the keys are committed in `config/keys.json`, so
-**this repository must stay private**. Environment variables / GitHub Actions
-secrets with the same names (`UPSTOX_ACCESS_TOKEN`, `ALPACA_API_KEY`,
-`ALPACA_API_SECRET`) override the file. Before ever making the repo public:
-rotate the keys, move them to Actions secrets, and purge the file from git
-history. The Upstox extended token only reads market data.
+The Upstox and Alpaca keys are committed in `config/keys.json` on the owner's
+request. **The repository is public now, so treat those keys as exposed**:
+rotate them, put the new ones in GitHub Actions secrets with the same names
+(`UPSTOX_ACCESS_TOKEN`, `ALPACA_API_KEY`, `ALPACA_API_SECRET`; secrets win over
+the file) and empty the file. The Upstox extended token only reads market data.
 
 The dashboard reads the private `data` branch with a read-only GitHub token
 set as `GITHUB_TOKEN` in the Vercel project's environment variables.
@@ -116,7 +141,7 @@ python3 scripts/run.py verify all
 python3 scripts/run.py tick india
 python3 scripts/run.py backtest us --days 20
 python3 scripts/run.py review forex
-cd tests && python3 -m unittest -v test_core
+cd tests && python3 -m unittest -v test_core test_claude
 ```
 
 ## Forex: what about OANDA / MT5?

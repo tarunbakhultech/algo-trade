@@ -54,6 +54,7 @@ nav button[aria-selected="true"] { background: var(--text); color: var(--surface
 .grid3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .grid2 { display: grid; gap: 12px; grid-template-columns: 3fr 2fr; }
 @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.grid2 > * { min-width: 0; }
 .stack > * + * { margin-top: 12px; }
 .stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
@@ -119,6 +120,13 @@ dialog#dlg::backdrop { background: rgba(0,0,0,.45); }
 #toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 50; max-width: min(380px, calc(100% - 32px)); }
 .toast { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--s1); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
 .toast.error { border-left-color: var(--loss); } .toast.good { border-left-color: var(--ok); }
+.traffic { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.lamps { display: flex; flex-direction: column; gap: 7px; padding: 9px; border-radius: 18px; background: #23262b; flex: 0 0 auto; }
+.lamp { width: 34px; height: 34px; border-radius: 50%; background: #3b4048; }
+.lamp.red.on { background: #ff4d4f; box-shadow: 0 0 14px #ff4d4f; } .lamp.yellow.on { background: #ffc53d; box-shadow: 0 0 14px #ffc53d; }
+.lamp.green.on { background: #34d36b; box-shadow: 0 0 14px #34d36b; }
+.traffic .txt { flex: 1; min-width: 230px; }
+.clog { list-style: none; padding: 0; margin: 6px 0 0; } .clog li { padding: 8px 0; border-top: 1px solid var(--border); margin: 0; font-size: 13.5px; }
 footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 </style>
 </head>
@@ -408,6 +416,53 @@ function botRender() {
     `<div class="bubble"><b class="name">TarunBot</b> <span class="tiny">· paper trading robot</span><p style="margin:4px 0 0">${say}</p>${lines.length ? `<ul class="small">${lines.join("")}</ul>` : ""}</div>`;
 }
 
+// ---------- traffic signal + Claude brain (India) ----------
+const LIGHT = {red: ["Red: seekh raha hai", "stop"], yellow: ["Yellow: sudhar raha hai", "wait"], green: ["Green: chhota start kar sakte ho", "go"]};
+function trafficBlock(t, cur, brief) {
+  if (!t) return "";
+  const [title, chip] = LIGHT[t.color] || LIGHT.red;
+  const lamps = `<div class="lamps" role="img" aria-label="Signal ${esc(t.color)}">${["red", "yellow", "green"].map(c => `<div class="lamp ${c} ${c === t.color ? "on" : ""}"></div>`).join("")}</div>`;
+  const checks = (t.checks || []).map(c => `<li class="${c.ok ? "ok" : "no"}" data-m="${c.ok ? "✓" : "✗"}">${esc(c.name)} <span class="tiny">abhi: ${esc(c.now)}</span></li>`).join("");
+  return `<div class="card"><div class="traffic">${lamps}<div class="txt"><h2>Real paisa signal (India)</h2>
+    <div style="margin:4px 0 6px"><span class="chip ${chip}">${title}</span>${t.start_inr ? ` <b>Start: ${money(t.start_inr, cur, 0)}</b>` : ""}</div>
+    <p class="small" style="margin:0">${esc(t.note)}</p>
+    ${brief ? `<p class="tiny" style="margin:4px 0 0">${t.trades}/100 trades · poori jaankari India tab mein</p>` : `<ul class="checks">${checks}</ul>
+    <p class="tiny" style="margin:8px 0 0">Sirf naye system ke trades gine jaate hain${t.since ? " (" + istDay(t.since) + " se)" : ""}. Accuracy giri to signal khud wapas yellow ya red ho jata hai. Dhyan rahe: ek option lot hi aksar ₹5,000-20,000 ka hota hai, isliye chhote capital par ek trade ka risk % bahut bada hota hai. Green bhi profit ki guarantee nahi hai.</p>`}</div></div></div>`;
+}
+const CLSTAT = {on: ["chal raha hai", "go"], no_key: ["API key nahi hai: sirf rules chal rahe hain", "wait"], off: ["band hai", "idle"],
+  budget_used: ["mahine ka budget khatam: sirf rules", "wait"], cap_hit: ["aaj ki limit poori: sirf rules", "wait"],
+  key_or_credit_problem: ["key ya credit mein problem: sirf rules", "stop"], sdk_missing: ["Claude package load nahi hua: sirf rules", "stop"]};
+const RISKM = {normal: "normal risk", half: "aadha risk", no_trade: "aaj no trade"};
+function claudeBlock(c, cur) {
+  if (!c) return "";
+  const m = c.meter || {}, [st, chip] = CLSTAT[m.status] || [m.status, "idle"], pl = c.plan, ev = c.event, n = c.night || {}, sc = n.check_score || {};
+  const use = Math.min(100, (m.inr_month || 0) / (m.budget_inr || 1) * 100), R = v => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "R";
+  const list = (h, xs) => (xs || []).length ? `<h3 style="margin-top:12px">${h}</h3><ul class="small">${xs.join("")}</ul>` : "";
+  const today = pl && istDay(pl.at) === istDay(Date.now());
+  return `<div class="card"><div class="sec-title"><h2>Claude brain</h2><span class="chip ${chip}">${esc(st)}</span></div>
+    <div class="stats">
+      ${stat("Aaj ke calls", `${m.calls_today || 0} / ${m.calls_cap || 0}`, "isse zyada kabhi nahi")}
+      ${stat("Aaj ka kharcha", money(m.inr_today || 0, cur), m.errors_today ? `${m.errors_today} fail (${esc(m.last_error)})` : "")}
+      ${stat("Is mahine", money(m.inr_month || 0, cur, 0), "budget " + money(m.budget_inr, cur, 0) + " (andaza, asli bill console par)")}
+    </div>
+    <div class="bar" role="img" aria-label="Claude monthly budget ${use.toFixed(0)} percent used"><span style="width:${use}%"></span></div>
+    ${pl ? `<h3 style="margin-top:12px">${today ? "Aaj ka plan" : "Pichhla plan"} <span class="tiny">${ist(pl.at)}</span></h3>
+      <p class="small"><span class="chip ${pl.risk_mode === "normal" ? "go" : pl.risk_mode === "half" ? "wait" : "stop"}">${esc(pl.mood)} · ${RISKM[pl.risk_mode] || ""}</span> ${esc(pl.summary)}</p>
+      ${list("Kya dekhna hai", (pl.watch || []).slice(0, 5).map(x => `<li>${esc(x)}</li>`))}${list("Risk", (pl.risks || []).slice(0, 4).map(x => `<li>${esc(x)}</li>`))}`
+      : `<p class="small muted" style="margin:10px 0 0">Claude ka plan API key lagne ke baad agle session se yahan dikhega. Tab tak bot apne rules par chalta hai.</p>`}
+    ${ev ? `<p class="small" style="margin:8px 0 0"><b>Bada event</b> <span class="tiny">${ist(ev.at)}</span>: ${esc(ev.summary)}${ev.pause_min ? ` (${ev.pause_min} min ruke)` : ""}</p>` : ""}
+    ${(c.checks || []).length ? `<h3 style="margin-top:12px">Trade se pehle final check</h3><ul class="clog">${c.checks.slice(0, 6).map(x => `<li><span class="chip ${x.take ? "go" : "idle"}">${x.take ? "haan" : "skip"} ${x.confidence}%</span> <b>${esc(x.symbol)}</b> ${x.side === "long" ? "upar" : "neeche"} <span class="tiny">${ist(x.t)}</span><br>${esc(x.reason)}${x.take ? `<br><span class="tiny">entry ${x.entry} · SL ${x.stop} · target ${x.target} · risk: ${esc(x.risk)}</span>` : ""}</li>`).join("")}</ul>` : ""}
+    ${sc.took || sc.skipped ? `<p class="small" style="margin:10px 0 0"><b>Kya Claude madad kar raha hai?</b> Jin ko haan kaha: ${sc.took} trades, average ${R(sc.took_avg_r)}. Jin ko roka: ${sc.skipped}, average ${R(sc.skipped_avg_r)}. <span class="tiny">Roke hue ka average kam hona chahiye.</span></p>` : ""}
+  </div>
+  ${n.date ? `<div class="card"><div class="sec-title"><h2>Raat ki padhai</h2><span class="tiny">${esc(n.date)} ka review</span></div>
+    ${n.summary ? `<p class="small">${esc(n.summary)}</p>` : `<p class="small muted">Claude review nahi hua; sirf backtest experiments chale.</p>`}
+    ${list("Galtiyan", (n.mistakes || []).map(x => `<li>${esc(x)}</li>`))}
+    ${list("Seekh (abhi saabit nahi)", (n.lessons || []).slice(-4).reverse().map(x => `<li>${esc(x.text)} <span class="tiny">${esc(x.date)}</span></li>`))}
+    ${(n.experiments || []).length ? `<h3 style="margin-top:12px">Backtest experiments</h3>` + table(["Setting", "Badlav", "Avg R pehle", "Avg R baad", "Result"], n.experiments.map(e => [esc((e.market === "india" ? "Stocks: " : "F&O: ") + e.param), esc(e.from + " → " + e.to), R(e.before_avg_r), R(e.after_avg_r),
+      `<span class="chip ${e.verdict === "adopted" ? "go" : e.verdict === "rejected" ? "idle" : "wait"}">${{adopted: "apna liya", rejected: "reject"}[e.verdict] || "pass, intezaar"}</span>`]), "") : ""}
+    <p class="tiny" style="margin:8px 0 0">Setting tabhi badalti hai jab purane aur sabse naye dono hisson mein behtar ho, aur 5 din mein ek baar se zyada nahi.</p></div>` : ""}`;
+}
+
 // ---------- Strategy Lab ----------
 function gateBanner(g, label) {
   if (!g) return "";
@@ -512,7 +567,7 @@ document.getElementById("dlgMute").onclick = () => {
 };
 function notifOn() { return "Notification" in window && Notification.permission === "granted" && store("notif") !== false; }
 async function askNotif() {
-  if (!("Notification" in window)) { toast("This browser does not support notifications. Use Telegram alerts for your phone.", "error"); return; }
+  if (!("Notification" in window)) { toast("This browser does not support notifications.", "error"); return; }
   if (notifOn()) { store("notif", false); toast("Browser alerts off."); healthRender(); return; }
   const r = await Notification.requestPermission();
   store("notif", r === "granted");
@@ -631,6 +686,8 @@ function marketView(k, name) {
   </div>
   <p class="small muted" style="margin:10px 0 0">${esc(s.schedule)}</p></div>
   <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
+  ${trafficBlock(s.traffic, cur)}
+  ${claudeBlock(s.claude, cur)}
   ${healthCard(k, name, s)}
   ${gateBanner(s.gate, s.pool ? name + " stocks" : name)}
   ${s.pool ? gateBanner(s.index_gate, name + " F&O") : ""}
@@ -683,7 +740,7 @@ function overview() {
       <p class="tiny" style="margin:6px 0 0">Bot last ran ${ago(s.updated)} · tap for details</p></div>`;
   }).join("");
   const caps = MARKETS.map(([k, name]) => { const s = DATA[k] && DATA[k].summary; return s ? `${name}: <b>${money(s.capital, s.currency, 0)}</b>` : ""; }).filter(Boolean).join(" · ");
-  return `${caps ? `<div class="info small"><b>Paper capital per market</b> · ${caps}</div>` : ""}<div class="grid3">${cards}</div>
+  return `${caps ? `<div class="info small"><b>Paper capital per market</b> · ${caps}</div>` : ""}${trafficBlock(((DATA.india || {}).summary || {}).traffic, "INR", true)}<div class="grid3">${cards}</div>
   <details open><summary>New here? How this works (2 minutes)</summary>
     <ol class="small">
       <li><b>Fake money, real prices.</b> Each market gets virtual capital: <b>India ₹2,00,000 shared by stocks and NIFTY/BANKNIFTY/SENSEX options</b>, <b>US $50,000 shared by stocks and SPY/QQQ options</b>, $50,000 forex. Stocks can use margin like a real broker (5x India, 4x US, 30x forex) with at most 0.5% risk per trade; an index option trade risks about 1% of its pool (never more than 2%), with a hard stop on the real option price, and only one option trade per direction at a time. Every market books half at +1R (stop to entry), then trails the rest. No real order is ever placed.</li>
@@ -699,6 +756,8 @@ function overview() {
       <li><b>Live shadow testing.</b> All 10 strategies also run live on every symbol with virtual trades, so you can see which one is working in today's market (table "Strategy accuracy live").</li>
       <li><b>News monitor.</b> Latest headlines every 10 minutes; a high-impact one pauses new trades for 20 minutes.</li>
       <li><b>Circuit breaker.</b> If a pool falls 6% below its best level, no new trades until a fresh Lab run passes. Daily loss limit 2% counts the open trades' risk too.</li>
+      <li><b>Claude brain (India).</b> Claude AI makes a plan before the market opens, looks at big events, and gives a final yes/no before a trade. It can only make the bot more careful, never riskier. At most 25 calls a day; without a key or credit the bot runs on its rules.</li>
+      <li><b>Traffic signal (India).</b> Red = learning, yellow = improving, green = 100+ paper trades, profit factor above 1.5, drawdown below 5% and a passed walk-forward test. It turns back by itself when results get worse.</li>
       <li><b>Learning.</b> Every Saturday it also studies its own journal and switches off symbols and hours that keep losing, but only if the change also works on newer data.</li>
     </ol>
     <p class="tiny" style="margin-top:8px">Win rate alone can mislead: a bot that wins 40% of the time can still make money if its wins are bigger than its losses. Look at "Profit factor" (above 1 is good) and the account value chart.</p>

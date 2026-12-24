@@ -128,9 +128,6 @@ def watchdog(running):
                 continue
             _gh("POST", "/actions/workflows/%s.yml/dispatches" % lead, {"ref": "main"})
             print("[watchdog] %s is open but its bot was silent since %s: started it" % (lead, last))
-            from core import notify
-            notify.send_simple("🔄 <b>%s</b> bot was silent since %s while the market is open: restarted it." % (
-                lead.upper(), (last or "never")[:16].replace("T", " ")), DATA_DIR)
         except Exception as e:
             print("[watchdog] %s: %r" % (lead, e))
     try:
@@ -343,6 +340,13 @@ def cmd_backtest(name, days):
     print("[%s] backtest %d sessions, %d symbols: %s" % (name, len(sessions), len(bars), s))
 
 
+def cmd_nightly(days=80):
+    """India only: score the day's Claude checks, Claude's review, tested experiments."""
+    from core import nightly
+    ms = {n: get_market(n, DATA_DIR) for n in pool_members("india")}
+    return nightly.run(DATA_DIR, ms, {n: Store(DATA_DIR, n) for n in ms}, dt.datetime.now(UTC), days)
+
+
 LAB_DAYS = {"india": 80, "indexopt": 80}
 
 
@@ -369,12 +373,8 @@ def cmd_lab(name, days=0):
         "PASS" if rep["passed"] else "FAIL", rep.get("pick_label") or ""))
     for k, v in rep["checks"].items():
         print("   [%s] %s" % ("ok" if v else "--", k))
-    from core import notify
     pr = rep.get("probation")
-    verdict = ("✅ PASS: <b>%s</b> (full size)" % rep["pick_label"]) if rep["passed"] else \
-        ("🟡 PROBATION: <b>%s</b> (half size)" % pr["label"]) if pr else "⏸ no strategy works now: watch only"
-    notify.send_simple("🧪 <b>Strategy Lab %s</b>\n%s\nUnseen days: %d trades, %.2f%%, PF %.2f" % (
-        name.upper(), verdict, o["trades"], o["return_pct"], o["pf"]), DATA_DIR)
+    print("[lab %s] probation: %s" % (name, pr and "%s, last 10 days %s, last 3 %s" % (pr["label"], pr["last10"], pr["last3"])))
 
 
 def lab_due(name, hours=20):
@@ -401,6 +401,13 @@ def lab_markets(arg):
     return out
 
 
+_SWEEP = None
+
+
+def _sweep_one(combo):
+    return _SWEEP(combo)
+
+
 def cmd_sweep(name, days, grid_json):
     """Research only (changes nothing): backtests a small grid of settings on
     the last `days` sessions, split 70/30 so you can see if a setting also
@@ -415,7 +422,9 @@ def cmd_sweep(name, days, grid_json):
     cut = int(len(sessions) * 0.7)
     grid = json.loads(grid_json)
     keys = sorted(grid)
-    for combo in itertools.product(*(grid[k] for k in keys)):
+    combos = list(itertools.product(*(grid[k] for k in keys)))
+
+    def one(combo):
         q = dict(p)
         for k, v in zip(keys, combo):
             if k.startswith("brain."):
@@ -426,9 +435,20 @@ def cmd_sweep(name, days, grid_json):
         for part in (sessions[:cut], sessions[cut:]):
             tr = backtest.run(m, bars, q, part)
             st_ = stats(tr)
+            days_ = {}
+            for t in tr:
+                days_[t["exit_time"][:7]] = days_.get(t["exit_time"][:7], 0.0) + t["pnl"]
             res.append("n=%3d win=%4.0f%% ret=%6.2f%% avgR=%6.3f PF=%s" % (
-                st_["trades"], st_["win_rate"], sum(t["pnl"] for t in tr) / m.capital * 100, st_["avg_r"], st_["profit_factor"]))
-        print("[sweep %s] %s | old: %s | new: %s" % (name, " ".join("%s=%s" % kv for kv in zip(keys, combo)), res[0], res[1]))
+                st_["trades"], st_["win_rate"], sum(t["pnl"] for t in tr) / m.capital * 100, st_["avg_r"], st_["profit_factor"]) + " " + " ".join(
+                    "%s:%+.0f" % (k[5:], v) for k, v in sorted(days_.items())))
+        return "[sweep %s] %s | old: %s | new: %s" % (name, " ".join("%s=%s" % kv for kv in zip(keys, combo)), res[0], res[1])
+
+    import multiprocessing as mp
+    global _SWEEP
+    _SWEEP = one
+    with mp.get_context("fork").Pool(min(len(combos), os.cpu_count() or 1)) as pool_:
+        for line in pool_.imap(_sweep_one, combos):
+            print(line)
 
 
 def publish(name, force=False):
@@ -470,6 +490,12 @@ def publish(name, force=False):
             trades[o] = ost.read_lines("trades.jsonl")
             doc["backtest_index"] = ost.read_json("backtest.json")
         doc["summary"] = summ = build_pool_summary(m.pool, parts, trades)
+        if name == "india":
+            from core import claude_brain, traffic
+            summ["claude"] = cl = claude_brain.summary(DATA_DIR, now)
+            summ["traffic"] = traffic.signal(
+                trades, m.pool["capital"], {n: ((parts[n].get("lab") or {}).get("passed")) for n in parts}, cl["since"],
+                {pp["id"] for n in parts for pp in parts[n]["open_positions"]})
     if old and not force:
         os_ = old.get("summary", {})
         changed = (os_.get("stats", {}).get("trades") != summ.get("stats", {}).get("trades")
@@ -486,8 +512,9 @@ def publish(name, force=False):
     import json
     with open(path, "w") as f:
         json.dump(doc, f, separators=(",", ":"), default=str)
-    if os.environ.get("GITHUB_ACTIONS") != "true":
-        print("[publish] wrote %s (not pushing outside Actions)" % path)
+    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF_NAME") != "main":
+        # a research run on another branch must never push that branch's code to main
+        print("[publish] wrote %s (only runs on main push it)" % path)
         return
     run = lambda *a: subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True)
     run("config", "user.name", "algo-trade-bot")
@@ -537,6 +564,14 @@ def cmd_verify(name):
                             strike = round(spot / r["step"]) * r["step"]
                             q = m.option_quote(u, k, strike, r["_live_expiry"])
                             print("[%s] %s %s %s quote: %s" % (n, u, strike, k, q and q.get("ltp")))
+            if n == "indexopt":  # extra facts for the Claude brain
+                from core import claude_api
+                from markets.india.intel import Intel
+                it, cfg = Intel(m, DATA_DIR), claude_api.config()
+                print("[indexopt] option chain NIFTY:", it.chain("NIFTY", now))
+                print("[indexopt] FII/DII:", it.flows())
+                print("[indexopt] heavyweights:", it.heavyweights(cfg["heavyweights"]))
+                print("[indexopt] Claude key set: %s" % claude_api.has_key())
             for s, b in m.fetch_context(now, days=3).items():
                 print("[%s] context %s: %d bars, last %s close %s" % (n, s, len(b), b[-1].t.isoformat(), b[-1].c))
         except Exception as e:
@@ -547,7 +582,7 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab"])
+    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab", "nightly"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
@@ -560,6 +595,11 @@ def main():
     if a.cmd == "keeper":
         cmd_keeper(a.minutes)
         return
+    if a.cmd == "nightly":
+        cmd_nightly(a.days if a.days != 20 else 80)
+        git_commit("nightly india")
+        publish("india", force=True)
+        return
     if a.cmd == "lab":
         done = []
         for n in lab_markets(a.market):
@@ -569,6 +609,12 @@ def main():
             except Exception as e:
                 print("[lab %s] failed: %r" % (n, e))
             git_commit("lab %s %s" % (n, dt.datetime.now(UTC).isoformat(timespec="minutes")))
+        if any(n in pool_members("india") for n in done):
+            try:
+                cmd_nightly()
+            except Exception as e:
+                print("[nightly] failed: %r" % (e,))
+            git_commit("nightly india %s" % dt.datetime.now(UTC).isoformat(timespec="minutes"))
         pubs = []
         for n in done:
             for x in pool_members(n):
