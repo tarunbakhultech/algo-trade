@@ -145,6 +145,7 @@ def build_summary(market, store, state, params):
         "currency": market.currency,
         "broker": market.broker.name,
         "capital": state["capital"],
+        "started": state.get("started"),  # when this paper account was last reset
         "equity": state.get("equity", state["balance"]),
         "balance": state["balance"],
         "return_pct": round((state.get("equity", state["balance"]) / state["capital"] - 1) * 100, 3),

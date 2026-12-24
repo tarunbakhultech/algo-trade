@@ -639,7 +639,7 @@ function moneyBlock(s) {
   const pnl = (s.equity || s.capital) - s.capital;
   return `<div class="card"><div class="sec-title"><h2>Money</h2><span class="tiny">all virtual</span></div>
     <div class="stats">
-      ${stat("Started with", money(s.capital, cur, 0), "fake money given to the bot")}
+      ${stat("Started with", money(s.capital, cur, 0), s.started ? `nakli paisa, naya khata ${new Date(s.started).toLocaleDateString("en-IN", {timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric"})} se` : "fake money given to the bot")}
       ${stat("Worth now", money(s.equity, cur), "cash + open trades at current price")}
       ${stat("Total profit / loss", signed(pnl, cur), pct(s.return_pct) + " since start", cls(pnl))}
       ${stat("Open trades", (s.open_positions || []).length, `unrealised ${signed(s.unrealized, cur)}`)}
