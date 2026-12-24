@@ -67,7 +67,7 @@ plan and the size ladder were designed while looking at these same years, so
 expect less than the replay shows.
 
 Risk order, strongest first: hard stop at 12% below the best level (only the owner
-restarts it, by clearing `all_time_peak` in the pool state), circuit breaker at 6%,
+restarts it, by setting `all_time_peak` in both state files to the current equity), circuit breaker at 6%,
 daily loss limit 2%, news pause, Claude's veto, then the strategy.
 
 ## The TarunAlgo brain (`core/brain.py`)
