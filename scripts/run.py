@@ -410,6 +410,7 @@ def cmd_study(name, folder):
     rep["history"] = (hist + [{"at": rep["at"], "signals": rep["signals"], "approved": bool(pb.get("approved")),
                                "setups": [e["setup"] for e in pb.get("entries", [])]}])[-26:]
     st.write_json("study.json", rep)
+    print("[report %s] %s" % (name, json.dumps({k: v for k, v in rep.items() if k not in ("setups", "model")})))  # for the Actions log
 
 
 def cmd_book(name, variants_json):
