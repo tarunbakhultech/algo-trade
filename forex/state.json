@@ -108,25 +108,26 @@
  ],
  "balance": 50026.68120208267,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 5,
-   "range": 1
+   "choppy": 2,
+   "range": 3,
+   "volatile": 1
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
-   "AUDUSD=X": "choppy",
-   "EURUSD=X": "choppy",
-   "GBPUSD=X": "choppy",
+   "AUDUSD=X": "range",
+   "EURUSD=X": "volatile",
+   "GBPUSD=X": "range",
    "USDCAD=X": "choppy",
    "USDCHF=X": "choppy",
    "USDJPY=X": "range"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-24T06:25:20.000150+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-24T06:35:20.562193+00:00"
  },
  "capital": 50000.0,
  "day": {
@@ -148,15 +149,29 @@
   "why": null
  },
  "health": {
-  "checked": "2026-12-24T06:25:20.000150+00:00",
+  "checked": "2026-12-24T06:35:20.562193+00:00",
   "issues": [],
   "status": "ok"
  },
- "last_tick": "2026-12-24T06:25:20.000150+00:00",
+ "last_tick": "2026-12-24T06:35:20.562193+00:00",
  "market": "forex",
  "news": {
-  "at": "2026-12-24T06:15:20.449725+00:00",
+  "at": "2026-12-24T06:30:20.001560+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "FXStreet",
+    "t": "2026-12-24T06:00:42+00:00",
+    "title": "New Zealand Dollar edges higher to near 0.5400 on US\u2011China trade truce extension - FXStreet",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "BigGo Finance",
+    "t": "2026-12-24T05:35:00+00:00",
+    "title": "Tokyo FX: Dollar-Yen Consolidates Near Highs Around 161.80 Yen; Firm U.S. Long-Term Yields Provide Support - BigGo Finance",
+    "tone": "neutral"
+   },
    {
     "high": false,
     "source": "The Economic Times",
@@ -186,13 +201,6 @@
     "tone": "neutral"
    },
    {
-    "high": true,
-    "source": "Investing.com",
-    "t": "2026-12-24T05:01:49+00:00",
-    "title": "Asian currencies gain as dollar retreats after U.S. inflation data; won, yuan lead - Investing.com",
-    "tone": "bullish"
-   },
-   {
     "high": false,
     "source": "FinanceBuzz",
     "t": "2026-12-24T04:51:45+00:00",
@@ -211,13 +219,6 @@
     "source": "The Economic Times",
     "t": "2026-12-24T04:23:30+00:00",
     "title": "Yuan rises to one-week high against dollar on US-China trade truce extension - The Economic Times",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Macau Business",
-    "t": "2026-12-24T04:09:59+00:00",
-    "title": "China unveils new forex measures to cut costs for small firms, boost opening-up - Macau Business",
     "tone": "neutral"
    },
    {
@@ -271,13 +272,13 @@
    {
     "against": [],
     "blocked": null,
-    "chg_pct": -0.01,
+    "chg_pct": 0.0,
     "for": [
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above CPR pivot",
-     "RSI 64 healthy"
+     "RSI 67 healthy"
     ],
     "levels": {
      "orh": 1.0693,
@@ -288,8 +289,8 @@
      "st_line": 1.0685
     },
     "max": 5,
-    "price": 1.0691,
-    "regime": "choppy",
+    "price": 1.0692,
+    "regime": "volatile",
     "score": 5,
     "side": "long",
     "symbol": "EURUSD=X",
@@ -298,13 +299,69 @@
    {
     "against": [],
     "blocked": null,
-    "chg_pct": -0.01,
+    "chg_pct": 0.01,
     "for": [
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
+     "above CPR pivot",
+     "RSI 64 healthy"
+    ],
+    "levels": {
+     "orh": 161.876,
+     "orl": 161.838,
+     "pdh": 161.881,
+     "pdl": 161.705,
+     "pivot": 161.8197,
+     "st_line": 161.7985
+    },
+    "max": 5,
+    "price": 161.883,
+    "regime": "range",
+    "score": 5,
+    "side": "long",
+    "symbol": "USDJPY=X",
+    "watch": "buy on a 5-min close above 161.89"
+   },
+   {
+    "against": [
+     "not below CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": -0.03,
+    "for": [
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "RSI 46 healthy"
+    ],
+    "levels": {
+     "orh": 0.6522,
+     "orl": 0.652,
+     "pdh": 0.6527,
+     "pdl": 0.6504,
+     "pivot": 0.6518,
+     "st_line": 0.6524
+    },
+    "max": 5,
+    "price": 0.652,
+    "regime": "range",
+    "score": 4,
+    "side": "short",
+    "symbol": "AUDUSD=X",
+    "watch": "short on a 5-min close below 0.65193"
+   },
+   {
+    "against": [
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -0.01,
+    "for": [
+     "EMA trend agrees",
+     "Supertrend agrees",
      "below CPR pivot",
-     "RSI 48 healthy"
+     "RSI 47 healthy"
     ],
     "levels": {
      "orh": 1.4354,
@@ -315,68 +372,12 @@
      "st_line": 1.4369
     },
     "max": 5,
-    "price": 1.4352,
+    "price": 1.4353,
     "regime": "choppy",
-    "score": 5,
+    "score": 4,
     "side": "short",
     "symbol": "USDCAD=X",
     "watch": "short on a 5-min close below 1.43450"
-   },
-   {
-    "against": [
-     "MACD momentum against"
-    ],
-    "blocked": null,
-    "chg_pct": -0.01,
-    "for": [
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "above CPR pivot",
-     "RSI 55 healthy"
-    ],
-    "levels": {
-     "orh": 161.876,
-     "orl": 161.838,
-     "pdh": 161.881,
-     "pdl": 161.705,
-     "pivot": 161.8197,
-     "st_line": 161.7728
-    },
-    "max": 5,
-    "price": 161.851,
-    "regime": "range",
-    "score": 4,
-    "side": "long",
-    "symbol": "USDJPY=X",
-    "watch": "buy on a 5-min close above 161.88"
-   },
-   {
-    "against": [
-     "Supertrend against"
-    ],
-    "blocked": null,
-    "chg_pct": 0.0,
-    "for": [
-     "EMA trend agrees",
-     "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 38 healthy"
-    ],
-    "levels": {
-     "orh": 0.864,
-     "orl": 0.8636,
-     "pdh": 0.8654,
-     "pdl": 0.8636,
-     "pivot": 0.8643,
-     "st_line": 0.8636
-    },
-    "max": 5,
-    "price": 0.8639,
-    "regime": "choppy",
-    "score": 4,
-    "side": "short",
-    "symbol": "USDCHF=X",
-    "watch": "short on a 5-min close below 0.86356"
    },
    {
     "against": [
@@ -384,7 +385,7 @@
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.01,
+    "chg_pct": -0.02,
     "for": [
      "Supertrend agrees",
      "above CPR pivot",
@@ -399,8 +400,8 @@
      "st_line": 1.2766
     },
     "max": 5,
-    "price": 1.2771,
-    "regime": "choppy",
+    "price": 1.277,
+    "regime": "range",
     "score": 3,
     "side": "long",
     "symbol": "GBPUSD=X",
@@ -408,44 +409,44 @@
    },
    {
     "against": [
-     "not below CPR pivot",
-     "RSI 54 not ideal"
+     "Supertrend against",
+     "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.01,
+    "chg_pct": 0.02,
     "for": [
      "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees"
+     "below CPR pivot",
+     "RSI 42 healthy"
     ],
     "levels": {
-     "orh": 0.6522,
-     "orl": 0.652,
-     "pdh": 0.6527,
-     "pdl": 0.6504,
-     "pivot": 0.6518,
-     "st_line": 0.6525
+     "orh": 0.864,
+     "orl": 0.8636,
+     "pdh": 0.8654,
+     "pdl": 0.8636,
+     "pivot": 0.8643,
+     "st_line": 0.8636
     },
     "max": 5,
-    "price": 0.6521,
+    "price": 0.864,
     "regime": "choppy",
     "score": 3,
     "side": "short",
-    "symbol": "AUDUSD=X",
-    "watch": "short on a 5-min close below 0.65202"
+    "symbol": "USDCHF=X",
+    "watch": "short on a 5-min close below 0.86356"
    }
   ],
   "headline": "No index data right now; trading each chart on its own signals.",
   "indices": [],
   "min_score": 7,
-  "updated": "2026-12-24T06:25:20.000150+00:00",
+  "updated": "2026-12-24T06:35:20.562193+00:00",
   "vix_note": null
  },
  "pool_peak": 50745.599,
  "positions": {},
  "shadow": {
   "date": "2026-12-24",
-  "last_bar": "2026-12-24T06:25:00+00:00",
+  "last_bar": "2026-12-24T06:35:00+00:00",
   "open": {}
  },
  "week": {
