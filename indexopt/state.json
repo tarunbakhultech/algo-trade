@@ -49,17 +49,22 @@
  "_telegram": "not set up (no TELEGRAM_BOT_TOKEN)",
  "balance": 193415.57860166882,
  "brain": {
-  "allow": true,
-  "counts": {},
-  "mood": "unknown",
+  "allow": false,
+  "counts": {
+   "choppy": 2,
+   "range": 1
+  },
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75",
-   "recent trades weak: risk x0.5",
-   "drawdown 6.0%: risk x0.5"
+   "choppy market: no trade"
   ],
-  "regimes": {},
-  "risk_mult": 0.188,
-  "updated": "2026-12-24T03:47:20.000134+00:00"
+  "regimes": {
+   "BANKNIFTY": "range",
+   "NIFTY": "choppy",
+   "SENSEX": "choppy"
+  },
+  "risk_mult": 0.0,
+  "updated": "2026-12-24T03:53:20.000098+00:00"
  },
  "breaker": {
   "at": "2026-12-21T05:07:20.001523+00:00",
@@ -90,7 +95,7 @@
   "why": "circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
  },
  "health": {
-  "checked": "2026-12-24T03:47:20.000134+00:00",
+  "checked": "2026-12-24T03:53:20.000098+00:00",
   "issues": [
    {
     "code": "telegram",
@@ -98,7 +103,7 @@
     "detail": "not set up (no TELEGRAM_BOT_TOKEN)",
     "fix": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "id": "telegram:telegram",
-    "last": "2026-12-24T03:47:20.000134+00:00",
+    "last": "2026-12-24T03:53:20.000098+00:00",
     "level": "info",
     "since": "2026-12-10T03:45:20.000111+00:00",
     "source": "telegram",
@@ -107,7 +112,7 @@
   ],
   "status": "ok"
  },
- "last_tick": "2026-12-24T03:47:20.000134+00:00",
+ "last_tick": "2026-12-24T03:53:20.000098+00:00",
  "market": "indexopt",
  "news": {
   "at": "2026-12-24T03:45:23.620456+00:00",
@@ -223,18 +228,87 @@
  "peak_equity": 205823.9375465163,
  "plan": {
   "candidates": [],
-  "headline": "No index data right now; trading each chart on its own signals.",
-  "indices": [],
-  "iv_pct": 14.0,
+  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
+  "indices": [
+   {
+    "bias": "neutral",
+    "chg_pct": -0.352,
+    "name": "NIFTY",
+    "pdh": 25526.0,
+    "pdl": 25312.4,
+    "pivot": 25454.8,
+    "price": 25436.15,
+    "reasons": [
+     "down -0.35% vs yesterday",
+     "below today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD falling"
+    ],
+    "score": -1
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": -0.068,
+    "name": "BANKNIFTY",
+    "pdh": 63028.0,
+    "pdl": 62251.2,
+    "pivot": 62756.5667,
+    "price": 62947.5,
+    "reasons": [
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend up",
+     "MACD rising",
+     "above CPR pivot"
+    ],
+    "score": 5
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": -0.274,
+    "name": "SENSEX",
+    "pdh": 83070.55,
+    "pdl": 82347.31,
+    "pivot": 82793.1967,
+    "price": 82734.63,
+    "reasons": [
+     "down -0.27% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD falling"
+    ],
+    "score": -5
+   },
+   {
+    "bias": "neutral",
+    "chg_pct": 0.842,
+    "name": "VIX",
+    "pdh": 13.61,
+    "pdl": 12.98,
+    "pivot": 13.2167,
+    "price": 13.17,
+    "reasons": [
+     "up 0.84% vs yesterday",
+     "above today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD rising"
+    ],
+    "score": 1
+   }
+  ],
+  "iv_pct": 13.17,
   "min_score": 6,
-  "updated": "2026-12-24T03:47:20.000134+00:00",
+  "updated": "2026-12-24T03:53:20.000098+00:00",
   "vix_note": null
  },
  "pool_peak": 205537.8503,
  "positions": {},
  "shadow": {
   "date": "2026-12-24",
-  "last_bar": null,
+  "last_bar": "2026-12-24T09:20:00+05:30",
   "open": {}
  },
  "week": {
