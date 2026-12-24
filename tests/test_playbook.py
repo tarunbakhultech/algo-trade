@@ -1,6 +1,7 @@
 import datetime as dt
 import tempfile
 import unittest
+from unittest import mock
 
 from helpers import UTC
 from core import engine, lab, playbook, smc, team
@@ -115,6 +116,35 @@ class Structure(unittest.TestCase):
         down = smc.market_structure([Bar(b.t, 300 - b.o, 300 - b.l, 300 - b.h, 300 - b.c, 0) for b in out], 2)
         self.assertGreater(up["trend"], 0)
         self.assertLess(down["trend"], 0)
+
+
+class Publish(unittest.TestCase):
+    def test_survives_someone_else_changing_the_same_file(self):
+        import os
+        import subprocess
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        import run as cli
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+            git = lambda repo: (lambda *a, env=None, e=env: subprocess.run(["git", "-C", os.path.join(d, repo)] + list(a),
+                                                                           capture_output=True, text=True, env=dict(e, **(env or {}))))
+            subprocess.run(["git", "init", "-q", "--bare", "-b", "main", d + "/o"], check=True)
+            for r in ("a", "b"):
+                subprocess.run(["git", "clone", "-q", d + "/o", d + "/" + r], check=True, capture_output=True)
+            write = lambda r, name, x: open(os.path.join(d, r, name), "w").write(x)
+            write("a", "x.json", "1"), write("a", "code.py", "old")
+            git("a")("add", "-A"), git("a")("commit", "-qm", "0"), git("a")("push", "-q", "origin", "HEAD:main")
+            git("b")("pull", "-q", "origin", "main")
+            write("b", "x.json", "2"), write("b", "code.py", "new")
+            git("b")("commit", "-qam", "1"), git("b")("push", "-q", "origin", "HEAD:main")
+            with mock.patch.object(cli, "ROOT", os.path.join(d, "a")):
+                for v in ("3", "4"):
+                    write("a", "x.json", v)
+                    sha = cli._commit_on_main(git("a"), os.path.join(d, "a", "x.json"), "m")
+                    self.assertEqual(git("a")("push", "-q", "origin", sha + ":refs/heads/main").returncode, 0)
+            show = lambda f: git("o")("show", "main:" + f).stdout
+            self.assertEqual((show("x.json"), show("code.py")), ("4", "new"))  # our data, their code
 
 
 class Team(unittest.TestCase):

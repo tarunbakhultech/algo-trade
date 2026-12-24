@@ -537,7 +537,7 @@ function issuesAll() {
     for (const [w, h] of lists) for (const i of ((h && h.issues) || [])) out.push(Object.assign({where: w}, i, {id: w + ":" + i.id + ":" + i.since}));
     const st = marketStatus(s);
     if (st.open && s.updated && Date.now() - new Date(s.updated) > 40 * 60000)
-      out.push({id: "silent:" + k + ":" + s.updated, level: "error", title: name + " bot is silent", detail: "Market is open but the bot last ran " + ago(s.updated) + ".", fix: "The keeper restarts it within ~5 minutes. If it stays silent, check GitHub → Actions (a run may have failed).", where: name});
+      out.push({id: "silent:" + k + ":" + s.updated, level: "error", title: name + " ka naya data nahi aaya", detail: "Market khula hai, par dashboard par aakhri data " + ago(s.updated) + " ka hai. Bot chal raha ho sakta hai, sirf dashboard peeche ho.", fix: "Aapko kuch nahi karna. Keeper har 5 minute mein bot jaanchta hai aur band ho to chalu karta hai.", where: name});
   }
   return out;
 }

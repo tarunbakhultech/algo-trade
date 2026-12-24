@@ -57,7 +57,8 @@ def git_commit(msg):
         return
     run("commit", "-q", "-m", msg)
     for i in range(5):
-        run("pull", "-q", "--rebase", "origin", "data")
+        if run("pull", "-q", "--rebase", "-X", "theirs", "origin", "data").returncode:  # theirs = the commit being replayed, ours
+            run("rebase", "--abort")
         if run("push", "-q", "origin", "HEAD:data").returncode == 0:
             print("[git] pushed data: %s" % msg)
             return
@@ -524,10 +525,25 @@ def cmd_sweep(name, days, grid_json):
             print(line)
 
 
+def _commit_on_main(run, path, msg):
+    """A commit with just this file on top of the newest main, built without touching the
+    checkout. (Rebasing here once hit a conflict when two jobs published the same file, and
+    the long-running loop could not publish again for the rest of its life.)"""
+    if run("fetch", "-q", "--depth=1", "origin", "main").returncode:
+        return None
+    base = run("rev-parse", "FETCH_HEAD").stdout.strip()
+    blob = run("hash-object", "-w", path).stdout.strip()
+    idx = {"GIT_INDEX_FILE": os.path.join(ROOT, ".git", "publish-index")}
+    run("read-tree", base, env=idx)
+    run("update-index", "--add", "--cacheinfo", "100644,%s,%s" % (blob, os.path.relpath(path, ROOT)), env=idx)
+    tree = run("write-tree", env=idx).stdout.strip()
+    return run("commit-tree", tree, "-p", base, "-m", msg).stdout.strip() if tree else None
+
+
 def publish(name, force=False):
     """Copy the market's summary + backtest into dashboard/data/<market>.json on
     main, which Vercel redeploys on push. Throttled: pushes when trades or
-    positions changed, or the last publish is 30+ minutes old."""
+    positions changed, or the last publish is 15+ minutes old."""
     from core.summary import upcoming_sessions
     store = Store(DATA_DIR, name)
     m = get_market(name, DATA_DIR)
@@ -581,7 +597,7 @@ def publish(name, force=False):
             age = (now - dt.datetime.fromisoformat(old["published_at"])).total_seconds() / 60
         except Exception:
             age = 999
-        if not changed and age < 30:
+        if not changed and age < 15:
             print("[publish] %s unchanged, last publish %.0f min ago, skipping" % (name, age))
             return
     with open(path, "w") as f:
@@ -590,17 +606,13 @@ def publish(name, force=False):
         # a research run on another branch must never push that branch's code to main
         print("[publish] wrote %s (only runs on main push it)" % path)
         return
-    run = lambda *a: subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True)
+    run = lambda *a, env=None: subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True,
+                                              env=dict(os.environ, **(env or {})))
     run("config", "user.name", "algo-trade-bot")
     run("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
-    run("add", path)
-    if run("diff", "--cached", "--quiet").returncode == 0:
-        return
-    run("commit", "-q", "-m", "dashboard data: %s %s" % (name, now.isoformat(timespec="minutes")))
     for i in range(5):
-        run("fetch", "-q", "--depth=50", "origin", "main")
-        run("rebase", "-q", "origin/main")
-        if run("push", "-q", "origin", "HEAD:main").returncode == 0:
+        sha = _commit_on_main(run, path, "dashboard data: %s %s" % (name, now.isoformat(timespec="minutes")))
+        if sha and run("push", "-q", "origin", sha + ":refs/heads/main").returncode == 0:
             print("[publish] pushed dashboard data for %s" % name)
             return
         time.sleep(3 * (i + 1))
