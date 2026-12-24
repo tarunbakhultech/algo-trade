@@ -388,17 +388,16 @@ def cmd_study(name, folder):
     Store(DATA_DIR, name).write_json("study.json", rep)
 
 
-def cmd_book(name, grid_json):
-    """Research: the whole book on all years, one line per combination of the grid."""
-    import itertools
+def cmd_book(name, variants_json):
+    """Research: replay the whole book on all years. variants_json: {label: {param: value}};
+    an entry named "base" is applied under every other one."""
     import json
     from core import study
     m, bars = _load_history(name)
-    grid = json.loads(grid_json)
-    base = dict(m.params, entries_paused=False, **grid.pop("base", {}))
-    keys = sorted(grid)
-    study.portfolio(m, bars, {" ".join("%s=%s" % (k, str(v)[:24]) for k, v in zip(keys, c)) or "base": dict(base, **dict(zip(keys, c)))
-                              for c in itertools.product(*(grid[k] for k in keys))})
+    vs = json.loads(variants_json)
+    base = dict(m.params, entries_paused=False)
+    common = vs.pop("base", {})
+    study.portfolio(m, bars, {k: dict(base, **dict({} if v.get("live") else common, **v)) for k, v in vs.items()})
 
 
 def _load_history(name):
