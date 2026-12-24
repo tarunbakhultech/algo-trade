@@ -51,17 +51,6 @@ vendor/day-trader-skill/  the original 11 Claude skills (MIT), unchanged
 * `review.yml`: Saturday 09:30 IST, the learning review. `verify.yml`: keys and data before the open.
 * State and the journal live on the **`data` branch**; the dashboard reads `india.json`, `session.json` and `train.json` from the **`live` branch** (one commit, replaced every minute). `dashboard/data/india.json` is a daily backup.
 
-## Always-on server (optional)
-
-`server/setup.sh` puts the bot on any Ubuntu server (for example Oracle's Always
-Free VM) as a systemd service. The server is then the trader and GitHub Actions
-the backup: `core/lease.py` makes sure only one of them trades, and GitHub takes
-over when the server has been silent. Training and the Lab stay on GitHub.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/tarunbakhultech/algo-trade/main/server/setup.sh -o setup.sh && sudo bash setup.sh
-```
-
 ## The trainer and the playbook
 
 Every Saturday each setup is replayed on all 5-minute candles since 2022 with

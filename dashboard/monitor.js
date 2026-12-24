@@ -135,28 +135,20 @@ function wallDraw() {
   document.getElementById("wall-feed").innerHTML = feed.length ? feed.slice(0, 40).map(f => `<li><time>${hm(f.t)}</time><b>${names[base(f.who)] || esc(f.who)}</b><span class="${esc(f.tone || "")}">${esc(f.text)}</span></li>`).join("") : `<li style="display:block;color:var(--m-text3)">Bot ke chalte hi yahan har kaam likha aayega.</li>`;
 }
 
-// ---------- AI key box ----------
-const KEYMSG = { password: "Password galat hai.", shape: "Yeh key sahi nahi lag rahi. Poori key paste karo.", rejected: "Key kaam nahi kar rahi. Nayi key banao ya dobara copy karo.", wait: "Bahut baar galat password. 15 minute baad try karo.",
-  github: "GitHub ne save nahi hone diya. GITHUB_SECRETS_TOKEN ki permission jaancho.", provider_down: "AI company ka server jawab nahi de raha. Thodi der baad try karo.", origin: "Yeh page sahi address se nahi khula.", setup: "Setup baaki hai." };
-async function keyBox() {
-  const d = document.getElementById("keydlg"), body = document.getElementById("keybody");
-  body.innerHTML = `<p class="small muted">Jaanch raha hoon…</p>`; d.showModal();
-  let ready = false; try { ready = (await (await fetch("api/key", { cache: "no-store" })).json()).ready; } catch (e) { /* not deployed */ }
-  if (!ready) { body.innerHTML = `<p class="small">Yeh box ek baar ke setup ke baad chalega. Tab tak key seedha <a href="https://github.com/${LREPO}/settings/secrets/actions" target="_blank" rel="noopener">GitHub secrets</a> mein daalo: Gemini ke liye <b>GEMINI_API_KEY</b>, Claude ke liye <b>ANTHROPIC_API_KEY</b>.</p>`; return; }
-  body.innerHTML = `<form class="keyrow" autocomplete="off"><label>AI<select name="provider"><option value="claude">Claude</option><option value="gemini">Gemini (free)</option></select></label>
-    <label>API key<input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="Yahan paste karo"></label><label>Dashboard password<input name="password" type="password" autocomplete="current-password"></label>
-    <p class="msg" role="status"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" name="save">Jaancho aur chalu karo</button><button class="btn ghost" type="button" name="remove">Is AI ki key hatao</button></div>
-    <p class="tiny" style="margin:0">Key jaanch kar GitHub ke locked secret mein jaati hai. Kahin dikhti ya likhi nahi jaati. Claude aur Gemini dono ho to Claude chalta hai.</p></form>`;
-  const f = body.querySelector("form"), msg = f.querySelector(".msg");
-  const send = async remove => {
-    const b = { provider: f.provider.value, password: f.password.value, key: remove ? undefined : f.key.value, remove };
-    f.key.value = ""; msg.textContent = "Bhej raha hoon…"; f.querySelectorAll("button").forEach(q => q.disabled = true);
-    try { const r = await fetch("api/key", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }), j = await r.json();
-      msg.textContent = j.ok ? (remove ? "Key hata di." : (b.provider === "claude" ? "Claude" : "Gemini") + " ki key sahi hai aur lag gayi.") + (j.restarted ? " Market khula ho to bot 5-6 minute mein ise use karega." : " Agle run se chalu hogi.") : KEYMSG[j.error] || "Nahi hua, dobara try karo."; if (j.ok) f.password.value = ""; }
-    catch (e) { msg.textContent = "Internet ya server ki dikkat, dobara try karo."; }
-    f.querySelectorAll("button").forEach(q => q.disabled = false);
-  };
-  f.onsubmit = e => { e.preventDefault(); send(false); }; f.remove.onclick = () => send(true);
+// ---------- AI key ----------
+// Keys live only in GitHub secrets, so this page never sees one: it links to GitHub's own box.
+function keyBox() {
+  const m = (LIVE.s || {}).meter || {}, on = m.status === "on", gh = `https://github.com/${LREPO}/`;
+  const add = (n, name, note) => `<div class="ord" style="align-items:center;border-color:var(--border)"><span><b>${n}</b><br><span class="tiny">${note}<br>Naam: <code>${name}</code></span></span><button class="btn" data-n="${name}">Key daalo</button></div>`;
+  document.getElementById("keybody").innerHTML = `<p class="small">${on ? `Abhi <b>${esc(m.provider)}</b> chal raha hai. Aaj ${m.calls_today || 0}/${m.calls_cap} calls.` : "Abhi koi AI key nahi lagi. Bot rules par chal raha hai."}</p>
+    ${add("Claude", "ANTHROPIC_API_KEY", "Lagte hi Gemini ki jagah Claude chalega.")}${add("Gemini", "GEMINI_API_KEY", "Free. Claude na ho to yeh chalta hai.")}
+    <p class="tiny" role="status" id="keymsg">Button naam copy karke GitHub ka locked box kholta hai. Wahan naam aur key paste karke "Add secret" dabao.</p>
+    <p class="tiny" style="margin-bottom:0">Bot nayi key ek ghante ke andar khud utha leta hai. Turant chahiye to <a href="${gh}actions/workflows/india.yml" target="_blank" rel="noopener">yahan "Run workflow"</a> dabao.</p>`;
+  document.querySelectorAll("#keybody button").forEach(b => b.onclick = async () => {
+    window.open(gh + "settings/secrets/actions/new", "_blank", "noopener");
+    try { await navigator.clipboard.writeText(b.dataset.n); document.getElementById("keymsg").textContent = b.dataset.n + " copy ho gaya. GitHub par Name mein paste karo."; } catch (e) { /* the name is on screen */ }
+  });
+  document.getElementById("keydlg").showModal();
 }
 
 liveLoad();
