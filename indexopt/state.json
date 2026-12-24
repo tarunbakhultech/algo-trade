@@ -49,21 +49,20 @@
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 2,
-   "range": 1
+   "range": 3
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
    "recent trades weak: risk x0.5",
    "drawdown 6.0%: risk x0.5"
   ],
   "regimes": {
    "BANKNIFTY": "range",
-   "NIFTY": "choppy",
-   "SENSEX": "choppy"
+   "NIFTY": "range",
+   "SENSEX": "range"
   },
   "risk_mult": 0.25,
-  "updated": "2026-12-24T07:40:20.000092+00:00"
+  "updated": "2026-12-24T07:47:20.000114+00:00"
  },
  "capital": 200000.0,
  "day": {
@@ -201,6 +200,28 @@
     "symbol": "BANKNIFTY",
     "t": "2026-12-24T12:55:00+05:30",
     "why": "no strike fits the risk limit"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "noise_band",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-24T13:15:00+05:30",
+    "why": "paused: big news just now, waiting 20 min: Nifty Auto falls over 1%: Bosch plunges 11%, Bharat Forge, M&M, Maruti Suzuki slide amid U"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "noise_band",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T13:15:00+05:30",
+    "why": "paused: big news just now, waiting 20 min: Nifty Auto falls over 1%: Bosch plunges 11%, Bharat Forge, M&M, Maruti Suzuki slide amid U"
    }
   ],
   "halted": null,
@@ -217,10 +238,13 @@
    "2026-12-24T10:55:00+05:30|NIFTY",
    "2026-12-24T10:55:00+05:30|SENSEX",
    "2026-12-24T12:45:00+05:30|SENSEX",
-   "2026-12-24T12:55:00+05:30|BANKNIFTY"
+   "2026-12-24T12:55:00+05:30|BANKNIFTY",
+   "2026-12-24T13:15:00+05:30|NIFTY",
+   "2026-12-24T13:15:00+05:30|SENSEX"
   ],
   "signals_skipped": {
    "1 lot too risky": 2,
+   "paused: big news just now, waiting 20 min: Nifty Auto falls over 1%: Bosch plunges 11%, Bharat Forge, M&M, Maruti Suzuki slide amid U": 2,
    "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass": 10
   },
   "start_equity": 193415.57860166882,
@@ -236,11 +260,11 @@
   "why": "big news just now, waiting 20 min: Nifty Auto falls over 1%: Bosch plunges 11%, Bharat Forge, M&M, Maruti Suzuki slide amid U"
  },
  "health": {
-  "checked": "2026-12-24T07:40:20.000092+00:00",
+  "checked": "2026-12-24T07:47:20.000114+00:00",
   "issues": [],
   "status": "ok"
  },
- "last_tick": "2026-12-24T07:40:20.000092+00:00",
+ "last_tick": "2026-12-24T07:47:20.000114+00:00",
  "market": "indexopt",
  "news": {
   "at": "2026-12-24T07:38:20.001775+00:00",
@@ -359,16 +383,16 @@
    {
     "against": [
      "stronger than NIFTY (+0.05%)",
-     "MACD momentum against",
-     "RSI 57 not ideal"
+     "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -0.74,
+    "chg_pct": -0.81,
     "for": [
      "NIFTY bearish",
      "EMA trend agrees",
      "Supertrend agrees",
-     "below CPR pivot"
+     "below CPR pivot",
+     "RSI 48 healthy"
     ],
     "levels": {
      "orh": 82998.66,
@@ -379,26 +403,26 @@
      "st_line": 82458.075
     },
     "max": 8,
-    "price": 82344.71,
-    "regime": "choppy",
-    "score": 5,
+    "price": 82293.3,
+    "regime": "range",
+    "score": 6,
     "side": "short",
     "symbol": "SENSEX",
     "watch": "buy SENSEX 82300 PE on a 5-min close below 82219.92"
    },
    {
     "against": [
-     "weaker than BANKNIFTY (-1.06%)",
+     "weaker than BANKNIFTY (-1.08%)",
      "EMA trend against",
      "Supertrend against",
-     "not above CPR pivot"
+     "not above CPR pivot",
+     "RSI 42 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.8,
+    "chg_pct": -0.86,
     "for": [
      "BANKNIFTY bullish",
-     "MACD momentum agrees",
-     "RSI 54 healthy"
+     "MACD momentum agrees"
     ],
     "levels": {
      "orh": 25496.25,
@@ -409,24 +433,24 @@
      "st_line": 25356.965
     },
     "max": 8,
-    "price": 25322.45,
-    "regime": "choppy",
-    "score": 4,
+    "price": 25307.7,
+    "regime": "range",
+    "score": 3,
     "side": "long",
     "symbol": "NIFTY",
     "watch": "buy NIFTY 25300 CE on a 5-min close above 25496.25"
    },
    {
     "against": [
-     "stronger than NIFTY (+1.06%)",
+     "stronger than NIFTY (+1.08%)",
      "EMA trend against",
      "Supertrend against",
      "MACD momentum against",
      "not below CPR pivot",
-     "RSI 70 not ideal"
+     "RSI 63 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.26,
+    "chg_pct": 0.22,
     "for": [
      "NIFTY bearish"
     ],
@@ -439,26 +463,26 @@
      "st_line": 62963.17
     },
     "max": 8,
-    "price": 63154.75,
+    "price": 63132.15,
     "regime": "range",
     "score": 2,
     "side": "short",
     "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 63200 PE on a 5-min close below 62666.00"
+    "watch": "buy BANKNIFTY 63100 PE on a 5-min close below 62666.00"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.797,
+    "chg_pct": -0.855,
     "name": "NIFTY",
     "pdh": 25526.0,
     "pdl": 25312.4,
     "pivot": 25454.8,
-    "price": 25322.45,
+    "price": 25307.7,
     "reasons": [
-     "down -0.80% vs yesterday",
+     "down -0.86% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -469,14 +493,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.261,
+    "chg_pct": 0.225,
     "name": "BANKNIFTY",
     "pdh": 63028.0,
     "pdl": 62251.2,
     "pivot": 62756.5667,
-    "price": 63154.75,
+    "price": 63132.15,
     "reasons": [
-     "up 0.26% vs yesterday",
+     "up 0.22% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -487,14 +511,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.744,
+    "chg_pct": -0.806,
     "name": "SENSEX",
     "pdh": 83070.55,
     "pdl": 82347.31,
     "pivot": 82793.1967,
-    "price": 82344.71,
+    "price": 82293.3,
     "reasons": [
-     "down -0.74% vs yesterday",
+     "down -0.81% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -505,32 +529,32 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.919,
+    "chg_pct": 0.613,
     "name": "VIX",
     "pdh": 13.61,
     "pdl": 12.98,
     "pivot": 13.2167,
-    "price": 13.18,
+    "price": 13.14,
     "reasons": [
-     "up 0.92% vs yesterday",
+     "up 0.61% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
-     "MACD rising"
+     "MACD falling"
     ],
-    "score": 5
+    "score": 3
    }
   ],
-  "iv_pct": 13.18,
+  "iv_pct": 13.14,
   "min_score": 6,
-  "updated": "2026-12-24T07:40:20.000092+00:00",
+  "updated": "2026-12-24T07:47:20.000114+00:00",
   "vix_note": null
  },
  "pool_peak": 193129.4914,
  "positions": {},
  "shadow": {
   "date": "2026-12-24",
-  "last_bar": "2026-12-24T13:10:00+05:30",
+  "last_bar": "2026-12-24T13:15:00+05:30",
   "open": {
    "ema_pullback +structure|SENSEX": {
     "cost_r": 0.1586,
@@ -651,6 +675,17 @@
     "stop": 82479.74946428572,
     "strategy": "smart +structure",
     "target": 82006.41107142858,
+    "trail_atr": 0.0
+   },
+   "smart|SENSEX": {
+    "cost_r": 0.1632,
+    "entry": 82293.3,
+    "initial_stop": 82403.78589285714,
+    "opened_at": "2026-12-24T13:15:00+05:30",
+    "side": "short",
+    "stop": 82403.78589285714,
+    "strategy": "smart",
+    "target": 76769.0053571436,
     "trail_atr": 0.0
    },
    "vwap_revert|BANKNIFTY": {
