@@ -25,6 +25,10 @@ RULES = {
     "one_lot_min_mult": 0.2,  # after a weak run one small lot stays allowed, or the bot could never recover
 }
 BRAIN = {"daily_target_pct": 50.0, "regimes": {k: dict(_RUN) for k in ("trend", "range", "volatile", "choppy")}}
+# (risk per trade %, most for one lot %). The risk manager takes the biggest size whose worst
+# year BEFORE the exam stayed within MAX_DD; the exam year only checks that choice.
+SIZES = ((0.5, 1.0), (0.4, 0.8), (0.3, 0.6), (0.25, 0.5))
+MAX_DD = 25.0
 NO_BRAKES = {"weekly_goal_pct": 100.0, "drawdown_cut_pct": [90.0, 95.0], "recent_bad_avg_r": -9.0}
 
 
@@ -32,29 +36,44 @@ def params(p, book, replay=False):
     """p with the playbook's rules on top. replay=True takes the drawdown brakes off, so a
     bad month cannot hide what happens in the months after it."""
     q = dict(p, **RULES, playbook=book["entries"], confluence=book["ideas"])
+    if book.get("size"):
+        q["risk_per_trade_pct"], q["max_trade_risk_pct"] = book["size"]
     q["brain"] = dict(p.get("brain") or {}, **BRAIN, **(NO_BRAKES if replay else {}))
     return q
 
 
-def draft(study):
-    """The book the study suggests: setups that held up before the exam and in it."""
+def draft(study, blind=False):
+    """The book the study suggests: setups that held up before the exam and in it.
+    blind=True ignores the exam: what we would have picked a year ago. Its newest year is
+    the honest test, because the normal draft has already seen the exam."""
     c = study.get("confluence") or {}
-    keep = [x for x in c.get("setups") or [] if x["setup"] != "all" and x["verdict"] != "rejected"]
+    keep = [x for x in c.get("setups") or [] if x["setup"] != "all"
+            and (x["before_t"] >= 1.65 if blind else x["verdict"] != "rejected")]
     if not keep:
         return None
     return {"ideas": c["ideas"], "entries": [{"setup": x["setup"], "k": x["k"], "verdict": x["verdict"]} for x in keep]}
 
 
-def approve(new, old):
+def pick_size(by_size):
+    """Largest size (first in SIZES) with every year before the exam within MAX_DD, else the smallest."""
+    for s in SIZES:
+        y = by_size[s]
+        if max(y[k]["max_dd_pct"] for k in sorted(y)[:-1]) < MAX_DD:
+            return s
+    return SIZES[-1]
+
+
+def approve(new, old, blind):
     """(approved, checks) from the yearly replays, newest year last."""
     ys = sorted(new)
     r = [new[y]["return_pct"] for y in ys]
     checks = {
         "money in the newest year": r[-1] > 0,
+        "money in the newest year when picked blind": blind[ys[-1]]["return_pct"] > 0,
         "money in the last 2 years together": sum(r[-2:]) > 0,
         "at least 4 of 5 years positive": len(r) >= 4 and sum(x > 0 for x in r) >= len(r) - 1,
         "better than the old rules": sum(r) > sum(old[y]["return_pct"] for y in ys),
-        "worst drop in a year below 25%": max(new[y]["max_dd_pct"] for y in ys) < 25,
+        "worst drop in a year below 25%": max(new[y]["max_dd_pct"] for y in ys) < MAX_DD,
         "enough trades (100+ a year)": min(new[y]["trades"] for y in ys) >= 100,
     }
     return all(checks.values()), checks

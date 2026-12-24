@@ -240,7 +240,7 @@ def confluence(t, log=print):
             log("[conf] %-14s nothing held up before the exam" % s)
             continue
         m = base & (score >= best[1])
-        res = {"setup": s, "k": best[1], "exit": best[2], "blocks": blocks(t, m, t.r[best[2]])}
+        res = {"setup": s, "k": best[1], "exit": best[2], "before_t": best[0], "blocks": blocks(t, m, t.r[best[2]])}
         res["years"] = {str(y): stat(t.r[best[2]][m & (t.year == y)], t.day[m & (t.year == y)]) for y in t.order}
         x = res["blocks"]["exam"]
         good = x["avg_r"] > 0 and x["n"] >= 30 and best[0] >= MIN_T

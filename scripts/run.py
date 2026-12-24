@@ -392,9 +392,17 @@ def cmd_study(name, folder):
         rep["candles"] = sum(len(b) for k, b in bars.items() if k[1:] not in bars)
         old = dict(m.params, entries_paused=False)
         old["brain"] = dict(old.get("brain") or {}, **playbook.NO_BRAKES)
-        res = study.portfolio(m, bars, {"old rules": old, "playbook": playbook.params(m.params, book, replay=True)})
-        ok, checks = playbook.approve(res["playbook"], res["old rules"])
-        rep["playbook"] = dict(book, approved=ok, checks=checks, replay=res)
+        blind = playbook.draft(rep, blind=True) or book
+        lab = {z: "size %.2f%%" % z[0] for z in playbook.SIZES}
+        res = study.portfolio(m, bars, dict({"old rules": old}, **{
+            lab[z]: playbook.params(m.params, dict(book, size=z), replay=True) for z in playbook.SIZES}))
+        size = playbook.pick_size({z: res[lab[z]] for z in playbook.SIZES})
+        same = {(e["setup"], e["k"]) for e in blind["entries"]} == {(e["setup"], e["k"]) for e in book["entries"]}
+        res["playbook"] = res[lab[size]]
+        res["blind"] = res["playbook"] if same else study.portfolio(
+            m, bars, {"blind": playbook.params(m.params, dict(blind, size=size), replay=True)})["blind"]
+        ok, checks = playbook.approve(res["playbook"], res["old rules"], res["blind"])
+        rep["playbook"] = dict(book, size=size, approved=ok, checks=checks, replay=res, blind_same=same)
         print("[playbook %s] approved=%s %s" % (name, ok, checks))
     st = Store(DATA_DIR, name)
     hist = (st.read_json("study.json", {}) or {}).get("history", [])
@@ -559,11 +567,14 @@ def publish(name, force=False):
             doc["backtest_index"] = ost.read_json("backtest.json")
         doc["summary"] = summ = build_pool_summary(m.pool, parts, trades)
         if name == "india":
-            from core import claude_brain, traffic
+            from core import claude_brain, team, traffic
             summ["claude"] = cl = claude_brain.summary(DATA_DIR, now)
             summ["traffic"] = traffic.signal(
                 trades, m.pool["capital"], {n: ((parts[n].get("lab") or {}).get("passed")) for n in parts}, cl["since"],
                 {pp["id"] for n in parts for pp in parts[n]["open_positions"]})
+            studies = {n: Store(DATA_DIR, n).read_json("study.json", {}) or {} for n in parts}
+            summ["team"] = team.roster(parts, cl, studies, now)
+            summ["study"] = {n: {k: v for k, v in x.items() if k not in ("setups", "model")} for n, x in studies.items() if x}
     if old and not force:
         os_ = old.get("summary", {})
         changed = (os_.get("stats", {}).get("trades") != summ.get("stats", {}).get("trades")
