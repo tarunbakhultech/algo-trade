@@ -41,6 +41,9 @@ def rsi(closes, n=14):
 
 
 def vwap(bars):
+    """Volume-weighted average price; an index has no volume, so there every bar counts the same."""
+    if bars and not any(b.v for b in bars):
+        return sum((b.h + b.l + b.c) / 3 for b in bars) / len(bars)
     pv = vol = 0.0
     for b in bars:
         tp = (b.h + b.l + b.c) / 3

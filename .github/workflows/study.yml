@@ -1,0 +1,43 @@
+# The big study (India): every setup on every 5-minute candle since 2022.
+# Raw candles stay in the Actions cache; only the signal table (features and
+# results, no prices) is kept, as a short-lived artifact.
+name: study
+on:
+  workflow_dispatch:
+    inputs:
+      market: {description: "india | indexopt | all", default: "all"}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: study-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        market: ${{ inputs.market == 'all' && fromJSON('["indexopt", "india"]') || fromJSON(format('["{0}"]', inputs.market)) }}
+    env:
+      DATA_DIR: /tmp/study-data
+      HIST_DIR: /tmp/history
+      OUT_DIR: /tmp/study
+      PYTHONUNBUFFERED: "1"
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/history
+          key: history-${{ matrix.market }}-${{ github.run_id }}
+          restore-keys: history-${{ matrix.market }}-
+      - run: python3 scripts/run.py study ${{ matrix.market }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signals-${{ matrix.market }}
+          path: /tmp/study
+          retention-days: 3

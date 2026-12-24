@@ -4,7 +4,7 @@
     python scripts/run.py tick   india            # one tick
     python scripts/run.py auto   india --minutes 170  # public repo: whole session; private: one tick
     python scripts/run.py loop   india --minutes 350 --every 60 --commit-every 10
-    python scripts/run.py review us               # weekly learning review
+    python scripts/run.py review india            # weekly learning review
     python scripts/run.py verify all              # check keys / data access (prints no secrets)
     python scripts/run.py backtest india --days 20
 
@@ -104,13 +104,13 @@ _WATCH_MARKETS = {}
 
 def watchdog(running):
     """GitHub's scheduler skips runs. Every running bot checks the OTHER pool
-    leads (india, us, forex): if that market is open and its bot has been
+    leads (now only india): if that market is open and its bot has been
     silent for 20+ minutes with no run queued, it starts that market's
     workflow. Needs only the built-in GITHUB_TOKEN (actions: write)."""
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return
     now = dt.datetime.now(UTC)
-    for lead in ("india", "us", "forex"):
+    for lead in ("india",):
         if lead in running:
             continue
         try:
@@ -377,6 +377,30 @@ def cmd_lab(name, days=0):
     print("[lab %s] probation: %s" % (name, pr and "%s, last 10 days %s, last 3 %s" % (pr["label"], pr["last10"], pr["last3"])))
 
 
+def cmd_study(name, folder):
+    """Every setup on every 5-minute candle since 2022 (see core/study.py). Candles are
+    cached in HIST_DIR; the signal table goes to `folder`."""
+    import csv
+    import gzip
+    from core import history, study
+    from core.strategy import LAB_SETUPS
+    m = get_market(name, DATA_DIR)
+    ctx = m.config.get("context") or {}
+    keys = m.instrument_keys()
+    names = {s: keys[s] for s in m.symbols if s in keys}
+    names.update({"@" + n: k for n, k in (ctx.get("indices") or {}).items() if n not in names})
+    names["@VIX"] = ctx["vix"]
+    bars = history.load(m, names, os.environ.get("HIST_DIR", os.path.join(DATA_DIR, "history")), dt.datetime.now(m.tz).date())
+    bars.update({"@" + n: bars[n] for n in (ctx.get("indices") or {}) if n in bars})
+    print("[study %s] %d candles" % (name, sum(len(b) for k, b in bars.items() if k[1:] not in bars)))
+    rows = study.scan(m, m.params, bars, ("smart", "orb") + LAB_SETUPS)
+    os.makedirs(folder, exist_ok=True)
+    with gzip.open(os.path.join(folder, "signals-%s.csv.gz" % name), "wt", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(study.COLUMNS)
+        w.writerows(rows)
+
+
 def lab_due(name, hours=20):
     lab = Store(DATA_DIR, name).read_json("lab.json", {}) or {}
     if not lab.get("ran_at"):
@@ -541,9 +565,6 @@ def cmd_verify(name):
         try:
             m = get_market(n, DATA_DIR)
             print("[%s] broker: %s" % (n, m.broker.name))
-            if n == "us" and m.api is not None:
-                acct = m.api.account()
-                print("[us] alpaca paper account status=%s equity=%s" % (acct.get("status"), acct.get("equity")))
             bars = m.fetch_bars(m.symbols[:2], now, days=3)
             for s, b in bars.items():
                 print("[%s] %s: %d bars, last %s close %s" % (n, s, len(b), b[-1].t.isoformat() if b else "-",
@@ -582,7 +603,7 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab", "nightly"])
+    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab", "nightly", "study"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
@@ -594,6 +615,10 @@ def main():
         sys.exit(cmd_verify(a.market))
     if a.cmd == "keeper":
         cmd_keeper(a.minutes)
+        return
+    if a.cmd == "study":
+        for n in markets(a.market):
+            cmd_study(n, os.environ.get("OUT_DIR", "/tmp/study"))
         return
     if a.cmd == "nightly":
         cmd_nightly(a.days if a.days != 20 else 80)

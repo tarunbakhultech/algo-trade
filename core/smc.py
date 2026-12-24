@@ -89,3 +89,58 @@ def read(bars, a):
     r2 = lambda t: t and [t[0], round(t[1], 2), round(t[2], 2)]
     return {"liquidity_above": above, "liquidity_below": below, "bos": bos, "sweep": last_sweep(bars),
             "fvg": [r2(g) for g in fair_value_gaps(bars, a)[:2]], "order_block": r2(order_block(bars, a))}
+
+
+# --- market structure: BOS / CHoCH, their order blocks and gaps ---------------------
+_MS = {}
+
+
+def market_structure(bars, k=3):
+    """Walks the chart once. A close beyond the last unbroken swing is a structure break:
+    BOS when it goes with the trend, CHoCH (change of character) when it turns it.
+    Swings count only k bars later, when they are confirmed, so nothing looks ahead.
+
+    {"trend": 1/-1/0, "high": .., "low": .., "events": [{"i", "dir", "kind", "level", "ob"}]}
+    ob = (low, high) of the last opposite candle before the move that broke structure."""
+    if len(bars) < 2 * k + 2:
+        return {"trend": 0, "high": None, "low": None, "events": []}
+    key = (bars[0].t, bars[0].c, bars[-1].t, bars[-1].c, len(bars), k)
+    if key in _MS:
+        return _MS[key]
+    H, L = [b.h for b in bars], [b.l for b in bars]
+    trend, hi, lo, ev = 0, None, None, []   # hi / lo: [index, price, broken?]
+    for i in range(2 * k, len(bars)):
+        j = i - k
+        if H[j] == max(H[j - k:i + 1]):
+            hi = [j, H[j], False]
+        if L[j] == min(L[j - k:i + 1]):
+            lo = [j, L[j], False]
+        c = bars[i].c
+        for d, sw in ((1, hi), (-1, lo)):
+            if sw and not sw[2] and (c - sw[1]) * d > 0:
+                sw[2] = True
+                ob = None
+                for m in range(i - 1, max(-1, sw[0] - 1), -1):
+                    if (bars[m].c - bars[m].o) * d < 0:
+                        ob = (L[m], H[m])
+                        break
+                ev.append({"i": i, "dir": d, "kind": "choch" if trend == -d else "bos", "level": sw[1], "ob": ob})
+                trend = d
+    out = {"trend": trend, "high": hi and hi[1], "low": lo and lo[1], "events": ev}
+    if len(_MS) > 4000:
+        _MS.clear()
+    _MS[key] = out
+    return out
+
+
+def dealing_range(bars, n=75):
+    """(low, high) of the last n bars: below the middle is 'discount', above is 'premium'."""
+    w = bars[-n:]
+    return min(b.l for b in w), max(b.h for b in w)
+
+
+def equal_levels(bars, a, side, n=75, tol=0.15):
+    """Equal highs (side 1) / equal lows (-1): two swings within tol x ATR, where stops pool up."""
+    hi, lo = swings(bars[-n:], 2)
+    pts = [x for _, x in (hi if side > 0 else lo)]
+    return [max(x, y) if side > 0 else min(x, y) for x, y in zip(pts, pts[1:]) if abs(x - y) <= tol * a]
