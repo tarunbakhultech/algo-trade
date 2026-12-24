@@ -264,6 +264,8 @@ def ask(data_dir, kind, system, payload, schema, now, writer="live", cfg=None, c
             err = row["err"] = _error_name(e)
             log("[gemini] %s failed: %s" % (kind, err))
         folder(data_dir).append("usage-%s.jsonl" % writer, row)
+        from . import live
+        live.ai(kind, row["model"], row["ok"], err, out)
         return out, err
     row = {"t": now.astimezone(dt.timezone.utc).isoformat(), "kind": kind, "model": model, "ok": False, "usd": 0.0}
     out = err = None
@@ -294,4 +296,6 @@ def ask(data_dir, kind, system, payload, schema, now, writer="live", cfg=None, c
         row["err"] = err
         log("[claude] %s failed: %s" % (kind, err))
     folder(data_dir).append("usage-%s.jsonl" % writer, row)
+    from . import live
+    live.ai(kind, row["model"], row["ok"], err, out)
     return out, err

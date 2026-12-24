@@ -170,6 +170,35 @@ def cmd_keeper(minutes):
         print("[keeper] could not chain: %r" % (e,))
 
 
+def _asked_to_restart(name):
+    """A run started by hand or by the dashboard is waiting for this one to finish."""
+    try:
+        runs = (_gh("GET", "/actions/workflows/%s.yml/runs?per_page=5&event=workflow_dispatch" % name) or {}).get("workflow_runs", [])
+        return any(r.get("status") in ("queued", "pending", "waiting") for r in runs)
+    except Exception:
+        return False
+
+
+def narrator(who):
+    """A log function for the long jobs: prints, and shows the newest lines on the dashboard."""
+    from core import lease, live
+    lines, last = [], [0.0]
+
+    def log(msg="", **_):
+        print(msg)
+        lines.append([dt.datetime.now(UTC).isoformat(timespec="seconds"), str(msg)[:180]])
+        del lines[:-30]
+        if lease.me() != "local" and time.time() - last[0] > 45:
+            last[0] = time.time()
+            live.push(ROOT, "train.json", {"at": lines[-1][0], "who": who, "lines": lines})
+
+    def done():
+        last[0] = 0.0
+        log("%s: kaam poora" % who)
+    log.done = done
+    return log
+
+
 def cmd_loop(name, minutes, every, commit_every):
     """Runs ticks for up to `minutes` for `name` and every market in its capital
     pool (same process, so the shared cash is always consistent), publishing the
@@ -245,6 +274,9 @@ def cmd_loop(name, minutes, every, commit_every):
             after = len(store.read_lines("trades.jsonl")), sorted((store.read_json("state.json", {}) or {}).get("positions", {}))
             changed = changed or after != before
         first = False
+        if host != "local":
+            from core import claude_api, live
+            live.push(ROOT, "session.json", live.document(dt.datetime.now(UTC), claude_api.meter(DATA_DIR, now)))
         if changed or time.time() - last_commit >= commit_every * 60:
             lease.note(DATA_DIR, host, now)
             git_commit("%s tick %s" % (name, now.isoformat(timespec="minutes")))
@@ -258,6 +290,9 @@ def cmd_loop(name, minutes, every, commit_every):
             if not ok:
                 print("[%s] handing over: %s" % (name, why))
                 lease.note(DATA_DIR, host, now, trading=False)
+                break
+            if host == "github" and _asked_to_restart(name):
+                print("[%s] a fresh run was asked for (new key or new code): handing over" % name)
                 break
         if time.time() + max(every, 300) > end:
             still_open = True
@@ -369,7 +404,7 @@ def cmd_nightly(days=80):
     """India only: score the day's Claude checks, Claude's review, tested experiments."""
     from core import nightly
     ms = {n: get_market(n, DATA_DIR) for n in pool_members("india")}
-    return nightly.run(DATA_DIR, ms, {n: Store(DATA_DIR, n) for n in ms}, dt.datetime.now(UTC), days)
+    return nightly.run(DATA_DIR, ms, {n: Store(DATA_DIR, n) for n in ms}, dt.datetime.now(UTC), days, narrator("Auditor: aaj ki trades ka review"))
 
 
 LAB_DAYS = {"india": 80, "indexopt": 80}
@@ -390,7 +425,7 @@ def cmd_lab(name, days=0):
     if len(sessions) < 25:
         print("[lab %s] only %d sessions of data, need 25+" % (name, len(sessions)))
         return
-    rep = lab.walk_forward(m, bars, p, sessions, backtest.run, rules=m.config.get("lab_rules"))
+    rep = lab.walk_forward(m, bars, p, sessions, backtest.run, rules=m.config.get("lab_rules"), log=narrator("Strategy Lab: %s, pichhle %d din" % (name, len(sessions))))
     store.write_json("lab.json", rep)
     o = rep["oos"]
     print("[lab %s] unseen days: %d trades, return %.2f%%, PF %.2f, dd %.2f%%, %d/%d windows positive -> %s %s" % (
@@ -405,11 +440,12 @@ def cmd_lab(name, days=0):
 def cmd_study(name, folder):
     """Every setup on every 5-minute candle since 2022 (see core/study.py). Candles are
     cached in HIST_DIR; the signal table goes to `folder`."""
+    log = narrator("Trainer: %s, 2022 se ab tak" % name)
     path = os.path.join(folder, "signals-%s.csv.gz" % name)
     if not os.path.exists(path):
-        _scan_history(name, path)
+        _scan_history(name, path, log)
     from core import playbook, proof, study
-    rep = proof.run(path, name)
+    rep = proof.run(path, name, log)
     m, bars = _load_history(name)
     rep["candles"] = sum(len(b) for k, b in bars.items() if k[1:] not in bars)
     book = playbook.draft(rep) if getattr(m, "options_engine", False) else None  # stocks: study only, the Lab decides
@@ -419,15 +455,15 @@ def cmd_study(name, folder):
         blind = playbook.draft(rep, blind=True) or book
         lab = {z: "size %.2f%%" % z[0] for z in playbook.SIZES}
         res = study.portfolio(m, bars, dict({"old rules": old}, **{
-            lab[z]: playbook.params(m.params, dict(book, size=z), replay=True) for z in playbook.SIZES}))
+            lab[z]: playbook.params(m.params, dict(book, size=z), replay=True) for z in playbook.SIZES}), log)
         size = playbook.pick_size({z: res[lab[z]] for z in playbook.SIZES})
         same = {(e["setup"], e["k"]) for e in blind["entries"]} == {(e["setup"], e["k"]) for e in book["entries"]}
         res["playbook"] = res[lab[size]]
         res["blind"] = res["playbook"] if same else study.portfolio(
-            m, bars, {"blind": playbook.params(m.params, dict(blind, size=size), replay=True)})["blind"]
+            m, bars, {"blind": playbook.params(m.params, dict(blind, size=size), replay=True)}, log)["blind"]
         ok, checks = playbook.approve(res["playbook"], res["old rules"], res["blind"])
         rep["playbook"] = dict(book, size=size, approved=ok, checks=checks, replay=res, blind_same=same)
-        print("[playbook %s] approved=%s %s" % (name, ok, checks))
+        log("[playbook %s] approved=%s %s" % (name, ok, checks))
     st = Store(DATA_DIR, name)
     hist = (st.read_json("study.json", {}) or {}).get("history", [])
     pb = rep.get("playbook") or {}
@@ -435,6 +471,7 @@ def cmd_study(name, folder):
                                "setups": [e["setup"] for e in pb.get("entries", [])]}])[-26:]
     st.write_json("study.json", rep)
     print("[report %s] %s" % (name, json.dumps({k: v for k, v in rep.items() if k not in ("setups", "model")})))  # for the Actions log
+    log.done()
 
 
 def cmd_book(name, variants_json):
@@ -463,13 +500,13 @@ def _load_history(name):
     return m, bars
 
 
-def _scan_history(name, path):
+def _scan_history(name, path, log=print):
     import csv
     import gzip
     from core import study
     from core.strategy import LAB_SETUPS
     m, bars = _load_history(name)
-    rows = study.scan(m, m.params, bars, ("smart", "orb") + LAB_SETUPS)
+    rows = study.scan(m, m.params, bars, ("smart", "orb") + LAB_SETUPS, log)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with gzip.open(path, "wt", newline="") as f:
         w = csv.writer(f)

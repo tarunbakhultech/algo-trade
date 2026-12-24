@@ -389,7 +389,7 @@ def tick(market, store, now=None, log=print, bars=None):
     store.append("equity.jsonl", {"t": now.isoformat(), "equity": round(equity, 4),
                                   "balance": round(state["balance"], 4), "open": len(state["positions"])})
     from .monitor import observe
-    observe(market, store, state, p, now, split, (open_dt, close_dt), closed_trades, opened, _old_gate, log)
+    observe(market, store, state, p, now, split, (open_dt, close_dt), closed_trades, opened, _old_gate, log, csplit)
     store.write_json("state.json", state)
     store.write_json("summary.json", build_summary(market, store, state, p))
     for t in closed_trades:

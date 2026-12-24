@@ -155,13 +155,15 @@ class ServerLoop(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ALGO_SERVER": "1"}), \
                 mock.patch.object(cli, "DATA_DIR", d), mock.patch.object(cli, "get_market", lambda *a: m), \
                 mock.patch.object(cli, "pool_members", lambda n: [n]), mock.patch.object(cli, "git_commit"), \
-                mock.patch.object(cli, "publish"), mock.patch.object(cli.engine, "tick") as tick:
+                mock.patch.object(cli, "publish"), mock.patch("core.live.push") as push, \
+                mock.patch.object(cli.engine, "tick") as tick:  # push is faked: it would reach the real repo
             lease.note(d, "github", now)
             self.assertFalse(cli.cmd_loop("india", 1, 0, 5))
             tick.assert_not_called()
             lease.note(d, "github", now, trading=False)
             self.assertTrue(cli.cmd_loop("india", 1, 0, 5))
             tick.assert_called_once()
+            self.assertEqual(push.call_args[0][1], "session.json")
 
 
 class Publish(unittest.TestCase):

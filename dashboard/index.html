@@ -113,8 +113,8 @@ li { margin: 4px 0; }
 .issue { border: 1px solid var(--border); border-left: 4px solid var(--warn); border-radius: 10px; padding: 10px 12px; margin: 8px 0; background: var(--surface-2); }
 .issue.error { border-left-color: var(--loss); } .issue.info { border-left-color: var(--s1); }
 .issue h3 { margin: 0 0 2px; } .issue .fix { font-size: 13px; margin-top: 6px; }
-dialog#dlg { max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 16px; padding: 18px; background: var(--surface); color: var(--text); box-shadow: 0 12px 40px rgba(0,0,0,.3); }
-dialog#dlg::backdrop { background: rgba(0,0,0,.45); }
+dialog#dlg, dialog.dlg { max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 16px; padding: 18px; background: var(--surface); color: var(--text); box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+dialog#dlg::backdrop, dialog.dlg::backdrop { background: rgba(0,0,0,.45); }
 .btn { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--text); color: var(--surface); cursor: pointer; }
 .btn.ghost { background: var(--surface); color: var(--text); }
 #toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 50; max-width: min(380px, calc(100% - 32px)); }
@@ -137,6 +137,7 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .ideas td:first-child { white-space: normal; min-width: 150px; }
 </style>
+<link rel="stylesheet" href="monitor.css">
 </head>
 <body>
 <div class="wrap">
@@ -144,10 +145,12 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
     <h1>TarunAlgo</h1>
     <span class="pill paper"><span class="dot"></span>Paper money only</span>
     <span class="tiny" id="updated"></span>
+    <button class="btn ghost" style="margin-left:auto;padding:6px 12px;font-size:13px" onclick="keyBox()">AI key</button>
   </header>
   <div class="bot" id="bot"></div>
   <div class="health" id="health"></div>
   <dialog id="dlg"><div id="dlgBody"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="dlgMute">Don't show again</button><button class="btn" id="dlgOk">Got it</button></div></dialog>
+  <dialog id="keydlg" class="dlg" aria-label="AI key"><div class="sec-title"><h2>AI key</h2><button class="btn ghost" onclick="document.getElementById('keydlg').close()">Band karo</button></div><div id="keybody"></div></dialog>
   <div id="toasts" aria-live="polite"></div>
   <p class="muted small" style="margin:2px 0 0">Sirf India: NIFTY, BANKNIFTY, SENSEX options aur 20 bade stocks. Nakli paisa, asli bhav.</p>
   <nav id="tabs" role="tablist"></nav>
@@ -158,11 +161,11 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 const MARKETS = [
   ["india", "India", "Stocks + NIFTY/BANKNIFTY/SENSEX options"],
 ];
-const VIEWS = [["aaj", "Aaj"], ["trades", "Trades"], ["team", "Team"], ["report", "Report"], ["details", "Details"]];
+const VIEWS = [["live", "Live"], ["aaj", "Aaj"], ["trades", "Trades"], ["report", "Report"], ["details", "Details"]];
 const IST = "Asia/Kolkata";
-let DATA = {}; let TAB = "aaj"; let LOADED = false;
-try { TAB = localStorage.getItem("tab") || "aaj"; } catch (e) {}
-if (!VIEWS.some(v => v[0] === TAB)) TAB = "aaj";
+let DATA = {}; let TAB = "live"; let LOADED = false;
+try { TAB = localStorage.getItem("view") || "live"; } catch (e) {}
+if (!VIEWS.some(v => v[0] === TAB)) TAB = "live";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 function money(v, cur, dec = 2) {
@@ -717,7 +720,6 @@ function marketView(k, name, view) {
   ${decisionsBlock(s.decisions, s.pool ? "Today's decisions: stocks" : "Today's decisions")}
   ${s.pool ? decisionsBlock(s.index_decisions, "Today's decisions: index options") : ""}
 `,
-  team: () => teamView(s),
   report: () => reportView(s, cur),
   details: () => `
   <div class="info"><b>How ${name} works here:</b> ${esc(s.about)}<br><span class="tiny">Source: ${brokerTxt(k, s)}. Today: ${today.trades || 0} trades${today.halted ? ", stopped for today (" + esc(today.halted) + ")" : ""}.</span></div>
@@ -732,15 +734,6 @@ function marketView(k, name, view) {
   <div class="card"><h2>Learning log</h2><p class="small muted">Every Saturday the bot studies its trades. It only changes a rule if the change also works on data it did not learn from. Rules version: v${s.params_version}.</p>${table(["When", "Version", "What changed", "Notes"], learn, "First review runs on Saturday at 9:30 AM IST.")}</div>
   ${guide()}`};
   return V[view]();
-}
-const STATE = {ok: ["go", "kaam par"], off: ["idle", "intezaar"], problem: ["wait", "dikkat"], stop: ["stop", "roka hua"]};
-function teamView(s) {
-  const T = s.team || [];
-  if (!T.length) return `<div class="card"><div class="empty">Team ka haal bot ke agle run ke baad yahan dikhega.</div></div>`;
-  const cards = T.map(m => { const [c, t] = STATE[m.state] || STATE.off;
-    return `<div class="card member ${m.state}"><div class="sec-title" style="margin:0"><h3>${esc(m.name)}</h3><span class="chip ${c}">${t}</span></div>
-      <p class="small muted" style="margin:0">${esc(m.job)}</p><p class="now">${esc(m.now)}</p>${m.power ? `<span class="tiny">Power: ${esc(m.power)}</span>` : ""}</div>`; }).join("");
-  return `<div class="card"><h2>Trading team</h2><p class="small muted" style="margin:0">Har member ek alag kaam karta hai aur apne aap chalta hai. Aakhri faisla hamesha Risk manager ka hai: use na AI badal sakta hai, na koi strategy.</p></div><div class="team">${cards}</div>`;
 }
 const VERD = {proven: ["go", "saabit"], practice: ["wait", "chhote size par"], rejected: ["idle", "reject"], helps: ["go", "madad karta hai"], hurts: ["stop", "nuksaan karta hai"], "no steady help": ["idle", "pakka fayda nahi"]};
 const verd = v => { const [c, t] = VERD[v] || ["idle", v]; return `<span class="chip ${c}">${esc(t)}</span>`; };
@@ -809,14 +802,17 @@ function tabs() {
     `<button role="tab" aria-selected="${k === TAB}" data-k="${k}">${l}</button>`).join("");
   n.querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.k));
 }
-function go(k) { TAB = k; try { localStorage.setItem("tab", k); } catch (e) {} render(); window.scrollTo(0, 0); }
+function go(k) { TAB = k; try { localStorage.setItem("view", k); } catch (e) {} render(); window.scrollTo(0, 0); }
 function render() {
   tabs(); CID = 0; botRender(); healthRender(); alertsTick();
-  document.getElementById("view").innerHTML = marketView("india", "India", TAB);
+  if (TAB !== "live") document.getElementById("view").innerHTML = marketView("india", "India", TAB);
+  else if (!document.getElementById("wall-live")) document.getElementById("view").innerHTML = wallView(); else wallDraw();
+  document.getElementById("bot").style.display = TAB === "aaj" ? "" : "none";
   document.querySelectorAll("[data-go]").forEach(c => c.onclick = () => go(c.dataset.go));
 }
 load();
 setInterval(load, 60000);
 </script>
+<script src="monitor.js"></script>
 </body>
 </html>
