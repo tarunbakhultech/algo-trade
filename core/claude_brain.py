@@ -282,6 +282,8 @@ def final_check(market, store, state, p, sig, day, hist, reads, regime, now, ord
                now=now.astimezone(market.tz).strftime("%H:%M IST"),
                trade={"symbol": sig["symbol"], "side": sig["side"], "entry": round(sig["entry"], 2),
                       "rule_stop": round(sig["stop"], 2), "rule_target": round(sig["target"], 2),
+                      "exit_plan": "no fixed target: 2.5 ATR trailing stop after +1R, out before the close"
+                      if p.get("exit_run") else "stop or target", "agree": f.get("agree_why"),
                       "atr_5m": round(sig["atr"], 2), "setup": f.get("setup"), "score": f.get("score"),
                       "for": f.get("why"), "against": f.get("against"), "rsi": f.get("rsi"), "market_mood": regime,
                       "option": order and {"type": order["kind"], "strike": order["strike"], "expiry": order["expiry"],
@@ -302,7 +304,9 @@ def final_check(market, store, state, p, sig, day, hist, reads, regime, now, ord
     take = ans["action"] == "take" and conf >= cfg["min_confidence"]
     rule = (sig["stop"], sig["target"])
     if take:
-        sig["stop"], sig["target"] = clamp_levels(sig, ans["stop"], ans["target"])
+        sig["stop"], tgt = clamp_levels(sig, ans["stop"], ans["target"])
+        if not p.get("exit_run"):  # the playbook has no fixed target: a trailing stop takes the profit
+            sig["target"] = tgt
         f["stop_pct"] = round(abs(sig["entry"] - sig["stop"]) / sig["entry"] * 100, 4)
         f["claude"] = {"confidence": conf, "reason": ans["reason"], "risk": ans["main_risk"]}
     mult = 1.0 if conf >= 75 else 0.75 if conf >= 68 else 0.5

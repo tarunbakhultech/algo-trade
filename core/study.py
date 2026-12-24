@@ -180,6 +180,9 @@ def portfolio(market, bars, variants, log=print):
     """Replays the real book (lots, position limits, daily stops, charges) year by year, each
     year starting with the full capital. variants: {label: params}."""
     years = sorted({b.t.year for b in next(iter(bars.values()))})
+    last = max(b.t for b in next(iter(bars.values()))).date()
+    if last < dt.date(last.year, 6, 30):
+        years = years[:-1]  # a few weeks are not a year yet
     names = list(variants)
     _P.update(m=market, bars=bars, variants=[variants[n] for n in names])
     jobs = [(i, y) for i in range(len(names)) for y in years]

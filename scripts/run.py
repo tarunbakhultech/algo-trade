@@ -383,9 +383,25 @@ def cmd_study(name, folder):
     path = os.path.join(folder, "signals-%s.csv.gz" % name)
     if not os.path.exists(path):
         _scan_history(name, path)
-    from core import proof
+    from core import playbook, proof, study
     rep = proof.run(path, name)
-    Store(DATA_DIR, name).write_json("study.json", rep)
+    m = get_market(name, DATA_DIR)
+    book = playbook.draft(rep) if getattr(m, "options_engine", False) else None
+    if book:
+        m, bars = _load_history(name)
+        rep["candles"] = sum(len(b) for k, b in bars.items() if k[1:] not in bars)
+        old = dict(m.params, entries_paused=False)
+        old["brain"] = dict(old.get("brain") or {}, **playbook.NO_BRAKES)
+        res = study.portfolio(m, bars, {"old rules": old, "playbook": playbook.params(m.params, book, replay=True)})
+        ok, checks = playbook.approve(res["playbook"], res["old rules"])
+        rep["playbook"] = dict(book, approved=ok, checks=checks, replay=res)
+        print("[playbook %s] approved=%s %s" % (name, ok, checks))
+    st = Store(DATA_DIR, name)
+    hist = (st.read_json("study.json", {}) or {}).get("history", [])
+    pb = rep.get("playbook") or {}
+    rep["history"] = (hist + [{"at": rep["at"], "signals": rep["signals"], "approved": bool(pb.get("approved")),
+                               "setups": [e["setup"] for e in pb.get("entries", [])]}])[-26:]
+    st.write_json("study.json", rep)
 
 
 def cmd_book(name, variants_json):
@@ -401,6 +417,7 @@ def cmd_book(name, variants_json):
 
 
 def _load_history(name):
+    """(market, {symbol: bars since 2022}); downloads only what the cache does not have."""
     from core import history
     m = get_market(name, DATA_DIR)
     ctx = m.config.get("context") or {}
@@ -646,6 +663,9 @@ def main():
     if a.cmd == "study":
         for n in markets(a.market):
             cmd_study(n, os.environ.get("OUT_DIR", "/tmp/study"))
+        git_commit("study %s" % a.market)
+        for n in pool_members("india")[::-1]:
+            publish(n, force=True)
         return
     if a.cmd == "book":
         cmd_book(a.market, a.grid)

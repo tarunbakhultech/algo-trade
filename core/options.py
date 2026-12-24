@@ -36,6 +36,7 @@ from .strategy import find_signal, merged
 
 R_FREE = 0.065
 YEAR = 365.0 * 86400
+HISTORY_DAYS = 12  # the chart facts look back 10 sessions, like the study
 
 
 # --- pricing -----------------------------------------------------------------
@@ -178,7 +179,7 @@ def plan_trade(market, sym, sig, now, iv, equity, cash, p, risk_mult, quote=None
         # owner's choice (small account): allow ONE lot even when it risks more than
         # the per-trade budget, but never above max_trade_risk_pct, and not while the
         # brain has cut risk hard (drawdown / losing streak)
-        if lots < 1 and p.get("min_one_lot") and risk_mult >= 0.5 and \
+        if lots < 1 and p.get("min_one_lot") and risk_mult >= p.get("one_lot_min_mult", 0.5) and \
                 loss_lot <= equity * p.get("max_trade_risk_pct", 0) / 100.0:
             lots = 1
         lots = min(lots, int(p.get("max_lots", 10)))
@@ -472,13 +473,13 @@ def tick(market, store, now=None, log=print, bars=None):
     open_dt, close_dt = sess
     if now < open_dt:
         if now >= open_dt - dt.timedelta(minutes=30):
-            claude_brain.session_plan(market, store, state, p, lambda: bars or market.fetch_all(market.symbols, now), now, log)
+            claude_brain.session_plan(market, store, state, p, lambda: bars or market.fetch_all(market.symbols, now, days=HISTORY_DAYS), now, log)
         log("[%s] before open" % market.name)
         return state
     interval = p["interval_min"]
     step = dt.timedelta(minutes=interval)
     if bars is None:
-        bars = market.fetch_all(market.symbols, now)
+        bars = market.fetch_all(market.symbols, now, days=HISTORY_DAYS)
     split, last_spot = {}, {}
     for sym in market.symbols:
         bl = completed(bars.get(sym, []), now, interval)
