@@ -1,0 +1,1711 @@
+{
+ "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 2,00,000. Risk rules: each trade is sized so that if the index hits the stop the loss is about 1% (Rs 2,000), never more than 1.5% (Rs 3,000); up to 80% of the capital may be used, but only as many lots as that loss limit allows. At +1R half the lots are sold (profit booked) and the stop on the rest moves to entry; then a trailing stop follows the index. After 2 losses in a row or a 2% loss in a day the bot stops for the day. Nothing is held overnight; time decay (theta) eats premium every minute. Futures are not used: 1 NIFTY futures lot needs about Rs 1.3-1.5 lakh margin and has no premium cap on the loss. Auto hedge: when options are expensive (India VIX high) or expiry is 1 day away, the bot also SELLS a further out-of-the-money option of the same type (a debit spread): cheaper, less time decay, profit capped just beyond the target. Liquidity sweep add: if a trade is under water and the index dips below a recent swing low (high for puts) but the 5-min candle closes back above it with a long wick, the stop moves just beyond that sweep and lots are added, only if the WHOLE position still risks at most 1.5% at the new stop. Once per trade, never blind averaging. SIZING: risk-based since 2 Dec 2026 (owner's focus mode): each trade risks about 1% of the pool, max 2%, with a hard stop on the real option premium. The 80% deploy mode lost money in every 40-day test. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker. LOSS FIXES (23 Dec 2026): no entry in the first 45 minutes, trend must agree, stop behind structure, target at the next liquidity level, no trade when charges eat more than 20% of the risk, and a one-lot trade locks +0.35R once it reaches +1R. CLAUDE BRAIN (Dec 2026): Claude makes a pre-market plan, reads big events and gives a final yes/no before each trade, with a stop behind chart structure and a realistic target. It can only make the bot more careful: it cannot open a trade the rules did not find, raise the risk, or bypass the breaker. Without an API key or credit the rules run alone.",
+ "balance": 200000.0,
+ "brain": {
+  "allow": true,
+  "counts": {
+   "choppy": 1,
+   "range": 2
+  },
+  "mood": "range",
+  "notes": [],
+  "regimes": {
+   "BANKNIFTY": "range",
+   "NIFTY": "range",
+   "SENSEX": "choppy"
+  },
+  "risk_mult": 1.0,
+  "updated": "2026-12-24T09:30:20.000152+00:00"
+ },
+ "broker": "sim",
+ "by_hour": {},
+ "by_reason": {},
+ "by_regime": {},
+ "by_setup": {},
+ "by_symbol": {},
+ "capital": 200000.0,
+ "capital_in_use": 0.0,
+ "currency": "INR",
+ "daily_pnl": [],
+ "daily_target_pct": 50.0,
+ "decisions": [
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 6,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "NIFTY",
+   "t": "2026-12-24T09:50:00+05:30",
+   "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 7,
+   "setup": "smart:orb",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T09:45:00+05:30",
+   "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 7,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T09:50:00+05:30",
+   "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 7,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T10:05:00+05:30",
+   "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 7,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T10:10:00+05:30",
+   "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 7,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T10:15:00+05:30",
+   "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 6,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "NIFTY",
+   "t": "2026-12-24T10:20:00+05:30",
+   "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 6,
+   "setup": "smart:donchian",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T10:20:00+05:30",
+   "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 7,
+   "setup": "smart:pdh",
+   "side": "short",
+   "structure": null,
+   "symbol": "NIFTY",
+   "t": "2026-12-24T10:55:00+05:30",
+   "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 6,
+   "setup": "smart:pdh",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T10:55:00+05:30",
+   "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "noise_band",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T12:45:00+05:30",
+   "why": "no strike fits the risk limit"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "rsi2",
+   "side": "long",
+   "structure": null,
+   "symbol": "BANKNIFTY",
+   "t": "2026-12-24T12:55:00+05:30",
+   "why": "no strike fits the risk limit"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "noise_band",
+   "side": "short",
+   "structure": null,
+   "symbol": "NIFTY",
+   "t": "2026-12-24T13:15:00+05:30",
+   "why": "paused: big news just now, waiting 20 min: Nifty Auto falls over 1%: Bosch plunges 11%, Bharat Forge, M&M, Maruti Suzuki slide amid U"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "noise_band",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T13:15:00+05:30",
+   "why": "paused: big news just now, waiting 20 min: Nifty Auto falls over 1%: Bosch plunges 11%, Bharat Forge, M&M, Maruti Suzuki slide amid U"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "noise_band",
+   "side": "short",
+   "structure": null,
+   "symbol": "NIFTY",
+   "t": "2026-12-24T13:45:00+05:30",
+   "why": "no strike fits the risk limit"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "noise_band",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T13:45:00+05:30",
+   "why": "no strike fits the risk limit"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "rsi2",
+   "side": "short",
+   "structure": null,
+   "symbol": "NIFTY",
+   "t": "2026-12-24T14:10:00+05:30",
+   "why": "no strike fits the risk limit"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "rsi2",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-24T14:10:00+05:30",
+   "why": "no strike fits the risk limit"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "noise_band",
+   "side": "short",
+   "structure": null,
+   "symbol": "NIFTY",
+   "t": "2026-12-24T14:15:00+05:30",
+   "why": "no strike fits the risk limit"
+  }
+ ],
+ "equity": 200000.0,
+ "equity_curve": [
+  {
+   "equity": 200000.0,
+   "t": "2026-12-24T09:24:49.857624+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-24T09:24:49.857624+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-24T09:25:20.000130+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-24T09:26:20.000165+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-24T09:27:20.000121+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-24T09:28:20.000133+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-24T09:29:20.000129+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-24T09:30:20.000152+00:00"
+  }
+ ],
+ "gate": {
+  "active": "Playbook: 4 strategies, 0.30% risk",
+  "breaker": null,
+  "dd_pct": 0.0,
+  "paused": false,
+  "why": null
+ },
+ "health": {
+  "checked": "2026-12-24T09:30:20.000152+00:00",
+  "issues": [],
+  "status": "ok"
+ },
+ "lab": {
+  "best_recent": "inside_bar",
+  "candidates": 20,
+  "checks": {
+   "60%+ of test windows positive": false,
+   "drawdown <= 6.0%": false,
+   "enough trades (>= 15)": true,
+   "made money on unseen days": true,
+   "profit factor >= 1.20": false
+  },
+  "folds": [
+   {
+    "from": "2026-09-18",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 0.311,
+     "pf": 7.435,
+     "pnl": 4001.97,
+     "return_pct": 2.001,
+     "trades": 6,
+     "win_rate": 66.7
+    },
+    "to": "2026-09-24"
+   },
+   {
+    "from": "2026-09-25",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 1.193,
+     "pf": 2.833,
+     "pnl": 4372.93,
+     "return_pct": 2.186,
+     "trades": 3,
+     "win_rate": 66.7
+    },
+    "to": "2026-10-01"
+   },
+   {
+    "from": "2026-10-05",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 0.937,
+     "pf": 1.09,
+     "pnl": 169.04,
+     "return_pct": 0.085,
+     "trades": 3,
+     "win_rate": 66.7
+    },
+    "to": "2026-10-09"
+   },
+   {
+    "from": "2026-10-12",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 2.94,
+     "pf": 0.205,
+     "pnl": -5880.79,
+     "return_pct": -2.94,
+     "trades": 6,
+     "win_rate": 33.3
+    },
+    "to": "2026-10-16"
+   },
+   {
+    "from": "2026-10-19",
+    "pick": "orb",
+    "test": {
+     "max_dd_pct": 2.745,
+     "pf": 0.618,
+     "pnl": -2155.77,
+     "return_pct": -1.078,
+     "trades": 5,
+     "win_rate": 40.0
+    },
+    "to": "2026-10-26"
+   },
+   {
+    "from": "2026-10-27",
+    "pick": "ema_pullback +structure",
+    "test": {
+     "max_dd_pct": 4.952,
+     "pf": 0.0,
+     "pnl": -9904.47,
+     "return_pct": -4.952,
+     "trades": 6,
+     "win_rate": 0.0
+    },
+    "to": "2026-11-02"
+   },
+   {
+    "from": "2026-11-03",
+    "pick": "orb +structure",
+    "test": {
+     "max_dd_pct": 1.56,
+     "pf": 0.653,
+     "pnl": -1284.75,
+     "return_pct": -0.642,
+     "trades": 4,
+     "win_rate": 50.0
+    },
+    "to": "2026-11-09"
+   },
+   {
+    "from": "2026-11-11",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 0.916,
+     "pf": 0.91,
+     "pnl": -221.09,
+     "return_pct": -0.111,
+     "trades": 5,
+     "win_rate": 40.0
+    },
+    "to": "2026-11-17"
+   },
+   {
+    "from": "2026-11-18",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 0.766,
+     "pf": 3.073,
+     "pnl": 3174.05,
+     "return_pct": 1.587,
+     "trades": 4,
+     "win_rate": 50.0
+    },
+    "to": "2026-11-25"
+   },
+   {
+    "from": "2026-11-26",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 0.757,
+     "pf": 2.235,
+     "pnl": 1869.58,
+     "return_pct": 0.935,
+     "trades": 4,
+     "win_rate": 75.0
+    },
+    "to": "2026-12-02"
+   },
+   {
+    "from": "2026-12-03",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 1.123,
+     "pf": 1.268,
+     "pnl": 601.89,
+     "return_pct": 0.301,
+     "trades": 3,
+     "win_rate": 66.7
+    },
+    "to": "2026-12-09"
+   },
+   {
+    "from": "2026-12-10",
+    "pick": "inside_bar +structure",
+    "test": {
+     "max_dd_pct": 2.579,
+     "pf": 0.833,
+     "pnl": -862.24,
+     "return_pct": -0.431,
+     "trades": 5,
+     "win_rate": 40.0
+    },
+    "to": "2026-12-16"
+   },
+   {
+    "from": "2026-12-17",
+    "pick": "inside_bar",
+    "test": {
+     "max_dd_pct": 1.723,
+     "pf": 3.179,
+     "pnl": 7508.4,
+     "return_pct": 3.754,
+     "trades": 6,
+     "win_rate": 66.7
+    },
+    "to": "2026-12-23"
+   }
+  ],
+  "from": "2026-08-27",
+  "leaderboard": [
+   {
+    "last3": {
+     "max_dd_pct": 0.624,
+     "pf": 4.204,
+     "pnl": 3997.12,
+     "return_pct": 1.999,
+     "trades": 3,
+     "win_rate": 66.7
+    },
+    "max_dd_pct": 4.302,
+    "name": "inside_bar +structure",
+    "pf": 1.573,
+    "pnl": 24885.53,
+    "recent": {
+     "max_dd_pct": 4.302,
+     "pf": 1.505,
+     "pnl": 6866.49,
+     "return_pct": 3.433,
+     "trades": 19,
+     "win_rate": 57.9
+    },
+    "return_pct": 12.443,
+    "trades": 72,
+    "win_rate": 58.3
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 99.0,
+     "pnl": 10049.2,
+     "return_pct": 5.025,
+     "trades": 3,
+     "win_rate": 100.0
+    },
+    "max_dd_pct": 5.816,
+    "name": "inside_bar",
+    "pf": 1.141,
+    "pnl": 9791.77,
+    "recent": {
+     "max_dd_pct": 3.739,
+     "pf": 1.429,
+     "pnl": 10302.69,
+     "return_pct": 5.151,
+     "trades": 31,
+     "win_rate": 61.3
+    },
+    "return_pct": 4.896,
+    "trades": 90,
+    "win_rate": 56.7
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 0.0,
+    "name": "vwap_trend",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 0.0,
+    "name": "vwap_trend +structure",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 0.0,
+    "name": "vwap_revert",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 0.0,
+    "name": "vwap_revert +structure",
+    "pf": 0.0,
+    "pnl": 0,
+    "recent": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "return_pct": 0.0,
+    "trades": 0,
+    "win_rate": 0.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 2.773,
+    "name": "gap_fill",
+    "pf": 0.911,
+    "pnl": -833.26,
+    "recent": {
+     "max_dd_pct": 2.149,
+     "pf": 0.0,
+     "pnl": -4298.85,
+     "return_pct": -2.149,
+     "trades": 2,
+     "win_rate": 0.0
+    },
+    "return_pct": -0.417,
+    "trades": 11,
+    "win_rate": 63.6
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.0,
+     "pf": 0.0,
+     "pnl": 0,
+     "return_pct": 0.0,
+     "trades": 0,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 1.415,
+    "name": "gap_fill +structure",
+    "pf": 0.406,
+    "pnl": -1680.16,
+    "recent": {
+     "max_dd_pct": 1.415,
+     "pf": 0.0,
+     "pnl": -2830.66,
+     "return_pct": -1.415,
+     "trades": 1,
+     "win_rate": 0.0
+    },
+    "return_pct": -0.84,
+    "trades": 5,
+    "win_rate": 80.0
+   },
+   {
+    "last3": {
+     "max_dd_pct": 1.155,
+     "pf": 0.0,
+     "pnl": -2309.84,
+     "return_pct": -1.155,
+     "trades": 1,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 4.221,
+    "name": "sweep_reversal +structure",
+    "pf": 0.824,
+    "pnl": -2544.57,
+    "recent": {
+     "max_dd_pct": 4.221,
+     "pf": 0.107,
+     "pnl": -8442.62,
+     "return_pct": -4.221,
+     "trades": 8,
+     "win_rate": 12.5
+    },
+    "return_pct": -1.272,
+    "trades": 23,
+    "win_rate": 47.8
+   },
+   {
+    "last3": {
+     "max_dd_pct": 0.323,
+     "pf": 0.0,
+     "pnl": -646.57,
+     "return_pct": -0.323,
+     "trades": 1,
+     "win_rate": 0.0
+    },
+    "max_dd_pct": 5.354,
+    "name": "sweep_reversal",
+    "pf": 0.899,
+    "pnl": -2739.23,
+    "recent": {
+     "max_dd_pct": 5.354,
+     "pf": 0.19,
+     "pnl": -8675.97,
+     "return_pct": -4.338,
+     "trades": 10,
+     "win_rate": 10.0
+    },
+    "return_pct": -1.37,
+    "trades": 45,
+    "win_rate": 48.9
+   }
+  ],
+  "oos": {
+   "folds": 13,
+   "folds_positive": 7,
+   "folds_traded": 13,
+   "max_dd_pct": 10.595,
+   "pf": 1.029,
+   "pnl": 1388.75,
+   "return_pct": 0.694,
+   "trades": 60,
+   "win_rate": 48.3
+  },
+  "passed": false,
+  "pick_label": null,
+  "probation": {
+   "label": "inside_bar",
+   "last10": {
+    "max_dd_pct": 2.838,
+    "pf": 1.765,
+    "pnl": 9102.9,
+    "return_pct": 4.551,
+    "trades": 15,
+    "win_rate": 60.0
+   },
+   "last3": {
+    "max_dd_pct": 0.0,
+    "pf": 99.0,
+    "pnl": 10049.2,
+    "return_pct": 5.025,
+    "trades": 3,
+    "win_rate": 100.0
+   },
+   "pick": {
+    "min_volume_x": 0,
+    "require_candle": false,
+    "require_structure": false,
+    "setup": "inside_bar",
+    "stop_atr": 1.5
+   }
+  },
+  "ran_at": "2026-12-24T05:23:55.746070+00:00",
+  "sessions": 80,
+  "test": 5,
+  "to": "2026-12-23",
+  "train": 15
+ },
+ "learning": [],
+ "leverage": 1.0,
+ "margin_in_use": 0.0,
+ "market": "indexopt",
+ "max_drawdown_pct": 0.0,
+ "news": {
+  "at": "2026-12-24T09:24:51.003530+00:00",
+  "items": [
+   {
+    "high": false,
+    "source": "News18",
+    "t": "2026-12-24T09:03:39+00:00",
+    "title": "Market Update: Investors Lose Rs 4.6 Lakh Crore As Sensex Falls Over 760 Points, Nifty Below 25,300 - News18",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "Livemint",
+    "t": "2026-12-24T08:59:22+00:00",
+    "title": "Santa rally without stock picking: How index mutual funds and ETFs delivered returns during these days over last 10 yrs - Livemint",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "NDTV Profit",
+    "t": "2026-12-24T08:58:07+00:00",
+    "title": "Why Markets Are Falling Today? Sensex Slides Over 800 Points, Nifty Below 25,300; Three Reasons - NDTV Profit",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "Livemint",
+    "t": "2026-12-24T08:51:04+00:00",
+    "title": "Nifty 50 target 2027: Can index hit 36,500 by year-end? Smallcase managers bet on defence, AI, manufacturing and financi - Livemint",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Dalal Street Investment Journal",
+    "t": "2026-12-24T08:43:45+00:00",
+    "title": "Market Update: Sensex Slides 790 Points, Nifty Below 25,300; IT and FMCG Stocks Lead Losses - Dalal Street Investment Journal",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Kotak Neo",
+    "t": "2026-12-24T08:40:51+00:00",
+    "title": "Nifty IT Falls Over 2% as Coforge, Tech Mahindra and Persistent Systems Lead Selloff Despite Global Tech Rally - Kotak Neo",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "Outlook Money",
+    "t": "2026-12-24T08:33:19+00:00",
+    "title": "Nifty IT Falls Over 2 Per Cent: Coforge, Tech Mahindra, Persistent Leads Selloff Despite Global Tech Rally - Outlook Money",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "TradingView",
+    "t": "2026-12-24T08:05:55+00:00",
+    "title": "Nifty at 27,000\u201336,556 in 2027, earnings key - TradingView",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Multibagg AI",
+    "t": "2026-12-24T08:01:23+00:00",
+    "title": "Nifty 50 index targets shift to 28,000-30,000 for 2027 - Multibagg AI",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "TradingView",
+    "t": "2026-12-24T07:58:00+00:00",
+    "title": "Sensex slumps over 600 points as IT, FMCG stocks drag; Nifty near 25,300 - TradingView",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "BusinessLine",
+    "t": "2026-12-24T07:49:10+00:00",
+    "title": "Nifty at 27,000\u201336,556 in 2027, earnings key - BusinessLine",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Upstox",
+    "t": "2026-12-24T07:48:53+00:00",
+    "title": "SENSEX drops over 600 pts, NIFTY below 25,400 in noon deals; Aeroflex Ind, Bondada Eng, Zaggle Prepaid among buzzing stocks - Upstox",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "Kotak Neo",
+    "t": "2026-12-24T07:44:37+00:00",
+    "title": "Symbiotec Pharmalab Shares Defy Market Selloff After 32 Lakh Shares Change Hands in \u20b9525 Crore Block Deal - Kotak Neo",
+    "tone": "bearish"
+   },
+   {
+    "high": true,
+    "source": "Moneycontrol.com",
+    "t": "2026-12-24T07:30:16+00:00",
+    "title": "Nifty Auto falls over 1%: Bosch plunges 11%, Bharat Forge, M&M, Maruti Suzuki slide amid US fed rate... - Moneycontrol.com",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "LinkedIn",
+    "t": "2026-12-24T07:28:46+00:00",
+    "title": "Nifty IT plunges over 2% as Coforge, Tech Mahindra, Persistent slide; IT stocks fall amid global tech rally- Moneycontrol.com - LinkedIn",
+    "tone": "bearish"
+   }
+  ],
+  "ok": true
+ },
+ "open_positions": [],
+ "params": {
+  "allow_short": true,
+  "atr_n": 14,
+  "blocked_hours": [],
+  "blocked_symbols": [],
+  "brain": {
+   "daily_target_pct": 50.0,
+   "drawdown_cut_pct": [
+    6.0,
+    12.0
+   ],
+   "regimes": {
+    "choppy": {
+     "risk_mult": 1.0,
+     "stop_mult": 1.0,
+     "target_r": 50,
+     "trade": true,
+     "trail_atr": 2.5,
+     "trail_start_r": 1.0
+    },
+    "range": {
+     "risk_mult": 1.0,
+     "stop_mult": 1.0,
+     "target_r": 50,
+     "trade": true,
+     "trail_atr": 2.5,
+     "trail_start_r": 1.0
+    },
+    "trend": {
+     "risk_mult": 1.0,
+     "stop_mult": 1.0,
+     "target_r": 50,
+     "trade": true,
+     "trail_atr": 2.5,
+     "trail_start_r": 1.0
+    },
+    "volatile": {
+     "risk_mult": 1.0,
+     "stop_mult": 1.0,
+     "target_r": 50,
+     "trade": true,
+     "trail_atr": 2.5,
+     "trail_start_r": 1.0
+    }
+   },
+   "weekly_goal_pct": 10.0
+  },
+  "breakout_lookback": 24,
+  "claude_brain": true,
+  "confluence": [
+   [
+    "SMC: internal BOS/CHoCH agrees",
+    [
+     "smc_int",
+     ">=",
+     1
+    ]
+   ],
+   [
+    "SMC: room of 1.5R to the next liquidity",
+    [
+     "room_r",
+     ">=",
+     1.5
+    ]
+   ],
+   [
+    "Trend: Supertrend agrees",
+    [
+     "st_d",
+     ">=",
+     1
+    ]
+   ],
+   [
+    "Time: first 2 hours only",
+    [
+     "mins",
+     "<=",
+     125
+    ]
+   ],
+   [
+    "Candle: strong body",
+    [
+     "body",
+     ">=",
+     0.6
+    ]
+   ]
+  ],
+  "daily_loss_limit_pct": 2.0,
+  "deploy_pct": 0,
+  "deploy_target_r": 1.5,
+  "ema_fast": 9,
+  "ema_slow": 21,
+  "entries_paused": false,
+  "event_days": [],
+  "exit_run": true,
+  "flatten_last_min": 15,
+  "hedge_days": 1,
+  "hedge_iv": 0.17,
+  "hedge_mode": "off",
+  "index_gate": true,
+  "interval_min": 5,
+  "lab_active": "Playbook: 4 strategies, 0.30% risk",
+  "lab_gate": true,
+  "leverage": 1,
+  "liquidity_target": true,
+  "lock_costs": false,
+  "max_atr_pct": 100.0,
+  "max_consecutive_losses": 2,
+  "max_cost_r": 0.2,
+  "max_drawdown_pct": 6.0,
+  "max_hold_minutes": 400,
+  "max_lots": 50,
+  "max_open_positions": 2,
+  "max_position_pct": 80,
+  "max_same_side": 1,
+  "max_stop_atr": 3.5,
+  "max_target_r": 50,
+  "max_trade_risk_pct": 0.6,
+  "max_trades_per_day": 3,
+  "min_atr_pct": 0.0,
+  "min_mc_prob": 0.0,
+  "min_one_lot": true,
+  "min_rvol_day": 1.0,
+  "min_score": 6,
+  "min_stop_atr": 0.75,
+  "min_stop_pct": 0.12,
+  "min_stop_spread_x": 0.0,
+  "min_target_r": 1.3,
+  "min_volume_x": 0,
+  "news_monitor": true,
+  "news_pause_min": 20,
+  "no_entries_first_min": 15,
+  "no_entries_last_min": 75,
+  "one_lot_min_mult": 0.2,
+  "opt_trail_atr": 2.5,
+  "opt_trail_start_r": 1.0,
+  "or_minutes": 15,
+  "partial_r": 0,
+  "playbook": [
+   {
+    "k": 3,
+    "setup": "rsi2",
+    "verdict": "practice"
+   },
+   {
+    "k": 3,
+    "setup": "noise_band",
+    "verdict": "practice"
+   },
+   {
+    "k": 4,
+    "setup": "engulf_level",
+    "verdict": "practice"
+   },
+   {
+    "k": 5,
+    "setup": "orb",
+    "verdict": "practice"
+   }
+  ],
+  "prem_stop_pct": 60,
+  "probation": true,
+  "probation_risk": 0.5,
+  "require_trend": true,
+  "require_trend_agree": true,
+  "risk_per_trade_pct": 0.3,
+  "rsi_exhaust": 0,
+  "setup": "playbook",
+  "shadow_min_lab_pf": 0.9,
+  "shadow_min_trades": 12,
+  "shadow_real_cost": true,
+  "signal_max_age_bars": 2,
+  "skip_event_days": false,
+  "skip_fake": true,
+  "stop_atr": 2.0,
+  "structure_stop": true,
+  "sweep_add": false,
+  "target_r": 50,
+  "trail_atr": 0.0,
+  "trail_start_r": 1.0,
+  "triggers": [
+   "orb",
+   "pdh",
+   "vwap",
+   "cpr",
+   "donchian"
+  ],
+  "vix_spike_pct": 8.0
+ },
+ "params_version": 0,
+ "plan": {
+  "candidates": [
+   {
+    "against": [
+     "stronger than NIFTY (+0.91%)",
+     "not below CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": -0.04,
+    "for": [
+     "NIFTY bearish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "RSI 29 healthy"
+    ],
+    "levels": {
+     "orh": 63063.55,
+     "orl": 62666.0,
+     "pdh": 63028.0,
+     "pdl": 62251.2,
+     "pivot": 62756.5667,
+     "st_line": 63104.62
+    },
+    "max": 8,
+    "price": 62968.35,
+    "regime": "range",
+    "score": 6,
+    "side": "short",
+    "symbol": "BANKNIFTY",
+    "watch": "buy BANKNIFTY 63000 PE on a 5-min close below 62666.00"
+   },
+   {
+    "against": [
+     "stronger than NIFTY (+0.07%)",
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -0.87,
+    "for": [
+     "NIFTY bearish",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below CPR pivot",
+     "RSI 48 healthy"
+    ],
+    "levels": {
+     "orh": 82998.66,
+     "orl": 82691.88,
+     "pdh": 83070.55,
+     "pdl": 82347.31,
+     "pivot": 82793.1967,
+     "st_line": 82395.481
+    },
+    "max": 8,
+    "price": 82236.21,
+    "regime": "choppy",
+    "score": 6,
+    "side": "short",
+    "symbol": "SENSEX",
+    "watch": "buy SENSEX 82200 PE on a 5-min close below 82146.66"
+   },
+   {
+    "against": [
+     "BANKNIFTY neutral",
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -0.94,
+    "for": [
+     "weaker than BANKNIFTY (-0.91%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below CPR pivot",
+     "RSI 48 healthy"
+    ],
+    "levels": {
+     "orh": 25496.25,
+     "orl": 25418.25,
+     "pdh": 25526.0,
+     "pdl": 25312.4,
+     "pivot": 25454.8,
+     "st_line": 25324.115
+    },
+    "max": 8,
+    "price": 25285.1,
+    "regime": "range",
+    "score": 5,
+    "side": "short",
+    "symbol": "NIFTY",
+    "watch": "buy NIFTY 25300 PE on a 5-min close below 25261.80"
+   }
+  ],
+  "headline": "Indices disagree: trading stocks only in the direction of their own index.",
+  "indices": [
+   {
+    "bias": "bearish",
+    "chg_pct": -0.944,
+    "name": "NIFTY",
+    "pdh": 25526.0,
+    "pdl": 25312.4,
+    "pivot": 25454.8,
+    "price": 25285.1,
+    "reasons": [
+     "down -0.94% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD rising",
+     "below CPR pivot"
+    ],
+    "score": -4
+   },
+   {
+    "bias": "neutral",
+    "chg_pct": -0.035,
+    "name": "BANKNIFTY",
+    "pdh": 63028.0,
+    "pdl": 62251.2,
+    "pivot": 62756.5667,
+    "price": 62968.35,
+    "reasons": [
+     "above today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD falling",
+     "above CPR pivot"
+    ],
+    "score": -1
+   },
+   {
+    "bias": "bearish",
+    "chg_pct": -0.875,
+    "name": "SENSEX",
+    "pdh": 83070.55,
+    "pdl": 82347.31,
+    "pivot": 82793.1967,
+    "price": 82236.21,
+    "reasons": [
+     "down -0.87% vs yesterday",
+     "below today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD rising",
+     "below CPR pivot"
+    ],
+    "score": -4
+   },
+   {
+    "bias": "neutral",
+    "chg_pct": 0.842,
+    "name": "VIX",
+    "pdh": 13.61,
+    "pdl": 12.98,
+    "pivot": 13.2167,
+    "price": 13.17,
+    "reasons": [
+     "up 0.84% vs yesterday",
+     "above today's open",
+     "EMA 9 below 21",
+     "Supertrend down",
+     "MACD falling"
+    ],
+    "score": -1
+   }
+  ],
+  "iv_pct": 13.17,
+  "min_score": 6,
+  "updated": "2026-12-24T09:30:20.000152+00:00",
+  "vix_note": null
+ },
+ "realized_total": 0.0,
+ "recent_trades": [],
+ "return_pct": 0.0,
+ "schedule": "Bot stays on from 9:15 AM to 3:30 PM IST (Mon-Fri) and checks every minute: index candles every 5 minutes for entries, live option price every minute for exits. All options are sold by 3:15 PM, nothing is held overnight.",
+ "sessions": [
+  {
+   "close": "2026-12-24T15:30:00+05:30",
+   "open": "2026-12-24T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-28T15:30:00+05:30",
+   "open": "2026-12-28T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-29T15:30:00+05:30",
+   "open": "2026-12-29T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-30T15:30:00+05:30",
+   "open": "2026-12-30T09:15:00+05:30"
+  },
+  {
+   "close": "2026-12-31T15:30:00+05:30",
+   "open": "2026-12-31T09:15:00+05:30"
+  },
+  {
+   "close": "2027-01-01T15:30:00+05:30",
+   "open": "2027-01-01T09:15:00+05:30"
+  },
+  {
+   "close": "2027-01-04T15:30:00+05:30",
+   "open": "2027-01-04T09:15:00+05:30"
+  },
+  {
+   "close": "2027-01-05T15:30:00+05:30",
+   "open": "2027-01-05T09:15:00+05:30"
+  }
+ ],
+ "shadow": {
+  "ema_pullback": {
+   "avg_r": 0.189,
+   "gl": 40.43399999999996,
+   "gw": 54.640000000000015,
+   "pf": 1.35,
+   "sum_r": 14.21,
+   "today_r": 2.28,
+   "trades": 75,
+   "win_rate": 49.3,
+   "wins": 37
+  },
+  "ema_pullback +structure": {
+   "avg_r": 0.312,
+   "gl": 20.993999999999993,
+   "gw": 34.078,
+   "pf": 1.62,
+   "sum_r": 13.08,
+   "today_r": 0.36,
+   "trades": 42,
+   "win_rate": 52.4,
+   "wins": 22
+  },
+  "engulf_level": {
+   "avg_r": -0.097,
+   "gl": 68.71499999999993,
+   "gw": 58.54100000000002,
+   "pf": 0.85,
+   "sum_r": -10.17,
+   "today_r": 1.21,
+   "trades": 105,
+   "win_rate": 39.0,
+   "wins": 41
+  },
+  "engulf_level +structure": {
+   "avg_r": 0.136,
+   "gl": 36.00699999999997,
+   "gw": 44.46200000000001,
+   "pf": 1.23,
+   "sum_r": 8.45,
+   "today_r": 0.97,
+   "trades": 62,
+   "win_rate": 45.2,
+   "wins": 28
+  },
+  "gap_fill": {
+   "avg_r": -1.08,
+   "gl": 1.08,
+   "gw": 0.0,
+   "pf": 0.0,
+   "sum_r": -1.08,
+   "today_r": 0.0,
+   "trades": 1,
+   "win_rate": 0.0,
+   "wins": 0
+  },
+  "inside_bar": {
+   "avg_r": 0.191,
+   "gl": 20.817999999999998,
+   "gw": 28.834000000000003,
+   "pf": 1.39,
+   "sum_r": 8.02,
+   "today_r": 0.84,
+   "trades": 42,
+   "win_rate": 45.2,
+   "wins": 19
+  },
+  "inside_bar +structure": {
+   "avg_r": 0.127,
+   "gl": 16.037,
+   "gw": 20.086999999999996,
+   "pf": 1.25,
+   "sum_r": 4.05,
+   "today_r": 0.06,
+   "trades": 32,
+   "win_rate": 43.8,
+   "wins": 14
+  },
+  "orb": {
+   "avg_r": 0.203,
+   "gl": 22.980999999999995,
+   "gw": 32.096,
+   "pf": 1.4,
+   "sum_r": 9.11,
+   "today_r": 1.92,
+   "trades": 45,
+   "win_rate": 46.7,
+   "wins": 21
+  },
+  "orb +structure": {
+   "avg_r": 0.078,
+   "gl": 14.288,
+   "gw": 16.312,
+   "pf": 1.14,
+   "sum_r": 2.02,
+   "today_r": 0.0,
+   "trades": 26,
+   "win_rate": 38.5,
+   "wins": 10
+  },
+  "rsi2": {
+   "avg_r": -0.384,
+   "gl": 65.94799999999994,
+   "gw": 29.853,
+   "pf": 0.45,
+   "sum_r": -36.09,
+   "today_r": 3.28,
+   "trades": 94,
+   "win_rate": 30.9,
+   "wins": 29
+  },
+  "rsi2 +structure": {
+   "avg_r": -0.09,
+   "gl": 35.92699999999997,
+   "gw": 30.500000000000007,
+   "pf": 0.85,
+   "sum_r": -5.43,
+   "today_r": 0.0,
+   "trades": 60,
+   "win_rate": 40.0,
+   "wins": 24
+  },
+  "smart": {
+   "avg_r": 0.339,
+   "gl": 38.02899999999997,
+   "gw": 64.50900000000003,
+   "pf": 1.7,
+   "sum_r": 26.48,
+   "today_r": 2.93,
+   "trades": 78,
+   "win_rate": 51.3,
+   "wins": 40
+  },
+  "smart +structure": {
+   "avg_r": 0.441,
+   "gl": 23.918999999999993,
+   "gw": 46.835000000000015,
+   "pf": 1.96,
+   "sum_r": 22.92,
+   "today_r": 0.83,
+   "trades": 52,
+   "win_rate": 51.9,
+   "wins": 27
+  },
+  "sweep_reversal": {
+   "avg_r": -0.264,
+   "gl": 11.194,
+   "gw": 7.239,
+   "pf": 0.65,
+   "sum_r": -3.96,
+   "today_r": 1.48,
+   "trades": 15,
+   "win_rate": 33.3,
+   "wins": 5
+  },
+  "sweep_reversal +structure": {
+   "avg_r": -0.327,
+   "gl": 5.4,
+   "gw": 3.109,
+   "pf": 0.58,
+   "sum_r": -2.29,
+   "today_r": 1.19,
+   "trades": 7,
+   "win_rate": 28.6,
+   "wins": 2
+  },
+  "vwap_revert": {
+   "avg_r": 1.041,
+   "gl": 0.0,
+   "gw": 1.041,
+   "pf": 99.0,
+   "sum_r": 1.04,
+   "today_r": 1.04,
+   "trades": 1,
+   "win_rate": 100.0,
+   "wins": 1
+  }
+ },
+ "started": "2026-12-24T09:24:31.626009+00:00",
+ "stats": {
+  "avg_loss": 0.0,
+  "avg_r": 0.0,
+  "avg_win": 0.0,
+  "expectancy": 0.0,
+  "pnl": 0.0,
+  "profit_factor": null,
+  "trades": 0,
+  "win_rate": 0.0,
+  "wins": 0
+ },
+ "today": {
+  "consecutive_losses": 0,
+  "date": "2026-12-24",
+  "decisions": [
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 6,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-24T09:50:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 7,
+    "setup": "smart:orb",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T09:45:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 7,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T09:50:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 7,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T10:05:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 7,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T10:10:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 7,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T10:15:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 6,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-24T10:20:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 6,
+    "setup": "smart:donchian",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T10:20:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 7,
+    "setup": "smart:pdh",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-24T10:55:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 6,
+    "setup": "smart:pdh",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T10:55:00+05:30",
+    "why": "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "noise_band",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T12:45:00+05:30",
+    "why": "no strike fits the risk limit"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "rsi2",
+    "side": "long",
+    "structure": null,
+    "symbol": "BANKNIFTY",
+    "t": "2026-12-24T12:55:00+05:30",
+    "why": "no strike fits the risk limit"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "noise_band",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-24T13:15:00+05:30",
+    "why": "paused: big news just now, waiting 20 min: Nifty Auto falls over 1%: Bosch plunges 11%, Bharat Forge, M&M, Maruti Suzuki slide amid U"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "noise_band",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T13:15:00+05:30",
+    "why": "paused: big news just now, waiting 20 min: Nifty Auto falls over 1%: Bosch plunges 11%, Bharat Forge, M&M, Maruti Suzuki slide amid U"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "noise_band",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-24T13:45:00+05:30",
+    "why": "no strike fits the risk limit"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "noise_band",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T13:45:00+05:30",
+    "why": "no strike fits the risk limit"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "rsi2",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-24T14:10:00+05:30",
+    "why": "no strike fits the risk limit"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "rsi2",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-24T14:10:00+05:30",
+    "why": "no strike fits the risk limit"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "noise_band",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-24T14:15:00+05:30",
+    "why": "no strike fits the risk limit"
+   }
+  ],
+  "halted": null,
+  "realized": 0.0,
+  "signals_skipped": {
+   "1 lot too risky": 7,
+   "paused: big news just now, waiting 20 min: Nifty Auto falls over 1%: Bosch plunges 11%, Bharat Forge, M&M, Maruti Suzuki slide amid U": 2,
+   "paused: circuit breaker: pool 6.0% below its peak; waiting for a new Strategy Lab pass": 10
+  },
+  "start_equity": 200000.0,
+  "traded_symbols": [],
+  "trades": 0
+ },
+ "unrealized": 0.0,
+ "updated": "2026-12-24T09:30:20.000152+00:00",
+ "week": {
+  "id": "2026-W52",
+  "realized": 0.0,
+  "start_equity": 200000.0
+ },
+ "weekly_goal_pct": 10.0
+}
