@@ -194,6 +194,56 @@ def ideas(t, log=print):
     return sorted(out, key=lambda x: -min(x["diff"].values()))
 
 
+# --- confluence: how many of the ideas that kept working agree ---------------------------
+def steady(t, e="trail, till close"):
+    """Ideas that helped in every single year before the exam, by a real margin overall."""
+    r, seen, out = t.r[e], t.block < 2, []
+    for name, rule in IDEAS:
+        w = ok(t, rule) & seen
+        if w.sum() < 500 or (seen & ~w).sum() < 500 or any(rule[0] == x[1][0] for x in out):
+            continue
+        d = [r[w & (t.year == y)].mean() - r[seen & ~w & (t.year == y)].mean() for y in np.unique(t.year[seen])]
+        if min(d) > 0 and np.mean(d) >= 0.04:
+            out.append((name, rule))
+    return out
+
+
+def confluence(t, log=print):
+    """Trade a setup only when at least k steady ideas agree. k and the exit plan come from
+    the years before the exam; the exam then says if it was real."""
+    ide = steady(t)
+    log("[conf] steady ideas: %s" % ", ".join(n for n, _ in ide))
+    if len(ide) < 3:
+        return {"ideas": [], "setups": []}
+    score = sum(ok(t, rule).astype(int) for _, rule in ide)
+    seen, out = t.block < 2, []
+    for s in ["all"] + [str(x) for x in np.unique(t.setup)]:
+        base = np.ones(len(t.day), bool) if s == "all" else t.setup == s
+        best = None
+        for k in range(len(ide) // 2, len(ide) + 1):
+            m = base & (score >= k)
+            if (m & seen).sum() < 200:
+                break
+            for e in EXITS:
+                yrs = [t.r[e][m & (t.year == y)].mean() for y in np.unique(t.year[seen]) if (m & (t.year == y)).sum() >= 20]
+                st = stat(t.r[e][m & seen], t.day[m & seen])
+                if sum(y > 0 for y in yrs) >= 3 and (best is None or st["t"] > best[0]):
+                    best = (st["t"], k, e)
+        if not best:
+            log("[conf] %-14s nothing held up before the exam" % s)
+            continue
+        m = base & (score >= best[1])
+        res = {"setup": s, "k": best[1], "exit": best[2], "blocks": blocks(t, m, t.r[best[2]])}
+        res["years"] = {str(y): stat(t.r[best[2]][m & (t.year == y)], t.day[m & (t.year == y)]) for y in np.unique(t.year)}
+        x = res["blocks"]["exam"]
+        good = x["avg_r"] > 0 and x["n"] >= 30 and best[0] >= MIN_T
+        res["verdict"] = "proven" if good and x["t"] >= MIN_T else "practice" if good else "rejected"
+        out.append(res)
+        log("[conf] %-14s k>=%d %-26s before t=%.2f | exam t=%.2f pf=%.2f %s | %s" % (s, best[1], best[2], best[0], x["t"], x["pf"], res["verdict"],
+            " ".join("%s:%+.3f(%d)" % (y, v["avg_r"], v["n"]) for y, v in res["years"].items())))
+    return {"ideas": [[n, list(r)] for n, r in ide], "setups": sorted(out, key=lambda x: -x["blocks"]["exam"]["t"])}
+
+
 # --- the trader score ---------------------------------------------------------------------
 def _design(t, cuts, names):
     cols = [np.ones(len(t.day))]
@@ -237,5 +287,5 @@ def run(path, market, log=print):
     out = {"at": dt.datetime.now(dt.timezone.utc).isoformat(), "market": market, "signals": len(t.day),
            "from": str(dates[0]), "to": str(dates[-1]), "sessions": len(dates),
            "blocks": {"learn": "to " + LEARN_END, "check": "2025", "exam": "2026 on"}}
-    out["setups"], out["ideas"], out["model"] = setups(t, log), ideas(t, log), train(t, log)
+    out["setups"], out["ideas"], out["confluence"], out["model"] = setups(t, log), ideas(t, log), confluence(t, log), train(t, log)
     return out
