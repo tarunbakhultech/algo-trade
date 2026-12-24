@@ -567,7 +567,7 @@ document.getElementById("dlgMute").onclick = () => {
 };
 function notifOn() { return "Notification" in window && Notification.permission === "granted" && store("notif") !== false; }
 async function askNotif() {
-  if (!("Notification" in window)) { toast("This browser does not support notifications. Use Telegram alerts for your phone.", "error"); return; }
+  if (!("Notification" in window)) { toast("This browser does not support notifications.", "error"); return; }
   if (notifOn()) { store("notif", false); toast("Browser alerts off."); healthRender(); return; }
   const r = await Notification.requestPermission();
   store("notif", r === "granted");

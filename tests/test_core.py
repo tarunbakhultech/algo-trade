@@ -714,7 +714,7 @@ class PriceActionNewsShadow(unittest.TestCase):
             self.assertTrue(shadow.stats(store))
 
 
-class HealthAndTelegram(unittest.TestCase):
+class Health(unittest.TestCase):
     def test_classify_and_evaluate(self):
         from core import health, http
         self.assertEqual(health.classify(http.HTTPError(401, "Invalid token", "https://x/y")), "token")
@@ -735,19 +735,6 @@ class HealthAndTelegram(unittest.TestCase):
         issues, resolved = health.evaluate(m, st, OPEN + dt.timedelta(hours=1, minutes=20), None, None, {})
         self.assertNotIn("token", {i["code"] for i in issues})
         self.assertIn("token", {i["code"] for i in resolved})
-
-    def test_notifier_without_token_is_silent_and_dedupes(self):
-        from core import notify
-        os.environ.pop("TELEGRAM_BOT_TOKEN", None)
-        m = FakeMarket({}, {})
-        st = {}
-        n = notify.Notifier(m, st)
-        n.add("hello", key="k1")
-        n.add("hello again", key="k1")
-        self.assertEqual(len(n.msgs), 1)
-        n.flush()
-        self.assertIn("not set up", st["_telegram"])
-        self.assertFalse(notify.send_simple("x"))
 
     def test_pmap_keeps_order_and_errors(self):
         from core import http

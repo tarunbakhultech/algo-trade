@@ -2,7 +2,7 @@
 
 Data adapters call note() when a request fails; the engine calls evaluate()
 every tick, which turns those errors plus its own checks into a short list of
-issues saved in state["health"] (shown on the dashboard and sent to Telegram):
+issues saved in state["health"] (shown on the dashboard):
 
   token    - broker/data key rejected (HTTP 401/403): needs a new token
   network  - cannot reach a data server (DNS, timeout, connection refused)
@@ -10,7 +10,6 @@ issues saved in state["health"] (shown on the dashboard and sent to Telegram):
   data     - market is open but the newest candle is late / missing
   lab      - Strategy Lab result too old
   news     - news feed failing (minor)
-  telegram - phone alerts not set up / failing (minor)
 """
 
 from __future__ import annotations
@@ -29,15 +28,14 @@ FIX = {
     "data": "No fresh candles from the data feed. Check the token / network alerts; if none, the exchange feed is delayed.",
     "lab": "The nightly Strategy Lab did not run. The keeper restarts it automatically; check the GitHub Actions 'lab' workflow.",
     "news": "News headlines could not be loaded. Trading continues without the news pause.",
-    "telegram": "Phone alerts: create a bot with @BotFather, add its token as the GitHub secret TELEGRAM_BOT_TOKEN, then send /start to the bot.",
     "alpaca": "Alpaca rejected the key, so US runs on free Yahoo data with paper fills (works fine). For Alpaca, create a PAPER key (starts with PK) and update ALPACA_API_KEY / ALPACA_API_SECRET.",
     "tick": "A bot cycle crashed; it retries next minute. If it keeps happening, the code needs a fix.",
 }
 TITLE = {"token": "API token expired / rejected", "network": "Network problem", "limit": "Rate limited by data server",
          "data": "Market data late", "lab": "Strategy Lab result old", "news": "News feed down",
-         "telegram": "Telegram alerts not working", "alpaca": "Alpaca key not working (using Yahoo)", "tick": "Bot cycle error"}
+         "alpaca": "Alpaca key not working (using Yahoo)", "tick": "Bot cycle error"}
 LEVEL = {"token": "error", "network": "error", "data": "error", "tick": "error", "limit": "warn", "lab": "warn",
-         "news": "info", "telegram": "info", "alpaca": "info"}
+         "news": "info", "alpaca": "info"}
 
 
 def classify(err):
@@ -103,9 +101,6 @@ def evaluate(market, state, now, split=None, sess=None, p=None):
     n = state.get("news") or {}
     if n.get("ok") is False:
         issues["news:news"] = {"code": "news", "source": "news", "count": 1, "detail": n.get("error", "")}
-    tg = state.get("_telegram")
-    if tg:
-        issues["telegram:telegram"] = {"code": "telegram", "source": "telegram", "count": 1, "detail": tg}
     old = {i["id"]: i for i in (state.get("health") or {}).get("issues", [])}
     # hysteresis: a one-off error stays listed for 10 minutes, so alerts do not flap
     for k, o in old.items():

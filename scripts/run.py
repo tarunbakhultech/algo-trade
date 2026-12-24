@@ -128,9 +128,6 @@ def watchdog(running):
                 continue
             _gh("POST", "/actions/workflows/%s.yml/dispatches" % lead, {"ref": "main"})
             print("[watchdog] %s is open but its bot was silent since %s: started it" % (lead, last))
-            from core import notify
-            notify.send_simple("🔄 <b>%s</b> bot was silent since %s while the market is open: restarted it." % (
-                lead.upper(), (last or "never")[:16].replace("T", " ")), DATA_DIR)
         except Exception as e:
             print("[watchdog] %s: %r" % (lead, e))
     try:
@@ -376,13 +373,8 @@ def cmd_lab(name, days=0):
         "PASS" if rep["passed"] else "FAIL", rep.get("pick_label") or ""))
     for k, v in rep["checks"].items():
         print("   [%s] %s" % ("ok" if v else "--", k))
-    from core import notify
     pr = rep.get("probation")
     print("[lab %s] probation: %s" % (name, pr and "%s, last 10 days %s, last 3 %s" % (pr["label"], pr["last10"], pr["last3"])))
-    verdict = ("✅ PASS: <b>%s</b> (full size)" % rep["pick_label"]) if rep["passed"] else \
-        ("🟡 PROBATION: <b>%s</b> (half size)" % pr["label"]) if pr else "⏸ no strategy works now: watch only"
-    notify.send_simple("🧪 <b>Strategy Lab %s</b>\n%s\nUnseen days: %d trades, %.2f%%, PF %.2f" % (
-        name.upper(), verdict, o["trades"], o["return_pct"], o["pf"]), DATA_DIR)
 
 
 def lab_due(name, hours=20):
