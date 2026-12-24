@@ -84,11 +84,6 @@ def expiry_for(today, rule, holidays=()):
     """Nearest expiry strictly AFTER today (no same-day expiry trading: gamma
     and theta are brutal on expiry day). rule: {"expiry": weekly|monthly, "weekday": 0-6}."""
     wd = rule.get("weekday", 1)
-    if rule.get("expiry") == "daily":  # SPY / QQQ list an expiry every trading day
-        d = today + dt.timedelta(days=1)
-        while d.weekday() >= 5 or d.isoformat() in holidays:
-            d += dt.timedelta(days=1)
-        return d
     if rule.get("expiry") == "monthly":
         y, m = today.year, today.month
         for _ in range(3):
@@ -110,8 +105,8 @@ def expiry_for(today, rule, holidays=()):
 
 
 def close_time(tz):
-    """Exchange close in the market's own time zone (options expire then)."""
-    return dt.time(16, 0) if "New_York" in str(tz) else dt.time(15, 30)
+    """Exchange close (options expire then)."""
+    return dt.time(15, 30)
 
 
 def years_left(now, expiry, tz):

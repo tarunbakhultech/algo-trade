@@ -384,6 +384,11 @@ def cmd_study(name, folder):
     import gzip
     from core import history, study
     from core.strategy import LAB_SETUPS
+    path = os.path.join(folder, "signals-%s.csv.gz" % name)
+    if os.path.exists(path):
+        from core import explore
+        explore.show(path)
+        return
     m = get_market(name, DATA_DIR)
     ctx = m.config.get("context") or {}
     keys = m.instrument_keys()
@@ -395,10 +400,12 @@ def cmd_study(name, folder):
     print("[study %s] %d candles" % (name, sum(len(b) for k, b in bars.items() if k[1:] not in bars)))
     rows = study.scan(m, m.params, bars, ("smart", "orb") + LAB_SETUPS)
     os.makedirs(folder, exist_ok=True)
-    with gzip.open(os.path.join(folder, "signals-%s.csv.gz" % name), "wt", newline="") as f:
+    with gzip.open(path, "wt", newline="") as f:
         w = csv.writer(f)
         w.writerow(study.COLUMNS)
         w.writerows(rows)
+    from core import explore
+    explore.show(path)
 
 
 def lab_due(name, hours=20):

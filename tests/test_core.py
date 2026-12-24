@@ -223,18 +223,10 @@ class Misc(unittest.TestCase):
 
     def test_market_cost_models(self):
         from markets.india.market import IndiaMarket
-        from markets.forex.market import ForexMarket
-        from markets.us.market import AlpacaPaper
         im = IndiaMarket(token="")
         f = im.fees("sell", 100, 1000)  # 1 lakh sell
         self.assertGreater(f, 20)
         self.assertLess(f, 60)
-        fx = ForexMarket()
-        self.assertAlmostEqual(fx.pnl("EURUSD=X", "long", 10000, 1.1, 1.101), 10.0, places=6)
-        self.assertAlmostEqual(fx.pnl("USDJPY=X", "long", 10000, 150, 150.1), 1000 / 150.1, places=6)
-        self.assertAlmostEqual(fx.spread("EURUSD=X", 1.1), 0.0001)
-        with self.assertRaises(ValueError):
-            AlpacaPaper("k", "s", base="https://api.alpaca.markets")
 
     def test_india_session_ist(self):
         from markets.india.market import IndiaMarket
@@ -260,8 +252,8 @@ class RepoSafety(unittest.TestCase):
                             bad.append(os.path.join(base, fn))
         self.assertEqual(bad, [])
 
-    def test_no_live_endpoint(self):
-        out = subprocess.run(["grep", "-rn", "https://api.alpaca.markets", os.path.join(ROOT, "markets"),
+    def test_no_live_order_path(self):
+        out = subprocess.run(["grep", "-rnE", "order/place|/orders|api.alpaca.markets|api-hft.upstox", os.path.join(ROOT, "markets"),
                               os.path.join(ROOT, "core")], capture_output=True, text=True).stdout
         self.assertEqual(out.strip(), "")
 
@@ -526,51 +518,7 @@ class HedgeAndSweep(unittest.TestCase):
         self.assertIsNone(options.sweep_add(self.m, pos, bars, p, 12.0, bars[-1].t + dt.timedelta(minutes=5), 200000))
 
 
-class USOptionsAndManage(unittest.TestCase):
-    def test_daily_expiry_and_us_close(self):
-        from core import options
-        from markets.us.market import NY
-        self.assertEqual(options.expiry_for(dt.date(2026, 12, 4), {"expiry": "daily"}), dt.date(2026, 12, 7))  # Fri -> Mon
-        self.assertEqual(options.expiry_for(dt.date(2026, 12, 24), {"expiry": "daily"}, {"2026-12-25"}),
-                         dt.date(2026, 12, 28))
-        self.assertEqual(options.close_time(NY), dt.time(16, 0))
-        t = options.years_left(dt.datetime(2026, 12, 7, 15, 0, tzinfo=NY), dt.date(2026, 12, 7), NY)
-        self.assertAlmostEqual(t * 365 * 24, 1.0, delta=0.05)
-
-    def test_usopt_backtest_buys_calls_in_uptrend(self):
-        from markets.usopt.market import USOptionsMarket
-        from markets.us.market import NY
-        import random
-        m = USOptionsMarket()
-        self.assertEqual(m.capital, 50000)  # shared US pool
-        self.assertEqual(m.pool["markets"], ["us", "usopt"])
-        days, d = [], dt.date(2026, 11, 27)
-        while len(days) < 6:
-            if d.weekday() < 5:
-                days.append(d)
-            d -= dt.timedelta(days=1)
-        days = days[::-1]
-        rng = random.Random(5)
-        bars, px = {}, {"SPY": 680.0, "QQQ": 610.0, "@VIX": 15.0}
-        for k in px:
-            bl = []
-            for i, day in enumerate(days):
-                t0 = dt.datetime.combine(day, dt.time(9, 30), tzinfo=NY)
-                tr = 0.6 if i == len(days) - 1 else rng.uniform(-0.3, 0.3)
-                for j in range(78):
-                    o = px[k]
-                    c = o if k == "@VIX" else o * (1 + tr / 1000 + rng.uniform(-0.0004, 0.0004))
-                    bl.append(Bar(t0 + dt.timedelta(minutes=5 * j), o, max(o, c) * 1.0003, min(o, c) * 0.9997, c, 0))
-                    px[k] = c
-            bars[k] = bl
-        bars["@SPY"], bars["@QQQ"] = bars["SPY"], bars["QQQ"]
-        trades = backtest.run(m, bars, m.params, [days[-1]])
-        self.assertTrue(trades)
-        self.assertTrue(all(" CE" in t["option"] or t["option"].split(" (")[0].endswith("CE") for t in trades),
-                        [t["option"] for t in trades])
-        for t in trades:
-            self.assertGreater(t["pnl"], -50000 * 0.025)
-
+class Manage(unittest.TestCase):
     def test_stock_partial_and_sweep_add(self):
         from core import manage
         m = FakeMarket({}, {})

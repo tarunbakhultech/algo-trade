@@ -21,9 +21,6 @@ import xml.etree.ElementTree as ET
 QUERIES = {
     "india": "Nifty OR Sensex OR \"stock market India\" when:1d",
     "indexopt": "Nifty OR \"Bank Nifty\" OR Sensex when:1d",
-    "us": "\"stock market\" OR \"S&P 500\" OR Nasdaq OR Fed when:1d",
-    "usopt": "\"S&P 500\" OR Nasdaq OR Fed when:1d",
-    "forex": "dollar OR forex OR \"Federal Reserve\" OR ECB when:1d",
 }
 HIGH = ["rbi", "repo rate", "fed ", "fomc", "federal reserve", "powell", "ecb", "rate cut", "rate hike", "inflation",
         "cpi", "jobs report", "payrolls", "gdp", "budget", "war", "attack", "crash", "circuit", "halt", "tariff",

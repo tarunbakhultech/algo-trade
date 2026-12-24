@@ -35,6 +35,11 @@ jobs:
           path: /tmp/history
           key: history-${{ inputs.market }}-${{ github.run_id }}
           restore-keys: history-${{ inputs.market }}-
+      - uses: actions/cache@v4
+        if: inputs.cmd == 'study'
+        with:
+          path: /tmp/study
+          key: signals-${{ inputs.market }}-${{ hashFiles('core/strategy.py', 'core/features.py', 'core/smc.py', 'core/pa.py', 'core/study.py', 'core/options.py', 'core/exits.py', 'config/markets/*.json') }}
       - run: python3 scripts/run.py "$CMD" "$MARKET" --days "$DAYS" --grid "$GRID"
       - uses: actions/upload-artifact@v4
         if: inputs.cmd == 'study'
