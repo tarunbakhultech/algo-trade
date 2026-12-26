@@ -2,6 +2,7 @@
 """Entry point of the Auto Investor (invest/): python scripts/invest.py <command>
 
     probe     show what the data sources answer (no secrets, changes nothing)
+    study     does it work? patterns and the whole account on all daily candles since 2015
 """
 
 import datetime as dt
@@ -41,5 +42,20 @@ def cmd_probe():
     show("mtf", lambda: data.get("/v2/market/smartlist/mtf?page_size=2"))
 
 
+def history():
+    today = dt.datetime.now(data.IST).date()
+    folder = os.environ.get("HIST_DIR", "/tmp/daily")
+    st = data.stocks()
+    return st, data.load_daily({s: x["key"] for s, x in st.items()}, folder, today), \
+        data.load_daily({"@" + n: k for n, k in data.INDEX.items()}, folder, today)
+
+
+def cmd_study():
+    from invest import study
+    _, daily, index = history()
+    rep = study.full(daily, {k[1:]: v for k, v in index.items()})
+    print("[report] " + json.dumps({k: v for k, v in rep.items() if k != "dial"}))
+
+
 if __name__ == "__main__":
-    {"probe": cmd_probe}[sys.argv[1]]()
+    {"probe": cmd_probe, "study": cmd_study}[sys.argv[1]]()
