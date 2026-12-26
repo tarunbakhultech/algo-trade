@@ -13,6 +13,7 @@ and every absolute return here is too high. Comparisons between rules suffer les
 from __future__ import annotations
 
 import datetime as dt
+import json
 import math
 
 import numpy as np
@@ -260,6 +261,41 @@ def quicks(daily, index, rules, log=print):
         log("[quick] past %s\n     %s" % (grid[i], show(past[i])))
     for i, r in zip([0] + order[:3], late):
         log("[quick] exam %s\n     %s" % (grid[i], show(r)))
+
+
+def robust(daily, index, rules, tries=24, log=print):
+    """An account of three to eight stocks depends a lot on luck: one different pick changes every
+    later one. So each rule is replayed on many markets with a random tenth of the shares missing,
+    and the middle result counts, not a single one. Decide on the years before the exam only."""
+    M = features.market(daily)
+    lo, (exam, end) = 260, blocks(M["days"])["exam"]
+    score, regime = score_matrix(M, rules["ideas"]), above_200(M, index["NIFTY500"])
+    base = {"stop_atr": rules["stop_atr"]["leader"], "keep_rank": rules["keep_rank"], "min_size": rules["min_size"], "regime": rules["regime"], "target_r": 5.0}
+    q = lambda s, f, h, r: {"quick": {"sig": s, "frac": f, "hold": h, "stop": 5.0, "r": r, "slots": 2}}
+    rows = {"no MTF, no target": {"target_r": 0.0}, "no MTF": {}, "MTF near high 0.5x 20d 2R": q("near high", .5, 20, 2.0), "MTF near high 1x 20d 2R": q("near high", 1.0, 20, 2.0),
+            "MTF near high 0.5x 20d": q("near high", .5, 20, 0.0), "MTF vcp 0.5x 10d": q("vcp", .5, 10, 0.0), "MTF vcp 1x 10d": q("vcp", 1.0, 10, 0.0), "MTF whole account 2x": {"lever": 2.0}}
+    rng = np.random.default_rng(1)
+    gone = [rng.random(score.shape[1]) < 0.1 for _ in range(tries)]
+    jobs = [(n, i, b) for n in rows for i in range(tries) for b in ("past", "exam")]
+
+    def one(j):
+        a, z = (lo, exam) if j[2] == "past" else (exam, end)
+        r = simulate(M, np.where(gone[j[1]], np.nan, score), dict(base, **rows[j[0]]), a, z, regime)
+        return r["cagr"], r["max_dd"], (r["quick"] or {}).get("avg_net_pct")
+    res = dict(zip(jobs, run_all(one, jobs)))
+    out = {}
+    for n in rows:
+        out[n] = {}
+        for b in ("past", "exam"):
+            x = np.array([res[n, i, b][:2] for i in range(tries)])
+            ref = np.array([res["no MTF", i, b][0] for i in range(tries)])
+            net = [res[n, i, b][2] for i in range(tries) if res[n, i, b][2] is not None]
+            lo_, mid, hi = np.percentile(x[:, 0], [10, 50, 90])
+            out[n][b] = {"cagr": round(float(mid), 1), "low": round(float(lo_), 1), "high": round(float(hi), 1), "max_dd": round(float(np.median(x[:, 1])), 1),
+                         "beats": round(float((x[:, 0] > ref).mean() * 100)), "trade_net_pct": round(float(np.mean(net)), 2) if net else None}
+            log("[robust] %-26s %-4s %s" % (n, b, out[n][b]))
+    log("[robust-json] " + json.dumps({"tries": tries, "rows": out}))
+    return out
 
 
 def index_report(M, idx, lo, hi):

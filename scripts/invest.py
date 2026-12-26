@@ -5,6 +5,7 @@
     study     does it work? patterns and the whole account on all daily candles since 2015
     targets   would a fixed profit target have helped the chosen rules?
     quicks    do short MTF trades on top of the normal account pay?
+    robust    how much of the result is luck? the rules on 24 slightly different markets
     nightly   read all stocks, write tomorrow's plan and the IPO list, refresh the dashboard
 """
 
@@ -77,6 +78,12 @@ def cmd_quicks():
     study.quicks(daily, {k[1:]: v for k, v in index.items()}, runner.config()["rules"])
 
 
+def cmd_robust():
+    from invest import runner, study
+    _, daily, index = history()
+    study.robust(daily, {k[1:]: v for k, v in index.items()}, runner.config()["rules"])
+
+
 def cmd_nightly():
     from invest import control, ipo, nightly, runner
     cfg, store, now = runner.config(), Store(DATA_DIR, "invest"), dt.datetime.now(dt.timezone.utc)
@@ -100,4 +107,4 @@ def cmd_nightly():
 
 
 if __name__ == "__main__":
-    {"probe": cmd_probe, "study": cmd_study, "targets": cmd_targets, "quicks": cmd_quicks, "nightly": cmd_nightly}[sys.argv[1]]()
+    {"probe": cmd_probe, "study": cmd_study, "targets": cmd_targets, "quicks": cmd_quicks, "robust": cmd_robust, "nightly": cmd_nightly}[sys.argv[1]]()
