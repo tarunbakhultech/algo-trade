@@ -4,6 +4,7 @@ points away, may add up to 20 news points, and may block a stock. It cannot add 
 from __future__ import annotations
 
 import re
+import time
 
 from core import claude_api
 
@@ -29,13 +30,20 @@ def honest(text, source):
     return all(n in have or n.rstrip("0").rstrip(".") in have for n in re.findall(r"\d+(?:\.\d+)?", text))
 
 
-def review(data_dir, picks, now, ask=claude_api.ask):
+BUSY = ("timeout", "network", "rate limited", "HTTP 500", "HTTP 503")
+
+
+def review(data_dir, picks, now, ask=claude_api.ask, wait=90, tries=3):
     """{symbol: {"news_points", "block", "why", "risk"}}, plus why there is none."""
     rows = [{"symbol": p["symbol"], "name": p["name"], "kind": p["kind"], "chart": p["chart_facts"], "company": p["company"]["facts"],
              "headlines": [n["title"] for n in p["news"]]} for p in picks]
     if not rows:
         return {}, "no candidates"
-    ans, err = ask(data_dir, "picks", SYSTEM, {"stocks": rows}, SCHEMA, now, writer="invest")
+    for n in range(tries):       # an evening job has time: a busy AI is asked again
+        ans, err = ask(data_dir, "picks", SYSTEM, {"stocks": rows}, SCHEMA, now, writer="invest")
+        if err not in BUSY or n == tries - 1:
+            break
+        time.sleep(wait * (n + 1))
     out = {}
     for r in (ans or {}).get("stocks", []):
         src = next((str(x) for x in rows if x["symbol"] == r["symbol"]), None)

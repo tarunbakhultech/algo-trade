@@ -194,3 +194,24 @@ class Around(unittest.TestCase):
         r = groww.reference("B", "2026-12-28", "AAA")
         self.assertEqual(r, groww.reference("B", "2026-12-28", "AAA"))
         self.assertTrue(8 <= len(r) <= 20 and r.isalnum())
+
+
+class Ai(unittest.TestCase):
+    PICK = {"symbol": "ABC", "name": "Abc", "kind": "leader", "chart_facts": ["6 mahine +40%"], "company": {"facts": []}, "news": []}
+
+    def run_ask(self, *answers):
+        left, calls = list(answers), []
+
+        def ask(*a, **k):
+            calls.append(1)
+            return left.pop(0)
+        return ai.review("x", [self.PICK], None, ask=ask, wait=0), len(calls)
+
+    def test_a_busy_ai_is_asked_again(self):
+        good = {"stocks": [{"symbol": "ABC", "news_points": 14, "block": False, "why": "6 mahine +40%", "risk": "r"}]}
+        (out, err), n = self.run_ask((None, "HTTP 503"), (good, None))
+        self.assertEqual((out["ABC"]["news_points"], err, n), (14, None, 2))
+
+    def test_it_gives_up_after_three_tries_and_never_repeats_a_refusal(self):
+        self.assertEqual(self.run_ask(*[(None, "timeout")] * 3), (({}, "timeout"), 3))
+        self.assertEqual(self.run_ask((None, "key rejected")), (({}, "key rejected"), 1))
