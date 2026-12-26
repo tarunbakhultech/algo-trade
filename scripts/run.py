@@ -274,6 +274,18 @@ def cmd_loop(name, minutes, every, commit_every):
             after = len(store.read_lines("trades.jsonl")), sorted((store.read_json("state.json", {}) or {}).get("positions", {}))
             changed = changed or after != before
         first = False
+        if name == "india":   # the Auto Investor's paper account rides along; its trouble must not touch this loop
+            signal.signal(signal.SIGALRM, _tick_timeout)
+            signal.alarm(60)
+            try:
+                from invest import runner
+                runner.tick(DATA_DIR, now)
+                if host != "local":
+                    runner.publish(DATA_DIR)
+            except Exception as e:
+                print("[invest] tick error: %r" % (e,))
+            finally:
+                signal.alarm(0)
         if host != "local":
             from core import claude_api, live
             live.push(ROOT, "session.json", live.document(dt.datetime.now(UTC), claude_api.meter(DATA_DIR, now)))

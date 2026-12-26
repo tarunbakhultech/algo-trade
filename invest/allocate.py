@@ -71,11 +71,12 @@ def plan(equity, cash, held, picks, lever=1.0, n_slots=None):
     price = {p["symbol"]: p for p in chosen}
     for o in out:
         p = price[o["symbol"]]
-        cap = book * (PENNY_SHARE if p.get("penny") else MAX_SHARE) - o["value"]
+        cap = min(book * MAX_SHARE - o["value"], book * PENNY_SHARE - penny if p.get("penny") else book)
         more = int(min(room, cap, room if p.get("mtf") else own) // p["price"])
         if more > 0:
             o["qty"] += more
             o["value"] += more * p["price"]
             room -= more * p["price"]
+            penny += more * p["price"] if p.get("penny") else 0
             own = max(0.0, own - more * p["price"])
     return out

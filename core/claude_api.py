@@ -12,8 +12,8 @@ Two providers, picked on every call by which key is in the environment:
 * never raises: on any problem it returns (None, why) and the caller carries on
   with the normal rules.
 
-Two writers share the caps without sharing a file (git would conflict): the live
-session writes usage-live.jsonl, the after-close job usage-nightly.jsonl.
+The writers share the caps without sharing a file (git would conflict): the live session
+writes usage-live.jsonl, the after-close job usage-nightly.jsonl, the investor usage-invest.jsonl.
 """
 
 from __future__ import annotations
@@ -29,9 +29,9 @@ from .market import ROOT
 from .store import Store
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-WRITERS = ("live", "nightly")
-MAX_TOKENS = {"plan": 6000, "event": 2000, "check": 4000, "review": 9000}
-EFFORT = {"plan": "medium", "event": "low", "check": "low", "review": "medium"}
+WRITERS = ("live", "nightly", "invest")
+MAX_TOKENS = {"plan": 6000, "event": 2000, "check": 4000, "review": 9000, "picks": 6000}
+EFFORT = {"plan": "medium", "event": "low", "check": "low", "review": "medium", "picks": "medium"}
 SMALL = ("event",)
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
 KEYS = {"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}

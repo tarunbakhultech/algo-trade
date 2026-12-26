@@ -3,6 +3,7 @@
 
     probe     show what the data sources answer (no secrets, changes nothing)
     study     does it work? patterns and the whole account on all daily candles since 2015
+    nightly   read all stocks, write tomorrow's plan and the IPO list, refresh the dashboard
 """
 
 import datetime as dt
@@ -13,7 +14,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from core.store import Store  # noqa: E402
 from invest import data  # noqa: E402
+
+DATA_DIR = os.environ.get("DATA_DIR", os.path.join(ROOT, "data"))
 
 
 def cmd_probe():
@@ -54,8 +58,31 @@ def cmd_study():
     from invest import study
     _, daily, index = history()
     rep = study.full(daily, {k[1:]: v for k, v in index.items()})
-    print("[report] " + json.dumps({k: v for k, v in rep.items() if k != "dial"}))
+    if os.path.isdir(DATA_DIR):
+        Store(DATA_DIR, "invest").write_json("study.json", rep)
+    print("[report] " + json.dumps(rep))
+
+
+def cmd_nightly():
+    from invest import control, ipo, nightly, runner
+    cfg, store, now = runner.config(), Store(DATA_DIR, "invest"), dt.datetime.now(dt.timezone.utc)
+    st, daily, index = history()
+    held = (store.read_json("state.json") or {}).get("positions") or {}
+    n5 = index["@NIFTY500"]
+    day = dt.date.fromordinal(n5[-1][0])          # the last finished session, also when run on a holiday
+    plan = nightly.build(daily, st, held, cfg["rules"], day, runner.holidays(), DATA_DIR, now, index=n5)
+    store.write_json("plan.json", plan)
+    print("[nightly] plan for %s: %d to buy, %d to watch, sell %s, health %s" % (plan["for"], len(plan["buy"]), len(plan["watch"]), plan["sell"], plan["health"]))
+    for p in plan["buy"][:10]:
+        print("   %-12s %5.1f  %s" % (p["symbol"], p["score"], p["why"]))
+    ctl, _ = control.read(cfg)
+    try:
+        store.write_json("ipo.json", {"at": now.isoformat(), "list": ipo.fetch(day, ctl["gmp"])})
+    except Exception as e:
+        print("[ipo] %s" % str(e)[:200])
+        store.write_json("ipo.json", {"at": now.isoformat(), "list": [], "error": "Upstox ka naya token chahiye" if "401" in str(e) else "Upstox se jawab nahi aaya"})
+    print("[publish] %s" % runner.publish(DATA_DIR))
 
 
 if __name__ == "__main__":
-    {"probe": cmd_probe, "study": cmd_study}[sys.argv[1]]()
+    {"probe": cmd_probe, "study": cmd_study, "nightly": cmd_nightly}[sys.argv[1]]()

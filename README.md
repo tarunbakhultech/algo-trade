@@ -6,8 +6,9 @@ Automated **paper** (demo money) day trading for India: NIFTY, BANKNIFTY and
 SENSEX options plus 20 large NSE stocks. Runs on GitHub Actions with a Vercel
 dashboard. Built to measure a strategy before any real money is involved.
 
-> **Paper only.** There is no live-money order path in this repo. Fills are
-> simulated on live Upstox prices with Indian charges. Nothing here promises profit.
+> **Paper only.** Fills are simulated on live Upstox prices with Indian charges.
+> The one piece of real-order code, `invest/groww.py`, refuses to send anything until
+> it is switched on in two places and is not connected to the bot yet. Nothing here promises profit.
 
 | market | trades | data |
 |---|---|---|
@@ -15,6 +16,18 @@ dashboard. Built to measure a strategy before any real money is involved.
 | `india` | 20 NSE stocks, intraday | Upstox candles |
 
 Both share one Rs 2 lakh pool. Session: NSE 09:15-15:30 IST.
+
+## Auto Investor (`invest/`, the "Groww" tab)
+
+A second paper account (Rs 20,000 plus monthly top-ups) that holds NSE stocks for weeks.
+
+* `invest.yml`, every evening: reads all ~2,450 NSE stocks, ranks them by chart, company
+  numbers and news, and writes tomorrow's plan and the IPO list (`data` branch, `invest/`).
+* `india.yml`, market hours: buys and sells from that plan every minute and guards the stop losses.
+* Auto Buy / Auto Sell ON: no question asked. OFF: a card in the Groww tab waits for a yes.
+  Stop losses always work. The switches live in the private repository `algo-control`; the bot
+  reads them with the secret `CONTROL_TOKEN`.
+* `invest-research.yml` (`study`): the 11-year backtest the rules in `config/invest.json` come from.
 
 ## Layout
 

@@ -112,3 +112,14 @@ def load_daily(keys, folder, today, first=FIRST, log=print, workers=6):
     log("[invest] daily candles: %d of %d stocks, %d candles%s" % (
         len(out), len(keys), sum(len(r) for r in out.values()), "; %d failed, e.g. %s" % (len(bad), bad[0]) if bad else ""))
     return out
+
+
+def mtf_list(get=get):
+    """{instrument key: margin in %} of the shares that can be bought on MTF today."""
+    out, page, pages = {}, 1, 1
+    while page <= min(pages, 60):
+        d = (get("/v2/market/smartlist/mtf?page_size=50&page_number=%d" % page) or {}).get("data") or {}
+        for r in d.get("smartlist") or []:
+            out[r["instrument_key"]] = float(r["mtf_percent"])
+        pages, page = int(d.get("total_pages") or 1), page + 1
+    return out

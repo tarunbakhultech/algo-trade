@@ -1,0 +1,196 @@
+import datetime as dt
+import json
+import os
+import random
+import unittest
+
+import helpers  # noqa: F401  (puts the repo root on the path)
+from invest import ai, allocate, bot, company, control, costs, groww, ipo
+
+UTC = dt.timezone.utc
+CFG = json.load(open(os.path.join(os.path.dirname(__file__), "..", "config", "invest.json")))
+NOW = dt.datetime(2026, 12, 28, 4, 30, tzinfo=UTC)      # Monday 10:00 IST
+
+
+def pick(s="AAA", close=100.0, kind="leader", **kw):
+    return dict({"symbol": s, "name": s, "key": "NSE_EQ|" + s, "kind": kind, "close": close, "atr": 0.02, "score": 70, "sector": None,
+                 "stop_pct": 12.0, "target_pct": None, "mtf": True, "why": "", "risk": ""}, **kw)
+
+
+def plan(*buy, sell=None):
+    return {"made": "2026-12-26T12:00:00+00:00", "for": "2026-12-28", "buy": list(buy), "sell": sell or {}}
+
+
+def ctl(**kw):
+    return dict(control.clean(None, CFG["defaults"]), **kw)
+
+
+def candle(px, now=NOW, lo=None, hi=None, o=None):
+    return [now.isoformat(timespec="seconds"), o or px, hi or px, lo or px, px]
+
+
+class Money(unittest.TestCase):
+    def test_charges_match_the_published_table(self):
+        self.assertAlmostEqual(costs.charge("buy", 10000) + costs.charge("sell", 10000), 69.4, delta=1)
+        self.assertAlmostEqual(costs.interest(20000, 30), 246, delta=1)
+
+    def test_split_of_money_never_breaks_its_limits(self):
+        rnd = random.Random(7)
+        for _ in range(500):
+            eq, lever = rnd.uniform(3000, 300000), rnd.choice([1, 2, 3, 4])
+            picks = [pick("S%d" % i, price=rnd.uniform(5, 6000), atr=rnd.uniform(.01, .08), score=rnd.uniform(0, 100), mtf=rnd.random() < .7,
+                          penny=rnd.random() < .3, sector=rnd.choice(["a", "b", None])) for i in range(20)]
+            out = allocate.plan(eq, eq, {}, picks, lever)
+            book, by = eq * lever, {p["symbol"]: p for p in picks}
+            self.assertLessEqual(sum(o["value"] for o in out), book * 0.99 + 1)
+            self.assertLessEqual(len(out), 8)
+            for o in out:
+                self.assertLessEqual(o["value"], book * allocate.MAX_SHARE + 1)
+            self.assertLessEqual(sum(o["value"] for o in out if by[o["symbol"]]["penny"]), book * allocate.PENNY_SHARE + 1)
+            self.assertLessEqual(sum(o["value"] for o in out if not by[o["symbol"]]["mtf"]), eq + 1)
+
+    def test_all_money_is_used_when_shares_are_cheap(self):
+        out = allocate.plan(20000, 20000, {}, [pick(s, price=50.0) for s in "ABCDEF"], 1)
+        self.assertEqual(len(out), 3)
+        self.assertGreater(sum(o["value"] for o in out), 19300)
+
+
+class Account(unittest.TestCase):
+    def setUp(self):
+        self.st = bot.new_state(CFG, NOW)
+
+    def run_tick(self, pl, c, bars, now=NOW, history=lambda s, d: None):
+        return bot.tick(self.st, pl, c, bars, now, history)
+
+    def test_auto_on_buys_without_asking(self):
+        self.run_tick(plan(pick()), ctl(), {"AAA": [candle(100)]})
+        self.assertIn("AAA", self.st["positions"])
+        self.assertEqual(self.st["cards"], {})
+
+    def test_auto_off_waits_for_yes(self):
+        c = ctl(auto_buy=False)
+        self.run_tick(plan(pick()), c, {"AAA": [candle(100)]})
+        self.run_tick(plan(pick()), c, {"AAA": [candle(100)]})
+        self.assertEqual(self.st["positions"], {})
+        self.assertEqual(len(self.st["cards"]), 1)
+        cid = next(iter(self.st["cards"]))
+        c["decisions"] = {cid: "yes"}
+        self.run_tick(plan(pick()), c, {"AAA": [candle(100.5)]})
+        self.assertIn("AAA", self.st["positions"])
+
+    def test_no_means_no_for_the_day(self):
+        c = ctl(auto_buy=False)
+        self.run_tick(plan(pick()), c, {"AAA": [candle(100)]})
+        c["decisions"] = {next(iter(self.st["cards"])): "no"}
+        for _ in range(3):
+            self.run_tick(plan(pick()), c, {"AAA": [candle(100)]})
+        self.assertEqual((len(self.st["cards"]), self.st["positions"]), (1, {}))
+
+    def test_a_yes_for_an_old_price_is_asked_again(self):
+        c = ctl(auto_buy=False)
+        self.run_tick(plan(pick()), c, {"AAA": [candle(100)]})
+        c["decisions"] = {next(iter(self.st["cards"])): "yes"}
+        self.run_tick(plan(pick()), c, {"AAA": [candle(103)]})
+        self.assertEqual(self.st["positions"], {})
+        new = [k for k, x in self.st["cards"].items() if x["status"] == "open"]
+        self.assertEqual(len(new), 1)
+        c["decisions"][new[0]] = "yes"
+        self.run_tick(plan(pick()), c, {"AAA": [candle(103)]})
+        self.assertIn("AAA", self.st["positions"])
+
+    def test_stop_loss_works_with_everything_off(self):
+        self.run_tick(plan(pick()), ctl(), {"AAA": [candle(100)]})
+        later = NOW + dt.timedelta(minutes=5)
+        self.run_tick(plan(pick()), ctl(auto_buy=False, auto_sell=False, stop_all=True), {"AAA": [candle(100), candle(86, later, lo=85)]}, later)
+        self.assertEqual(self.st["positions"], {})
+        self.assertEqual(self.st["trades"][0]["why"], "stop")
+        self.run_tick(plan(pick()), ctl(), {"AAA": [candle(100), candle(86, later)]}, later + dt.timedelta(minutes=5))
+        self.assertEqual(self.st["positions"], {}, "not bought straight back")
+
+    def test_sales_ask_when_auto_sell_is_off(self):
+        self.run_tick(plan(pick()), ctl(), {"AAA": [candle(100)]})
+        nxt = NOW + dt.timedelta(days=1)
+        pl = dict(plan(sell={"AAA": "momentum kam"}), made="2026-12-28T12:00:00+00:00")
+        pl["for"] = "2026-12-29"
+        c = ctl(auto_sell=False)
+        self.run_tick(pl, c, {"AAA": [candle(101, nxt)]}, nxt)
+        self.assertIn("AAA", self.st["positions"])
+        c["decisions"] = {"S-2026-12-29-AAA": "yes"}
+        self.run_tick(pl, c, {"AAA": [candle(101, nxt)]}, nxt)
+        self.assertEqual(self.st["positions"], {})
+
+    def test_top_up_counts_once_and_is_not_profit(self):
+        c = ctl(deposits=[{"id": "d1", "amount": 7500}])
+        for _ in range(3):
+            self.run_tick(None, c, {})
+        self.assertEqual(self.st["cash"], 27500)
+        self.assertEqual(self.st["curve"][-1][1], 1.0)
+
+    def test_bonus_issue_is_not_a_loss(self):
+        self.run_tick(plan(pick()), ctl(), {"AAA": [candle(100)]})
+        p = self.st["positions"]["AAA"]
+        p["last_close"], p["last_date"], q = 100.0, "2026-12-28", p["qty"]
+        nxt = NOW + dt.timedelta(days=1)
+        self.run_tick(None, ctl(), {"AAA": [candle(50, nxt)]}, nxt)             # old price not known yet: wait
+        self.assertEqual(p["qty"], q)
+        self.run_tick(None, ctl(), {"AAA": [candle(50, nxt)]}, nxt, lambda s, d: 50.0)
+        self.assertEqual((p["qty"], round(p["stop"], 1)), (2 * q, 44.0))
+
+    def test_mtf_borrows_and_pays_interest(self):
+        self.run_tick(plan(*[pick(s, 50.0) for s in "ABCDE"]), ctl(mtf=2), {s: [candle(50)] for s in "ABCDE"})
+        self.assertLess(self.st["cash"], -15000)
+        c0 = self.st["cash"]
+        self.run_tick(None, ctl(mtf=2), {}, NOW + dt.timedelta(days=1))
+        self.assertAlmostEqual(c0 - self.st["cash"], costs.interest(-c0), places=4)
+
+    def test_random_market_keeps_the_books_straight(self):
+        rnd = random.Random(3)
+        px = {s: rnd.uniform(20, 900) for s in "ABCDEFGH"}
+        now, tot = NOW, 0
+        for day in range(60):
+            now = NOW + dt.timedelta(days=day)
+            px = {s: v * rnd.uniform(.93, 1.075) for s, v in px.items()}
+            pl = dict(plan(*[pick(s, v) for s, v in px.items()]), made=(now - dt.timedelta(hours=14)).isoformat())
+            pl["for"] = now.date().isoformat()
+            self.run_tick(pl, ctl(mtf=rnd.choice([1, 2, 3, 4])), {s: [candle(v, now, lo=v * .98)] for s, v in px.items()}, now)
+            money = self.st["put_in"] + sum(t["pnl"] for t in self.st["trades"]) + sum(
+                p["qty"] * (p["last"] - p["entry"]) - p["fee"] for p in self.st["positions"].values())
+            tot = money - bot.equity(self.st)
+            self.assertGreaterEqual(tot, -1)     # the difference is the MTF interest
+        self.assertLess(tot, 3000)
+
+
+class Around(unittest.TestCase):
+    def test_control_ignores_nonsense(self):
+        c = control.clean({"auto_buy": "yes", "mtf": 9, "stop_all": True, "decisions": {"x": "maybe", "y": "yes"},
+                           "deposits": [{"id": "a", "amount": "5"}, {"id": "b", "amount": 10}]}, CFG["defaults"])
+        self.assertEqual((c["auto_buy"], c["mtf"], c["stop_all"], c["decisions"], len(c["deposits"])), (CFG["defaults"]["auto_buy"], CFG["defaults"]["mtf"], True, {"y": "yes"}, 1))
+
+    def test_company_points(self):
+        h = lambda c, *v: {"category": c, "history": [{"period": p, "value": x} for p, x in zip(("Mar 2026", "Mar 2025"), v)]}
+        good = {"ratios": [{"name": "ROCE", "company_value": "24%", "sector_value": "15%"}], "year": {"income_statement": [h("revenue", 120, 100), h("net_profit", 30, 20)]}}
+        bad = {"year": {"income_statement": [h("revenue", 80, 100), h("net_profit", -5, -2)]}, "holders": [h("promoters", 40, 48)]}
+        t = dt.date(2026, 12, 26)
+        g, b = company.judge(good, 100, t), company.judge(bad, 100, t)
+        self.assertGreater(g["points"], b["points"])
+        self.assertEqual(len(b["flags"]), 2)
+        self.assertIsNone(company.judge({}, 100, t)["points"])
+
+    def test_dividend_yield_counts_one_year(self):
+        a = [{"name": "Dividend", "amount": 5.5, "event_details": [{"name": "Ex dividend date", "value": d}]} for d in ("14 Aug 2026", "14 Aug 2025")]
+        self.assertEqual(company.dividend_yield(a, 100, dt.date(2026, 12, 26)), 5.5)
+
+    def test_ai_cannot_invent_numbers(self):
+        self.assertTrue(ai.honest("profit 24% badha", "saal ka profit +24%"))
+        self.assertFalse(ai.honest("profit 80% badha", "saal ka profit +24%"))
+
+    def test_ipo_rule(self):
+        self.assertEqual([ipo.verdict(45, 22, True), ipo.verdict(45, None, True), ipo.verdict(3, 40, True)], ["apply", "watch", "skip"])
+
+    def test_groww_refuses_orders_and_repeats_reference(self):
+        self.assertEqual(groww.totp("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", 59), "287082")   # RFC 6238 example
+        with self.assertRaises(groww.GrowwError):
+            groww.Groww(live=True).order("BUY", "AAA", 1, 100, "x")
+        r = groww.reference("B", "2026-12-28", "AAA")
+        self.assertEqual(r, groww.reference("B", "2026-12-28", "AAA"))
+        self.assertTrue(8 <= len(r) <= 20 and r.isalnum())

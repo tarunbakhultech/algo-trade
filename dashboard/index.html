@@ -135,6 +135,14 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 .member.stop { border-color: var(--loss); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--text-2); margin: 4px 0 8px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.gsw { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.sw { width: 52px; height: 30px; border-radius: 999px; border: 0; background: var(--text-3); position: relative; cursor: pointer; flex: 0 0 auto; }
+.sw i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; }
+.sw[aria-checked="true"] { background: var(--ok); } .sw.red[aria-checked="true"] { background: var(--loss); } .sw[aria-checked="true"] i { left: 25px; }
+.seg { display: flex; } .seg button { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.seg button + button { border-left: 0; } .seg button:first-child { border-radius: 10px 0 0 10px; } .seg button:last-child { border-radius: 0 10px 10px 0; } .seg button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+.gin { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); width: 110px; }
+.gask { border-color: var(--warn); } .gcard { border-top: 1px solid var(--border); padding: 12px 0 4px; }
 .ideas td:first-child { white-space: normal; min-width: 150px; }
 </style>
 <link rel="stylesheet" href="monitor.css">
@@ -161,7 +169,7 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 const MARKETS = [
   ["india", "India", "Stocks + NIFTY/BANKNIFTY/SENSEX options"],
 ];
-const VIEWS = [["live", "Live"], ["aaj", "Aaj"], ["trades", "Trades"], ["report", "Report"], ["details", "Details"]];
+const VIEWS = [["live", "Live"], ["groww", "Groww"], ["aaj", "Aaj"], ["trades", "Trades"], ["report", "Report"], ["details", "Details"]];
 const IST = "Asia/Kolkata";
 let DATA = {}; let TAB = "live"; let LOADED = false;
 try { TAB = localStorage.getItem("view") || "live"; } catch (e) {}
@@ -809,7 +817,8 @@ function tabs() {
 function go(k) { TAB = k; try { localStorage.setItem("view", k); } catch (e) {} render(); window.scrollTo(0, 0); }
 function render() {
   tabs(); CID = 0; botRender(); healthRender(); alertsTick();
-  if (TAB !== "live") document.getElementById("view").innerHTML = marketView("india", "India", TAB);
+  if (TAB === "groww") growwDraw();
+  else if (TAB !== "live") document.getElementById("view").innerHTML = marketView("india", "India", TAB);
   else if (!document.getElementById("wall-live")) document.getElementById("view").innerHTML = wallView(); else wallDraw();
   document.getElementById("bot").style.display = TAB === "aaj" ? "" : "none";
   document.querySelectorAll("[data-go]").forEach(c => c.onclick = () => go(c.dataset.go));
@@ -818,5 +827,6 @@ load();
 setInterval(load, 60000);
 </script>
 <script src="monitor.js"></script>
+<script src="groww.js"></script>
 </body>
 </html>
