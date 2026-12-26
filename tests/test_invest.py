@@ -160,6 +160,20 @@ class Account(unittest.TestCase):
         self.assertLess(tot, 3000)
 
 
+class Preview(unittest.TestCase):
+    def test_the_list_shows_what_the_bot_then_buys(self):
+        now = dt.datetime(2026, 12, 28, 5, tzinfo=dt.timezone.utc)
+        pk = lambda s, c: {"symbol": s, "name": s, "key": s, "kind": "leader", "close": c, "atr": .03, "score": 80, "sector": s, "mtf": True, "stop_pct": 20.0, "target_pct": None}
+        pl = {"for": "2026-12-28", "made": "2026-12-26T00:00:00+00:00", "buy": [pk("A", 100.0), pk("B", 900.0), pk("C", 2500.0), pk("D", 50.0)], "sell": {}}
+        st, c = bot.new_state(CFG, now), ctl(auto_buy=True)
+        want = bot.preview(st, pl, c, now)
+        t = (now - dt.timedelta(minutes=1)).isoformat(timespec="seconds")
+        bot.tick(st, pl, c, {p["symbol"]: [[t] + [p["close"]] * 4] for p in pl["buy"]}, now)
+        self.assertTrue(want)
+        self.assertEqual({s: o["qty"] for s, o in want.items()}, {s: p["qty"] for s, p in st["positions"].items()})
+        self.assertEqual(bot.preview(bot.new_state(CFG, now), pl, ctl(stop_all=True), now), {})
+
+
 class Around(unittest.TestCase):
     def issue(self, n, title, login="tarunbakhultech", app=None):
         return {"number": n, "title": title, "user": {"login": login, "type": "User"}, "performed_via_github_app": app}

@@ -82,6 +82,7 @@ def document(data_dir, now=None):
     st = store.read_json("state.json") or bot.new_state(cfg, now)
     ctl = st.get("control") or control.start(cfg["defaults"])
     eq, loan = bot.equity(st), max(0.0, -st["cash"])
+    plan = store.read_json("plan.json")
     ipo = store.read_json("ipo.json") or {}
     return {"at": now.isoformat(timespec="seconds"), "mode": st["mode"], "equity": round(eq, 2), "put_in": st["put_in"], "cash": round(st["cash"], 2),
             "return_pct": round((eq / st["units"] - 1) * 100, 2) if st["units"] else 0.0, "invested": round(eq - st["cash"], 2), "loan": round(loan, 2),
@@ -89,7 +90,7 @@ def document(data_dir, now=None):
             "positions": [dict({k: p[k] for k in ("name", "qty", "entry", "stop", "target", "last", "mtf", "kind", "since")}, symbol=s) for s, p in sorted(st["positions"].items())],
             "cards": list(st["cards"].values()), "trades": st["trades"][-40:], "log": st["log"][-20:], "curve": st["curve"][-400:],
             "control": {k: ctl[k] for k in ("auto_buy", "auto_sell", "stop_all", "mtf", "seen")}, "joined": st.get("control_joined", False),
-            "plan": store.read_json("plan.json"), "ipos": ipo.get("list") or [], "ipo_error": ipo.get("error"), "study": store.read_json("study.json") or study()}
+            "plan": plan, "orders": bot.preview(st, plan, ctl, now), "ipos": ipo.get("list") or [], "ipo_error": ipo.get("error"), "study": store.read_json("study.json") or study()}
 
 
 def publish(data_dir):

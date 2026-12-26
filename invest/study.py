@@ -76,7 +76,7 @@ def score_matrix(M, helps, mom_weight=70):
 
 
 BASE = {"lever": 1.0, "every": 5, "stop_atr": 5.0, "trail": True, "keep_rank": 0.80, "regime": False, "slots": None,
-        "start": 20000.0, "monthly": 7500.0, "min_size": 0.0, "max_hold": 0}
+        "start": 20000.0, "monthly": 7500.0, "min_size": 0.0, "max_hold": 0, "target_r": 0.0}
 
 
 def simulate(M, score, cfg, lo, hi, regime=None):
@@ -136,6 +136,10 @@ def simulate(M, score, cfg, lo, hi, regime=None):
             if q["stop"] and L[t, s] <= q["stop"]:
                 close(s, min(q["stop"], float(O[t, s])) if q["t"] < t else q["stop"], "stop")
                 continue
+            goal = q["entry"] * (1 + p["target_r"] * q["k"])
+            if p["target_r"] and H[t, s] >= goal:
+                close(s, max(goal, float(O[t, s])) if q["t"] < t else goal, "target")
+                continue
             last_px[s] = float(C[t, s])
             q["top"] = max(q["top"], last_px[s])
             if p["trail"] and p["stop_atr"]:
@@ -185,6 +189,20 @@ def report(curve, trades, paid):
             "pf": round(sum(x[0] for x in wins) / loss, 2) if loss else 0.0, "hold": round(float(np.mean([x[2] for x in trades])), 1) if trades else 0,
             "charges": round(paid), "final": round(curve[-1][2]),
             "curve": [[c[0], round(c[1], 4)] for c in curve[::5]]}
+
+
+def targets(daily, index, rules, log=print):
+    """The chosen rules with a fixed profit target of 0 (none), 1, 1.5, 2, 3 or 5 times the stop
+    distance. Decide on the years before the exam only."""
+    M = features.market(daily)
+    lo, (exam, end) = 260, blocks(M["days"])["exam"]
+    score, regime = score_matrix(M, rules["ideas"]), above_200(M, index["NIFTY500"])
+    cfg = {"stop_atr": rules["stop_atr"]["leader"], "keep_rank": rules["keep_rank"], "min_size": rules["min_size"], "regime": rules["regime"]}
+    jobs = [(r, x, a, z) for r in (0.0, 1.0, 1.5, 2.0, 3.0, 5.0) for x, a, z in (("past", lo, exam), ("exam", exam, end))]
+    res = run_all(lambda j: simulate(M, score, dict(cfg, target_r=j[0]), j[2], j[3], regime), jobs)
+    for j, r in zip(jobs, res):
+        log("[target %sR] %-4s cagr %6.1f%%  worst drop %5.1f%%  trades %4d  win %4.1f%%  pf %4.2f  %s" % (
+            j[0], j[1], r["cagr"], r["max_dd"], r["trades"], r["win"], r["pf"], r["years"]))
 
 
 def index_report(M, idx, lo, hi):

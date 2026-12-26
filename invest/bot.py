@@ -180,7 +180,8 @@ def _sales(st, plan, ctl, price, now):
         sell(st, s, price[s], now, "plan")
 
 
-def _buys(st, plan, ctl, price, now, lever):
+def wanted(st, plan, price, now, lever):
+    """(picks, orders): what the free money would buy at these prices."""
     today = now.astimezone(IST).date().isoformat()
     cool = {s for s, d in st["stopped"].items() if (dt.date.fromisoformat(today) - dt.date.fromisoformat(d)).days < 14}
     no = {c["symbol"] for c in st["cards"].values() if c["side"] == "buy" and c["status"] == "na"}
@@ -188,7 +189,21 @@ def _buys(st, plan, ctl, price, now, lever):
     picks = [dict(p, price=price[p["symbol"]] * (1 + SLIP), penny=p["kind"] == "penny") for p in plan.get("buy") or []
              if p["symbol"] in price and p["symbol"] not in cool | no | sold and price[p["symbol"]] <= p["close"] * 1.04]
     held = {s: {"value": p["qty"] * p["last"], "sector": p.get("sector"), "penny": p["penny"]} for s, p in st["positions"].items()}
-    for o in allocate.plan(equity(st), st["cash"], held, picks, lever):
+    return picks, allocate.plan(equity(st), st["cash"], held, picks, lever)
+
+
+def preview(st, plan, ctl, now):
+    """{symbol: {"qty", "value", "mtf"}} at the last closing prices, for the picks list."""
+    if not plan or ctl["stop_all"]:
+        return {}
+    _, orders = wanted(st, plan, {p["symbol"]: p["close"] for p in plan["buy"]}, now, float(ctl["mtf"]))
+    return {o["symbol"]: {"qty": o["qty"], "value": round(o["value"]), "mtf": o["mtf"]} for o in orders}
+
+
+def _buys(st, plan, ctl, price, now, lever):
+    picks, orders = wanted(st, plan, price, now, lever)
+    today = now.astimezone(IST).date().isoformat()
+    for o in orders:
         s = o["symbol"]
         pick = next(p for p in picks if p["symbol"] == s)
         px = price[s]
