@@ -106,7 +106,8 @@ def gemini_alert(rows, now, cfg=None):
     three calls (within a day) all failed. The dashboard then asks the owner to switch to Claude."""
     if provider(rows, now, cfg) != "gemini":
         return None
-    last = [r for r in rows if _who(r) == "gemini" and (now - dt.datetime.fromisoformat(r["t"])).total_seconds() < 86400][-3:]
+    # reading runs on the small spare model: only a dead key there says anything about the brain
+    last = [r for r in rows if _who(r) == "gemini" and (r["kind"] not in SPARE or r.get("err") == "key rejected") and (now - dt.datetime.fromisoformat(r["t"])).total_seconds() < 86400][-3:]
     if last and not last[-1].get("ok") and (last[-1].get("err") == "key rejected" or len(last) == 3 and not any(r.get("ok") for r in last)):
         return {"why": last[-1].get("err"), "at": last[-1]["t"], "since": last[0]["t"]}
     return None
@@ -219,6 +220,7 @@ def _gemini(cfg, kind, system, body, schema):
             raise GeminiError("stopped: %s" % (c.get("finishReason") or (d.get("promptFeedback") or {}).get("blockReason")))
         out = json.loads("".join(p.get("text", "") for p in c["content"]["parts"] if not p.get("thought")))
         if not fits(out, schema):
+            print("[gemini] %s sent %s" % (model, {k: type(v).__name__ for k, v in out.items()} if isinstance(out, dict) else type(out).__name__))
             raise GeminiError("answer did not match the form")
         u = d.get("usageMetadata") or {}
         return out, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0), model
@@ -274,7 +276,7 @@ def ask(data_dir, kind, system, payload, schema, now, writer="live", cfg=None, c
     if why:
         return None, why
     if client is None and provider(usage_rows(data_dir), now, cfg) == "gemini":
-        row = {"t": now.astimezone(dt.timezone.utc).isoformat(), "kind": kind, "model": cfg["gemini"]["models"][0], "ok": False, "usd": 0.0}
+        row = {"t": now.astimezone(dt.timezone.utc).isoformat(), "kind": kind, "model": cfg["gemini"]["models"][-1 if kind in SPARE else 0], "ok": False, "usd": 0.0}
         out = err = None
         try:
             out, row["in"], row["out"], row["model"] = _gemini(cfg, kind, system, body, schema)
