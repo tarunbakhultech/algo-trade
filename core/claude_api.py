@@ -173,10 +173,15 @@ def allowed(data_dir, kind, writer, now, cfg, worst_usd):
     return None
 
 
-def _client(cfg):
+def _timeout(cfg, kind):
+    """Seconds to wait. Evening jobs may wait longer than the live loop."""
+    return float((cfg.get("timeout_by_kind") or {}).get(kind) or cfg.get("timeout_s", 45))
+
+
+def _client(cfg, kind=None):
     import anthropic
     # no SDK retries: each attempt can cost money, and the caps count attempts
-    return anthropic.Anthropic(timeout=float(cfg.get("timeout_s", 45)), max_retries=0)
+    return anthropic.Anthropic(timeout=_timeout(cfg, kind), max_retries=0)
 
 
 class GeminiError(Exception):
@@ -195,7 +200,7 @@ def _gemini(cfg, kind, system, body, schema):
                                      "thinkingConfig": {"thinkingLevel": EFFORT[kind]},
                                      "responseFormat": {"text": {"mimeType": "APPLICATION_JSON", "schema": schema}}}}).encode())
         try:
-            with urllib.request.urlopen(req, timeout=float(cfg.get("timeout_s", 45))) as r:
+            with urllib.request.urlopen(req, timeout=_timeout(cfg, kind)) as r:
                 d = json.loads(r.read())
         except urllib.error.HTTPError as e:
             txt = e.read().decode("utf-8", "replace")
@@ -284,7 +289,7 @@ def ask(data_dir, kind, system, payload, schema, now, writer="live", cfg=None, c
     row = {"t": now.astimezone(dt.timezone.utc).isoformat(), "kind": kind, "model": model, "ok": False, "usd": 0.0}
     out = err = None
     try:
-        client = client or _client(cfg)
+        client = client or _client(cfg, kind)
         r = client.messages.create(
             model=model, max_tokens=MAX_TOKENS[kind],
             system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],

@@ -207,7 +207,7 @@ class BrainRules(unittest.TestCase):
         c = FakeClient(answer)
         o, _ = m.session(NOW)
         # the environment has no network: the tick's news refresh is stubbed
-        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": key}), mock.patch.object(claude_api, "_client", lambda cfg: c), \
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": key}), mock.patch.object(claude_api, "_client", lambda cfg, kind=None: c), \
                 mock.patch("core.news.refresh", lambda *a, **k: {}):
             for i in range(-2, 72):
                 st = options.tick(m, store, o + dt.timedelta(minutes=5 * i, seconds=20), lambda *_: None, bars)
@@ -266,7 +266,7 @@ class BrainRules(unittest.TestCase):
                                       "pick": {"setup": "smart", "news_monitor": False}})
         c = FakeClient(self.answer())
         o, _ = m.session(NOW)
-        with mock.patch.dict(os.environ, KEY), mock.patch.object(claude_api, "_client", lambda cfg: c), \
+        with mock.patch.dict(os.environ, KEY), mock.patch.object(claude_api, "_client", lambda cfg, kind=None: c), \
                 mock.patch("core.news.refresh", lambda *a, **k: {}):
             for i in range(12, 40):
                 st = options.tick(m, store, o + dt.timedelta(minutes=5 * i, seconds=20), lambda *_: None, bars)
