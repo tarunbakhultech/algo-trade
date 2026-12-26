@@ -67,9 +67,9 @@ def tick(data_dir, now=None, bars=None):
     plan = store.read_json("plan.json")
     ctl, joined = control.read(cfg, st.get("control"))
     keys = {s: p["key"] for s, p in st["positions"].items()}
-    keys.update({p["symbol"]: p["key"] for p in ((plan or {}).get("buy") or [])[:15]})
+    keys.update({p["symbol"]: p["key"] for p in ((plan or {}).get("buy") or [])[:15] + ((plan or {}).get("quick") or [])})
     bars = today_bars(keys) if bars is None else bars
-    bot.tick(st, plan, ctl, bars, now, old_close(st))
+    bot.tick(st, plan, ctl, bars, now, old_close(st), cfg["rules"].get("quick"))
     st["control"], st["control_joined"] = ctl, joined
     store.write_json("state.json", st)
     return st
@@ -81,16 +81,17 @@ def document(data_dir, now=None):
     now = now or dt.datetime.now(UTC)
     st = store.read_json("state.json") or bot.new_state(cfg, now)
     ctl = st.get("control") or control.start(cfg["defaults"])
+    rule = cfg["rules"].get("quick")
     eq, loan = bot.equity(st), max(0.0, -st["cash"])
     plan = store.read_json("plan.json")
     ipo = store.read_json("ipo.json") or {}
     return {"at": now.isoformat(timespec="seconds"), "mode": st["mode"], "equity": round(eq, 2), "put_in": st["put_in"], "cash": round(st["cash"], 2),
             "return_pct": round((eq / st["units"] - 1) * 100, 2) if st["units"] else 0.0, "invested": round(eq - st["cash"], 2), "loan": round(loan, 2),
-            "interest_day": round(bot.costs.interest(loan), 2), "mtf_left": round(max(0.0, eq * (ctl["mtf"] - 1) - loan)), "charges": round(st["charges"], 2),
+            "interest_day": round(bot.costs.interest(loan), 2), "mtf_left": round(max(0.0, eq * rule["frac"] - loan)) if rule else 0, "mtf_rule": rule, "charges": round(st["charges"], 2),
             "positions": [dict({k: p[k] for k in ("name", "qty", "entry", "stop", "target", "last", "mtf", "kind", "since")}, symbol=s) for s, p in sorted(st["positions"].items())],
             "cards": list(st["cards"].values()), "trades": st["trades"][-40:], "log": st["log"][-20:], "curve": st["curve"][-400:],
-            "control": {k: ctl[k] for k in ("auto_buy", "auto_sell", "stop_all", "mtf", "seen")}, "joined": st.get("control_joined", False),
-            "plan": plan, "orders": bot.preview(st, plan, ctl, now), "ipos": ipo.get("list") or [], "ipo_error": ipo.get("error"), "study": store.read_json("study.json") or study()}
+            "control": {k: ctl[k] for k in ("auto_buy", "auto_sell", "stop_all", "seen")}, "joined": st.get("control_joined", False),
+            "plan": plan, "orders": bot.preview(st, plan, ctl, now, rule), "suggest": bot.suggest(st, plan, ctl, now), "ipos": ipo.get("list") or [], "ipo_error": ipo.get("error"), "study": store.read_json("study.json") or study()}
 
 
 def publish(data_dir):

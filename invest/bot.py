@@ -3,7 +3,8 @@
 Every evening invest/nightly.py writes plan.json (what to buy, what to let go). tick() then
   1. applies top-ups and the owner's answers,
   2. sells what hit its stop loss (always, also with Auto Sell off),
-  3. sells what the plan let go, 4. buys the best names with all free money (MTF dial included).
+  3. sells what the plan let go, 4. buys the best names with all free money,
+  5. borrows (MTF) for a few days when the plan found a share strong enough for it.
 With a switch OFF the order becomes a card that waits for a yes. State is a plain dict so that
 the same steps can be tested without a market.
 """
@@ -52,7 +53,7 @@ def buy(st, pick, qty, price, mtf, now):
     st["positions"][pick["symbol"]] = {
         "name": pick.get("name"), "key": pick["key"], "qty": qty, "entry": round(px, 2), "stop": round(px * (1 - k), 2), "k": k, "top": px,
         "target": round(px * (1 + pick["target_pct"] / 100), 2) if pick.get("target_pct") else None, "last": price, "mtf": mtf, "fee": round(fee, 2), "kind": pick["kind"],
-        "sector": pick.get("sector"), "penny": pick["kind"] == "penny", "why": pick.get("why"), "since": now.isoformat(timespec="seconds"),
+        "quick": round(qty * px, 2) if pick["kind"] == "quick" else 0.0, "sector": pick.get("sector"), "penny": pick["kind"] == "penny", "why": pick.get("why"), "since": now.isoformat(timespec="seconds"),
         "last_close": None, "last_date": None}
     say(st, now, "KHAREEDA %s: %d share, Rs %.2f par, SL Rs %.2f" % (pick["symbol"], qty, px, px * (1 - k)), "go")
 
@@ -104,7 +105,7 @@ def split_adjust(st, sym, candle_open, history):
     return True
 
 
-def tick(st, plan, ctl, bars, now, history=lambda s, d: None):
+def tick(st, plan, ctl, bars, now, history=lambda s, d: None, rule=None):
     """bars: {symbol: [[iso time, o, h, l, c], ...]} today's candles, oldest first. Returns st."""
     ist = now.astimezone(IST)
     today = ist.date().isoformat()
@@ -143,7 +144,6 @@ def tick(st, plan, ctl, bars, now, history=lambda s, d: None):
                 p["top"] = max(p["top"], p["last"])
                 if p["kind"] != "dip":
                     p["stop"] = round(max(p["stop"], p["top"] * (1 - p["k"])), 2)
-    lever = float(ctl["mtf"])
     eq = equity(st)
     while st["positions"] and st["cash"] < 0 and eq < 0.27 * (eq - st["cash"]):
         s = min(st["positions"], key=lambda x: st["positions"][x]["last"] / st["positions"][x]["entry"])
@@ -152,7 +152,7 @@ def tick(st, plan, ctl, bars, now, history=lambda s, d: None):
     fresh = plan and plan.get("for") and plan["for"] <= today and (ist.date() - dt.date.fromisoformat(plan["for"])).days <= 4
     if fresh and OPEN_FROM <= ist.time() <= LAST_ENTRY and not ctl["stop_all"]:
         _sales(st, plan, ctl, price, now)
-        _buys(st, plan, ctl, price, now, lever)
+        _buys(st, plan, ctl, price, now, rule)
     nav = equity(st) / st["units"] if st["units"] else 1.0
     if st["curve"] and st["curve"][-1][0] == today:
         st["curve"][-1] = [today, round(nav, 4), round(equity(st))]
@@ -180,28 +180,62 @@ def _sales(st, plan, ctl, price, now):
         sell(st, s, price[s], now, "plan")
 
 
-def wanted(st, plan, price, now, lever):
-    """(picks, orders): what the free money would buy at these prices."""
+def wanted(st, plan, price, now, rule=None):
+    """(picks, orders) at these prices: what the free money buys, then what is worth a short MTF loan
+    (rule = rules.quick; None: never borrow)."""
     today = now.astimezone(IST).date().isoformat()
     cool = {s for s, d in st["stopped"].items() if (dt.date.fromisoformat(today) - dt.date.fromisoformat(d)).days < 14}
     no = {c["symbol"] for c in st["cards"].values() if c["side"] == "buy" and c["status"] == "na"}
     sold = {t["symbol"] for t in st["trades"][-20:] if t["out"][:10] == today}
-    picks = [dict(p, price=price[p["symbol"]] * (1 + SLIP), penny=p["kind"] == "penny") for p in plan.get("buy") or []
-             if p["symbol"] in price and p["symbol"] not in cool | no | sold and price[p["symbol"]] <= p["close"] * 1.04]
-    held = {s: {"value": p["qty"] * p["last"], "sector": p.get("sector"), "penny": p["penny"]} for s, p in st["positions"].items()}
-    return picks, allocate.plan(equity(st), st["cash"], held, picks, lever)
+    skip = cool | no | sold | {s for s, p in st["positions"].items() if p.get("quick")}
+    fit = lambda rows: [dict(p, price=price[p["symbol"]] * (1 + SLIP), penny=p["kind"] == "penny") for p in rows or []
+                        if p["symbol"] in price and p["symbol"] not in skip and price[p["symbol"]] <= p["close"] * 1.04]
+    picks = fit(plan.get("buy"))
+    held = {s: {"value": p["qty"] * p["last"], "sector": p.get("sector"), "penny": p["penny"]} for s, p in st["positions"].items() if not p.get("quick")}
+    eq, lent = equity(st), sum(p.get("quick") or 0.0 for p in st["positions"].values())
+    orders = allocate.plan(eq, st["cash"] + lent, held, [dict(p, mtf=False) for p in picks])
+    if not rule:
+        return picks, orders
+    left = st["cash"] - sum(o["value"] for o in orders)
+    taken = set(st["positions"]) | {o["symbol"] for o in orders}
+    fast = [p for p in fit(plan.get("quick")) if p["symbol"] not in taken]
+    more = allocate.quick(eq, max(0.0, -left), sum(1 for p in st["positions"].values() if p.get("quick")), fast, rule)
+    new = {o["symbol"] for o in more}
+    return [p for p in picks if p["symbol"] not in new] + [p for p in fast if p["symbol"] in new], orders + more
 
 
-def preview(st, plan, ctl, now):
+def _closing(plan):
+    return {p["symbol"]: p["close"] for p in (plan.get("quick") or []) + plan["buy"]}
+
+
+def preview(st, plan, ctl, now, rule=None):
     """{symbol: {"qty", "value", "mtf"}} at the last closing prices, for the picks list."""
     if not plan or ctl["stop_all"]:
         return {}
-    _, orders = wanted(st, plan, {p["symbol"]: p["close"] for p in plan["buy"]}, now, float(ctl["mtf"]))
+    _, orders = wanted(st, plan, _closing(plan), now, rule)
     return {o["symbol"]: {"qty": o["qty"], "value": round(o["value"]), "mtf": o["mtf"]} for o in orders}
 
 
-def _buys(st, plan, ctl, price, now, lever):
-    picks, orders = wanted(st, plan, price, now, lever)
+def suggest(st, plan, ctl, now):
+    """The smallest top-up (steps of Rs 1,000, up to Rs 25,000) that lets the bot own one more good
+    share, or None. Bad or doubtful news: no suggestion."""
+    if not plan or ctl["stop_all"]:
+        return None
+    price = _closing(plan)
+    base = {o["symbol"] for o in wanted(st, plan, price, now)[1]}
+    for add in range(1000, 26000, 1000):
+        picks, orders = wanted(dict(st, cash=st["cash"] + add), plan, price, now)
+        for o in orders:
+            p = next(x for x in picks if x["symbol"] == o["symbol"])
+            if o["symbol"] not in base and p.get("news_points", 10) >= 10:
+                return {"amount": add, "symbol": o["symbol"], "name": p.get("name"), "qty": o["qty"], "value": round(o["value"]), "price": p["close"],
+                        "stop": round(p["close"] * (1 - p["stop_pct"] / 100), 2), "target": round(p["close"] * (1 + p["target_pct"] / 100), 2) if p.get("target_pct") else None,
+                        "why": p.get("why"), "risk": p.get("risk"), "good_news": p.get("news_points", 10) >= 13}
+    return None
+
+
+def _buys(st, plan, ctl, price, now, rule):
+    picks, orders = wanted(st, plan, price, now, rule)
     today = now.astimezone(IST).date().isoformat()
     for o in orders:
         s = o["symbol"]

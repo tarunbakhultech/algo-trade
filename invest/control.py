@@ -1,4 +1,5 @@
-"""Tarun's switches: Auto Buy, Auto Sell, STOP, the MTF dial, top-ups and approvals.
+"""Tarun's switches: Auto Buy, Auto Sell, STOP, top-ups and approvals. MTF has no switch: the
+bot takes and closes it itself (config/invest.json: rules.quick).
 
 A tap in the Groww tab opens a GitHub issue of this repository with the title filled in
 ("bot auto_buy off"); submitting it is the command. Everyone can open issues here, so only
@@ -15,7 +16,6 @@ import urllib.error
 import urllib.request
 
 SWITCH = re.compile(r"bot (auto_buy|auto_sell|stop_all) (on|off)")
-DIAL = re.compile(r"bot mtf ([1-4])")
 FUND = re.compile(r"bot fund (\d{1,7})")
 ANSWER = re.compile(r"bot (yes|no) ([\w.&-]{1,80})")
 GMP = re.compile(r"bot gmp ([\w.&-]{1,120}) (-?\d{1,5}(?:\.\d+)?)")
@@ -30,8 +30,6 @@ def apply(ctl, number, title):
     t = " ".join(str(title).split())
     if m := SWITCH.fullmatch(t):
         ctl[m[1]] = m[2] == "on"
-    elif m := DIAL.fullmatch(t):
-        ctl["mtf"] = int(m[1])
     elif (m := FUND.fullmatch(t)) and int(m[1]) > 0:
         ctl["deposits"] = (ctl["deposits"] + [{"id": "issue-%d" % number, "amount": float(m[1])}])[-50:]
     elif m := ANSWER.fullmatch(t):

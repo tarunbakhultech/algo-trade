@@ -9,7 +9,7 @@ import numpy as np
 
 from . import ai, company, data, features, study
 
-KINDS = {"leader": "Leader", "dip": "Dip se palta", "penny": "Penny", "dividend": "Dividend"}
+KINDS = {"leader": "Leader", "dip": "Dip se palta", "penny": "Penny", "dividend": "Dividend", "quick": "MTF"}
 
 
 def next_session(day, holidays):
@@ -40,6 +40,8 @@ def candidates(M, rules, n=25):
     big = size >= rules.get("min_size", 0)
     groups = {"leader": (ok & big & (mom >= 0.8) & (close >= 100), base), "penny": (ok & (mom >= 0.8) & (close < 100), base),
               "dip": (ok & (size >= 0.85) & M["dip_turn"][-1], 50 + 50 * calm), "dividend": (ok & (size >= 0.6) & (close >= 20), base)}
+    if rules.get("quick"):
+        groups["quick"] = (ok & study.quick_signal({k: v[-1:] for k, v in M.items() if getattr(v, "ndim", 0) == 2}, rules["quick"]["sig"])[0], base)
     out = []
     for kind, (mask, sc) in groups.items():
         idx = np.flatnonzero(mask)
@@ -51,6 +53,7 @@ def candidates(M, rules, n=25):
 def build(daily, stocks, held, rules, today, holidays, data_dir=None, now=None, get=data.get, ask=None, index=None, log=print):
     now = now or dt.datetime.now(dt.timezone.utc)
     M = features.market({s: r[-800:] for s, r in daily.items()}, last=2)
+    M["all_days"] = [r[0] for r in index[-60:]] if index else []
     log("[nightly] %d stocks read, %d liquid" % (len(M["syms"]), int(M["ok"][-1].sum())))
     at = {s: i for i, s in enumerate(M["syms"])}
     cands, raw, broken = candidates(M, rules), {}, 0
@@ -66,19 +69,25 @@ def build(daily, stocks, held, rules, today, holidays, data_dir=None, now=None, 
         loans, health["mtf"] = {}, str(e)[:160]
     if broken:
         health["company"] = next((r["errors"][0] for r in raw.values() if r["errors"]), "no answer")
-    seen = set()
-    for kind, i, sc in cands:
+    up = True
+    if index:
+        c = [r[4] for r in index]
+        up = c[-1] > sum(c[-200:]) / 200
+    seen, rule = set(), rules.get("quick")
+    fast = [x for x in cands if x[0] == "quick"]
+    for kind, i, sc in [x for x in cands if x[0] != "quick"] + fast:
         s = M["syms"][i]
         price = float(M["c"][-1, i])
         c = company.judge(raw[s], price, today)
-        if s in seen or (kind == "dividend" and (c["yield"] or 0) < 4) or (kind in ("penny", "dividend") and c["points"] is None) or c["flags"]:
+        if (s in seen and kind != "quick") or (kind == "dividend" and (c["yield"] or 0) < 4) or (kind in ("penny", "dividend") and c["points"] is None) or c["flags"]:
             continue
         seen.add(s)
         atr = float(M["atr"][-1, i])
-        k = min(0.35, rules["stop_atr"][kind] * atr)
+        k = min(0.35, (rule["stop"] if kind == "quick" else rules["stop_atr"][kind]) * atr)
+        far = rule["r"] if kind == "quick" else rules["target_r"].get(kind)
         picks.append({"symbol": s, "name": stocks[s]["name"], "key": stocks[s]["key"], "kind": kind, "close": round(price, 2), "atr": round(atr, 4),
                       "chart": round(sc / 2, 1), "company": c, "sector": c["sector"], "stop_pct": round(k * 100, 1),
-                      "target_pct": round(rules["target_r"][kind] * k * 100, 1) if rules["target_r"].get(kind) else None,
+                      "target_pct": round(far * k * 100, 1) if far else None,
                       "chart_facts": chart_facts(M, i), "mtf": kind != "penny" and (stocks[s]["key"] in loans if loans else bool(M["size"][-1, i] >= 0.6)), "news": []})
     try:
         nw = company.news([p["key"] for p in picks], get) if picks else {}
@@ -87,7 +96,10 @@ def build(daily, stocks, held, rules, today, holidays, data_dir=None, now=None, 
     except Exception as e:
         health["news"] = str(e)[:160]
     pre = lambda p: p["chart"] + (p["company"]["points"] if p["company"]["points"] is not None else 15)
-    top = sorted(picks, key=pre, reverse=True)[:12]
+    top = []
+    for p in sorted((p for p in picks if p["kind"] == "quick" and p["mtf"]), key=pre, reverse=True)[:5] + sorted(picks, key=pre, reverse=True):
+        if len(top) < 14 and p["symbol"] not in {x["symbol"] for x in top}:
+            top.append(p)
     verdicts = {}
     if data_dir:
         verdicts, health["ai"] = ai.review(data_dir, top, now, **({"ask": ask} if ask else {}))
@@ -99,10 +111,7 @@ def build(daily, stocks, held, rules, today, holidays, data_dir=None, now=None, 
         p["why"] = v.get("why") or "; ".join(p["chart_facts"][:2])
         p["risk"] = v.get("risk") or ""
     picks.sort(key=lambda p: -p["score"])
-    calm = True
-    if index and rules.get("regime"):
-        c = [r[4] for r in index]
-        calm = c[-1] > sum(c[-200:]) / 200
+    calm = up or not rules.get("regime")
     sells = {}
     for s, h in held.items():
         if s not in at:
@@ -113,14 +122,23 @@ def build(daily, stocks, held, rules, today, holidays, data_dir=None, now=None, 
             sells[s] = "momentum kam ho gaya"
         elif h["kind"] == "dip" and age >= 88:
             sells[s] = "3 mahine mein nahi utha"
+        elif h["kind"] == "quick" and not up:
+            sells[s] = "market 200 DMA ke niche, MTF band"
+        elif h["kind"] == "quick" and rule and sum(d > dt.date.fromisoformat(h["since"][:10]).toordinal() for d in M["all_days"]) >= rule["hold"]:
+            sells[s] = "MTF ke %d din poore" % rule["hold"]
         elif verdicts.get(s, {}).get("block"):
             sells[s] = "buri khabar"
         elif not calm:
             sells[s] = "market 200 DMA ke niche"
     weekly = next_session(today, holidays).isocalendar()[1] != today.isocalendar()[1]
-    if not weekly:       # ranks are acted on once a week, as in the backtest; bad news at once
-        sells = {s: w for s, w in sells.items() if w == "buri khabar"}
+    if not weekly:       # ranks are acted on once a week, as in the backtest; bad news and MTF at once
+        sells = {s: w for s, w in sells.items() if w == "buri khabar" or held[s]["kind"] == "quick"}
+    # borrowed money only for a strong share: the tested chart rule, no bad news, a company that is not weak
+    quick = [p for p in picks if p["kind"] == "quick" and p["mtf"] and up and not p["blocked"] and p["news_points"] >= 10
+             and (p["company"]["points"] is None or p["company"]["points"] >= 15)]
+    picks = [p for p in picks if p["kind"] != "quick"]
+    quick_why = None if quick else "Market 200 DMA ke niche hai, isliye MTF band" if not up else "Aaj koi stock MTF ke layak nahi mila"
     buys = [p for p in picks if calm and not p["blocked"] and p["kind"] in rules["trade"]]
     return {"made": now.isoformat(timespec="seconds"), "day": today.isoformat(), "for": next_session(today, holidays).isoformat(), "calm": calm,
-            "buy": buys[:20], "watch": [p for p in picks if p not in buys][:16], "sell": sells, "health": health,
+            "buy": buys[:20], "quick": quick[:8], "quick_why": quick_why, "watch": [p for p in picks if p not in buys][:16], "sell": sells, "health": health,
             "read": len(M["syms"]), "liquid": int(M["ok"][-1].sum())}

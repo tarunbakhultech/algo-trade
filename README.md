@@ -24,6 +24,9 @@ A second paper account (Rs 20,000 plus monthly top-ups) that holds NSE stocks fo
 * `invest.yml`, every evening: reads all ~2,450 NSE stocks, ranks them by chart, company
   numbers and news, and writes tomorrow's plan and the IPO list (`data` branch, `invest/`).
 * `india.yml`, market hours: buys and sells from that plan every minute and guards the stop losses.
+* MTF: the bot borrows by itself, at most half of the own money, for a strong share while the
+  market is above its 200-day average, and closes it after 20 sessions (`rules.quick`; null = never).
+* When a good share does not fit in the money, the tab says how much to add for it.
 * Auto Buy / Auto Sell ON: no question asked. OFF: a card in the Groww tab waits for a yes.
   Stop losses always work. A tap opens a prefilled GitHub issue
   ("bot auto_buy off"); the bot obeys only issues the owner submitted himself (`invest/control.py`).

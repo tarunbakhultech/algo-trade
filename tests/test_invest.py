@@ -9,6 +9,7 @@ from invest import ai, allocate, bot, company, control, costs, groww, ipo
 
 UTC = dt.timezone.utc
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "..", "config", "invest.json")))
+RULE = {"sig": "near high", "frac": 0.5, "hold": 20, "stop": 5.0, "r": 2.0, "slots": 2}
 NOW = dt.datetime(2026, 12, 28, 4, 30, tzinfo=UTC)      # Monday 10:00 IST
 
 
@@ -59,8 +60,8 @@ class Account(unittest.TestCase):
     def setUp(self):
         self.st = bot.new_state(CFG, NOW)
 
-    def run_tick(self, pl, c, bars, now=NOW, history=lambda s, d: None):
-        return bot.tick(self.st, pl, c, bars, now, history)
+    def run_tick(self, pl, c, bars, now=NOW, history=lambda s, d: None, rule=None):
+        return bot.tick(self.st, pl, c, bars, now, history, rule)
 
     def test_auto_on_buys_without_asking(self):
         self.run_tick(plan(pick()), ctl(), {"AAA": [candle(100)]})
@@ -137,11 +138,32 @@ class Account(unittest.TestCase):
         self.assertEqual((p["qty"], round(p["stop"], 1)), (2 * q, 44.0))
 
     def test_mtf_borrows_and_pays_interest(self):
-        self.run_tick(plan(*[pick(s, 50.0) for s in "ABCDE"]), ctl(mtf=2), {s: [candle(50)] for s in "ABCDE"})
-        self.assertLess(self.st["cash"], -15000)
+        pl = dict(plan(*[pick(s, 50.0) for s in "ABCDE"]), quick=[pick("Q", 40.0, "quick", target_pct=20.0)])
+        px = {s: [candle(50)] for s in "ABCDE"}
+        bot.tick(self.st, pl, ctl(), dict(px, Q=[candle(40)]), NOW, rule=RULE)
+        q = self.st["positions"]["Q"]
+        self.assertTrue(q["mtf"])
+        self.assertFalse(any(p["mtf"] for s, p in self.st["positions"].items() if s != "Q"))
+        self.assertLess(self.st["cash"], -4000)
+        self.assertGreaterEqual(self.st["cash"], -20000 * RULE["frac"] - 100)
+        self.assertNotIn("Q", bot.preview(self.st, pl, ctl(), NOW, RULE))        # not bought twice
         c0 = self.st["cash"]
-        self.run_tick(None, ctl(mtf=2), {}, NOW + dt.timedelta(days=1))
+        self.run_tick(None, ctl(), {}, NOW + dt.timedelta(days=1))
         self.assertAlmostEqual(c0 - self.st["cash"], costs.interest(-c0), places=4)
+
+    def test_mtf_closes_when_the_plan_says_so_and_never_without_a_rule(self):
+        pl = dict(plan(), quick=[pick("Q", 40.0, "quick")])
+        bot.tick(self.st, pl, ctl(), {"Q": [candle(40)]}, NOW)
+        self.assertEqual(self.st["positions"], {})
+        self.st["cash"] = 200.0
+        self.st["positions"]["M"] = dict(name="M", key="M", qty=198, entry=100.0, stop=70.0, k=.3, top=100.0, target=None, last=100.0, mtf=False, fee=0, kind="leader",
+                                         quick=0.0, sector=None, penny=False, why="", since="2026-12-20T05:00:00+00:00", last_close=None, last_date=None)
+        bot.tick(self.st, pl, ctl(), {"Q": [candle(40)]}, NOW, rule=RULE)
+        self.assertIn("Q", self.st["positions"])
+        nxt = NOW + dt.timedelta(days=1)
+        bot.tick(self.st, {"made": nxt.isoformat(), "for": nxt.date().isoformat(), "buy": [], "sell": {"Q": "x"}}, ctl(), {"Q": [candle(41, nxt)]}, nxt, rule=RULE)
+        self.assertNotIn("Q", self.st["positions"])
+        self.assertGreater(self.st["cash"], 0)
 
     def test_random_market_keeps_the_books_straight(self):
         rnd = random.Random(3)
@@ -152,7 +174,7 @@ class Account(unittest.TestCase):
             px = {s: v * rnd.uniform(.93, 1.075) for s, v in px.items()}
             pl = dict(plan(*[pick(s, v) for s, v in px.items()]), made=(now - dt.timedelta(hours=14)).isoformat())
             pl["for"] = now.date().isoformat()
-            self.run_tick(pl, ctl(mtf=rnd.choice([1, 2, 3, 4])), {s: [candle(v, now, lo=v * .98)] for s, v in px.items()}, now)
+            self.run_tick(pl, ctl(), {s: [candle(v, now, lo=v * .98)] for s, v in px.items()}, now, rule=rnd.choice([None, RULE, dict(RULE, frac=1.0)]))
             money = self.st["put_in"] + sum(t["pnl"] for t in self.st["trades"]) + sum(
                 p["qty"] * (p["last"] - p["entry"]) - p["fee"] for p in self.st["positions"].values())
             tot = money - bot.equity(self.st)
@@ -174,17 +196,31 @@ class Preview(unittest.TestCase):
         self.assertEqual(bot.preview(bot.new_state(CFG, now), pl, ctl(stop_all=True), now), {})
 
 
+    def test_the_suggested_top_up_really_buys_that_share(self):
+        now = dt.datetime(2026, 12, 28, 5, tzinfo=dt.timezone.utc)
+        buys = [pick(s, 100.0, sector=s, news_points=n) for s, n in zip("ABCDEF", (10, 10, 10, 4, 15, 10))]
+        st, c = bot.new_state(CFG, now), ctl()
+        bot.tick(st, plan(*buys), c, {p["symbol"]: [[(now - dt.timedelta(minutes=1)).isoformat(timespec="seconds")] + [100.0] * 4] for p in buys}, now)
+        have = set(st["positions"])
+        g = bot.suggest(st, plan(*buys), c, now)
+        self.assertNotIn(g["symbol"], have)
+        for add, there in ((g["amount"] - 1000, False), (g["amount"], True)):
+            _, orders = bot.wanted(dict(st, cash=st["cash"] + add), plan(*buys), {p["symbol"]: 100.0 for p in buys}, now)
+            self.assertEqual(g["symbol"] in {o["symbol"] for o in orders}, there)
+        self.assertIsNone(bot.suggest(st, plan(*buys), ctl(stop_all=True), now))
+
+
 class Around(unittest.TestCase):
     def issue(self, n, title, login="tarunbakhultech", app=None):
         return {"number": n, "title": title, "user": {"login": login, "type": "User"}, "performed_via_github_app": app}
 
     def test_only_the_owners_own_taps_count(self):
-        rows = [self.issue(9, "bot mtf 3", login="stranger"), self.issue(8, "bot mtf 4", app={"id": 1}), dict(self.issue(7, "bot mtf 2"), pull_request={}),
-                self.issue(6, "bot auto_buy off"), self.issue(5, "bot auto_buy on"), self.issue(4, "bot fund 5000"), self.issue(3, "please bot mtf 4"),
+        rows = [self.issue(9, "bot auto_sell off", login="stranger"), self.issue(8, "bot auto_sell off", app={"id": 1}), dict(self.issue(7, "bot auto_sell off"), pull_request={}),
+                self.issue(6, "bot auto_buy off"), self.issue(5, "bot auto_buy on"), self.issue(4, "bot fund 5000"), self.issue(3, "please bot auto_sell off"),
                 self.issue(2, "bot yes B-2026-12-28-M&M"), self.issue(1, "bot gmp abc-limited-ipo 25.5")]
         c, ok = control.read(CFG, None, get=lambda repo: rows)
         self.assertTrue(ok)
-        self.assertEqual((c["auto_buy"], c["mtf"], c["seen"]), (False, 1, 6))
+        self.assertEqual((c["auto_buy"], c["auto_sell"], c["seen"]), (False, True, 6))
         self.assertEqual((c["decisions"], c["gmp"]), ({"B-2026-12-28-M&M": "yes"}, {"abc-limited-ipo": 25.5}))
         self.assertEqual(c["deposits"], [{"id": "issue-4", "amount": 5000.0}])
         again, _ = control.read(CFG, c, get=lambda repo: rows)      # the same list twice changes nothing
