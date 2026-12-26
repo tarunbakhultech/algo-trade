@@ -1,0 +1,31 @@
+# Research for the Auto Investor (invest/): prints its report in the log, changes nothing.
+name: invest-research
+on:
+  workflow_dispatch:
+    inputs:
+      cmd: {description: "probe | study", default: "study"}
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      HIST_DIR: /tmp/daily
+      OUT_DIR: /tmp/out
+      PYTHONUNBUFFERED: "1"
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+      CMD: ${{ inputs.cmd }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        if: inputs.cmd != 'probe'
+        with:
+          path: /tmp/daily
+          key: daily-${{ github.run_id }}
+          restore-keys: daily-
+      - if: inputs.cmd != 'probe'
+        run: python3 -m pip install -q --break-system-packages "numpy==2.5.3"
+      - run: python3 scripts/invest.py "$CMD"
