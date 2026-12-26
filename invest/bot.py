@@ -230,7 +230,7 @@ def suggest(st, plan, ctl, now):
             if o["symbol"] not in base and p.get("news_points", 10) >= 10:
                 return {"amount": add, "symbol": o["symbol"], "name": p.get("name"), "qty": o["qty"], "value": round(o["value"]), "price": p["close"],
                         "stop": round(p["close"] * (1 - p["stop_pct"] / 100), 2), "target": round(p["close"] * (1 + p["target_pct"] / 100), 2) if p.get("target_pct") else None,
-                        "why": p.get("why"), "risk": p.get("risk"), "good_news": p.get("news_points", 10) >= 13}
+                        "why": p.get("why"), "risk": p.get("risk"), "good_news": p.get("news_points", 10) >= 13, "checked": bool(p.get("checked"))}
     return None
 
 

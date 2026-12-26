@@ -74,7 +74,7 @@ function growwView() {
     ${(d.curve || []).length > 1 ? `<div style="margin-top:12px">${lineChart(d.curve.map(x => ({ t: x[0], equity: x[2] })), "INR", 200, "Groww account ki value")}</div>` : ""}</div>`;
   const g = d.suggest, paper = d.mode === "paper", mr = d.mtf_rule;
   const fund_ = g ? `<div class="card gask"><h2>Tarun, ${rs(g.amount)} daalo, ${esc(g.symbol)} lena hai</h2>
-    <p class="small" style="margin:0 0 8px"><b>Kyun:</b> ${g.good_news ? "Khabar achhi hai. " : ""}${esc(g.why)}${g.risk ? ` <span class="muted">Dhyan: ${esc(g.risk)}</span>` : ""}</p>
+    <p class="small" style="margin:0 0 8px"><b>Kyun:</b> ${g.good_news ? "Khabar achhi hai. " : g.checked ? "Khabar mein kuch bura nahi. " : "Khabar abhi check nahi hui. "}${esc(g.why)}${g.risk ? ` <span class="muted">Dhyan: ${esc(g.risk)}</span>` : ""}</p>
     <div class="stats">${stat("Kitna lega", g.qty + " share", `${rs(g.value)}, bhaav ${rs(g.price, 2)}${g.value > g.amount ? ". Baaki paisa bot ke cash se" : ""}`)}${stat("Stop loss", rs(g.stop, 2), `nuksaan ${rs(g.qty * (g.price - g.stop))}`)}${g.target ? stat("Target", rs(g.target, 2), `fayda ${rs(g.qty * (g.target - g.price))}`) : ""}</div>
     ${paper ? `<p class="small" style="margin:10px 0 8px">Bot abhi nakli paise par hai aur Groww ka asli fund nahi dekh sakta. Isliye paisa yahan jodo:</p><button class="btn" onclick="gFund(${Number(g.amount)})">${rs(g.amount)} nakli fund jodo</button>` : `<p class="small" style="margin:10px 0 0">Groww mein paisa daalo, bot khud dekh kar khareed lega.</p>`}</div>` : "";
   const wait_ = G.wait ? `<p class="small"><span class="chip wait">Baaki hai</span> <a href="${esc(gLink(G.wait.cmd))}" target="_blank" rel="noopener">GitHub par Create dabao</a>, phir yahan wapas aao.</p>` : "";

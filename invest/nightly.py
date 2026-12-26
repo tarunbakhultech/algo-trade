@@ -107,6 +107,7 @@ def build(daily, stocks, held, rules, today, holidays, data_dir=None, now=None, 
         v = verdicts.get(p["symbol"], {})
         p["news_points"] = v.get("news_points", 10)
         p["blocked"] = v.get("block", False)
+        p["checked"] = p["symbol"] in verdicts                    # the AI has read its news
         p["score"] = round(pre(p) + p["news_points"], 1)       # 50 chart + 30 company + 20 news
         p["why"] = v.get("why") or "; ".join(p["chart_facts"][:2])
         p["risk"] = v.get("risk") or ""
@@ -134,10 +135,10 @@ def build(daily, stocks, held, rules, today, holidays, data_dir=None, now=None, 
     if not weekly:       # ranks are acted on once a week, as in the backtest; bad news and MTF at once
         sells = {s: w for s, w in sells.items() if w == "buri khabar" or held[s]["kind"] == "quick"}
     # borrowed money only for a strong share: the tested chart rule, no bad news, a company that is not weak
-    quick = [p for p in picks if p["kind"] == "quick" and p["mtf"] and up and not p["blocked"] and p["news_points"] >= 10
+    quick = [p for p in picks if p["kind"] == "quick" and p["mtf"] and up and p["checked"] and not p["blocked"] and p["news_points"] >= 10
              and (p["company"]["points"] is None or p["company"]["points"] >= 15)]
     picks = [p for p in picks if p["kind"] != "quick"]
-    quick_why = None if quick else "Market 200 DMA ke niche hai, isliye MTF band" if not up else "Aaj koi stock MTF ke layak nahi mila"
+    quick_why = None if quick else "Market 200 DMA ke niche hai, isliye MTF band" if not up else "Khabar check nahi ho payi, isliye MTF nahi" if not verdicts else "Aaj koi stock MTF ke layak nahi mila"
     buys = [p for p in picks if calm and not p["blocked"] and p["kind"] in rules["trade"]]
     return {"made": now.isoformat(timespec="seconds"), "day": today.isoformat(), "for": next_session(today, holidays).isoformat(), "calm": calm,
             "buy": buys[:20], "quick": quick[:8], "quick_why": quick_why, "watch": [p for p in picks if p not in buys][:16], "sell": sells, "health": health,
