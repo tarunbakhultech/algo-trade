@@ -76,7 +76,16 @@ def score_matrix(M, helps, mom_weight=70):
 
 
 BASE = {"lever": 1.0, "every": 5, "stop_atr": 5.0, "trail": True, "keep_rank": 0.80, "regime": False, "slots": None,
-        "start": 20000.0, "monthly": 7500.0, "min_size": 0.0, "max_hold": 0, "target_r": 0.0}
+        "start": 20000.0, "monthly": 7500.0, "min_size": 0.0, "max_hold": 0, "target_r": 0.0, "quick": None}
+
+
+QUICK = {"near high": ("near_high", 0.9), "breakout": ("breakout50", 0.8), "vcp": ("vcp", 0.8)}
+
+
+def quick_signal(M, name):
+    """Shares strong enough for a short MTF trade: the chart pattern plus top momentum."""
+    key, mom = QUICK[name]
+    return M[key] & M["ok"] & (np.nan_to_num(M["mom"]) >= mom)
 
 
 def simulate(M, score, cfg, lo, hi, regime=None):
@@ -87,7 +96,9 @@ def simulate(M, score, cfg, lo, hi, regime=None):
     mtf_ok = M["size"] >= 0.6   # stand-in for Groww's MTF list: the more traded 40%
     cash, pos, nav, units = p["start"], {}, 1.0, p["start"]
     todo_sell, todo_buy, curve, trades, paid, last_px, stopped = set(), [], [], [], 0.0, {}, {}
-    month = None
+    month, qk, todo_quick = None, p["quick"], []
+    if qk:
+        sig = quick_signal(M, qk["sig"]) & mtf_ok & np.isfinite(score)
     for t in range(lo, hi):
         d = dt.date.fromordinal(days[t])
         if month is not None and d.month != month:
@@ -108,26 +119,38 @@ def simulate(M, score, cfg, lo, hi, regime=None):
             paid += fee
             if why != "rank":
                 stopped[s] = t   # not bought back for two weeks
-            trades.append((q["qty"] * (px - q["entry"]) - fee - q["fee"], px / q["entry"] - 1, t - q["t"], why))
+            trades.append((q["qty"] * (px - q["entry"]) - fee - q["fee"], px / q["entry"] - 1, t - q["t"], why, q["quick"]))
         # morning: yesterday evening's decisions
         for s in todo_sell:
             if s in pos and O[t, s] == O[t, s]:
                 close(s, float(O[t, s]), "rank")
         if todo_buy:
-            held = {s: {"value": q["qty"] * last_px[s]} for s, q in pos.items()}
-            eq = cash + sum(h["value"] for h in held.values())
+            held = {s: {"value": q["qty"] * last_px[s]} for s, q in pos.items() if not q["quick"]}
+            eq = cash + sum(q["qty"] * last_px[s] for s, q in pos.items())
+            own = cash + sum(q["quick"] for q in pos.values())       # without what the short MTF trades borrowed
             picks = [{"symbol": s, "price": float(O[t, s]) * (1 + SLIP), "atr": a, "score": sc, "mtf": p["lever"] > 1 and m}
                      for s, a, sc, m in todo_buy if O[t, s] == O[t, s]]
-            for o_ in allocate.plan(eq, cash, held, picks, p["lever"], p["slots"]):
+            for o_ in allocate.plan(eq, own, held, picks, p["lever"], p["slots"]):
                 s, px = o_["symbol"], float(O[t, o_["symbol"]]) * (1 + SLIP)
                 fee = costs.charge("buy", o_["value"], o_["mtf"])
                 cash -= o_["value"] + fee
                 paid += fee
                 a = next(x["atr"] for x in picks if x["symbol"] == s)
                 pos[s] = {"qty": o_["qty"], "entry": px, "stop": px * (1 - min(0.35, p["stop_atr"] * a)) if p["stop_atr"] else 0.0,
-                          "k": min(0.35, p["stop_atr"] * a), "top": px, "t": t, "mtf": o_["mtf"], "fee": fee}
+                          "k": min(0.35, p["stop_atr"] * a), "top": px, "t": t, "mtf": o_["mtf"], "fee": fee, "quick": 0.0, "goal": p["target_r"]}
                 last_px[s] = px
-        todo_sell, todo_buy = set(), []
+        if todo_quick:
+            eq = cash + sum(q["qty"] * last_px[s] for s, q in pos.items())
+            picks = [{"symbol": s, "price": float(O[t, s]) * (1 + SLIP), "atr": float(A[t - 1, s])} for s in todo_quick if s not in pos and O[t, s] == O[t, s]]
+            for o_ in allocate.quick(eq, max(0.0, -cash), sum(1 for q in pos.values() if q["quick"]), picks, qk):
+                s, px = o_["symbol"], float(O[t, o_["symbol"]]) * (1 + SLIP)
+                fee = costs.charge("buy", o_["value"], True)
+                cash -= o_["value"] + fee
+                paid += fee
+                k = min(0.35, qk["stop"] * float(A[t - 1, s]))
+                pos[s] = {"qty": o_["qty"], "entry": px, "stop": px * (1 - k), "k": k, "top": px, "t": t, "mtf": True, "fee": fee, "quick": o_["value"], "goal": qk["r"]}
+                last_px[s] = px
+        todo_sell, todo_buy, todo_quick = set(), [], []
         # the day itself: the stop order rests at the broker
         for s in list(pos):
             if L[t, s] != L[t, s]:
@@ -136,8 +159,8 @@ def simulate(M, score, cfg, lo, hi, regime=None):
             if q["stop"] and L[t, s] <= q["stop"]:
                 close(s, min(q["stop"], float(O[t, s])) if q["t"] < t else q["stop"], "stop")
                 continue
-            goal = q["entry"] * (1 + p["target_r"] * q["k"])
-            if p["target_r"] and H[t, s] >= goal:
+            goal = q["entry"] * (1 + q["goal"] * q["k"])
+            if q["goal"] and H[t, s] >= goal:
                 close(s, max(goal, float(O[t, s])) if q["t"] < t else goal, "target")
                 continue
             last_px[s] = float(C[t, s])
@@ -158,6 +181,8 @@ def simulate(M, score, cfg, lo, hi, regime=None):
         if (t - lo) % p["every"] == 0 or len(pos) == 0:
             row = score[t]
             for s in pos:
+                if pos[s]["quick"]:
+                    continue
                 if not (M["mom"][t, s] >= p["keep_rank"]) or (p["max_hold"] and t - pos[s]["t"] >= p["max_hold"]):
                     todo_sell.add(s)
             if not calm:
@@ -168,7 +193,20 @@ def simulate(M, score, cfg, lo, hi, regime=None):
             best = idx[np.argsort(-score[t, idx], kind="stable")][:25 + len(pos)]
             todo_buy = [(int(s), float(A[t, s]), float(score[t, s]), bool(mtf_ok[t, s])) for s in best
                         if s not in pos and t - stopped.get(int(s), -99) > 10]
+        if qk:
+            up = regime is None or bool(regime[t])
+            todo_sell |= {s for s, q in pos.items() if q["quick"] and (not up or t - q["t"] >= qk["hold"])}
+            if up:
+                idx = np.flatnonzero(sig[t])
+                todo_quick = [int(s) for s in idx[np.argsort(-score[t, idx], kind="stable")][:15] if s not in pos and t - stopped.get(int(s), -99) > 10]
     return report(curve, trades, paid)
+
+
+def quick_stats(tr):
+    if not tr:
+        return None
+    net = [x[0] / x[4] * 100 for x in tr]
+    return {"n": len(tr), "win": round(sum(v > 0 for v in net) / len(net) * 100, 1), "avg_net_pct": round(float(np.mean(net)), 2), "profit": round(sum(x[0] for x in tr))}
 
 
 def report(curve, trades, paid):
@@ -187,7 +225,7 @@ def report(curve, trades, paid):
     return {"cagr": round((float(n[-1]) ** (1 / yrs) - 1) * 100, 1), "max_dd": round(float((1 - n / peak).max()) * 100, 1), "years": years,
             "trades": len(trades), "win": round(len(wins) / len(trades) * 100, 1) if trades else 0.0,
             "pf": round(sum(x[0] for x in wins) / loss, 2) if loss else 0.0, "hold": round(float(np.mean([x[2] for x in trades])), 1) if trades else 0,
-            "charges": round(paid), "final": round(curve[-1][2]),
+            "quick": quick_stats([x for x in trades if len(x) > 4 and x[4]]), "charges": round(paid), "final": round(curve[-1][2]),
             "curve": [[c[0], round(c[1], 4)] for c in curve[::5]]}
 
 
@@ -203,6 +241,25 @@ def targets(daily, index, rules, log=print):
     for j, r in zip(jobs, res):
         log("[target %sR] %-4s cagr %6.1f%%  worst drop %5.1f%%  trades %4d  win %4.1f%%  pf %4.2f  %s" % (
             j[0], j[1], r["cagr"], r["max_dd"], r["trades"], r["win"], r["pf"], r["years"]))
+
+
+def quicks(daily, index, rules, log=print):
+    """Does a short MTF trade on top of the normal account pay? Every trade pays Groww's MTF
+    charges and interest. Decide on the years before the exam only."""
+    M = features.market(daily)
+    lo, (exam, end) = 260, blocks(M["days"])["exam"]
+    score, regime = score_matrix(M, rules["ideas"]), above_200(M, index["NIFTY500"])
+    cfg = {"stop_atr": rules["stop_atr"]["leader"], "keep_rank": rules["keep_rank"], "min_size": rules["min_size"], "regime": rules["regime"],
+           "target_r": rules["target_r"].get("leader", 0.0)}
+    grid = [None] + [{"sig": s, "frac": f, "hold": h, "stop": k, "r": r, "slots": 2} for s in QUICK for f in (0.5, 1.0) for h in (10, 20) for k in (3.0, 5.0) for r in (0.0, 2.0)]
+    past = run_all(lambda q: simulate(M, score, dict(cfg, quick=q), lo, exam, regime), grid)
+    order = sorted(range(1, len(grid)), key=lambda i: -good(past[i]))
+    late = run_all(lambda i: simulate(M, score, dict(cfg, quick=grid[i]), exam, end, regime), [0] + order[:3])
+    show = lambda r: "score %5.1f  cagr %6.1f%%  worst drop %5.1f%%  trades %4d  short MTF trades %s  %s" % (good(r), r["cagr"], r["max_dd"], r["trades"], r["quick"], r["years"])
+    for i in [0] + order:
+        log("[quick] past %s\n     %s" % (grid[i], show(past[i])))
+    for i, r in zip([0] + order[:3], late):
+        log("[quick] exam %s\n     %s" % (grid[i], show(r)))
 
 
 def index_report(M, idx, lo, hi):

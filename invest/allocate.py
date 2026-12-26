@@ -10,6 +10,7 @@ from __future__ import annotations
 SPARE = 0.015        # kept for charges
 MAX_SHARE = 0.45     # of the whole book in one stock
 MAX_SECTOR = 2       # stocks of one sector
+QUICK_MIN = 4000.0   # pledge and unpledge cost Rs 47, a smaller MTF trade cannot earn that back
 PENNY_SHARE = 0.20   # of the book in all penny stocks together
 
 
@@ -21,6 +22,24 @@ def slots(gross):
 def weight(score, atr_pct):
     """score 0..100. Risk parity, tilted towards the better score."""
     return (0.5 + score / 100.0) / max(0.012, min(0.06, atr_pct))
+
+
+def quick(equity, loan, n_held, picks, rule):
+    """Short MTF trades with borrowed money only. rule: "frac" of the own money may be borrowed in
+    all, in at most "slots" shares. Returns orders like plan()."""
+    room, free, out = equity * rule["frac"] - loan, rule["slots"] - n_held, []
+    for p in picks:
+        if free <= 0:
+            break
+        qty = int(room / free // p["price"])
+        if qty * p["price"] < QUICK_MIN:
+            qty = int(room // p["price"])          # one real position beats two tiny ones
+        if qty * p["price"] < QUICK_MIN:
+            continue
+        out.append({"symbol": p["symbol"], "qty": qty, "value": qty * p["price"], "mtf": True})
+        room -= qty * p["price"]
+        free -= 1
+    return out
 
 
 def plan(equity, cash, held, picks, lever=1.0, n_slots=None):
