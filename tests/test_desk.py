@@ -128,6 +128,13 @@ class Desk(unittest.TestCase):
         self.assertEqual(len(d.store.read_lines("notes.jsonl")), 2)
 
 
+class Form(unittest.TestCase):
+    def test_a_good_reading_note_fits(self):
+        good = {"topic": "a", "learned": "b", "useful": False, "test_market": "", "test_param": "", "test_value": ""}
+        self.assertTrue(claude_api.fits(good, nightdesk.READ_SCHEMA))
+        self.assertFalse(claude_api.fits(dict(good, useful="no"), nightdesk.READ_SCHEMA))
+
+
 class Alert(unittest.TestCase):
     def test_gemini_alert(self):
         now = dt.datetime(2026, 12, 28, 6, 0, tzinfo=UTC)

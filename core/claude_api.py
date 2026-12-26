@@ -243,6 +243,8 @@ def fits(x, schema):
         return isinstance(x, list) and all(fits(v, schema.get("items", {})) for v in x)
     if t in ("integer", "number"):
         return isinstance(x, (int, float)) and not isinstance(x, bool) and abs(x) < 1e9
+    if t == "boolean":
+        return isinstance(x, bool)
     return not t or isinstance(x, str)
 
 
