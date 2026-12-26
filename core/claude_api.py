@@ -23,6 +23,7 @@ import datetime as dt
 import importlib.util
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 
@@ -192,7 +193,10 @@ class GeminiError(Exception):
 def _gemini(cfg, kind, system, body, schema):
     """(answer, tokens in, tokens out, model). Tries the next model when one is gone or busy."""
     err = None
-    for model in cfg["gemini"]["models"][-1 if kind in SPARE else 0:]:
+    models = cfg["gemini"]["models"]
+    for n, model in enumerate([models[-1]] * 3 if kind in SPARE else models):
+        if n and kind in SPARE:
+            time.sleep(20 * n)      # nobody is waiting for it: let a busy model recover
         req = urllib.request.Request(GEMINI_URL % model, method="POST", headers={
             "x-goog-api-key": _key("gemini"), "Content-Type": "application/json"}, data=json.dumps({
                 "systemInstruction": {"parts": [{"text": system}]},

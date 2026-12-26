@@ -196,14 +196,14 @@ def cmd_keeper(minutes):
         print("[keeper] could not chain: %r" % (e,))
 
 
-def cmd_desk():
+def cmd_desk(jobs):
     """Research: every night-desk job once, printed only (nothing is published)."""
     from core import live, nightdesk
     desk = nightdesk.Desk(DATA_DIR, {n: get_market(n, DATA_DIR) for n in pool_members("india")})
     for k in (0, 1, 2, 3, 4):
         src, where, text, *_ = desk.passage(k)
         print("[desk] can read: %s, %s, %d characters: %r" % (src, where, len(text), text[2000:2100]))
-    for job in ("prep", "news", "read", "test", "test", "test"):
+    for job in jobs or ("prep", "news", "read", "test", "test", "test"):
         t0 = time.time()
         try:
             getattr(desk, "do_" + job)(dt.datetime.now(UTC))
@@ -805,7 +805,7 @@ def main():
         cmd_keeper(a.minutes)
         return
     if a.cmd == "desk":
-        cmd_desk()
+        cmd_desk(json.loads(a.grid).get("jobs"))
         return
     if a.cmd == "study":
         for n in markets(a.market):
