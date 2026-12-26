@@ -310,7 +310,7 @@ class Desk:
     # --- tests on old markets ---
     @staticmethod
     def window(k, now):
-        """The k-th stretch: jumps across the years, so neighbours in the queue are far apart."""
+        """The k-th stretch a change is tested on: jumps across the years and visits all of them."""
         spans = max(1, (now.date() - dt.timedelta(days=95) - FIRST_DAY).days // 90)
         return FIRST_DAY + dt.timedelta(days=90 * (k * (7 if spans % 7 else 5) % spans))
 
@@ -331,8 +331,10 @@ class Desk:
         if not ch:
             todo = [(a, v) for a, vs in sorted(nightly.space(name).items()) for v in vs if p.get(a) != v]
             ch, why = todo[(k // 3) % len(todo)], "baari-baari har setting"
-        self.save(test_no=k + 1, queue=queue)
-        frm = self.window(k, now)
+        tries = s.get("tries") or {}          # each change walks through the stretches on its own
+        key = "%s %s %s" % (name, ch[0], ch[1])
+        frm = self.window(tries.get(key, 0), now)
+        self.save(test_no=k + 1, queue=queue, tries=dict(tries, **{key: tries.get(key, 0) + 1}))
         until = dt.datetime.combine(frm + dt.timedelta(days=92), dt.time(0), tzinfo=m.tz)
         era = "%s se %s" % (frm.strftime("%b %Y"), (until - dt.timedelta(days=1)).strftime("%b %Y"))
         label = "Index F&O" if name == "indexopt" else "Stocks"

@@ -97,6 +97,16 @@ class Desk(unittest.TestCase):
         self.assertEqual((d.board()[0]["won"], d.board()[0]["ready"]), (1, False))
         self.assertIsNone(Store(self.tmp.name, "indexopt").read_json("params.json"))
 
+    def test_a_change_meets_a_new_stretch_every_time(self):
+        d, now = self.desk, ist(2026, 11, 28, 12, 0)
+        d.save(queue=[{"market": "indexopt", "param": "partial_r", "value": 1.5, "why": "x"}] * 4)
+        with mock.patch.object(d, "window", side_effect=d.window) as window, \
+                mock.patch.object(self.m, "fetch_all", side_effect=OSError("down")):
+            for _ in range(4):
+                d.save(test_no=1)
+                self.assertRaises(OSError, d.do_test, now)
+        self.assertEqual([c.args[0] for c in window.call_args_list], [0, 1, 2, 3])
+
     def test_only_wide_wins_reach_the_audit(self):
         rows = lambda wins, n: [{"market": "indexopt", "param": "partial_r", "to": 1.5, "era": str(i), "better": i < wins,
                                  "before": 0.0, "after": 0.05 if i < wins else -0.05, "trades": 100} for i in range(n)]

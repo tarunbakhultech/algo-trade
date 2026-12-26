@@ -141,6 +141,18 @@ def watchdog(running):
                 print("[watchdog] strategy lab overdue for %s: started it" % ", ".join(due))
     except Exception as e:
         print("[watchdog] lab: %r" % (e,))
+    try:  # the Saturday training: GitHub's own schedule sometimes never fires
+        st = Store(DATA_DIR, "indexopt").read_json("study.json", {}) or {}
+        today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        if "keeper" in running and now.weekday() == 5 and now.hour >= 9 and dt.datetime.fromisoformat(st.get("at", "2000-01-01T00:00:00+00:00")) < today \
+                and time.time() - _WATCH_MARKETS.get("study_started", 0) > 4 * 3600:
+            _WATCH_MARKETS["study_started"] = time.time()
+            runs = (_gh("GET", "/actions/workflows/study.yml/runs?per_page=5") or {}).get("workflow_runs", [])
+            if not any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
+                _gh("POST", "/actions/workflows/study.yml/dispatches", {"ref": "main"})
+                print("[watchdog] weekly training was skipped: started it")
+    except Exception as e:
+        print("[watchdog] training: %r" % (e,))
     if "keeper" not in running:
         try:
             runs = (_gh("GET", "/actions/workflows/keeper.yml/runs?per_page=5") or {}).get("workflow_runs", [])
