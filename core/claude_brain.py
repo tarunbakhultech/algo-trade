@@ -120,6 +120,13 @@ def lessons(store, n=5):
     return [x["text"] for x in (nl.get("lessons") or [])[-n:]]
 
 
+def _prep(store, market, now):
+    """The night desk's levels for today (core/nightdesk.py), if it made them."""
+    from .store import Store
+    d = Store(_dir(store), "desk").read_json("prep.json") or {}
+    return d.get("charts") if d.get("for") == _today(market, now) else None
+
+
 def _common(market, store, state, now, cfg):
     it = intel(market, store)
     return {"fii_dii": it.flows(), "heavyweights_chg_pct": it.heavyweights(cfg["heavyweights"]),
@@ -156,7 +163,8 @@ def session_plan(market, store, state, p, get_bars, now, log=print, client=None)
     pay = dict(_common(market, store, state, now, cfg), task="Plan for today's session",
                now=now.astimezone(market.tz).strftime("%Y-%m-%d %H:%M IST %A"),
                daily_ohlc={k.lstrip("@"): _days(b, market.tz) for k, b in get_bars().items() if k.startswith("@")},
-               option_chain={i: intel(market, store).chain(i, now) for i in ("NIFTY", "BANKNIFTY")})
+               option_chain={i: intel(market, store).chain(i, now) for i in ("NIFTY", "BANKNIFTY")},
+               levels_and_structure=_prep(store, market, now))
     ans, err = claude_api.ask(_dir(store), "plan", SYSTEM, pay, PLAN_SCHEMA, now, client=client, log=log)
     st["plan_try"] = now.isoformat()
     if ans:

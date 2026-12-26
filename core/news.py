@@ -30,9 +30,11 @@ BEAR = ["fall", "plunge", "slump", "crash", "drop", "tumble", "sell-off", "sello
 
 
 def fetch(market_name, limit=15, timeout=8):
-    q = QUERIES.get(market_name, QUERIES["india"])
-    hl = "en-IN&gl=IN&ceid=IN:en" if market_name in ("india", "indexopt") else "en-US&gl=US&ceid=US:en"
-    url = "https://news.google.com/rss/search?q=%s&hl=%s" % (urllib.parse.quote(q), hl)
+    return fetch_query(QUERIES.get(market_name, QUERIES["india"]), limit, timeout)
+
+
+def fetch_query(q, limit=15, timeout=8):
+    url = "https://news.google.com/rss/search?q=%s&hl=en-IN&gl=IN&ceid=IN:en" % urllib.parse.quote(q)
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (paper-trading-bot)"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         root = ET.fromstring(r.read())

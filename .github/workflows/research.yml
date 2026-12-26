@@ -4,7 +4,7 @@ name: research
 on:
   workflow_dispatch:
     inputs:
-      cmd: {description: "sweep | lab | nightly | verify | study | book (nothing is saved)", default: "sweep"}
+      cmd: {description: "sweep | lab | nightly | verify | study | book | desk (nothing is saved)", default: "sweep"}
       market: {description: "india | indexopt", default: "india"}
       days: {description: "sessions", default: "20"}
       grid: {description: "JSON grid, e.g. {\"min_score\": [7, 8]}", default: "{\"min_score\": [7, 8, 9]}"}
@@ -22,6 +22,7 @@ jobs:
       OUT_DIR: /tmp/study
       PYTHONUNBUFFERED: "1"
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+      GEMINI_API_KEY: ${{ inputs.cmd == 'desk' && secrets.GEMINI_API_KEY || '' }}
       CMD: ${{ inputs.cmd }}
       MARKET: ${{ inputs.market }}
       DAYS: ${{ inputs.days }}

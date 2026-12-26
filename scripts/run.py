@@ -79,7 +79,7 @@ def cmd_tick(name):
 
 
 def _tick_timeout(*_):
-    raise TimeoutError("tick took more than 240 s")
+    raise TimeoutError("took too long, stopped")
 
 
 def _sleep_to_next_bar(every):
@@ -133,7 +133,8 @@ def watchdog(running):
             print("[watchdog] %s: %r" % (lead, e))
     try:
         due = [n for n in MARKETS if lab_due(n, 30)]
-        if due and "lab" not in running:
+        if due and "lab" not in running and time.time() - _WATCH_MARKETS.get("lab_started", 0) > 3600:  # a failing lab is not restarted at once
+            _WATCH_MARKETS["lab_started"] = time.time()
             runs = (_gh("GET", "/actions/workflows/lab.yml/runs?per_page=5") or {}).get("workflow_runs", [])
             if not any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
                 _gh("POST", "/actions/workflows/lab.yml/dispatches", {"ref": "main", "inputs": {"market": "auto"}})
@@ -151,23 +152,67 @@ def watchdog(running):
 
 
 def cmd_keeper(minutes):
-    """Always-on lightweight guard (public repo only): every 5 minutes it starts
-    any market that is open (or opens within 5 min) but whose bot is silent,
-    then hands over to a fresh keeper run before the 6-hour job limit. This is
-    what makes the bots independent of GitHub's unreliable cron."""
+    """Always on (public repo only). Every 5 minutes it starts any market that is open (or
+    opens within 5 min) but whose bot is silent; while the market is closed it runs the night
+    desk (core/nightdesk.py). It hands over to a fresh run before the 6-hour job limit, which
+    makes the bots independent of GitHub's unreliable cron."""
     if not repo_is_public():
         print("[keeper] private repo: not running (would use paid minutes)")
         return
-    end = time.time() + minutes * 60
-    while time.time() + 300 < end:
-        subprocess.run(["git", "-C", DATA_DIR, "pull", "-q", "origin", "data"], capture_output=True)
-        watchdog({"keeper"})
-        time.sleep(300)
+    from core import live, nightdesk
+    clock = lambda: dt.datetime.now(UTC)
+    live.restore(ROOT)
+    desk = nightdesk.Desk(DATA_DIR, {n: get_market(n, DATA_DIR) for n in pool_members("india")},
+                          push=lambda doc: live.push(ROOT, "session.json", doc))
+    desk.heartbeat(clock)
+    end, checked = time.time() + minutes * 60, 0.0
+    waiting = False
+    while time.time() + 300 < end and not waiting:
+        if time.time() - checked >= 300:
+            checked = time.time()
+            subprocess.run(["git", "-C", DATA_DIR, "pull", "-q", "--rebase", "-X", "theirs", "origin", "data"], capture_output=True)
+            watchdog({"keeper"})
+            waiting = _asked_to_restart("keeper")
+        job = None
+        signal.signal(signal.SIGALRM, _tick_timeout)
+        signal.alarm(int(max(60, min(900, end - time.time() - 60))))   # a stuck job must not stop the guard
+        try:
+            job = desk.step(clock())
+        except Exception as e:
+            print("[desk] %r" % (e,))
+        finally:
+            signal.alarm(0)
+        if job:
+            git_commit("desk: %s" % job)
+        time.sleep(5 if job else 30)
+    desk.stop()
+    if waiting:
+        print("[keeper] a fresh run is waiting: handing over")
+        return
     try:
         _gh("POST", "/actions/workflows/keeper.yml/dispatches", {"ref": "main"})
         print("[keeper] handed over to the next keeper run")
     except Exception as e:
         print("[keeper] could not chain: %r" % (e,))
+
+
+def cmd_desk():
+    """Research: every night-desk job once, printed only (nothing is published)."""
+    from core import live, nightdesk
+    desk = nightdesk.Desk(DATA_DIR, {n: get_market(n, DATA_DIR) for n in pool_members("india")})
+    for k in (0, 1, 2, 3, 4):
+        src, where, text, *_ = desk.passage(k)
+        print("[desk] can read: %s, %s, %d characters: %r" % (src, where, len(text), text[2000:2100]))
+    for job in ("prep", "news", "read", "test", "test", "test"):
+        t0 = time.time()
+        try:
+            getattr(desk, "do_" + job)(dt.datetime.now(UTC))
+        except Exception as e:
+            print("[desk] %s FAILED: %r" % (job, e))
+        print("[desk] %s took %.0f s" % (job, time.time() - t0))
+    for x in live.STATE["feed"]:
+        print("   ", x["who"], "|", x["text"])
+    print(json.dumps({"prep": desk.store.read_json("prep.json"), "tests": desk.board(), "notes": desk.store.read_lines("notes.jsonl")}, ensure_ascii=False))
 
 
 def _asked_to_restart(name):
@@ -287,8 +332,13 @@ def cmd_loop(name, minutes, every, commit_every):
             finally:
                 signal.alarm(0)
         if host != "local":
-            from core import claude_api, live
-            live.push(ROOT, "session.json", live.document(dt.datetime.now(UTC), claude_api.meter(DATA_DIR, now)))
+            from core import claude_api, live, nightdesk
+            try:
+                extra = nightdesk.waiting(DATA_DIR, live.STATE["charts"], now, lead.tz)
+            except Exception as e:
+                print("[desk] %r" % (e,))
+                extra = {}
+            live.push(ROOT, "session.json", dict(live.document(dt.datetime.now(UTC), claude_api.meter(DATA_DIR, now)), **extra))
         if changed or time.time() - last_commit >= commit_every * 60:
             lease.note(DATA_DIR, host, now)
             git_commit("%s tick %s" % (name, now.isoformat(timespec="minutes")))
@@ -526,10 +576,13 @@ def _scan_history(name, path, log=print):
 
 
 def lab_due(name, hours=20):
+    """Never ran, too old, or a session has closed since (GitHub's own schedule can be hours late)."""
     lab = Store(DATA_DIR, name).read_json("lab.json", {}) or {}
     if not lab.get("ran_at"):
         return True
-    return (dt.datetime.now(UTC) - dt.datetime.fromisoformat(lab["ran_at"])).total_seconds() > hours * 3600
+    now, ran = dt.datetime.now(UTC), dt.datetime.fromisoformat(lab["ran_at"])
+    s = get_market(name, DATA_DIR).session(now)
+    return (now - ran).total_seconds() > hours * 3600 or bool(s and ran < s[1] and now > s[1] + dt.timedelta(minutes=20))
 
 
 def lab_markets(arg):
@@ -738,7 +791,7 @@ def cmd_verify(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab", "nightly", "study", "book"])
+    ap.add_argument("cmd", choices=["tick", "auto", "loop", "review", "backtest", "verify", "publish", "sweep", "keeper", "lab", "nightly", "study", "book", "desk"])
     ap.add_argument("market", nargs="?", default="all")
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--every", type=float, default=60)
@@ -750,6 +803,9 @@ def main():
         sys.exit(cmd_verify(a.market))
     if a.cmd == "keeper":
         cmd_keeper(a.minutes)
+        return
+    if a.cmd == "desk":
+        cmd_desk()
         return
     if a.cmd == "study":
         for n in markets(a.market):

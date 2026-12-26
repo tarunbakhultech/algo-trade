@@ -4,13 +4,20 @@ const LREPO = "tarunbakhultech/algo-trade";
 const CREW = {
   chart: ["Chart analyst", "Chart padhta hai", "#4aa3ff"], news: ["News desk", "Google News search karta hai", "#f4bd50"], ai: ["AI strategist", "Plan aur aakhri rai", "#a893ff"],
   risk: ["Risk manager", "Sabko rok sakta hai", "#f2706f"], exec: ["Execution trader", "Paper order lagata hai", "#46d37a"], audit: ["Auditor", "Strategy ko live test karta hai", "#5fd4d6"],
+  read: ["Researcher", "Kitaab aur research padhta hai", "#8fd46a"], prep: ["Agle session ka plan", "Kis level par kya dekhna hai", "#4aa3ff"],
   train: ["Trainer", "Purane data par practice", "#e59ad0"], data: ["Data engineer", "Upstox se candles laata hai", "#9fb0c3"],
 };
 const face = k => { const c = CREW[k][2]; return `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="26" height="21" rx="8" fill="${c}" opacity=".22"/><rect x="6.5" y="11" width="19" height="12" rx="5" fill="#0b0f14"/><circle cx="12" cy="17" r="2.2" fill="${c}"/><circle cx="20" cy="17" r="2.2" fill="${c}"/><path d="M16 7V3.5" stroke="${c}" stroke-width="2"/><circle cx="16" cy="3" r="2" fill="${c}"/></svg>`; };
 const secs = t => t ? Math.max(0, (Date.now() - new Date(t)) / 1000) : Infinity;
+const liveText = () => (LIVE.s.mode === "desk" ? "LIVE · market band, team taiyari kar rahi hai · " : "LIVE · ") + since(LIVE.s.at);
 const isLive = t => secs(t) < 240;
 const hm = t => new Date(t).toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
 const since = t => { const s = secs(t); return s < 90 ? Math.round(s) + " sec pehle" : s < 5400 ? Math.round(s / 60) + " min pehle" : ist(t); };
+
+const px0 = v => (+v).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+const dayName = d => new Date(d + "T12:00:00+05:30").toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "short" });
+const KNOB = { no_entries_first_min: "shuru ke itne minute entry nahi", no_entries_last_min: "aakhri itne minute entry nahi", max_hold_minutes: "trade max itne minute", partial_r: "aadha profit is R par", rsi_exhaust: "RSI thakaan filter", require_trend_agree: "trend saath ho", structure_stop: "stop structure ke peeche", liquidity_target: "target liquidity par", min_target_r: "kam se kam target R", min_stop_pct: "kam se kam stop %", opt_trail_atr: "option trailing ATR" };
+const val = v => v === true ? "haan" : v === false ? "nahi" : v;
 
 async function liveLoad() {
   const raw = `https://raw.githubusercontent.com/${LREPO}/`;
@@ -23,8 +30,10 @@ async function liveLoad() {
   const [s, t] = await Promise.all([get("session.json"), get("train.json")]);
   const newer = (a, b) => !a ? b : !b || new Date(a.at) >= new Date(b.at) ? a : b;
   LIVE.s = newer(s, LIVE.s); LIVE.t = newer(t, LIVE.t); LIVE.err = !s && !LIVE.s;
-  wallDraw();
+  wallDraw(); aiAsk();
 }
+
+const prepOf = sym => (((LIVE.s || {}).prep || {}).charts || []).find(x => x.symbol === sym);
 
 function candles(sym, c) {
   const el = document.querySelector("#mon-chart .cc"); if (!el) return;
@@ -35,11 +44,12 @@ function candles(sym, c) {
   const f = v => v.toLocaleString("en-IN", { maximumFractionDigits: 0 });
   let g = "";
   for (let k = 0; k < 5; k++) { const v = lo + (hi - lo) * (k + 0.5) / 5; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#1a232e"/>${Math.abs(y(v) - y(B[B.length - 1][4])) > 16 ? `<text x="${W - R + 6}" y="${y(v) + 4}" font-size="11" fill="#6d7f93">${f(v)}</text>` : ""}`; }
-  if (c.day_start > 0) g += `<line x1="${x(c.day_start) - step / 2}" x2="${x(c.day_start) - step / 2}" y1="${T}" y2="${H - BB}" stroke="#2d3a49" stroke-dasharray="3 4"/><text x="${x(c.day_start) + 2}" y="${H - 5}" font-size="11" fill="#6d7f93">aaj</text>`;
+  if (c.day_start > 0) g += `<line x1="${x(c.day_start) - step / 2}" x2="${x(c.day_start) - step / 2}" y1="${T}" y2="${H - BB}" stroke="#2d3a49" stroke-dasharray="3 4"/><text x="${x(c.day_start) + 2}" y="${H - 5}" font-size="11" fill="#6d7f93">${new Date(B[c.day_start][0] * 1000).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" })}</text>`;
   B.forEach((b, i) => { const up = b[4] >= b[1], col = up ? "#4aa3ff" : "#f2706f", t = y(Math.max(b[1], b[4])), h = Math.max(1, Math.abs(y(b[1]) - y(b[4])));
     g += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(b[2])}" y2="${y(b[3])}" stroke="${col}"/><rect x="${x(i) - bw / 2}" y="${t}" width="${bw}" height="${h}" fill="${col}"/>`; });
   const line = (v, col, name, dash) => { if (v == null || v > hi || v < lo) return ""; return `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.4" ${dash ? `stroke-dasharray="${dash}"` : ""}/><text x="${L + 4}" y="${y(v) - 4}" font-size="11" fill="#e8eef5" paint-order="stroke" stroke="#11171f" stroke-width="3">${name}</text>`; };
   g += line(c.vwap, "#a893ff", "VWAP") + line(c.liq_up, "#f4bd50", "liquidity upar", "5 4") + line(c.liq_dn, "#f4bd50", "liquidity neeche", "5 4");
+  const lv = prepOf(sym); if (lv) g += line(lv.pdh, "#46d37a", "pichhle din ka high", "7 3") + line(lv.pdl, "#46d37a", "pichhle din ka low", "7 3");
   if (c.trade) g += line(c.trade.entry, "#e8eef5", "entry", "2 3") + line(c.trade.stop, "#f2706f", "stop-loss", "2 3");
   (c.events || []).slice(-3).forEach(e => { const up = e.dir > 0, yy = y(up ? B[e.i][3] : B[e.i][2]) + (up ? 16 : -8), lab = e.kind === "choch" ? "CHoCH" : "BOS";
     g += `<text x="${Math.min(W - R - 24, Math.max(24, x(e.i)))}" y="${Math.min(H - BB - 2, Math.max(T + 8, yy))}" text-anchor="middle" font-size="11" font-weight="700" fill="#e8eef5" paint-order="stroke" stroke="#11171f" stroke-width="3">${up ? "▲" : "▼"} ${lab}</text>`; });
@@ -65,7 +75,7 @@ function wallView() {
   const mon = (id, size) => { const [n, j] = CREW[id]; return `<section class="mon ${size || ""}" id="mon-${id}"><header>${face(id)}<div><b>${n}</b><small>${j}</small></div><span class="live"><i></i><em style="font-style:normal"></em></span></header><p class="doing"></p><div class="body" style="flex:1;display:flex;flex-direction:column;min-width:0"></div></section>`; };
   setTimeout(wallDraw, 0);
   return `<div class="wall"><div class="bar0"><h2>Control room</h2><span class="live" id="wall-live"><i></i><em style="font-style:normal">jud raha hai…</em></span><span class="sp"></span><span class="tiny" style="color:#6d7f93">Sab asli kaam hai, har minute naya. Koi nakli animation nahi.</span></div>
-    <div class="grid-wall">${mon("chart", "w8")}${mon("news")}${mon("ai")}${mon("risk")}${mon("exec")}${mon("audit")}${mon("train")}${mon("data")}
+    <div class="grid-wall">${mon("chart", "w8")}${mon("news")}${mon("prep", "w8")}${mon("read")}${mon("ai")}${mon("risk")}${mon("exec")}${mon("audit")}${mon("train")}${mon("data")}
     <section class="mon w12"><header><div><b>Kisne kya kiya</b><small>Sabse naya upar</small></div></header><ul class="feed" id="wall-feed"></ul></section></div></div>`;
 }
 
@@ -73,13 +83,17 @@ function wallDraw() {
   if (!document.getElementById("wall-live")) return;
   const s = LIVE.s || {}, D = s.desks || {}, feed = s.feed || [], t = LIVE.t, on = isLive(s.at);
   const wl = document.getElementById("wall-live"); wl.className = "live" + (on ? " on" : "");
-  wl.lastElementChild.textContent = !LIVE.s ? (LIVE.err ? "Live data abhi nahi mila" : "jud raha hai…") : on ? "LIVE · " + since(s.at) : "Bot abhi band. Aakhri recording " + since(s.at);
+  wl.lastElementChild.textContent = !LIVE.s ? (LIVE.err ? "Live data abhi nahi mila" : "jud raha hai…") : on ? liveText() : "Bot abhi band. Aakhri recording " + since(s.at);
+  const desk = s.mode === "desk", job = desk && (s.busy || {}).job, next = desk && s.next_open;
   const base = k => k.split(":")[0], last = k => feed.find(f => base(f.who) === k);
   const box = k => document.querySelector("#mon-" + k + " .body");
   const lamp = (k, yes, txt) => { const e = document.querySelector("#mon-" + k + " header .live"); e.className = "live" + (yes ? " on" : ""); e.lastElementChild.textContent = txt; };
   const say = (k, txt) => typeInto(document.querySelector("#mon-" + k + " .doing"), k, txt);
   const none = txt => `<div class="none">${txt}</div>`;
-  for (const k of ["chart", "news", "ai", "risk", "exec", "audit", "data"]) { const l = last(k); lamp(k, on && k !== "ai", on ? (l ? hm(l.t) : "live") : "band"); if (l && k !== "chart") say(k, l.text); }
+  const WORK = { chart: "prep", news: "news", audit: "test", read: "read", prep: "prep" };
+  for (const k of ["chart", "news", "ai", "risk", "exec", "audit", "data", "read", "prep"]) { const l = last(k); lamp(k, on && k !== "ai", on ? (l ? hm(l.t) : "live") : "band"); if (l && k !== "chart") say(k, l.text);
+    if (on && desk && k !== "ai") lamp(k, true, job && WORK[k] === job ? "abhi kaam par" : k === "risk" || k === "exec" ? "agle session ke liye taiyaar" : l ? "aakhri kaam " + hm(l.t) : "taiyaar");
+    if (on && !desk && k === "read") lamp(k, false, "market ke baad"); }
 
   // chart analyst
   const C = s.charts || {}, syms = Object.keys(C);
@@ -92,6 +106,23 @@ function wallDraw() {
     candles(LIVE.sym, c);
     const l = feed.find(f => f.who === "chart:" + LIVE.sym); if (l) say("chart", l.text);
   } else box("chart").innerHTML = none("Market khulne ke 15 minute baad chart yahan live dikhega.");
+
+  // next session: the levels to wait for
+  const P = s.prep, W = s.wait || [], tw = { up: "upar", down: "neeche", range: "range" }, bw = { up: "Jhukav upar", down: "Jhukav neeche", mixed: "Jhukav saaf nahi" };
+  const ws = { door: "door", paas: "paas aa gaya", "toot gaya": "toot gaya", retest: "wapas test par", fail: "todkar wapas aaya" };
+  if (P && (P.charts || []).length) {
+    say("prep", `${dayName(P.for)} ke liye, ${ist(P.at)} ko bana.` + (desk ? " Trading day par subah 8 baje phir se taaza hota hai." : ""));
+    box("prep").innerHTML = `<div class="plans">${P.charts.map(c => `<div class="plan"><div class="ph"><b>${esc(c.symbol)}</b><span class="${c.bias === "up" ? "u" : c.bias === "down" ? "d" : ""}">${bw[c.bias] || ""}</span></div>
+      <div class="tfs">${["1h", "15m", "5m", "3m"].filter(k => c.structure[k]).map(k => `<span>${k} <b class="${c.structure[k] === "up" ? "u" : c.structure[k] === "down" ? "d" : ""}">${tw[c.structure[k]]}</b></span>`).join("")}</div>
+      ${c.setups.map(q => { const w = W.find(x => x.symbol === c.symbol && x.side === q.side), u = q.side === "long"; return `<div class="lvl"><span class="${u ? "u" : "d"}">${u ? "▲ Upar" : "▼ Neeche"}</span><span><b>${px0(q.level)}</b> ${u ? "ke upar" : "ke neeche"} 5 min candle band ho, phir wapas test kare${q.with_trend ? "" : ` <em>(trend saath nahi)</em>`}<br><small>Galat: ${px0(q.wrong)} · Jagah: ${px0(q.goal)} tak</small></span>${w ? `<i class="st ${esc(w.state.replace(" ", "-"))}">${ws[w.state] || ""}${w.state === "door" ? " " + px0(w.gap) + " pt" : ""}</i>` : ""}</div>`; }).join("")}
+      <small>Hafte ka high ${px0(c.week_high)}, low ${px0(c.week_low)} · Pivot ${px0(c.pivot)}${c.narrow ? " · pichhla din chhota tha, bada move aa sakta hai" : ""}</small></div>`).join("")}</div>
+      <p class="tiny" style="color:var(--m-text3);margin:8px 0 0">Yeh nazar rakhne ki list hai. Trade tabhi hogi jab training mein pass hua setup bane aur risk manager haan kahe.</p>`;
+  } else box("prep").innerHTML = none("Market band hone ke baad agle session ke levels yahan banenge.");
+
+  // researcher
+  const N = s.notes || [];
+  if (N.length || !window.NOTES) window.NOTES = N;
+  box("read").innerHTML = window.NOTES.length ? window.NOTES.slice(0, 2).map(x => `<div class="note"><b>${esc(x.topic)}</b><p>${esc(x.learned)}</p><small>${/^https:/.test(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a>` : esc(x.source)}, ${esc(x.where)}${x.test ? ` · test mein: ${esc(x.test)}` : ""}</small></div>`).join("") : none("Market ke baad har ghante kuch panne padhega aur yahan note likhega.");
 
   // news desk
   const n = D.news;
@@ -116,11 +147,13 @@ function wallDraw() {
   // execution trader
   const ps = Object.entries(D).filter(([k]) => k.startsWith("exec:")).flatMap(([, v]) => v.positions || []), tr = Object.entries(D).filter(([k]) => k.startsWith("exec:")).reduce((a, [, v]) => a + (v.trades || 0), 0);
   box("exec").innerHTML = ps.length ? ps.map(p => `<div class="ord"><span>${esc(p.name)}<br><span class="tiny" style="color:var(--m-text3)">${(+p.entry).toFixed(2)} se ${(+p.price || +p.entry).toFixed(2)}</span></span><b class="${p.pnl >= 0 ? "u" : "d"}">${p.pnl > 0 ? "+" : ""}₹${p.pnl.toLocaleString("en-IN")}</b></div>`).join("") : none(`Koi trade khuli nahi. Aaj ${tr} trade li. Risk manager ki haan ka intezaar.`);
-  if (!last("exec")) say("exec", on ? "Har minute stop-loss aur price dekh raha hai" : "Agle session ka intezaar");
+  if (!last("exec")) say("exec", on && !desk ? "Har minute stop-loss aur price dekh raha hai" : next ? "Agla session " + ist(next) : "Agle session ka intezaar");
 
   // auditor
+  const TB = s.tests || [];
   const au = Object.entries(D).filter(([k]) => k.startsWith("audit:")), nm = au.flatMap(([, v]) => v.names || []);
-  box("audit").innerHTML = nm.length ? `<div class="tags">${nm.slice(0, 10).map(x => { const [a, b] = x.split("|"); return `<span>${esc((SETUP[a.replace(" +structure", "")] || a.replace(" +structure", "")) + " · " + (b || ""))}</span>`; }).join("")}</div>` : none("Abhi koi test trade nahi chal rahi.");
+  if (desk) box("audit").innerHTML = TB.length ? `<p class="tiny" style="color:var(--m-text3);margin:0 0 6px">Alag-alag purane 3 mahine par ek-ek badlaav ka test. Kitne daur mein madad mili:</p>` + TB.slice(0, 5).map(x => `<div class="ord"><span>${esc(KNOB[x.param] || x.param)}: ${esc(String(val(x.to)))}<br><span class="tiny" style="color:var(--m-text3)">${x.market === "india" ? "Stocks" : "Index F&O"}, ${x.trades.toLocaleString("en-IN")} nakli trade</span></span><b class="${x.ready ? "u" : ""}">${x.won}/${x.rounds}</b></div>`).join("") : none("Pehla test chal raha hai. Nateeja yahan aayega.");
+  else box("audit").innerHTML = nm.length ? `<div class="tags">${nm.slice(0, 10).map(x => { const [a, b] = x.split("|"); return `<span>${esc((SETUP[a.replace(" +structure", "")] || a.replace(" +structure", "")) + " · " + (b || ""))}</span>`; }).join("")}</div>` : none("Abhi koi test trade nahi chal rahi.");
 
   // trainer
   const tl = t && isLive(t.at); lamp("train", tl, tl ? "practice chalu" : "agla: Saturday");
@@ -131,8 +164,20 @@ function wallDraw() {
   const dl = feed.filter(f => f.who === "data").slice(0, 5);
   box("data").innerHTML = dl.length ? `<div class="term">${dl.reverse().map(f => `<div>${hm(f.t)}  ${esc(f.text)}</div>`).join("")}</div>` : none("Candles ka intezaar.");
 
-  const names = { audit: "Auditor", chart: "Chart analyst", ai: "AI strategist", data: "Data engineer", news: "News desk", risk: "Risk manager", exec: "Execution" };
+  const names = { audit: "Auditor", chart: "Chart analyst", ai: "AI strategist", data: "Data engineer", read: "Researcher", wait: "Chart analyst", news: "News desk", risk: "Risk manager", exec: "Execution" };
   document.getElementById("wall-feed").innerHTML = feed.length ? feed.slice(0, 40).map(f => `<li><time>${hm(f.t)}</time><b>${names[base(f.who)] || esc(f.who)}</b><span class="${esc(f.tone || "")}">${esc(f.text)}</span></li>`).join("") : `<li style="display:block;color:var(--m-text3)">Bot ke chalte hi yahan har kaam likha aayega.</li>`;
+}
+
+// ---------- Gemini stopped answering ----------
+function aiAsk() {
+  const a = ((LIVE.s || {}).meter || {}).alert, d = document.getElementById("aidlg"), today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  if (!a) { if (d.open) d.close(); return; }
+  if (d.open || document.querySelector("dialog[open]") || secs(LIVE.s.at) > 86400 || store("aiLater") === today) return;
+  const why = { "key rejected": "Google ne key nahi maani", "rate limited": "free limit khatam ho gayi", timeout: "jawab time par nahi aaya", network: "Google tak connection nahi hua" }[a.why] || a.why;
+  document.getElementById("aibody").innerHTML = `<p>Gemini theek se jawab nahi de pa raha (${esc(why)}, ${ist(a.at)}).</p><p class="small">Bot ruka nahi hai: woh apne rules aur risk limits par chal raha hai, bas AI ki rai nahi mil rahi. Claude ki key lagte hi Claude kaam sambhal lega. Claude ki API paid hai.</p>`;
+  document.getElementById("aiLater").onclick = () => { store("aiLater", today); d.close(); };
+  document.getElementById("aiSwitch").onclick = () => { store("aiLater", today); d.close(); keyBox(); };
+  d.showModal();
 }
 
 // ---------- AI key ----------
@@ -155,6 +200,6 @@ liveLoad();
 let LT = 0;
 setInterval(() => { // GitHub allows 60 look-ups an hour, so once in 70 seconds, and only while the page is seen
   if (!document.hidden && Date.now() - LT > (LIVE.s && isLive(LIVE.s.at) ? 70000 : 180000)) { LT = Date.now(); liveLoad(); }
-  if (TAB === "live" && LIVE.s) { const e = document.getElementById("wall-live"); if (e && isLive(LIVE.s.at)) e.lastElementChild.textContent = "LIVE · " + since(LIVE.s.at); }
+  if (TAB === "live" && LIVE.s) { const e = document.getElementById("wall-live"); if (e && isLive(LIVE.s.at)) e.lastElementChild.textContent = liveText(); }
 }, 1000);
 setInterval(() => { const k = Object.keys((LIVE.s || {}).charts || {}); if (TAB === "live" && !LIVE.pinned && k.length > 1 && !document.hidden && !document.querySelector("#mon-chart:hover")) { LIVE.sym = k[(k.indexOf(LIVE.sym) + 1) % k.length]; wallDraw(); } }, 12000);

@@ -96,6 +96,17 @@ class IndiaMarket(Market):
             out.append(Bar(parse_ts(c[0]), float(c[1]), float(c[2]), float(c[3]), float(c[4]), float(c[5] or 0)))
         return out
 
+    def fetch_minutes(self, sym, now, minutes, days):
+        """Candles of another size for one symbol (the night desk's 3-minute chart)."""
+        key = urllib.parse.quote(self.instrument_keys().get(sym) or sym, safe="")
+        d = now.astimezone(IST).date()
+        path = "%d/%s/%s" % (minutes, d.isoformat(), (d - dt.timedelta(days=int(days * 1.6) + 4)).isoformat())
+        out = []
+        for url in ("%s/v3/historical-candle/%s/minutes/%s" % (API, key, path),
+                    "%s/v3/historical-candle/intraday/%s/minutes/%d" % (API, key, minutes)):
+            out += self._parse((http.get(url, self._headers()) or {}).get("data", {}).get("candles"))
+        return sort_dedupe(out)
+
     def fetch_bars(self, symbols, now, days=5):
         keys = self.instrument_keys()
         today = now.astimezone(IST).date()

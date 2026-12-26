@@ -159,6 +159,7 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
   <div class="health" id="health"></div>
   <dialog id="dlg"><div id="dlgBody"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="dlgMute">Don't show again</button><button class="btn" id="dlgOk">Got it</button></div></dialog>
   <dialog id="keydlg" class="dlg" aria-label="AI key"><div class="sec-title"><h2>AI key</h2><button class="btn ghost" onclick="document.getElementById('keydlg').close()">Band karo</button></div><div id="keybody"></div></dialog>
+  <dialog id="aidlg" class="dlg" aria-labelledby="aihead"><h2 id="aihead" style="margin-top:0">Tarun, humein Claude ki API par switch karna hoga</h2><div id="aibody"></div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn ghost" id="aiLater">Aaj ke liye baad mein</button><button class="btn" id="aiSwitch">Claude key lagao</button></div></dialog>
   <div id="toasts" aria-live="polite"></div>
   <p class="muted small" style="margin:2px 0 0">Sirf India: NIFTY, BANKNIFTY, SENSEX options aur 20 bade stocks. Nakli paisa, asli bhav.</p>
   <nav id="tabs" role="tablist"></nav>
@@ -796,7 +797,7 @@ function reportView(s, cur) {
       <h3 style="margin-top:12px">Training ka record</h3>${table(["Kab", "Signals", "Playbook", "Strategy"], hist.map(h => [ist(h.at), num(h.signals), h.approved ? "paas" : "paas nahi", esc((h.setups || []).map(q => SETUP[q] || q).join(", ") || "–")]), "")}</div>`;
   return day + book + learnt + filt + data;
 }
-const SETUP = {smart: "Smart confluence", orb: "Opening range breakout", rsi2: "RSI-2 pullback", noise_band: "Noise band breakout", engulf_level: "Engulfing at level", inside_bar: "Inside bar", vwap_trend: "VWAP trend", vwap_revert: "VWAP reversion", ema_pullback: "EMA pullback", sweep_reversal: "Sweep reversal", gap_fill: "Gap fill", choch: "CHoCH (SMC)", ob_retest: "Order block retest (SMC)", fvg_retest: "FVG retest (SMC)", liq_grab: "Liquidity grab (SMC)", day_trend: "Day trend"};
+const SETUP = {smart: "Smart confluence", orb: "Opening range breakout", rsi2: "RSI-2 pullback", noise_band: "Noise band breakout", level_retest: "Kal ka high/low retest", engulf_level: "Engulfing at level", inside_bar: "Inside bar", vwap_trend: "VWAP trend", vwap_revert: "VWAP reversion", ema_pullback: "EMA pullback", sweep_reversal: "Sweep reversal", gap_fill: "Gap fill", choch: "CHoCH (SMC)", ob_retest: "Order block retest (SMC)", fvg_retest: "FVG retest (SMC)", liq_grab: "Liquidity grab (SMC)", day_trend: "Day trend"};
 function guide() {
   return `<details><summary>Bot kaise kaam karta hai</summary><ol class="small">
     <li><b>Nakli paisa, asli bhav.</b> ₹2,00,000 ka ek pool, stocks aur index options dono ke liye. Koi asli order nahi lagta.</li>

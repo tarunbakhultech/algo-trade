@@ -13,7 +13,8 @@ Two providers, picked on every call by which key is in the environment:
   with the normal rules.
 
 The writers share the caps without sharing a file (git would conflict): the live session
-writes usage-live.jsonl, the after-close job usage-nightly.jsonl, the investor usage-invest.jsonl.
+writes usage-live.jsonl, the after-close job usage-nightly.jsonl, the investor usage-invest.jsonl,
+the night desk usage-desk.jsonl.
 """
 
 from __future__ import annotations
@@ -29,10 +30,11 @@ from .market import ROOT
 from .store import Store
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-WRITERS = ("live", "nightly", "invest")
-MAX_TOKENS = {"plan": 6000, "event": 2000, "check": 4000, "review": 9000, "picks": 6000}
-EFFORT = {"plan": "medium", "event": "low", "check": "low", "review": "medium", "picks": "medium"}
-SMALL = ("event",)
+WRITERS = ("live", "nightly", "invest", "desk")
+MAX_TOKENS = {"plan": 6000, "event": 2000, "check": 4000, "review": 9000, "picks": 6000, "read": 3000}
+EFFORT = {"plan": "medium", "event": "low", "check": "low", "review": "medium", "picks": "medium", "read": "low"}
+SMALL = ("event", "read")
+SPARE = ("read",)      # only the last Gemini model, so reading never eats the free calls that trading needs
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
 KEYS = {"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}
 
@@ -94,8 +96,20 @@ def meter(data_dir, now, cfg=None):
         out["status"] = "key_or_credit_problem"
     else:
         out["status"] = "on"
+    out["alert"] = gemini_alert(rows, now, cfg)
     out["provider"] = {"claude": "Claude", "gemini": "Gemini"}.get(provider(rows, now, cfg))
     return out
+
+
+def gemini_alert(rows, now, cfg=None):
+    """Set when Gemini is the brain in use and stopped answering: its key was rejected, or its last
+    three calls (within a day) all failed. The dashboard then asks the owner to switch to Claude."""
+    if provider(rows, now, cfg) != "gemini":
+        return None
+    last = [r for r in rows if _who(r) == "gemini" and (now - dt.datetime.fromisoformat(r["t"])).total_seconds() < 86400][-3:]
+    if last and not last[-1].get("ok") and (last[-1].get("err") == "key rejected" or len(last) == 3 and not any(r.get("ok") for r in last)):
+        return {"why": last[-1].get("err"), "at": last[-1]["t"], "since": last[0]["t"]}
+    return None
 
 
 def _key(who):
@@ -172,7 +186,7 @@ class GeminiError(Exception):
 def _gemini(cfg, kind, system, body, schema):
     """(answer, tokens in, tokens out, model). Tries the next model when one is gone or busy."""
     err = None
-    for model in cfg["gemini"]["models"]:
+    for model in cfg["gemini"]["models"][-1 if kind in SPARE else 0:]:
         req = urllib.request.Request(GEMINI_URL % model, method="POST", headers={
             "x-goog-api-key": _key("gemini"), "Content-Type": "application/json"}, data=json.dumps({
                 "systemInstruction": {"parts": [{"text": system}]},

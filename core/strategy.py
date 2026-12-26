@@ -14,6 +14,7 @@ import datetime as dt
 
 from . import analysis
 from . import candles, features, pa, smc
+from .bars import resample
 from .indicators import atr, ema, rsi, vwap
 
 DEFAULT_PARAMS = {
@@ -381,7 +382,7 @@ def _smart(symbol, day_bars, history, p, open_dt, tz, spread, ctx, a, bar_close,
 
 # --- Strategy Lab setups (documented, well-known intraday systems) -----------
 LAB_SETUPS = ("vwap_trend", "vwap_revert", "rsi2", "ema_pullback", "inside_bar", "engulf_level",
-              "sweep_reversal", "gap_fill", "choch", "ob_retest", "fvg_retest", "liq_grab", "noise_band", "day_trend")
+              "sweep_reversal", "gap_fill", "choch", "ob_retest", "fvg_retest", "liq_grab", "noise_band", "day_trend", "level_retest")
 REVERSAL = ("sweep_reversal", "engulf_level", "vwap_revert", "rsi2", "gap_fill", "ob_retest", "fvg_retest", "liq_grab")
 
 
@@ -414,6 +415,8 @@ def _lab_setup(name, day, combined, p, vw, ef, es, a, mins_from_open, combined_h
                    highs/lows are run, then the candle closes back inside.
     noise_band   - Zarattini, Barbon & Aziz (2024) intraday momentum: price leaves the band it
                    normally moves in by this time of day (checked every 30 minutes).
+    level_retest - yesterday's high/low is broken by a 5-minute close, price comes back to test
+                   it within an hour and closes away again, with the 15-minute chart agreeing.
     day_trend    - Gao, Han, Li & Zhou (2018) intraday momentum: at 2 PM IST join a day that has
                    already moved clearly one way.
     """
@@ -563,6 +566,24 @@ def _lab_setup(name, day, combined, p, vw, ef, es, a, mins_from_open, combined_h
         elif last.c < lb and last.c < vw:
             side = "short"
         f["band_pct"] = round(s * 100, 3)
+    elif name == "level_retest":
+        hist = combined[:-len(day)]
+        yd = [b for b in hist[-120:] if b.t.date() == hist[-1].t.date()] if hist else []
+        if len(day) < 4 or not yd or not a:
+            return None
+        for d, lv in ((1, max(b.h for b in yd)), (-1, min(b.l for b in yd))):
+            past = day[-13:-1]
+            broke = next((i for i in range(len(past) - 1, -1, -1) if (past[i].c - lv) * d > 0
+                          and ((past[i - 1].c if i else past[i].o) - lv) * d <= 0), None)
+            if broke is None or broke == len(past) - 1 or any((b.c - lv) * d < -0.3 * a for b in past[broke:]):
+                continue
+            ext = last.l if d > 0 else last.h
+            if (ext - lv) * d <= 0.3 * a and (last.c - lv) * d > 0 and (last.c - last.o) * d > 0 \
+                    and pa.structure(resample(combined[-300:], 15)) != ("down" if d > 0 else "up"):
+                side = "long" if d > 0 else "short"
+                f["level"] = round(lv, 2)
+                f["stop_at"] = min(ext, lv) - 0.3 * a if d > 0 else max(ext, lv) + 0.3 * a
+                break
     elif name == "day_trend":
         if not 280 <= mins_from_open <= 285:
             return None

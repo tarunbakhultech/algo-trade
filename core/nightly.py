@@ -229,6 +229,12 @@ def run(data_dir, markets, stores, now, days=80, log=print, client=None):
             if v and v[0] not in why:
                 ch.append(v)
                 why[v[0]] = e["why"][:200]
+        from .nightdesk import candidates
+        for k, v, w in candidates(data_dir, n):  # what the night desk found on older markets, tested again here
+            c = valid(n, k, v, params[n])
+            if c and k not in why and len(ch) < 3:
+                ch.append(c)
+                why[k] = w
         for k, v in rotation(n, params[n], latest, 2):  # keep exploring, with or without Claude
             if k not in why and len(ch) < 3:
                 ch.append((k, v))
