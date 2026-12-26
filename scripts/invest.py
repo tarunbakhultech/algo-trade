@@ -75,7 +75,8 @@ def cmd_nightly():
     print("[nightly] plan for %s: %d to buy, %d to watch, sell %s, health %s" % (plan["for"], len(plan["buy"]), len(plan["watch"]), plan["sell"], plan["health"]))
     for p in plan["buy"][:10]:
         print("   %-12s %5.1f  %s" % (p["symbol"], p["score"], p["why"]))
-    ctl, _ = control.read(cfg)
+    ctl, joined = control.read(cfg, (store.read_json("state.json") or {}).get("control"))
+    print("[control] read %s, auto buy %s, auto sell %s, mtf %sx" % (joined, ctl["auto_buy"], ctl["auto_sell"], ctl["mtf"]))
     try:
         store.write_json("ipo.json", {"at": now.isoformat(), "list": ipo.fetch(day, ctl["gmp"])})
     except Exception as e:

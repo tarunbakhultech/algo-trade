@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  issues: read
 
 concurrency:
   group: invest
@@ -25,7 +26,7 @@ jobs:
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      CONTROL_TOKEN: ${{ secrets.CONTROL_TOKEN }}
+      GH_TOKEN: ${{ github.token }}   # reads the owner's switch commands (issues)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

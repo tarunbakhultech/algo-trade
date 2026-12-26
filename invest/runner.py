@@ -80,7 +80,7 @@ def document(data_dir, now=None):
     cfg, store = config(), Store(data_dir, "invest")
     now = now or dt.datetime.now(UTC)
     st = store.read_json("state.json") or bot.new_state(cfg, now)
-    ctl = st.get("control") or control.clean(None, cfg["defaults"])
+    ctl = st.get("control") or control.start(cfg["defaults"])
     eq, loan = bot.equity(st), max(0.0, -st["cash"])
     ipo = store.read_json("ipo.json") or {}
     return {"at": now.isoformat(timespec="seconds"), "mode": st["mode"], "equity": round(eq, 2), "put_in": st["put_in"], "cash": round(st["cash"], 2),
@@ -88,7 +88,7 @@ def document(data_dir, now=None):
             "interest_day": round(bot.costs.interest(loan), 2), "mtf_left": round(max(0.0, eq * (ctl["mtf"] - 1) - loan)), "charges": round(st["charges"], 2),
             "positions": [dict({k: p[k] for k in ("name", "qty", "entry", "stop", "target", "last", "mtf", "kind", "since")}, symbol=s) for s, p in sorted(st["positions"].items())],
             "cards": list(st["cards"].values()), "trades": st["trades"][-40:], "log": st["log"][-20:], "curve": st["curve"][-400:],
-            "control": {k: ctl[k] for k in ("auto_buy", "auto_sell", "stop_all", "mtf")}, "joined": st.get("control_joined", False),
+            "control": {k: ctl[k] for k in ("auto_buy", "auto_sell", "stop_all", "mtf", "seen")}, "joined": st.get("control_joined", False),
             "plan": store.read_json("plan.json"), "ipos": ipo.get("list") or [], "ipo_error": ipo.get("error"), "study": store.read_json("study.json") or study()}
 
 

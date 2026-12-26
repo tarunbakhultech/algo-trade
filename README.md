@@ -25,8 +25,8 @@ A second paper account (Rs 20,000 plus monthly top-ups) that holds NSE stocks fo
   numbers and news, and writes tomorrow's plan and the IPO list (`data` branch, `invest/`).
 * `india.yml`, market hours: buys and sells from that plan every minute and guards the stop losses.
 * Auto Buy / Auto Sell ON: no question asked. OFF: a card in the Groww tab waits for a yes.
-  Stop losses always work. The switches live in the private repository `algo-control`; the bot
-  reads them with the secret `CONTROL_TOKEN`.
+  Stop losses always work. A tap opens a prefilled GitHub issue
+  ("bot auto_buy off"); the bot obeys only issues the owner submitted himself (`invest/control.py`).
 * `invest-research.yml` (`study`): the 11-year backtest the rules in `config/invest.json` come from.
 
 ## Layout

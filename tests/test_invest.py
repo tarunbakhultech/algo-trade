@@ -22,7 +22,7 @@ def plan(*buy, sell=None):
 
 
 def ctl(**kw):
-    return dict(control.clean(None, CFG["defaults"]), **kw)
+    return dict(control.start(CFG["defaults"]), **kw)
 
 
 def candle(px, now=NOW, lo=None, hi=None, o=None):
@@ -161,10 +161,28 @@ class Account(unittest.TestCase):
 
 
 class Around(unittest.TestCase):
-    def test_control_ignores_nonsense(self):
-        c = control.clean({"auto_buy": "yes", "mtf": 9, "stop_all": True, "decisions": {"x": "maybe", "y": "yes"},
-                           "deposits": [{"id": "a", "amount": "5"}, {"id": "b", "amount": 10}]}, CFG["defaults"])
-        self.assertEqual((c["auto_buy"], c["mtf"], c["stop_all"], c["decisions"], len(c["deposits"])), (CFG["defaults"]["auto_buy"], CFG["defaults"]["mtf"], True, {"y": "yes"}, 1))
+    def issue(self, n, title, login="tarunbakhultech", app=None):
+        return {"number": n, "title": title, "user": {"login": login, "type": "User"}, "performed_via_github_app": app}
+
+    def test_only_the_owners_own_taps_count(self):
+        rows = [self.issue(9, "bot mtf 3", login="stranger"), self.issue(8, "bot mtf 4", app={"id": 1}), dict(self.issue(7, "bot mtf 2"), pull_request={}),
+                self.issue(6, "bot auto_buy off"), self.issue(5, "bot auto_buy on"), self.issue(4, "bot fund 5000"), self.issue(3, "please bot mtf 4"),
+                self.issue(2, "bot yes B-2026-12-28-M&M"), self.issue(1, "bot gmp abc-limited-ipo 25.5")]
+        c, ok = control.read(CFG, None, get=lambda repo: rows)
+        self.assertTrue(ok)
+        self.assertEqual((c["auto_buy"], c["mtf"], c["seen"]), (False, 1, 6))
+        self.assertEqual((c["decisions"], c["gmp"]), ({"B-2026-12-28-M&M": "yes"}, {"abc-limited-ipo": 25.5}))
+        self.assertEqual(c["deposits"], [{"id": "issue-4", "amount": 5000.0}])
+        again, _ = control.read(CFG, c, get=lambda repo: rows)      # the same list twice changes nothing
+        self.assertEqual(again, c)
+
+    def test_a_failed_read_never_turns_auto_on(self):
+        def down(repo):
+            raise OSError("no network")
+        last = dict(control.start(CFG["defaults"]), auto_buy=False)
+        self.assertEqual(control.read(CFG, last, get=down), (last, False))
+        c, _ = control.read(CFG, None, get=down)
+        self.assertEqual((c["auto_buy"], c["auto_sell"]), (False, False))
 
     def test_company_points(self):
         h = lambda c, *v: {"category": c, "history": [{"period": p, "value": x} for p, x in zip(("Mar 2026", "Mar 2025"), v)]}

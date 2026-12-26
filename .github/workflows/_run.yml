@@ -22,7 +22,6 @@ jobs:
       PYTHONUNBUFFERED: "1"
       GH_TOKEN: ${{ github.token }}
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
-      CONTROL_TOKEN: ${{ inputs.market == 'india' && secrets.CONTROL_TOKEN || '' }}  # the owner's switches (private repo algo-control)
       # AI brain (Claude if its key is set, else Gemini): India jobs and the nightly lab only. Never stored in the repo.
       GEMINI_API_KEY: ${{ (inputs.cmd == 'lab' || inputs.market == 'india' || inputs.market == 'indexopt' || inputs.market == 'all') && secrets.GEMINI_API_KEY || '' }}
       ANTHROPIC_API_KEY: ${{ (inputs.cmd == 'lab' || inputs.market == 'india' || inputs.market == 'indexopt' || inputs.market == 'all') && secrets.ANTHROPIC_API_KEY || '' }}

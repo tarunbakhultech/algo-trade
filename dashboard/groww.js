@@ -1,10 +1,8 @@
 // The Groww tab: money, holdings, picks, approvals and the Auto switches of the Auto Investor (invest/).
-// Everyone may read the paper account. Switches and approvals are written to a private repository with a
-// token that only this phone holds, so a stranger who opens the page can look but not press anything.
-const G = { d: null, c: null, sha: null, err: null, busy: false };
-const GCTL = "tarunbakhultech/algo-control", GKEY = "groww_token";
+// A switch opens a GitHub issue with the title filled in; submitting it is the command. The bot obeys only
+// issues that the owner submitted himself, so a stranger can look here but not change anything.
+const G = { d: null, issues: [], wait: null };
 const rs = (v, d = 0) => v == null ? "–" : money(v, "INR", d);
-const gtoken = () => { try { return localStorage.getItem(GKEY) || ""; } catch (e) { return ""; } };
 const KIND = { leader: "Leader", dip: "Dip", penny: "Penny", dividend: "Dividend" };
 
 async function growwLoad() {
@@ -12,63 +10,48 @@ async function growwLoad() {
     const r = await fetch(`https://raw.githubusercontent.com/${LREPO}/${window.LIVE_AT || "live"}/invest.json`, { cache: "no-store" });
     if (r.ok) G.d = await r.json();
   } catch (e) { /* keep the last copy */ }
-  if (gtoken() && !G.busy) await ctlRead();
   if (TAB === "groww") growwDraw();
 }
-async function ctlCall(method, body) {
-  return fetch(`https://api.github.com/repos/${GCTL}/contents/control.json`, { method, cache: "no-store", body: body && JSON.stringify(body),
-    headers: { Authorization: "Bearer " + gtoken(), Accept: "application/vnd.github+json" } });
-}
-async function ctlRead() {
+// GitHub allows 60 anonymous reads an hour: on opening, on coming back to the page and every 5 minutes
+async function growwIssues() {
+  const owner = LREPO.split("/")[0];
   try {
-    const r = await ctlCall("GET");
-    if (r.status === 404) { G.c = {}; G.sha = null; G.err = "control.json abhi nahi hai, pehla switch dabate hi ban jayega."; return; }
-    if (!r.ok) { G.c = null; G.err = r.status === 401 ? "Token galat hai ya expire ho gaya." : "GitHub ne mana kiya (" + r.status + ")."; return; }
-    const j = await r.json(); G.sha = j.sha; G.c = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g, ""))))); G.err = null;
-  } catch (e) { G.err = "Internet ki dikkat, thodi der mein phir try hoga."; }
+    const r = await fetch(`https://api.github.com/repos/${LREPO}/issues?state=all&sort=created&direction=desc&per_page=100&creator=${owner}`, { cache: "no-store" });
+    if (r.ok) G.issues = (await r.json()).filter(i => i.user && i.user.login === owner && !i.performed_via_github_app && !i.pull_request)
+      .map(i => [i.number, i.title.trim().split(/\s+/)]).filter(i => i[1][0] === "bot").reverse();
+    if (G.wait && G.issues.some(i => i[1].join(" ") === G.wait.cmd && i[0] > G.wait.after)) { toast("Bot ko mil gaya", "good"); G.wait = null; }
+  } catch (e) { /* the bot reads them anyway */ }
+  if (TAB === "groww") growwDraw();
 }
-// change(control) edits the newest copy; if someone else wrote in between, GitHub refuses and it is tried again
-async function ctlWrite(change, done) {
-  if (!gtoken()) return growwKeyBox();
-  if (G.busy) return; G.busy = true;
-  try {
-    for (let i = 0; i < 3; i++) {
-      await ctlRead(); if (!G.c) break;
-      const c = JSON.parse(JSON.stringify(G.c)); change(c); c.at = new Date().toISOString();
-      const r = await ctlCall("PUT", { message: "control", sha: G.sha || undefined, content: btoa(unescape(encodeURIComponent(JSON.stringify(c, null, 1)))) });
-      if (r.ok) { G.c = c; G.sha = (await r.json()).content.sha; G.err = null; toast(done, "good"); return; }
-      if (r.status !== 409 && r.status !== 422) { G.err = "Save nahi hua (" + r.status + ")."; break; }
-    }
-    toast(esc(G.err || "Save nahi hua, dobara dabao."), "error");
-  } catch (e) { toast("Save nahi hua, internet dekho.", "error"); } finally { G.busy = false; growwDraw(); }
+const gLink = cmd => `https://github.com/${LREPO}/issues/new?title=${encodeURIComponent(cmd)}&body=${encodeURIComponent("Bas neeche hara button (Create) dabao. Kuch likhna nahi hai.")}`;
+function gSend(cmd) {
+  G.wait = { cmd, after: Math.max(0, ...G.issues.map(i => i[0])) };
+  window.open(gLink(cmd), "_blank", "noopener");
+  growwDraw();
 }
-const eff = k => (G.c && G.c[k] !== undefined) ? G.c[k] : ((G.d || {}).control || {})[k];
-function gSwitch(k) { const to = !eff(k), n = { auto_buy: "Auto Buy", auto_sell: "Auto Sell", stop_all: "STOP" }[k]; ctlWrite(c => { c[k] = to; }, `${n} ${to ? "ON" : "OFF"} ho gaya`); }
-function gDial(n) { ctlWrite(c => { c.mtf = n; }, n === 1 ? "MTF band" : `MTF ${n}x ho gaya`); }
-function gAnswer(id, a) { ctlWrite(c => { c.decisions = Object.assign({}, c.decisions, { [id]: a }); const ks = Object.keys(c.decisions); while (ks.length > 60) delete c.decisions[ks.shift()]; }, a === "yes" ? "Haan bhej diya, bot 1-2 minute mein karega" : "Na bhej diya"); }
+// what the bot knows, plus the commands it has not read yet
+function eff(k) {
+  const c = (G.d || {}).control || {};
+  let v = c[k];
+  for (const [n, t] of G.issues) if (n > (c.seen || 0) && t[1] === k) v = k === "mtf" ? Number(t[2]) : t[2] === "on";
+  return v;
+}
+const gFold = f => { const m = {}; for (const [, t] of G.issues) f(m, t); return m; };
+const gDecisions = () => gFold((m, t) => { if (t[1] === "yes" || t[1] === "no") m[t[2]] = t[1]; });
+const gGmps = () => gFold((m, t) => { if (t[1] === "gmp") m[t[2]] = t[3]; });
+const gSwitch = k => gSend(`bot ${k} ${eff(k) ? "off" : "on"}`), gDial = n => gSend(`bot mtf ${n}`), gAnswer = (id, a) => gSend(`bot ${a} ${id}`);
 function gFund() {
-  const v = Number(document.getElementById("gfund").value); if (!(v > 0 && v <= 1e7)) return toast("Sahi amount likho.", "error");
-  ctlWrite(c => { c.deposits = (c.deposits || []).concat({ id: "d" + Date.now(), amount: v }); }, `${rs(v)} jod diya`);
+  const v = Math.round(Number(document.getElementById("gfund").value)); if (!(v > 0 && v < 1e7)) return toast("Sahi amount likho.", "error");
+  gSend(`bot fund ${v}`);
 }
-function gGmp(id) { const v = Number(document.getElementById("gmp-" + id).value); if (isNaN(v)) return; ctlWrite(c => { c.gmp = Object.assign({}, c.gmp, { [id]: v }); }, "GMP save ho gaya"); }
-function growwKeyBox() {
-  document.getElementById("dlgBody").innerHTML = `<h2>Phone ko jodo</h2><p class="small">Ek baar karna hai. Token sirf isi phone mein rahega.</p><ol class="small">
-    <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub par naya token</a> banao. Repository access: <b>Only select repositories</b>, sirf <b>algo-control</b>.</li>
-    <li>Permissions mein <b>Contents: Read and write</b>.</li><li>Token yahan paste karo.</li></ol>
-    <input id="gtok" type="password" autocomplete="off" aria-label="GitHub token" placeholder="github_pat_..." class="gin" style="width:100%">
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="gsave">Jodo</button>${gtoken() ? `<button class="btn ghost" id="gdrop">Token hatao</button>` : ""}</div>`;
-  document.getElementById("dlgMute").style.display = "none"; document.getElementById("dlg").showModal();
-  document.getElementById("gsave").onclick = async () => { const t = document.getElementById("gtok").value.trim(); if (!t) return; localStorage.setItem(GKEY, t); await ctlRead();
-    if (!G.c) { localStorage.removeItem(GKEY); toast(esc(G.err), "error"); return; } document.getElementById("dlg").close(); toast("Phone jud gaya", "good"); growwDraw(); };
-  const x = document.getElementById("gdrop"); if (x) x.onclick = () => { localStorage.removeItem(GKEY); G.c = null; document.getElementById("dlg").close(); growwDraw(); };
-}
+function gGmp(id) { const v = Number(document.getElementById("gmp-" + id).value); if (!isNaN(v) && Math.abs(v) < 1e5) gSend(`bot gmp ${id} ${v}`); }
 
 function gSwitchRow(k, name, on, off) {
   const v = !!eff(k);
   return `<div class="gsw"><div><b>${name}</b><div class="tiny">${v ? on : off}</div></div><button role="switch" aria-checked="${v}" aria-label="${name}" class="sw ${k === "stop_all" ? "red" : ""}" onclick="gSwitch('${k}')"><i></i></button></div>`;
 }
 function gCards(d) {
-  const mine = (G.c || {}).decisions || {}, open = (d.cards || []).filter(c => c.status === "open");
+  const mine = gDecisions(), open = (d.cards || []).filter(c => c.status === "open");
   if (!open.length) return "";
   return `<div class="card gask"><h2>Aapki haan chahiye (${open.length})</h2>${open.map(c => `<div class="gcard"><div class="sec-title"><h3>${c.side === "buy" ? "Khareedo" : "Becho"}: ${esc(c.symbol)}</h3><span class="chip wait">${esc(c.side === "buy" ? KIND[c.kind] || c.kind : c.why)}</span></div>
     <div class="stats">${stat(c.side === "buy" ? "Paisa" : "Share", c.side === "buy" ? rs(c.value) : c.qty, `${c.qty} share × ${rs(c.price, 2)}${c.mtf ? ", MTF" : ""}`)}${c.side === "buy" ? stat("Stop loss", rs(c.stop, 2), c.target ? "target " + rs(c.target, 2) : "upar jaane par SL peeche chalega") : stat("Abhi tak", rs(c.pnl), "", cls(c.pnl))}</div>
@@ -80,15 +63,16 @@ function growwView() {
   const d = G.d;
   if (!d) return `<div class="card"><h2>Groww Auto Investor</h2><div class="empty">Bot ka pehla scan aate hi yahan fund, holdings aur picks dikhenge.</div></div>`;
   const pos = d.positions || [], pl = d.plan || {}, h = pl.health || {}, s = d.study, bad = Object.entries(h).filter(([, v]) => v);
-  const pnl = d.equity - d.put_in, on = !!gtoken() && !!G.c;
+  const pnl = d.equity - d.put_in;
   const money_ = `<div class="card"><div class="sec-title"><h2>Fund</h2><span class="chip wait">${d.mode === "paper" ? "Paper: nakli paisa" : "Asli paisa"}</span></div><div class="stats">
     ${stat("Kul value", rs(d.equity), `aapne dala ${rs(d.put_in)}`)}${stat("Profit / loss", (pnl > 0 ? "+" : "") + rs(pnl), pct(d.return_pct) + " return", cls(pnl))}
     ${stat("Khali cash", rs(Math.max(0, d.cash)), "charges ke liye thoda bachta hai")}${stat("Stocks mein", rs(d.invested), pos.length + " stock")}
     ${stat("MTF udhaar", rs(d.loan), d.loan ? `byaj ${rs(d.interest_day, 2)} roz` : "abhi kuch nahi")}${stat("MTF limit baaki", rs(d.mtf_left), `dial ${d.control.mtf}x par`)}
     ${stat("Charges ab tak", rs(d.charges), "brokerage, tax, byaj")}</div>
     ${(d.curve || []).length > 1 ? `<div style="margin-top:12px">${lineChart(d.curve.map(x => ({ t: x[0], equity: x[2] })), "INR", 200, "Groww account ki value")}</div>` : ""}</div>`;
-  const ctl = `<div class="card"><div class="sec-title"><h2>Auto</h2><button class="hchip ${on ? "ok" : "warn"}" onclick="growwKeyBox()"><span class="dot"></span>${on ? "Phone juda hai" : "Phone jodo"}</button></div>
-    ${G.err && gtoken() ? `<p class="small neg">${esc(G.err)}</p>` : ""}${on ? "" : `<p class="small muted">Switch dabane ke liye pehle phone jodo.</p>`}
+  const ctl = `<div class="card"><div class="sec-title"><h2>Auto</h2></div>
+    <p class="small muted">Button dabane par GitHub khulega, wahan hara <b>Create</b> button dabao. Sirf aapke account se chalega.</p>
+    ${G.wait ? `<p class="small"><span class="chip wait">Baaki hai</span> <a href="${esc(gLink(G.wait.cmd))}" target="_blank" rel="noopener">GitHub par Create dabao</a>, phir yahan wapas aao.</p>` : ""}
     ${gSwitchRow("auto_buy", "Auto Buy", "Bot khud khareedega", "Pehle aapse poochega")}${gSwitchRow("auto_sell", "Auto Sell", "Bot khud bechega", "Pehle aapse poochega. Stop loss tab bhi khud lagega")}${gSwitchRow("stop_all", "STOP", "Naye order band hain. Stop loss chalu hai", "Sab chalu")}
     <div class="gsw"><div><b>MTF</b><div class="tiny">1x = sirf apna paisa</div></div><div class="seg" role="group" aria-label="MTF dial">${[1, 2, 3, 4].map(n => `<button aria-pressed="${eff("mtf") === n}" onclick="gDial(${n})">${n}x</button>`).join("")}</div></div>
     ${d.mode === "paper" ? `<div class="gsw"><div><b>Fund jodo</b><div class="tiny">Har mahine ka top-up</div></div><div style="display:flex;gap:6px"><input id="gfund" class="gin" type="number" inputmode="numeric" min="1" placeholder="5000" aria-label="Amount"><button class="btn ghost" onclick="gFund()">Jodo</button></div></div>` : ""}</div>`;
@@ -104,10 +88,10 @@ function growwView() {
     ${pl.calm === false ? `<p class="small"><span class="chip stop">Ruka hai</span> Market 200 DMA ke niche hai, naya khareed band.</p>` : ""}
     ${(pl.buy || []).length ? `<ul class="clog">${pl.buy.slice(0, 8).map(pick).join("")}</ul>` : `<div class="empty">Abhi koi pick nahi.</div>`}
     ${(pl.watch || []).length ? `<details style="margin-top:8px"><summary>Sirf nazar mein (${pl.watch.length}): dip, dividend aur baaki</summary><p class="tiny" style="margin:6px 0 0">Bot inhe khud nahi khareedta. Dip wala tareeka backtest mein nuksaan mein tha, dividend ka purana data nahi hai isliye test nahi hua.</p><ul class="clog">${pl.watch.map(pick).join("")}</ul></details>` : ""}</div>`;
-  const all = d.ipos || [], ipos = all.filter(x => x.close), later = all.filter(x => !x.close), V = { apply: ["go", "apply karo"], watch: ["wait", "dekho"], skip: ["idle", "chhodo"] };
+  const gm = gGmps(), all = d.ipos || [], ipos = all.filter(x => x.close), later = all.filter(x => !x.close), V = { apply: ["go", "apply karo"], watch: ["wait", "dekho"], skip: ["idle", "chhodo"] };
   const ipo = `<div class="card"><h2>IPO</h2><p class="small muted">Rule: GMP 15%+ aur subscription 30x+. GMP unofficial hota hai, isliye aap khud daalo.</p>${d.ipo_error ? `<p class="small"><span class="chip wait">Data nahi</span> ${esc(d.ipo_error)}</p>` : ""}${table(["IPO", "Price", "Ek lot", "Band hoga", "Subscription", "GMP ₹", "Faisla"], ipos.map(x => [
     `<b>${esc(x.name)}</b>${x.type === "sme" ? ` <span class="chip idle">SME</span>` : ""}`, rs(x.price), rs(x.lot_cost), esc(x.close || "–"), x.subscription == null ? "–" : x.subscription + "x",
-    `<input id="gmp-${esc(x.id)}" class="gin" style="width:72px" type="number" aria-label="GMP" value="${esc(((G.c || {}).gmp || {})[x.id] ?? "")}" onchange="gGmp('${esc(x.id)}')">`, `<span class="chip ${V[x.verdict][0]}">${V[x.verdict][1]}</span>`]), "Abhi koi IPO khula nahi hai.")}${later.length ? `<p class="tiny" style="margin:8px 0 0">Aane wale (date nahi aayi): ${later.map(x => esc(x.name.replace(/ IPO$/, ""))).join(", ")}</p>` : ""}</div>`;
+    `<input id="gmp-${esc(x.id)}" class="gin" style="width:72px" type="number" aria-label="GMP" value="${esc(gm[x.id] ?? "")}" onchange="gGmp('${esc(x.id)}')">`, `<span class="chip ${V[x.verdict][0]}">${V[x.verdict][1]}</span>`]), "Abhi koi IPO khula nahi hai.")}${later.length ? `<p class="tiny" style="margin:8px 0 0">Aane wale (date nahi aayi): ${later.map(x => esc(x.name.replace(/ IPO$/, ""))).join(", ")}</p>` : ""}</div>`;
   const tr = `<div class="card"><h2>Band hui trades</h2>${table(["Stock", "Kharid", "Becha", "Profit / loss", "Wajah", "Kab"], [...(d.trades || [])].reverse().slice(0, 20).map(t => [esc(t.symbol), rs(t.entry, 2), rs(t.exit, 2),
     `<span class="${cls(t.pnl)}">${t.pnl > 0 ? "+" : ""}${rs(t.pnl)} (${pct(t.pct)})</span>`, esc({ stop: "stop loss", target: "target", plan: "plan se bahar", margin: "margin kam" }[t.why] || t.why), istDay(t.out)]), "Abhi koi trade band nahi hui.")}
     ${(d.log || []).length ? `<h3 style="margin-top:12px">Bot ne kya kiya</h3><ul class="clog">${[...d.log].reverse().slice(0, 10).map(l => `<li><span class="tiny">${ist(l.t)}</span> ${esc(l.text)}</li>`).join("")}</ul>` : ""}</div>`;
@@ -128,4 +112,5 @@ function growwDraw() {
   v.innerHTML = `<div id="groww" class="stack">${html}</div>`;
   v.querySelectorAll("details").forEach((x, i) => { x.open = !!open[i]; });
 }
-setTimeout(growwLoad, 1500); setInterval(growwLoad, 60000);
+setTimeout(() => { growwLoad(); growwIssues(); }, 1500); setInterval(growwLoad, 60000); setInterval(growwIssues, 300000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) growwIssues(); });
