@@ -284,6 +284,8 @@ def full(daily, index, log=print):
         for b in x:
             log("[%s] %-4s %s" % (n, b, show(x[b])))
             x[b].pop("curve")
+    for x in out["index"].values():
+        x.pop("curve")
     for x in out["dial"].values():
         x["past"].pop("curve"), x["exam"].pop("curve")
     return out

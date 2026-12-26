@@ -20,6 +20,12 @@ def config():
         return json.load(f)
 
 
+def study():
+    """The backtest the current rules were taken from."""
+    with open(os.path.join(ROOT, "config", "invest-study.json")) as f:
+        return json.load(f)
+
+
 def holidays():
     with open(os.path.join(ROOT, "config", "markets", "india.json")) as f:
         return set(json.load(f)["holidays"])
@@ -83,7 +89,7 @@ def document(data_dir, now=None):
             "positions": [dict({k: p[k] for k in ("name", "qty", "entry", "stop", "target", "last", "mtf", "kind", "since")}, symbol=s) for s, p in sorted(st["positions"].items())],
             "cards": list(st["cards"].values()), "trades": st["trades"][-40:], "log": st["log"][-20:], "curve": st["curve"][-400:],
             "control": {k: ctl[k] for k in ("auto_buy", "auto_sell", "stop_all", "mtf")}, "joined": st.get("control_joined", False),
-            "plan": store.read_json("plan.json"), "ipos": ipo.get("list") or [], "ipo_error": ipo.get("error"), "study": store.read_json("study.json")}
+            "plan": store.read_json("plan.json"), "ipos": ipo.get("list") or [], "ipo_error": ipo.get("error"), "study": store.read_json("study.json") or study()}
 
 
 def publish(data_dir):
