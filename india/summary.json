@@ -2,15 +2,15 @@
  "about": "Live NSE prices come from your Upstox account. Orders are NOT sent to Upstox: the bot fills them on paper at the live price and deducts Upstox's real intraday charges (brokerage, STT, GST...). Stocks share ONE Rs 2,00,000 paper pool with the index options (NIFTY/BANKNIFTY/SENSEX) below. Stocks use 5x intraday (MIS) margin like Upstox gives, and each stock trade risks only 0.5% (Rs 1,000). STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker. CLAUDE BRAIN (Dec 2026): Claude makes a pre-market plan, reads big events and gives a final yes/no before each trade, with a stop behind chart structure and a realistic target. It can only make the bot more careful: it cannot open a trade the rules did not find, raise the risk, or bypass the breaker. Without an API key or credit the rules run alone.",
  "balance": 200000.0,
  "brain": {
-  "allow": true,
+  "allow": false,
   "counts": {
-   "choppy": 9,
-   "range": 10,
+   "choppy": 11,
+   "range": 8,
    "trend": 1
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [
-   "range: risk x0.75"
+   "choppy market: no trade"
   ],
   "regimes": {
    "ADANIENT": "choppy",
@@ -19,11 +19,11 @@
    "BHARTIARTL": "range",
    "HCLTECH": "choppy",
    "HDFCBANK": "range",
-   "HINDUNILVR": "range",
+   "HINDUNILVR": "choppy",
    "ICICIBANK": "choppy",
    "INFY": "choppy",
    "ITC": "range",
-   "KOTAKBANK": "range",
+   "KOTAKBANK": "choppy",
    "LT": "range",
    "M&M": "range",
    "MARUTI": "choppy",
@@ -31,11 +31,11 @@
    "RELIANCE": "trend",
    "SBIN": "choppy",
    "SUNPHARMA": "choppy",
-   "TATASTEEL": "choppy",
-   "TCS": "range"
+   "TATASTEEL": "range",
+   "TCS": "choppy"
   },
-  "risk_mult": 0.75,
-  "updated": "2026-12-28T07:10:20.000112+00:00"
+  "risk_mult": 0.0,
+  "updated": "2026-12-28T07:20:20.000114+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -539,6 +539,14 @@
   {
    "equity": 200000.0,
    "t": "2026-12-28T07:10:20.000112+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-28T07:15:20.000104+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-28T07:20:20.000114+00:00"
   }
  ],
  "gate": {
@@ -549,7 +557,7 @@
   "why": "no strategy survived the 5-year training, so this market is watch only"
  },
  "health": {
-  "checked": "2026-12-28T07:10:20.000112+00:00",
+  "checked": "2026-12-28T07:20:20.000114+00:00",
   "issues": [],
   "status": "ok"
  },
@@ -1221,18 +1229,85 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "low volume today (0.9x)"
+    ],
     "blocked": null,
-    "chg_pct": -0.51,
+    "chg_pct": -0.07,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.60%)",
+     "weaker than NIFTY (-0.16%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 45 healthy",
+     "RSI 31 healthy"
+    ],
+    "levels": {
+     "orh": 1228.0,
+     "orl": 1220.1,
+     "pdh": 1235.6,
+     "pdl": 1223.0,
+     "pivot": 1229.1333,
+     "st_line": 1232.37,
+     "vwap": 1231.3665
+    },
+    "max": 10,
+    "price": 1228.0,
+    "regime": "trend",
+    "score": 9,
+    "side": "short",
+    "symbol": "RELIANCE",
+    "watch": "short on a 5-min close below 1223.00"
+   },
+   {
+    "against": [
+     "low volume today (0.8x)"
+    ],
+    "blocked": null,
+    "chg_pct": -0.84,
+    "for": [
+     "BANKNIFTY bearish",
+     "weaker than BANKNIFTY (-0.76%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 41 healthy"
+    ],
+    "levels": {
+     "orh": 1389.0,
+     "orl": 1374.0,
+     "pdh": 1403.8,
+     "pdl": 1389.5,
+     "pivot": 1395.5333,
+     "st_line": 1390.97,
+     "vwap": 1384.2506
+    },
+    "max": 10,
+    "price": 1381.6,
+    "regime": "range",
+    "score": 9,
+    "side": "short",
+    "symbol": "AXISBANK",
+    "watch": "short on a 5-min close below 1374.00"
+   },
+   {
+    "against": [
+     "MACD momentum against"
+    ],
+    "blocked": null,
+    "chg_pct": -0.47,
+    "for": [
+     "NIFTY bearish",
+     "weaker than NIFTY (-0.57%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 42 healthy",
      "volume 1.2x normal"
     ],
     "levels": {
@@ -1242,31 +1317,64 @@
      "pdl": 295.45,
      "pivot": 298.75,
      "st_line": 296.305,
-     "vwap": 295.8442
+     "vwap": 295.8176
     },
     "max": 10,
-    "price": 295.0,
+    "price": 295.1,
     "regime": "range",
-    "score": 10,
+    "score": 9,
     "side": "short",
     "symbol": "ITC",
     "watch": "short on a 5-min close below 294.60"
    },
    {
     "against": [
-     "low volume today (0.9x)"
+     "low volume today (0.6x)"
     ],
     "blocked": null,
-    "chg_pct": -0.53,
+    "chg_pct": -0.69,
     "for": [
-     "BANKNIFTY bearish",
-     "weaker than BANKNIFTY (-0.45%)",
+     "NIFTY bearish",
+     "weaker than NIFTY (-0.79%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 27 healthy"
+     "RSI 46 healthy"
+    ],
+    "levels": {
+     "orh": 158.59,
+     "orl": 157.01,
+     "pdh": 160.1,
+     "pdl": 157.76,
+     "pivot": 158.7567,
+     "st_line": 158.106,
+     "vwap": 157.5676
+    },
+    "max": 10,
+    "price": 157.32,
+    "regime": "range",
+    "score": 9,
+    "side": "short",
+    "symbol": "TATASTEEL",
+    "watch": "short on a 5-min close below 157.01"
+   },
+   {
+    "against": [
+     "RSI 24 not ideal",
+     "low volume today (0.9x)"
+    ],
+    "blocked": null,
+    "chg_pct": -0.59,
+    "for": [
+     "BANKNIFTY bearish",
+     "weaker than BANKNIFTY (-0.50%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot"
     ],
     "levels": {
      "orh": 860.9,
@@ -1275,97 +1383,31 @@
      "pdl": 854.0,
      "pivot": 859.6,
      "st_line": 859.54,
-     "vwap": 856.8046
+     "vwap": 856.7456
     },
     "max": 10,
-    "price": 855.25,
+    "price": 854.75,
     "regime": "range",
-    "score": 9,
+    "score": 8,
     "side": "short",
     "symbol": "HDFCBANK",
     "watch": "short on a 5-min close below 854.00"
    },
    {
     "against": [
-     "low volume today (0.8x)"
+     "stronger than NIFTY (+0.04%)",
+     "low volume today (0.6x)"
     ],
     "blocked": null,
-    "chg_pct": -0.94,
+    "chg_pct": 0.14,
     "for": [
-     "BANKNIFTY bearish",
-     "weaker than BANKNIFTY (-0.86%)",
+     "NIFTY bearish",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 35 healthy"
-    ],
-    "levels": {
-     "orh": 1389.0,
-     "orl": 1374.0,
-     "pdh": 1403.8,
-     "pdl": 1389.5,
-     "pivot": 1395.5333,
-     "st_line": 1390.97,
-     "vwap": 1384.3231
-    },
-    "max": 10,
-    "price": 1380.2,
-    "regime": "range",
-    "score": 9,
-    "side": "short",
-    "symbol": "AXISBANK",
-    "watch": "short on a 5-min close below 1374.00"
-   },
-   {
-    "against": [
-     "RSI 22 not ideal",
-     "low volume today (0.9x)"
-    ],
-    "blocked": null,
-    "chg_pct": -0.12,
-    "for": [
-     "NIFTY bearish",
-     "weaker than NIFTY (-0.22%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot"
-    ],
-    "levels": {
-     "orh": 1228.0,
-     "orl": 1220.1,
-     "pdh": 1235.6,
-     "pdl": 1223.0,
-     "pivot": 1229.1333,
-     "st_line": 1232.37,
-     "vwap": 1231.4591
-    },
-    "max": 10,
-    "price": 1227.3,
-    "regime": "trend",
-    "score": 8,
-    "side": "short",
-    "symbol": "RELIANCE",
-    "watch": "short on a 5-min close below 1223.00"
-   },
-   {
-    "against": [
-     "RSI 23 not ideal",
-     "low volume today (0.6x)"
-    ],
-    "blocked": null,
-    "chg_pct": 0.09,
-    "for": [
-     "NIFTY bearish",
-     "weaker than NIFTY (-0.00%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot"
+     "RSI 25 healthy"
     ],
     "levels": {
      "orh": 1942.5,
@@ -1373,61 +1415,28 @@
      "pdh": 1985.0,
      "pdl": 1930.6,
      "pivot": 1951.8667,
-     "st_line": 1952.33,
-     "vwap": 1946.8328
+     "st_line": 1950.47,
+     "vwap": 1946.7574
     },
     "max": 10,
-    "price": 1941.8,
+    "price": 1942.7,
     "regime": "range",
     "score": 8,
     "side": "short",
     "symbol": "BHARTIARTL",
     "watch": "short on a 5-min close below 1931.90"
-   },
-   {
-    "against": [
-     "above VWAP",
-     "low volume today (0.8x)"
-    ],
-    "blocked": null,
-    "chg_pct": 0.07,
-    "for": [
-     "NIFTY bearish",
-     "weaker than NIFTY (-0.03%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below CPR pivot",
-     "RSI 46 healthy"
-    ],
-    "levels": {
-     "orh": 13276.0,
-     "orl": 13182.0,
-     "pdh": 13490.0,
-     "pdl": 13190.0,
-     "pivot": 13303.6667,
-     "st_line": 13305.3,
-     "vwap": 13236.6463
-    },
-    "max": 10,
-    "price": 13240.0,
-    "regime": "choppy",
-    "score": 8,
-    "side": "short",
-    "symbol": "MARUTI",
-    "watch": "short on a 5-min close below 13190.00"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": 0.097,
+    "chg_pct": 0.098,
     "name": "NIFTY",
     "pdh": 25496.25,
     "pdl": 25253.0,
     "pivot": 25343.2167,
-    "price": 25304.95,
+    "price": 25305.1,
     "reasons": [
      "above today's open",
      "EMA 9 below 21",
@@ -1439,12 +1448,12 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.082,
+    "chg_pct": -0.084,
     "name": "BANKNIFTY",
     "pdh": 63235.45,
     "pdl": 62666.0,
     "pivot": 62959.5167,
-    "price": 62925.15,
+    "price": 62923.9,
     "reasons": [
      "above today's open",
      "EMA 9 below 21",
@@ -1456,12 +1465,12 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": 0.133,
+    "chg_pct": 0.134,
     "name": "SENSEX",
     "pdh": 82998.66,
     "pdl": 82102.55,
     "pivot": 82429.0133,
-    "price": 82295.34,
+    "price": 82296.09,
     "reasons": [
      "up 0.13% vs yesterday",
      "above today's open",
@@ -1474,14 +1483,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 3.622,
+    "chg_pct": 3.701,
     "name": "VIX",
     "pdh": 13.49,
     "pdl": 12.53,
     "pivot": 12.9067,
-    "price": 13.16,
+    "price": 13.17,
     "reasons": [
-     "up 3.62% vs yesterday",
+     "up 3.70% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -1492,7 +1501,7 @@
    }
   ],
   "min_score": 8,
-  "updated": "2026-12-28T07:10:20.000112+00:00",
+  "updated": "2026-12-28T07:20:20.000114+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2025,7 +2034,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-28T07:10:20.000112+00:00",
+ "updated": "2026-12-28T07:20:20.000114+00:00",
  "week": {
   "id": "2026-W53",
   "realized": 0.0,
