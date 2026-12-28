@@ -4,17 +4,17 @@
  "brain": {
   "allow": true,
   "counts": {
-   "range": 3
+   "choppy": 3
   },
-  "mood": "range",
+  "mood": "choppy",
   "notes": [],
   "regimes": {
-   "BANKNIFTY": "range",
-   "NIFTY": "range",
-   "SENSEX": "range"
+   "BANKNIFTY": "choppy",
+   "NIFTY": "choppy",
+   "SENSEX": "choppy"
   },
   "risk_mult": 1.0,
-  "updated": "2026-12-28T07:38:20.000114+00:00"
+  "updated": "2026-12-28T07:44:20.269099+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -126,6 +126,17 @@
    "symbol": "BANKNIFTY",
    "t": "2026-12-28T11:45:00+05:30",
    "why": "no strike fits the risk limit"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "rsi2",
+   "side": "short",
+   "structure": null,
+   "symbol": "SENSEX",
+   "t": "2026-12-28T13:10:00+05:30",
+   "why": "paused: big news just now, waiting 20 min: Budget, Q3 earnings to set market direction in 2027 as Nifty heads for near-flat 2026 clos"
   }
  ],
  "equity": 200000.0,
@@ -1249,17 +1260,41 @@
   {
    "equity": 200000.0,
    "t": "2026-12-28T07:38:20.000114+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-28T07:39:20.000099+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-28T07:40:20.000115+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-28T07:41:20.000107+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-28T07:42:20.000105+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-28T07:43:20.000122+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-28T07:44:20.269099+00:00"
   }
  ],
  "gate": {
   "active": "Playbook: 4 strategies, 0.30% risk",
   "breaker": null,
   "dd_pct": 0.0,
-  "paused": true,
-  "why": "big news just now, waiting 20 min: Budget, Q3 earnings to set market direction in 2027 as Nifty heads for near-flat 2026 clos"
+  "paused": false,
+  "why": null
  },
  "health": {
-  "checked": "2026-12-28T07:38:20.000114+00:00",
+  "checked": "2026-12-28T07:44:20.269099+00:00",
   "issues": [],
   "status": "ok"
  },
@@ -1976,7 +2011,7 @@
   "deploy_target_r": 1.5,
   "ema_fast": 9,
   "ema_slow": 21,
-  "entries_paused": true,
+  "entries_paused": false,
   "event_days": [],
   "exit_run": true,
   "flatten_last_min": 15,
@@ -2022,7 +2057,6 @@
   "opt_trail_start_r": 1.0,
   "or_minutes": 15,
   "partial_r": 0,
-  "pause_why": "big news just now, waiting 20 min: Budget, Q3 earnings to set market direction in 2027 as Nifty heads for near-flat 2026 clos",
   "playbook": [
    {
     "k": 3,
@@ -2079,77 +2113,17 @@
   "candidates": [
    {
     "against": [
-     "stronger than BANKNIFTY (+0.15%)",
-     "not below CPR pivot"
+     "Supertrend against",
+     "not above CPR pivot"
     ],
     "blocked": null,
-    "chg_pct": 0.12,
+    "chg_pct": 0.26,
     "for": [
-     "BANKNIFTY bearish",
+     "NIFTY bullish",
+     "stronger than NIFTY (+0.08%)",
      "EMA trend agrees",
-     "Supertrend agrees",
      "MACD momentum agrees",
-     "RSI 43 healthy"
-    ],
-    "levels": {
-     "orh": 25299.85,
-     "orl": 25176.7,
-     "pdh": 25496.25,
-     "pdl": 25253.0,
-     "pivot": 25343.2167,
-     "st_line": 25340.935
-    },
-    "max": 8,
-    "price": 25312.0,
-    "regime": "range",
-    "score": 6,
-    "side": "short",
-    "symbol": "NIFTY",
-    "watch": "buy NIFTY 25300 PE on a 5-min close below 25253.00"
-   },
-   {
-    "against": [
-     "NIFTY neutral",
-     "not below CPR pivot"
-    ],
-    "blocked": null,
-    "chg_pct": -0.02,
-    "for": [
-     "weaker than NIFTY (-0.15%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "RSI 34 healthy"
-    ],
-    "levels": {
-     "orh": 62926.55,
-     "orl": 62438.3,
-     "pdh": 63235.45,
-     "pdl": 62666.0,
-     "pivot": 62959.5167,
-     "st_line": 63109.61
-    },
-    "max": 8,
-    "price": 62961.85,
-    "regime": "range",
-    "score": 5,
-    "side": "short",
-    "symbol": "BANKNIFTY",
-    "watch": "buy BANKNIFTY 63000 PE on a 5-min close below 62666.00"
-   },
-   {
-    "against": [
-     "NIFTY neutral",
-     "stronger than NIFTY (+0.07%)",
-     "not below CPR pivot"
-    ],
-    "blocked": null,
-    "chg_pct": 0.2,
-    "for": [
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "RSI 44 healthy"
+     "RSI 52 healthy"
     ],
     "levels": {
      "orh": 82272.06,
@@ -2160,76 +2134,137 @@
      "st_line": 82420.635
     },
     "max": 8,
-    "price": 82347.17,
-    "regime": "range",
-    "score": 4,
-    "side": "short",
+    "price": 82402.24,
+    "regime": "choppy",
+    "score": 6,
+    "side": "long",
     "symbol": "SENSEX",
-    "watch": "buy SENSEX 82300 PE on a 5-min close below 82102.55"
+    "watch": "buy SENSEX 82400 CE on a 5-min close above 82570.64"
+   },
+   {
+    "against": [
+     "BANKNIFTY neutral",
+     "Supertrend against",
+     "not above CPR pivot"
+    ],
+    "blocked": null,
+    "chg_pct": 0.18,
+    "for": [
+     "stronger than BANKNIFTY (+0.09%)",
+     "EMA trend agrees",
+     "MACD momentum agrees",
+     "RSI 52 healthy"
+    ],
+    "levels": {
+     "orh": 25299.85,
+     "orl": 25176.7,
+     "pdh": 25496.25,
+     "pdl": 25253.0,
+     "pivot": 25343.2167,
+     "st_line": 25340.935
+    },
+    "max": 8,
+    "price": 25326.0,
+    "regime": "choppy",
+    "score": 4,
+    "side": "long",
+    "symbol": "NIFTY",
+    "watch": "buy NIFTY 25350 CE on a 5-min close above 25373.55"
+   },
+   {
+    "against": [
+     "weaker than NIFTY (-0.09%)",
+     "EMA trend against",
+     "Supertrend against",
+     "MACD momentum against",
+     "RSI 47 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 0.09,
+    "for": [
+     "NIFTY bullish",
+     "above CPR pivot"
+    ],
+    "levels": {
+     "orh": 62926.55,
+     "orl": 62438.3,
+     "pdh": 63235.45,
+     "pdl": 62666.0,
+     "pivot": 62959.5167,
+     "st_line": 63109.61
+    },
+    "max": 8,
+    "price": 63036.85,
+    "regime": "choppy",
+    "score": 3,
+    "side": "long",
+    "symbol": "BANKNIFTY",
+    "watch": "buy BANKNIFTY 63000 CE on a 5-min close above 63203.60"
    }
   ],
   "headline": "Indices disagree: trading stocks only in the direction of their own index.",
   "indices": [
    {
-    "bias": "neutral",
-    "chg_pct": 0.125,
+    "bias": "bullish",
+    "chg_pct": 0.18,
     "name": "NIFTY",
     "pdh": 25496.25,
     "pdl": 25253.0,
     "pivot": 25343.2167,
-    "price": 25312.0,
+    "price": 25326.0,
     "reasons": [
-     "up 0.12% vs yesterday",
+     "up 0.18% vs yesterday",
      "above today's open",
-     "EMA 9 below 21",
+     "EMA 9 above 21",
      "Supertrend down",
-     "MACD falling"
+     "MACD rising"
     ],
-    "score": -1
+    "score": 3
    },
    {
-    "bias": "bearish",
-    "chg_pct": -0.024,
+    "bias": "neutral",
+    "chg_pct": 0.095,
     "name": "BANKNIFTY",
     "pdh": 63235.45,
     "pdl": 62666.0,
     "pivot": 62959.5167,
-    "price": 62961.85,
+    "price": 63036.85,
     "reasons": [
      "above today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD falling"
-    ],
-    "score": -2
-   },
-   {
-    "bias": "neutral",
-    "chg_pct": 0.196,
-    "name": "SENSEX",
-    "pdh": 82998.66,
-    "pdl": 82102.55,
-    "pivot": 82429.0133,
-    "price": 82347.17,
-    "reasons": [
-     "up 0.20% vs yesterday",
-     "above today's open",
-     "EMA 9 below 21",
-     "Supertrend down",
-     "MACD falling"
+     "MACD falling",
+     "above CPR pivot"
     ],
     "score": -1
    },
    {
     "bias": "bullish",
-    "chg_pct": 4.016,
+    "chg_pct": 0.263,
+    "name": "SENSEX",
+    "pdh": 82998.66,
+    "pdl": 82102.55,
+    "pivot": 82429.0133,
+    "price": 82402.24,
+    "reasons": [
+     "up 0.26% vs yesterday",
+     "above today's open",
+     "EMA 9 above 21",
+     "Supertrend down",
+     "MACD rising"
+    ],
+    "score": 3
+   },
+   {
+    "bias": "bullish",
+    "chg_pct": 3.543,
     "name": "VIX",
     "pdh": 13.49,
     "pdl": 12.53,
     "pivot": 12.9067,
-    "price": 13.21,
+    "price": 13.15,
     "reasons": [
-     "up 4.02% vs yesterday",
+     "up 3.54% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -2239,9 +2274,9 @@
     "score": 6
    }
   ],
-  "iv_pct": 13.21,
+  "iv_pct": 13.15,
   "min_score": 6,
-  "updated": "2026-12-28T07:38:20.000114+00:00",
+  "updated": "2026-12-28T07:44:20.269099+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2284,14 +2319,14 @@
  ],
  "shadow": {
   "ema_pullback": {
-   "avg_r": 0.03,
-   "gl": 48.28199999999996,
+   "avg_r": 0.016,
+   "gl": 49.429999999999964,
    "gw": 50.70000000000001,
-   "pf": 1.05,
-   "sum_r": 2.42,
-   "today_r": -8.91,
-   "trades": 80,
-   "win_rate": 42.5,
+   "pf": 1.03,
+   "sum_r": 1.27,
+   "today_r": -10.06,
+   "trades": 81,
+   "win_rate": 42.0,
    "wins": 34
   },
   "ema_pullback +structure": {
@@ -2383,36 +2418,36 @@
    "wins": 9
   },
   "rsi2": {
-   "avg_r": -0.454,
-   "gl": 66.04999999999994,
+   "avg_r": -0.462,
+   "gl": 67.19899999999994,
    "gw": 25.174,
-   "pf": 0.38,
-   "sum_r": -40.88,
-   "today_r": -4.42,
-   "trades": 90,
-   "win_rate": 27.8,
+   "pf": 0.37,
+   "sum_r": -42.02,
+   "today_r": -5.57,
+   "trades": 91,
+   "win_rate": 27.5,
    "wins": 25
   },
   "rsi2 +structure": {
-   "avg_r": -0.181,
-   "gl": 35.982999999999976,
+   "avg_r": -0.198,
+   "gl": 37.13199999999998,
    "gw": 25.821000000000005,
-   "pf": 0.72,
-   "sum_r": -10.16,
-   "today_r": -3.3,
-   "trades": 56,
-   "win_rate": 35.7,
+   "pf": 0.7,
+   "sum_r": -11.31,
+   "today_r": -4.45,
+   "trades": 57,
+   "win_rate": 35.1,
    "wins": 20
   },
   "smart": {
-   "avg_r": 0.103,
-   "gl": 43.57099999999997,
+   "avg_r": 0.087,
+   "gl": 44.71899999999997,
    "gw": 51.52900000000002,
-   "pf": 1.18,
-   "sum_r": 7.96,
-   "today_r": -6.52,
-   "trades": 77,
-   "win_rate": 44.2,
+   "pf": 1.15,
+   "sum_r": 6.81,
+   "today_r": -7.67,
+   "trades": 78,
+   "win_rate": 43.6,
    "wins": 34
   },
   "smart +structure": {
@@ -2596,19 +2631,31 @@
     "symbol": "BANKNIFTY",
     "t": "2026-12-28T11:45:00+05:30",
     "why": "no strike fits the risk limit"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "rsi2",
+    "side": "short",
+    "structure": null,
+    "symbol": "SENSEX",
+    "t": "2026-12-28T13:10:00+05:30",
+    "why": "paused: big news just now, waiting 20 min: Budget, Q3 earnings to set market direction in 2027 as Nifty heads for near-flat 2026 clos"
    }
   ],
   "halted": null,
   "realized": 0.0,
   "signals_skipped": {
-   "1 lot too risky": 9
+   "1 lot too risky": 9,
+   "paused: big news just now, waiting 20 min: Budget, Q3 earnings to set market direction in 2027 as Nifty heads for near-flat 2026 clos": 1
   },
   "start_equity": 200000.0,
   "traded_symbols": [],
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-28T07:38:20.000114+00:00",
+ "updated": "2026-12-28T07:44:20.269099+00:00",
  "week": {
   "id": "2026-W53",
   "realized": 0.0,
