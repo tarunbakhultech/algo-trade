@@ -11,15 +11,16 @@ import urllib.parse
 
 from . import http
 
-URL = "https://query1.finance.yahoo.com/v8/finance/chart/%s?range=1d&interval=15m"
+URL = "https://query1.finance.yahoo.com/v8/finance/chart/%s?range=5d&interval=1d"
 WATCH = (("S&P 500 futures", "ES=F"), ("Nasdaq futures", "NQ=F"), ("Nikkei 225", "^N225"), ("Hang Seng", "^HSI"), ("Crude oil", "CL=F"),
          ("Gold", "GC=F"), ("Dollar / rupee", "INR=X"), ("Dollar index", "DX-Y.NYB"), ("US 10-year yield", "^TNX"), ("US VIX", "^VIX"))
 
 
 def one(item):
     name, sym = item
-    m = http.get(URL % urllib.parse.quote(sym), retries=1, timeout=10)["chart"]["result"][0]["meta"]
-    px, prev = float(m["regularMarketPrice"]), float(m.get("chartPreviousClose") or m["previousClose"])
+    d = http.get(URL % urllib.parse.quote(sym), retries=1, timeout=10)["chart"]["result"][0]
+    m, closes = d["meta"], [c for c in d["indicators"]["quote"][0]["close"] if c]
+    px, prev = float(m["regularMarketPrice"]), float(closes[-2])      # the last daily candle is the running one
     return {"name": name, "price": round(px, 2), "chg_pct": round((px / prev - 1) * 100, 2),
             "t": dt.datetime.fromtimestamp(m["regularMarketTime"], dt.timezone.utc).isoformat()}
 

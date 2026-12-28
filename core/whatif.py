@@ -2,8 +2,9 @@
 
 Every signal the rules found is replayed on its own with ONE lot of the nearest strike, also
 the ones that were skipped. Entry, stop, trailing exit and charges are the live rules; only the
-limits on size and on the number of trades are left out. Each row says whether the trade fitted
-the risk limit, so the days add up to an answer: does that limit save money or cost money?
+limits on size and on the number of trades are left out. Next to it stands what the risk limit
+allows (its own strike and lots), so the days add up to an answer: does that limit save money
+or cost money?
 
 A replay only. It changes no setting and places no trade. Option prices come from the same
 model as the backtests (India VIX), so they are close to the real ones, not equal.
@@ -72,31 +73,34 @@ def replay_day(market, bars, p, day, decisions=()):
             order, _ = options.plan_trade(market, sym, sig, when, iv, cap, cap, dict(p, **ONE_LOT), 1.0)
             if not order:
                 continue
-            fits = bool(options.plan_trade(market, sym, sig, when, iv, cap, cap, p, 1.0)[0])
-            pos = options._new_position(market, sym, sig, order, reg, None, {"risk_mult": 1.0, "notes": []}, p, when.isoformat(), {})
+            real, _ = options.plan_trade(market, sym, sig, when, iv, cap, cap, p, 1.0)
+            pos, own = (o and options._new_position(market, sym, sig, o, reg, None, {"risk_mult": 1.0, "notes": []}, p, when.isoformat(), {})
+                        for o in (order, real))
             end = _walk(market, pos, hist, td, i, p, close_dt, step)
+            allowed = own and _walk(market, own, hist, td, i, p, close_dt, step)
             if not end:
                 continue
             d = said.pop((sym, sig["bar_time"]), None)
             out.append({"t": sig["bar_time"], "symbol": sym, "side": sig["side"], "setup": (sig.get("features") or {}).get("setup"),
-                        "option": pos["option_name"], "risk": round(order["est_loss"]), "fits": fits, "pnl": round(end[0]),
+                        "option": pos["option_name"], "risk": round(order["est_loss"]), "fits": bool(allowed), "rule_pnl": round(allowed[0]) if allowed else None, "pnl": round(end[0]),
                         "r": round(end[0] / order["est_loss"], 2) if order["est_loss"] > 0 else None, "exit": end[1],
                         "exit_t": end[2].isoformat(), "taken": bool(d and d["decision"] == "TRADE"), "why": d["why"] if d else None})
     for (sym, t), d in said.items():           # seen live, not found again on the final candles
         out.append({"t": t, "symbol": sym, "side": d["side"], "setup": d["setup"], "taken": d["decision"] == "TRADE", "why": d["why"], "pnl": None})
     out.sort(key=lambda x: dt.datetime.fromisoformat(x["t"]))
-    seen = set()
-    for x in out:                               # the rules trade each index once a day: only the first one counts
-        x["counts"] = x["pnl"] is not None and x["symbol"] not in seen
-        if x["counts"]:
-            seen.add(x["symbol"])
+    for flag, value in (("counts", "pnl"), ("allowed", "rule_pnl")):
+        seen = set()
+        for x in out:                           # the rules trade each index once a day: only the first one counts
+            x[flag] = x.get(value) is not None and x["symbol"] not in seen
+            if x[flag]:
+                seen.add(x["symbol"])
     return out
 
 
 def total(rows):
-    rows = [x for x in rows if x["counts"]]
-    part = lambda xs: {"n": len(xs), "won": sum(x["pnl"] > 0 for x in xs), "pnl": sum(x["pnl"] for x in xs)}
-    return {"all": part(rows), "fits": part([x for x in rows if x["fits"]]), "too_big": part([x for x in rows if not x["fits"]])}
+    """all: the first signal of each index and day with one lot. rules: the first one the risk limit allows."""
+    part = lambda xs: {"n": len(xs), "won": sum(x > 0 for x in xs), "pnl": sum(xs)}
+    return {"all": part([x["pnl"] for x in rows if x["counts"]]), "rules": part([x["rule_pnl"] for x in rows if x["allowed"]])}
 
 
 def run(market, store, now, days=DAYS, log=print):
@@ -108,10 +112,10 @@ def run(market, store, now, days=DAYS, log=print):
     if not done:
         raise RuntimeError("no finished session in the candles")
     today = state.get("day") or {}
-    rows, last = [], []
+    rows, last, logged = [], [], today.get("date") == done[-1].isoformat()
     for d in done:
         last = replay_day(market, bars, p, d, (today.get("decisions") or []) if today.get("date") == d.isoformat() else ())
         rows += last
     return {"at": now.isoformat(timespec="seconds"), "date": done[-1].isoformat(), "from": done[0].isoformat(), "sessions": len(done),
-            "rules": p.get("lab_active") or p["setup"], "real_pnl": round(today.get("realized", 0)) if today.get("date") == done[-1].isoformat() else None,
-            "rows": last[-12:], "day": total(last), "total": total(rows)}
+            "rules": p.get("lab_active") or p["setup"], "logged": logged, "real_pnl": round(today.get("realized", 0)) if logged else None,
+            "rows": sorted(sorted(last, key=lambda x: not (x["counts"] or x["allowed"] or x["why"]))[:10], key=lambda x: dt.datetime.fromisoformat(x["t"])), "day": total(last), "total": total(rows)}

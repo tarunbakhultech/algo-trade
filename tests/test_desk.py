@@ -114,7 +114,8 @@ class Desk(unittest.TestCase):
         ts = [r["symbol"] for r in rows if r["counts"]]
         self.assertEqual(len(ts), len(set(ts)))
         t = whatif.total(rows)
-        self.assertEqual(t["all"]["pnl"], t["fits"]["pnl"] + t["too_big"]["pnl"])
+        self.assertEqual((t["all"]["n"], t["all"]["pnl"]), (1, first["pnl"]))
+        self.assertEqual(t["rules"]["n"], int(any(r["fits"] for r in rows)))
 
     def test_whatif_waits_for_the_close_and_runs_once(self):
         d = self.desk
@@ -140,7 +141,7 @@ class Desk(unittest.TestCase):
 
     def test_world_quotes_are_used_only_while_fresh(self):
         from core import cues
-        meta = {"chart": {"result": [{"meta": {"regularMarketPrice": 101, "chartPreviousClose": 100, "regularMarketTime": 1796000000}}]}}
+        meta = {"chart": {"result": [{"meta": {"regularMarketPrice": 101, "regularMarketTime": 1796000000}, "indicators": {"quote": [{"close": [98, None, 100, 101]}]}}]}}
         with mock.patch.object(cues.http, "get", side_effect=[meta, OSError("down")] + [meta] * 20):
             q = cues.fetch(lambda *_: None)
         self.assertEqual((len(q), q[0]["chg_pct"]), (len(cues.WATCH) - 1, 1.0))

@@ -345,7 +345,7 @@ class Desk:
         w = whatif.run(m, Store(self.dir, m.name), now, log=self.log)
         self.store.write_json("whatif.json", w)
         d, t = w["day"]["all"], w["total"]["all"]
-        money = lambda x: "%s Rs %s" % ("+" if x >= 0 else "-", f"{abs(x):,}")
+        money = lambda x: "%sRs %s" % ("+" if x >= 0 else "-", f"{abs(x):,}")
         live.say("audit", "What if, %s: %s. Last %d sessions: %d trades, %s" % (w["date"], "%d trades of one lot, %s" % (d["n"], money(d["pnl"])) if d["n"] else "no signal",
                                                                              w["sessions"], t["n"], money(t["pnl"])), now)
 
