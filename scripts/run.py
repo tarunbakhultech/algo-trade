@@ -103,14 +103,49 @@ def pool_members(name):
 _WATCH_MARKETS = {}
 
 
-def invest_due(runs, now):
-    """True on a weekday evening (from 18:50 IST) while no scan of this evening worked or is under
-    way; three failed ones are enough."""
-    start = now.replace(hour=13, minute=5, second=0, microsecond=0)
-    if now.weekday() >= 5 or now < start + dt.timedelta(minutes=15):
-        return False
+# GitHub skips or delays scheduled runs. The keeper starts what is missing: (days, UTC time, inputs).
+WEEKDAYS, SATURDAY = range(5), (5,)
+SCHEDULE = {
+    "lab": ((WEEKDAYS, (10, 40), {"market": "auto"}), (SATURDAY, (6, 0), {"market": "auto"})),
+    "backtest": ((WEEKDAYS, (11, 0), None),),        # with the nightly review
+    "invest": ((WEEKDAYS, (13, 5), None),),
+    "review": ((SATURDAY, (4, 0), None),),
+    "study": ((SATURDAY, (8, 0), None),),
+}
+
+
+def slot(name, now):
+    """(start, inputs) of the newest slot of today whose time has come, 15 minutes of grace included, or None."""
+    out = None
+    for days, (h, m), inputs in SCHEDULE[name]:
+        start = now.replace(hour=h, minute=m, second=0, microsecond=0)
+        if now.weekday() in days and now >= start + dt.timedelta(minutes=15):
+            out = (start, inputs)
+    return out
+
+
+def missed(runs, start):
+    """True while no run since `start` worked or is under way; three failed ones are enough."""
     today = [r for r in runs if dt.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")) >= start]
     return len(today) < 3 and all(r.get("status") == "completed" and r.get("conclusion") != "success" for r in today)
+
+
+def start_missed(now):
+    """The keeper's round, every 15 minutes: starts each daily or weekly job that GitHub skipped."""
+    if time.time() - _WATCH_MARKETS.get("jobs_checked", 0) < 900:
+        return
+    _WATCH_MARKETS["jobs_checked"] = time.time()
+    for name in SCHEDULE:
+        try:
+            s = slot(name, now)
+            if not s:
+                continue
+            runs = (_gh("GET", "/actions/workflows/%s.yml/runs?per_page=10" % name) or {}).get("workflow_runs", [])
+            if missed(runs, s[0]):
+                _gh("POST", "/actions/workflows/%s.yml/dispatches" % name, dict({"ref": "main"}, **({"inputs": s[1]} if s[1] else {})))
+                print("[watchdog] %s was skipped by GitHub: started it" % name)
+        except Exception as e:
+            print("[watchdog] %s: %r" % (name, e))
 
 
 def watchdog(running):
@@ -141,38 +176,9 @@ def watchdog(running):
             print("[watchdog] %s is open but its bot was silent since %s: started it" % (lead, last))
         except Exception as e:
             print("[watchdog] %s: %r" % (lead, e))
-    try:
-        due = [n for n in MARKETS if lab_due(n, 30)]
-        if due and "lab" not in running and time.time() - _WATCH_MARKETS.get("lab_started", 0) > 3600:  # a failing lab is not restarted at once
-            _WATCH_MARKETS["lab_started"] = time.time()
-            runs = (_gh("GET", "/actions/workflows/lab.yml/runs?per_page=5") or {}).get("workflow_runs", [])
-            if not any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
-                _gh("POST", "/actions/workflows/lab.yml/dispatches", {"ref": "main", "inputs": {"market": "auto"}})
-                print("[watchdog] strategy lab overdue for %s: started it" % ", ".join(due))
-    except Exception as e:
-        print("[watchdog] lab: %r" % (e,))
-    try:  # the Saturday training: GitHub's own schedule sometimes never fires
-        st = Store(DATA_DIR, "indexopt").read_json("study.json", {}) or {}
-        today = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        if "keeper" in running and now.weekday() == 5 and now.hour >= 9 and dt.datetime.fromisoformat(st.get("at", "2000-01-01T00:00:00+00:00")) < today \
-                and time.time() - _WATCH_MARKETS.get("study_started", 0) > 4 * 3600:
-            _WATCH_MARKETS["study_started"] = time.time()
-            runs = (_gh("GET", "/actions/workflows/study.yml/runs?per_page=5") or {}).get("workflow_runs", [])
-            if not any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
-                _gh("POST", "/actions/workflows/study.yml/dispatches", {"ref": "main"})
-                print("[watchdog] weekly training was skipped: started it")
-    except Exception as e:
-        print("[watchdog] training: %r" % (e,))
-    try:  # the Auto Investor's evening scan (invest.yml)
-        if "keeper" in running and time.time() - _WATCH_MARKETS.get("invest_checked", 0) > 1800:
-            _WATCH_MARKETS["invest_checked"] = time.time()
-            runs = (_gh("GET", "/actions/workflows/invest.yml/runs?per_page=10") or {}).get("workflow_runs", [])
-            if invest_due(runs, now):
-                _gh("POST", "/actions/workflows/invest.yml/dispatches", {"ref": "main"})
-                print("[watchdog] evening stock scan was skipped: started it")
-    except Exception as e:
-        print("[watchdog] invest: %r" % (e,))
-    if "keeper" not in running:
+    if "keeper" in running:
+        start_missed(now)
+    else:
         try:
             runs = (_gh("GET", "/actions/workflows/keeper.yml/runs?per_page=5") or {}).get("workflow_runs", [])
             if not any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
@@ -234,7 +240,7 @@ def cmd_desk(jobs):
     for k in (0, 1, 2, 3, 4):
         src, where, text, *_ = desk.passage(k)
         print("[desk] can read: %s, %s, %d characters: %r" % (src, where, len(text), text[2000:2100]))
-    for job in jobs or ("prep", "news", "read", "test", "test", "test"):
+    for job in jobs or ("prep", "whatif", "news", "brief", "read", "test", "test", "test"):
         t0 = time.time()
         try:
             getattr(desk, "do_" + job)(dt.datetime.now(UTC))
@@ -243,7 +249,7 @@ def cmd_desk(jobs):
         print("[desk] %s took %.0f s" % (job, time.time() - t0))
     for x in live.STATE["feed"]:
         print("   ", x["who"], "|", x["text"])
-    print(json.dumps({"prep": desk.store.read_json("prep.json"), "tests": desk.board(), "notes": desk.store.read_lines("notes.jsonl")}, ensure_ascii=False))
+    print(json.dumps({"prep": desk.store.read_json("prep.json"), "tests": desk.board(), "notes": desk.store.read_lines("notes.jsonl"), **nightdesk.papers(desk.store)}, ensure_ascii=False))
 
 
 def _asked_to_restart(name):
@@ -270,7 +276,7 @@ def narrator(who):
 
     def done():
         last[0] = 0.0
-        log("%s: kaam poora" % who)
+        log("%s: done" % who)
     log.done = done
     return log
 
@@ -496,7 +502,7 @@ def cmd_nightly(days=80):
     """India only: score the day's Claude checks, Claude's review, tested experiments."""
     from core import nightly
     ms = {n: get_market(n, DATA_DIR) for n in pool_members("india")}
-    return nightly.run(DATA_DIR, ms, {n: Store(DATA_DIR, n) for n in ms}, dt.datetime.now(UTC), days, narrator("Auditor: aaj ki trades ka review"))
+    return nightly.run(DATA_DIR, ms, {n: Store(DATA_DIR, n) for n in ms}, dt.datetime.now(UTC), days, narrator("Auditor: reviewing the day's trades"))
 
 
 LAB_DAYS = {"india": 80, "indexopt": 80}
@@ -517,7 +523,7 @@ def cmd_lab(name, days=0):
     if len(sessions) < 25:
         print("[lab %s] only %d sessions of data, need 25+" % (name, len(sessions)))
         return
-    rep = lab.walk_forward(m, bars, p, sessions, backtest.run, rules=m.config.get("lab_rules"), log=narrator("Strategy Lab: %s, pichhle %d din" % (name, len(sessions))))
+    rep = lab.walk_forward(m, bars, p, sessions, backtest.run, rules=m.config.get("lab_rules"), log=narrator("Strategy Lab: %s, last %d days" % (name, len(sessions))))
     store.write_json("lab.json", rep)
     o = rep["oos"]
     print("[lab %s] unseen days: %d trades, return %.2f%%, PF %.2f, dd %.2f%%, %d/%d windows positive -> %s %s" % (
@@ -532,7 +538,7 @@ def cmd_lab(name, days=0):
 def cmd_study(name, folder):
     """Every setup on every 5-minute candle since 2022 (see core/study.py). Candles are
     cached in HIST_DIR; the signal table goes to `folder`."""
-    log = narrator("Trainer: %s, 2022 se ab tak" % name)
+    log = narrator("Trainer: %s, 2022 to now" % name)
     path = os.path.join(folder, "signals-%s.csv.gz" % name)
     if not os.path.exists(path):
         _scan_history(name, path, log)

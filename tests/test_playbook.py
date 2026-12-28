@@ -76,7 +76,7 @@ class Gate(unittest.TestCase):
         st = dict(self.study(approved=False), confluence={"ideas": BOOK["ideas"], "setups": []})
         p, _ = self.gate(st)
         self.assertTrue(p["entries_paused"])
-        self.assertIn("5 saal", p["pause_why"])
+        self.assertIn("5-year", p["pause_why"])
 
     def test_risk_limits_beat_the_playbook(self):
         cap = options_market().capital

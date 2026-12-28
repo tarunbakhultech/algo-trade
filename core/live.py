@@ -85,7 +85,7 @@ def observe(market, state, p, now, split, sess, closed, opened, csplit=None):
     n = sum(1 for d, _ in split.values() if d)
     last = max([d[-1].t for d, _ in split.values() if d] or [now])
     if n:
-        say("data", "%s: %d chart ki %s wali candle aayi aur jaanchi" % (kind, n, last.astimezone(market.tz).strftime("%H:%M")), now)
+        say("data", "%s: %d charts, the %s candle arrived and was checked" % (kind, n, last.astimezone(market.tz).strftime("%H:%M")), now)
     reads = analysis.reads_at(csplit, now, market.tz) if csplit else {}
     spec = market.config.get("context") or {}
     if kind == "F&O":
@@ -96,13 +96,13 @@ def observe(market, state, p, now, split, sess, closed, opened, csplit=None):
             ch, side, a = _chart(sym, day, hist, state["positions"].get(sym))
             ch["ideas"] = _ideas(sym, day, hist, side, a, p, market, sess[0], analysis.ctx_for(spec, sym, reads))
             STATE["charts"][sym] = ch
-            word = {1: "upar", -1: "neeche"}.get(ch["trend"], "saaf nahi")
+            word = {1: "up", -1: "down"}.get(ch["trend"], "unclear")
             e = ch["events"][-1] if ch["events"] else None
             yes = sum(1 for _, ok in ch["ideas"]["list"] if ok) if ch["ideas"] else None
             d[sym] = {"trend": ch["trend"], "yes": yes}
-            say("chart:" + sym, "%s padha: structure %s%s%s" % (
-                sym, word, ", aakhri break %s %s par" % (e["kind"].upper().replace("CHOCH", "CHoCH"), e["level"]) if e else "",
-                ", %d/%d ideas saath" % (yes, len(ch["ideas"]["list"])) if ch["ideas"] else ""), now)
+            say("chart:" + sym, "Read %s: structure %s%s%s" % (
+                sym, word, ", last break %s at %s" % (e["kind"].upper().replace("CHOCH", "CHoCH"), e["level"]) if e else "",
+                ", %d/%d ideas agree" % (yes, len(ch["ideas"]["list"])) if ch["ideas"] else ""), now)
         desk("chart", reads=d)
     nw = state.get("news") or {}
     if nw.get("at"):
@@ -113,7 +113,7 @@ def observe(market, state, p, now, split, sess, closed, opened, csplit=None):
         if STATE["seen"].get("news_at:" + kind) != nw["at"]:
             STATE["seen"]["news_at:" + kind] = nw["at"]
             hot = [i["title"] for i in items if i.get("high")]
-            say("news", "Google News par %s search kiya: %d khabar, %d badi%s" % (
+            say("news", "Searched Google News for %s: %d headlines, %d big%s" % (
                 kind, len(items), len(hot), ". " + hot[0][:90] if hot else ""), dt.datetime.fromisoformat(nw["at"]), "wait" if hot else None)
     day, g = state["day"], state.get("gate") or {}
     for x in (day.get("decisions") or [])[-3:]:
@@ -122,7 +122,7 @@ def observe(market, state, p, now, split, sess, closed, opened, csplit=None):
             continue
         STATE["seen"][key] = 1
         go = x["decision"] == "TRADE"
-        say("exec" if go else "risk", "%s %s %s: %s" % (x["symbol"], "upar" if x["side"] == "long" else "neeche", x["setup"], x["why"]),
+        say("exec" if go else "risk", "%s %s %s: %s" % (x["symbol"], "long" if x["side"] == "long" else "short", x["setup"], x["why"]),
             now, "go" if go else "stop")
     start = day.get("start_equity") or 1
     risk = sum((pp.get("features") or {}).get("risk_pct", 0) or 0 for pp in state["positions"].values())
@@ -137,21 +137,21 @@ def observe(market, state, p, now, split, sess, closed, opened, csplit=None):
          "entry": pp["entry"], "price": pp.get("last_price"), "since": pp["opened_at"]} for s, pp in state["positions"].items()],
         trades=day.get("trades", 0))
     for o in opened:
-        say("exec", "KHAREEDA %s, %.2f par" % (o.get("option_name") or o.get("symbol"), o["entry"]), now, "go")
+        say("exec", "BOUGHT %s at %.2f" % (o.get("option_name") or o.get("symbol"), o["entry"]), now, "go")
     for t in closed:
-        say("exec", "BAND kiya %s: %s, Rs %+.0f" % ((t.get("features") or {}).get("option", t["symbol"]), t["reason"], t["pnl"]),
+        say("exec", "CLOSED %s: %s, Rs %+.0f" % ((t.get("features") or {}).get("option", t["symbol"]), t["reason"], t["pnl"]),
             now, "go" if t["pnl"] > 0 else "stop")
     sh = state.get("shadow") or {}
     if sh.get("open") is not None:
         desk("audit:" + kind, open=len(sh["open"]), names=sorted(sh["open"])[:8], last=sh.get("last_bar") and fmt(sh["last_bar"]))
-        say("audit:" + kind, "%s: %d nakli test trade saath mein chal rahi hain, taaki pata chale kaunsi strategy aaj kaam kar rahi hai" % (kind, len(sh["open"])), now)
+        say("audit:" + kind, "%s: %d virtual test trades are running, to see which strategy works today" % (kind, len(sh["open"])), now)
 
 
 def ai(kind, model, ok, err, ans):
-    what = {"plan": "din ka plan banaya", "event": "badi khabar / move ko padha", "check": "trade par aakhri rai di", "review": "din ki trades ka review kiya", "picks": "Groww ke picks ki khabar padhi",
-            "read": "padhai ka note banaya"}
-    extra = next((ans[k] for k in ("summary", "reason", "topic") if (ans or {}).get(k)), "")
-    say("ai", "%s ne %s%s" % (model, what.get(kind, kind), ": " + extra[:140] if ok else " par jawab nahi aaya (%s)" % err), None, None if ok else "stop")
+    what = {"plan": "wrote the day's plan", "event": "read a big headline or move", "check": "gave the final opinion on a trade", "review": "reviewed the day's trades", "picks": "read the news on the Groww picks",
+            "read": "wrote a reading note", "brief": "wrote the brief for the next session"}
+    extra = next((ans[k] for k in ("summary", "reason", "headline", "topic") if (ans or {}).get(k)), "")
+    say("ai", "%s %s%s" % (model, what.get(kind, kind) if ok else "did not answer", ": " + extra[:140] if ok else " for '%s' (%s)" % (kind, err)), None, None if ok else "stop")
 
 
 # --- publishing -------------------------------------------------------------------------

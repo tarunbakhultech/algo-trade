@@ -243,7 +243,7 @@ def gate(market, store, state, p, log=print):
         p["lab_active"] = "Playbook: %d strategies, %.2f%% risk" % (len(book["entries"]), p["risk_per_trade_pct"])
     elif playbook.nothing_works(store, now):
         p["entries_paused"] = True
-        p["pause_why"] = "5 saal ki training mein koi strategy nahi tiki, isliye sirf dekh raha hai"
+        p["pause_why"] = "no strategy survived the 5-year training, so this market is watch only"
     elif not lab:
         p["entries_paused"] = True
         p["pause_why"] = "Strategy Lab has not run yet"

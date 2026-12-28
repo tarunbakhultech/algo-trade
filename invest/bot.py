@@ -55,7 +55,7 @@ def buy(st, pick, qty, price, mtf, now):
         "target": round(px * (1 + pick["target_pct"] / 100), 2) if pick.get("target_pct") else None, "last": price, "mtf": mtf, "fee": round(fee, 2), "kind": pick["kind"],
         "quick": round(qty * px, 2) if pick["kind"] == "quick" else 0.0, "sector": pick.get("sector"), "penny": pick["kind"] == "penny", "why": pick.get("why"), "since": now.isoformat(timespec="seconds"),
         "last_close": None, "last_date": None}
-    say(st, now, "KHAREEDA %s: %d share, Rs %.2f par, SL Rs %.2f" % (pick["symbol"], qty, px, px * (1 - k)), "go")
+    say(st, now, "BOUGHT %s: %d shares at Rs %.2f, SL Rs %.2f" % (pick["symbol"], qty, px, px * (1 - k)), "go")
 
 
 def sell(st, sym, price, now, why):
@@ -69,7 +69,7 @@ def sell(st, sym, price, now, why):
                          "out": now.isoformat(timespec="seconds"), "pnl": round(pnl, 2), "pct": round((px / p["entry"] - 1) * 100, 2), "why": why})
     if why != "plan":
         st["stopped"][sym] = now.date().isoformat()
-    say(st, now, "BECHA %s: %s, Rs %+.0f" % (sym, {"stop": "stop loss", "target": "target poora", "plan": "plan se bahar", "margin": "margin kam"}.get(why, why), pnl),
+    say(st, now, "SOLD %s: %s, Rs %+.0f" % (sym, {"stop": "stop loss", "target": "target reached", "plan": "no longer in the plan", "margin": "margin too low"}.get(why, why), pnl),
         "go" if pnl > 0 else "stop")
 
 
@@ -100,7 +100,7 @@ def split_adjust(st, sym, candle_open, history):
         p["qty"] = int(round(p["qty"] / f))
         for k in ("entry", "stop", "top", "target", "last"):
             p[k] = p[k] * f if p[k] else p[k]
-        say(st, dt.datetime.now(dt.timezone.utc), "%s mein bonus/split: ab %d share" % (sym, p["qty"]))
+        say(st, dt.datetime.now(dt.timezone.utc), "%s bonus/split: now %d shares" % (sym, p["qty"]))
     p["last_close"] = old
     return True
 
@@ -121,7 +121,7 @@ def tick(st, plan, ctl, bars, now, history=lambda s, d: None, rule=None):
     for d in ctl["deposits"]:
         if d["id"] not in st["done_deposits"]:
             st["done_deposits"].append(d["id"])
-            deposit(st, d["amount"], now, "Fund joda")
+            deposit(st, d["amount"], now, "Fund added")
     price = {s: b[-1][4] for s, b in bars.items() if b}
     # stops and targets, candle by candle since the last look
     for s in list(st["positions"]):
@@ -169,12 +169,12 @@ def _sales(st, plan, ctl, price, now):
         if not ctl["auto_sell"]:
             cid = "S-%s-%s" % (plan["for"], s)
             p = st["positions"][s]
-            card(st, cid, now, side="sell", symbol=s, qty=p["qty"], price=price[s], why=why, title="Bechna hai? %s: %s" % (s, why),
+            card(st, cid, now, side="sell", symbol=s, qty=p["qty"], price=price[s], why=why, title="Sell? %s: %s" % (s, why),
                  pnl=round(p["qty"] * (price[s] - p["entry"])))
             ans = answered(st, cid, ctl)
             if ans is None:
                 continue
-            st["cards"][cid]["status"] = "haan" if ans == "yes" else "na"
+            st["cards"][cid]["status"] = "yes" if ans == "yes" else "no"
             if ans == "no":
                 continue
         sell(st, s, price[s], now, "plan")
@@ -185,7 +185,7 @@ def wanted(st, plan, price, now, rule=None):
     (rule = rules.quick; None: never borrow)."""
     today = now.astimezone(IST).date().isoformat()
     cool = {s for s, d in st["stopped"].items() if (dt.date.fromisoformat(today) - dt.date.fromisoformat(d)).days < 14}
-    no = {c["symbol"] for c in st["cards"].values() if c["side"] == "buy" and c["status"] == "na"}
+    no = {c["symbol"] for c in st["cards"].values() if c["side"] == "buy" and c["status"] in ("no", "na")}
     sold = {t["symbol"] for t in st["trades"][-20:] if t["out"][:10] == today}
     skip = cool | no | sold | {s for s, p in st["positions"].items() if p.get("quick")}
     fit = lambda rows: [dict(p, price=price[p["symbol"]] * (1 + SLIP), penny=p["kind"] == "penny") for p in rows or []
@@ -248,14 +248,14 @@ def _buys(st, plan, ctl, price, now, rule):
         cid = "B-%s-%s" % (today, s) + ("-%d" % n if n > 1 else "")
         c = card(st, cid, now, side="buy", symbol=s, name=pick.get("name"), kind=pick["kind"], qty=o["qty"], price=round(px, 2), value=round(o["value"]),
                  mtf=o["mtf"], stop=round(px * (1 - pick["stop_pct"] / 100), 2), target=round(px * (1 + pick["target_pct"] / 100), 2) if pick.get("target_pct") else None,
-                 why=pick.get("why"), risk=pick.get("risk"), title="Khareedna hai? %s, %d share, Rs %s" % (s, o["qty"], format(round(o["value"]), ",")))
+                 why=pick.get("why"), risk=pick.get("risk"), title="Buy? %s, %d shares, Rs %s" % (s, o["qty"], format(round(o["value"]), ",")))
         if answered(st, cid, ctl) == "no":
-            c["status"] = "na"
+            c["status"] = "no"
         elif answered(st, cid, ctl) == "yes":
             if px > c["price"] * (1 + MOVED):
-                c["status"] = "bhaav badh gaya"
+                c["status"] = "price moved up"
                 card(st, "B-%s-%s-%d" % (today, s, n + 1), now, **{k: v for k, v in dict(c, price=round(px, 2), value=round(o["value"]), qty=o["qty"],
-                     title="%s ka bhaav badh gaya, phir bhi lena hai?" % s).items() if k not in ("id", "at", "status")})
+                     title="The price of %s went up. Buy anyway?" % s).items() if k not in ("id", "at", "status")})
             else:
-                c["status"] = "haan"
+                c["status"] = "yes"
                 buy(st, pick, min(c["qty"], o["qty"]), px, o["mtf"], now)

@@ -158,10 +158,10 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
   <div class="bot" id="bot"></div>
   <div class="health" id="health"></div>
   <dialog id="dlg"><div id="dlgBody"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="dlgMute">Don't show again</button><button class="btn" id="dlgOk">Got it</button></div></dialog>
-  <dialog id="keydlg" class="dlg" aria-label="AI key"><div class="sec-title"><h2>AI key</h2><button class="btn ghost" onclick="document.getElementById('keydlg').close()">Band karo</button></div><div id="keybody"></div></dialog>
-  <dialog id="aidlg" class="dlg" aria-labelledby="aihead"><h2 id="aihead" style="margin-top:0">Tarun, humein Claude ki API par switch karna hoga</h2><div id="aibody"></div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn ghost" id="aiLater">Aaj ke liye baad mein</button><button class="btn" id="aiSwitch">Claude key lagao</button></div></dialog>
+  <dialog id="keydlg" class="dlg" aria-label="AI key"><div class="sec-title"><h2>AI key</h2><button class="btn ghost" onclick="document.getElementById('keydlg').close()">Close</button></div><div id="keybody"></div></dialog>
+  <dialog id="aidlg" class="dlg" aria-labelledby="aihead"><h2 id="aihead" style="margin-top:0">Tarun, we need to switch to the Claude API</h2><div id="aibody"></div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn ghost" id="aiLater">Not today</button><button class="btn" id="aiSwitch">Add Claude key</button></div></dialog>
   <div id="toasts" aria-live="polite"></div>
-  <p class="muted small" style="margin:2px 0 0">Sirf India: NIFTY, BANKNIFTY, SENSEX options aur 20 bade stocks. Nakli paisa, asli bhav.</p>
+  <p class="muted small" style="margin:2px 0 0">India only: NIFTY, BANKNIFTY, SENSEX options and 20 large stocks. Paper money, real prices.</p>
   <nav id="tabs" role="tablist"></nav>
   <div id="view" class="stack"></div>
   <footer>Paper results are for testing only and do not promise real profit. Strategy ideas adapted from day-trader-skill (MIT). All times are India time (IST).</footer>
@@ -170,7 +170,7 @@ footer { padding: 24px 0 36px; color: var(--text-3); font-size: 12.5px; }
 const MARKETS = [
   ["india", "India", "Stocks + NIFTY/BANKNIFTY/SENSEX options"],
 ];
-const VIEWS = [["live", "Live"], ["groww", "Groww"], ["aaj", "Aaj"], ["trades", "Trades"], ["report", "Report"], ["details", "Details"]];
+const VIEWS = [["live", "Live"], ["groww", "Groww"], ["aaj", "Today"], ["trades", "Trades"], ["report", "Report"], ["details", "Details"]];
 const IST = "Asia/Kolkata";
 let DATA = {}; let TAB = "live"; let LOADED = false;
 try { TAB = localStorage.getItem("view") || "live"; } catch (e) {}
@@ -354,7 +354,7 @@ function setupTxt(f) {
   return esc(f.trigger ? "Broke " + f.trigger : f.setup) + sc;
 }
 function planBlock(s, k, title) {
-  title = title || "Aaj ka plan";
+  title = title || "Today's plan";
   const pl = s.plan;
   if (!pl) return `<div class="card"><h2>${title}</h2><div class="empty">The plan appears once the market opens and the bot has read the indices.</div></div>`;
   const idx = (pl.indices || []).map(r => {
@@ -432,31 +432,31 @@ function botRender() {
   const anyGo = lines.some(l => l.includes('chip go'));
   const mood = !any ? "idle" : anyGo ? "go" : worst;
   const say = {
-    go: "Jo strategy haal ke market mein kaam kar rahi hai, usi se trade kar raha hoon (naye test wali half size par). Har trade ka stop pehle se fix hai.",
-    wait: "Abhi koi strategy test pass nahi hui, isliye sirf market dekh raha hoon. Har raat naye backtest chalata hoon; jo strategy un dinon par bhi kamaye jo usne pehle nahi dekhe, wahi live jayegi.",
-    stop: "Capital bachane ke liye circuit breaker laga hai: pool apne peak se kaafi gira. Nayi trade tabhi, jab naya Lab test pass ho.",
-    idle: "Data load ho raha hai…"}[mood];
+    go: "I trade only the strategies that passed their tests (newer ones at half size). Every trade has its stop fixed in advance.",
+    wait: "No strategy passes the test right now, so I only watch the market. I run new backtests every night; only a strategy that also earns on days it has never seen goes live.",
+    stop: "The circuit breaker is on to protect capital: the pool fell too far from its peak. New trades start only after a new Lab test passes.",
+    idle: "Loading data…"}[mood];
   document.getElementById("bot").innerHTML = robotSvg(mood) +
     `<div class="bubble"><b class="name">TarunBot</b> <span class="tiny">· paper trading robot</span><p style="margin:4px 0 0">${say}</p>${lines.length ? `<ul class="small">${lines.join("")}</ul>` : ""}</div>`;
 }
 
 // ---------- traffic signal + Claude brain (India) ----------
-const LIGHT = {red: ["Red: seekh raha hai", "stop"], yellow: ["Yellow: sudhar raha hai", "wait"], green: ["Green: chhota start kar sakte ho", "go"]};
+const LIGHT = {red: ["Red: still learning", "stop"], yellow: ["Yellow: improving", "wait"], green: ["Green: a small start is possible", "go"]};
 function trafficBlock(t, cur, brief) {
   if (!t) return "";
   const [title, chip] = LIGHT[t.color] || LIGHT.red;
   const lamps = `<div class="lamps" role="img" aria-label="Signal ${esc(t.color)}">${["red", "yellow", "green"].map(c => `<div class="lamp ${c} ${c === t.color ? "on" : ""}"></div>`).join("")}</div>`;
-  const checks = (t.checks || []).map(c => `<li class="${c.ok ? "ok" : "no"}" data-m="${c.ok ? "✓" : "✗"}">${esc(c.name)} <span class="tiny">abhi: ${esc(c.now)}</span></li>`).join("");
-  return `<div class="card"><div class="traffic">${lamps}<div class="txt"><h2>Real paisa signal (India)</h2>
+  const checks = (t.checks || []).map(c => `<li class="${c.ok ? "ok" : "no"}" data-m="${c.ok ? "✓" : "✗"}">${esc(c.name)} <span class="tiny">now: ${esc(c.now)}</span></li>`).join("");
+  return `<div class="card"><div class="traffic">${lamps}<div class="txt"><h2>Real money signal (India)</h2>
     <div style="margin:4px 0 6px"><span class="chip ${chip}">${title}</span>${t.start_inr ? ` <b>Start: ${money(t.start_inr, cur, 0)}</b>` : ""}</div>
     <p class="small" style="margin:0">${esc(t.note)}</p>
-    ${brief ? `<p class="tiny" style="margin:4px 0 0">${t.trades}/100 trades · poori jaankari Aaj tab mein</p>` : `<ul class="checks">${checks}</ul>
-    <p class="tiny" style="margin:8px 0 0">Sirf naye system ke trades gine jaate hain${t.since ? " (" + istDay(t.since) + " se)" : ""}. Accuracy giri to signal khud wapas yellow ya red ho jata hai. Dhyan rahe: ek option lot hi aksar ₹5,000-20,000 ka hota hai, isliye chhote capital par ek trade ka risk % bahut bada hota hai. Green bhi profit ki guarantee nahi hai.</p>`}</div></div></div>`;
+    ${brief ? `<p class="tiny" style="margin:4px 0 0">${t.trades}/100 trades · details in the Today tab</p>` : `<ul class="checks">${checks}</ul>
+    <p class="tiny" style="margin:8px 0 0">Only trades of the new system count${t.since ? " (since " + istDay(t.since) + ")" : ""}. If accuracy falls, the signal goes back to yellow or red by itself. Keep in mind: one option lot often costs ₹5,000-20,000, so on small capital the risk per trade is large. Even green is no guarantee of profit.</p>`}</div></div></div>`;
 }
-const CLSTAT = {on: ["chal raha hai", "go"], no_key: ["API key nahi hai: sirf rules chal rahe hain", "wait"], off: ["band hai", "idle"],
-  budget_used: ["mahine ka budget khatam: sirf rules", "wait"], cap_hit: ["aaj ki limit poori: sirf rules", "wait"],
-  key_or_credit_problem: ["key ya credit mein problem: sirf rules", "stop"], sdk_missing: ["Claude package load nahi hua: sirf rules", "stop"]};
-const RISKM = {normal: "normal risk", half: "aadha risk", no_trade: "aaj no trade"};
+const CLSTAT = {on: ["running", "go"], no_key: ["no API key: rules only", "wait"], off: ["off", "idle"],
+  budget_used: ["monthly budget used up: rules only", "wait"], cap_hit: ["daily limit reached: rules only", "wait"],
+  key_or_credit_problem: ["key or credit problem: rules only", "stop"], sdk_missing: ["Claude package did not load: rules only", "stop"]};
+const RISKM = {normal: "normal risk", half: "half risk", no_trade: "no trades today"};
 function claudeBlock(c, cur) {
   if (!c) return "";
   const m = c.meter || {}, [st, chip] = CLSTAT[m.status] || [m.status, "idle"], pl = c.plan, ev = c.event, n = c.night || {}, sc = n.check_score || {};
@@ -465,26 +465,26 @@ function claudeBlock(c, cur) {
   const today = pl && istDay(pl.at) === istDay(Date.now());
   return `<div class="card"><div class="sec-title"><h2>AI brain${m.provider ? ": " + esc(m.provider) : ""}</h2><span class="chip ${chip}">${esc(st)}</span></div>
     <div class="stats">
-      ${stat("Aaj ke calls", `${m.calls_today || 0} / ${m.calls_cap || 0}`, "isse zyada kabhi nahi")}
-      ${stat("Aaj ka kharcha", money(m.inr_today || 0, cur), m.errors_today ? `${m.errors_today} fail (${esc(m.last_error)})` : "")}
-      ${stat("Is mahine", money(m.inr_month || 0, cur, 0), "budget " + money(m.budget_inr, cur, 0) + (m.provider === "Gemini" ? " · Gemini free hai" : " (andaza, asli bill console par)"))}
+      ${stat("Calls today", `${m.calls_today || 0} / ${m.calls_cap || 0}`, "never more than this")}
+      ${stat("Cost today", money(m.inr_today || 0, cur), m.errors_today ? `${m.errors_today} failed (${esc(m.last_error)})` : "")}
+      ${stat("This month", money(m.inr_month || 0, cur, 0), "budget " + money(m.budget_inr, cur, 0) + (m.provider === "Gemini" ? " · Gemini is free" : " (estimate, the real bill is in the console)"))}
     </div>
     <div class="bar" role="img" aria-label="AI monthly budget ${use.toFixed(0)} percent used"><span style="width:${use}%"></span></div>
-    ${pl ? `<h3 style="margin-top:12px">${today ? "Aaj ka plan" : "Pichhla plan"} <span class="tiny">${ist(pl.at)}</span></h3>
+    ${pl ? `<h3 style="margin-top:12px">${today ? "Today's plan" : "Last plan"} <span class="tiny">${ist(pl.at)}</span></h3>
       <p class="small"><span class="chip ${pl.risk_mode === "normal" ? "go" : pl.risk_mode === "half" ? "wait" : "stop"}">${esc(pl.mood)} · ${RISKM[pl.risk_mode] || ""}</span> ${esc(pl.summary)}</p>
-      ${list("Kya dekhna hai", (pl.watch || []).slice(0, 5).map(x => `<li>${esc(x)}</li>`))}${list("Risk", (pl.risks || []).slice(0, 4).map(x => `<li>${esc(x)}</li>`))}`
-      : `<p class="small muted" style="margin:10px 0 0">AI ka plan API key lagne ke baad agle session se yahan dikhega. Tab tak bot apne rules par chalta hai.</p>`}
-    ${ev ? `<p class="small" style="margin:8px 0 0"><b>Bada event</b> <span class="tiny">${ist(ev.at)}</span>: ${esc(ev.summary)}${ev.pause_min ? ` (${ev.pause_min} min ruke)` : ""}</p>` : ""}
-    ${(c.checks || []).length ? `<h3 style="margin-top:12px">Trade se pehle final check</h3><ul class="clog">${c.checks.slice(0, 6).map(x => `<li><span class="chip ${x.take ? "go" : "idle"}">${x.take ? "haan" : "skip"} ${x.confidence}%</span> <b>${esc(x.symbol)}</b> ${x.side === "long" ? "upar" : "neeche"} <span class="tiny">${ist(x.t)}</span><br>${esc(x.reason)}${x.take ? `<br><span class="tiny">entry ${x.entry} · SL ${x.stop} · target ${x.target} · risk: ${esc(x.risk)}</span>` : ""}</li>`).join("")}</ul>` : ""}
-    ${sc.took || sc.skipped ? `<p class="small" style="margin:10px 0 0"><b>Kya AI madad kar raha hai?</b> Jin ko haan kaha: ${sc.took} trades, average ${R(sc.took_avg_r)}. Jin ko roka: ${sc.skipped}, average ${R(sc.skipped_avg_r)}. <span class="tiny">Roke hue ka average kam hona chahiye.</span></p>` : ""}
+      ${list("What to watch", (pl.watch || []).slice(0, 5).map(x => `<li>${esc(x)}</li>`))}${list("Risk", (pl.risks || []).slice(0, 4).map(x => `<li>${esc(x)}</li>`))}`
+      : `<p class="small muted" style="margin:10px 0 0">The AI plan appears here from the next session after a key is added. Until then the bot runs on its rules.</p>`}
+    ${ev ? `<p class="small" style="margin:8px 0 0"><b>Big event</b> <span class="tiny">${ist(ev.at)}</span>: ${esc(ev.summary)}${ev.pause_min ? ` (paused ${ev.pause_min} min)` : ""}</p>` : ""}
+    ${(c.checks || []).length ? `<h3 style="margin-top:12px">Final check before a trade</h3><ul class="clog">${c.checks.slice(0, 6).map(x => `<li><span class="chip ${x.take ? "go" : "idle"}">${x.take ? "yes" : "skip"} ${x.confidence}%</span> <b>${esc(x.symbol)}</b> ${x.side === "long" ? "long" : "short"} <span class="tiny">${ist(x.t)}</span><br>${esc(x.reason)}${x.take ? `<br><span class="tiny">entry ${x.entry} · SL ${x.stop} · target ${x.target} · risk: ${esc(x.risk)}</span>` : ""}</li>`).join("")}</ul>` : ""}
+    ${sc.took || sc.skipped ? `<p class="small" style="margin:10px 0 0"><b>Is the AI helping?</b> Said yes: ${sc.took} trades, average ${R(sc.took_avg_r)}. Said no: ${sc.skipped}, average ${R(sc.skipped_avg_r)}. <span class="tiny">The average of the rejected ones should be lower.</span></p>` : ""}
   </div>
-  ${n.date ? `<div class="card"><div class="sec-title"><h2>Raat ki padhai</h2><span class="tiny">${esc(n.date)} ka review</span></div>
-    ${n.summary ? `<p class="small">${esc(n.summary)}</p>` : `<p class="small muted">AI review nahi hua; sirf backtest experiments chale.</p>`}
-    ${list("Galtiyan", (n.mistakes || []).map(x => `<li>${esc(x)}</li>`))}
-    ${list("Seekh (abhi saabit nahi)", (n.lessons || []).slice(-4).reverse().map(x => `<li>${esc(x.text)} <span class="tiny">${esc(x.date)}</span></li>`))}
-    ${(n.experiments || []).length ? `<h3 style="margin-top:12px">Backtest experiments</h3>` + table(["Setting", "Badlav", "Avg R pehle", "Avg R baad", "Result"], n.experiments.map(e => [esc((e.market === "india" ? "Stocks: " : "F&O: ") + e.param), esc(e.from + " → " + e.to), R(e.before_avg_r), R(e.after_avg_r),
-      `<span class="chip ${e.verdict === "adopted" ? "go" : e.verdict === "rejected" ? "idle" : "wait"}">${{adopted: "apna liya", rejected: "reject"}[e.verdict] || "pass, intezaar"}</span>`]), "") : ""}
-    <p class="tiny" style="margin:8px 0 0">Setting tabhi badalti hai jab purane aur sabse naye dono hisson mein behtar ho, aur 5 din mein ek baar se zyada nahi.</p></div>` : ""}`;
+  ${n.date ? `<div class="card"><div class="sec-title"><h2>Nightly review</h2><span class="tiny">review of ${esc(n.date)}</span></div>
+    ${n.summary ? `<p class="small">${esc(n.summary)}</p>` : `<p class="small muted">No AI review; only the backtest experiments ran.</p>`}
+    ${list("Mistakes", (n.mistakes || []).map(x => `<li>${esc(x)}</li>`))}
+    ${list("Lessons (not proven yet)", (n.lessons || []).slice(-4).reverse().map(x => `<li>${esc(x.text)} <span class="tiny">${esc(x.date)}</span></li>`))}
+    ${(n.experiments || []).length ? `<h3 style="margin-top:12px">Backtest experiments</h3>` + table(["Setting", "Change", "Avg R before", "Avg R after", "Result"], n.experiments.map(e => [esc((e.market === "india" ? "Stocks: " : "F&O: ") + e.param), esc(e.from + " → " + e.to), R(e.before_avg_r), R(e.after_avg_r),
+      `<span class="chip ${e.verdict === "adopted" ? "go" : e.verdict === "rejected" ? "idle" : "wait"}">${{adopted: "adopted", rejected: "rejected"}[e.verdict] || "passed, waiting"}</span>`]), "") : ""}
+    <p class="tiny" style="margin:8px 0 0">A setting changes only when it is better in both the older and the newest part, and at most once in 5 days.</p></div>` : ""}`;
 }
 
 // ---------- Strategy Lab ----------
@@ -529,7 +529,7 @@ function shadowBlock(sh, title) {
     v.win_rate.toFixed(0) + "%", `<span class="${cls(v.avg_r)}">${v.avg_r > 0 ? "+" : ""}${v.avg_r.toFixed(2)}R</span>`,
     v.pf >= 99 ? "∞" : v.pf.toFixed(2), `<span class="${cls(v.today_r)}">${v.today_r > 0 ? "+" : ""}${v.today_r.toFixed(1)}R</span>`]);
   return `<div class="card"><div class="sec-title"><h2>${title}</h2><span class="tiny">live market, virtual trades, last 10 days</span></div>
-    <p class="small muted">Har strategy asli live market par bina paise ke chalti hai. 1R = stop jitna risk. Avg R 0 se upar aur PF 1.2+ = kaam kar rahi hai; aisi strategy probation par live jaati hai.</p>
+    <p class="small muted">Every strategy runs on the real live market without money. 1R = the risk up to the stop. Avg R above 0 and PF 1.2+ means it is working; such a strategy goes live on probation.</p>
     ${table(["Strategy", "Trades", "Win rate", "Avg per trade", "PF", "Latest day"], rows, "Shadow testing starts with the next market session.")}</div>`;
 }
 function newsBlock(n) {
@@ -553,7 +553,7 @@ function issuesAll() {
     for (const [w, h] of lists) for (const i of ((h && h.issues) || [])) out.push(Object.assign({where: w}, i, {id: w + ":" + i.id + ":" + i.since}));
     const st = marketStatus(s);
     if (st.open && s.updated && Date.now() - new Date(s.updated) > 40 * 60000)
-      out.push({id: "silent:" + k + ":" + s.updated, level: "error", title: name + " ka naya data nahi aaya", detail: "Market khula hai, par dashboard par aakhri data " + ago(s.updated) + " ka hai. Bot chal raha ho sakta hai, sirf dashboard peeche ho.", fix: "Aapko kuch nahi karna. Keeper har 5 minute mein bot jaanchta hai aur band ho to chalu karta hai.", where: name});
+      out.push({id: "silent:" + k + ":" + s.updated, level: "error", title: name + ": no new data", detail: "The market is open, but the latest data on the dashboard is from " + ago(s.updated) + ". The bot may be running with only the dashboard behind.", fix: "Nothing for you to do. The keeper checks the bot every 5 minutes and starts it if it has stopped.", where: name});
   }
   return out;
 }
@@ -574,10 +574,10 @@ function healthRender() {
 function issueHtml(i) {
   return `<div class="issue ${i.level}"><h3>${i.level === "error" ? "🚨" : i.level === "warn" ? "⚠️" : "ℹ️"} ${esc(i.title)} <span class="tiny">· ${esc(i.where || "")}</span></h3>
     <div class="small muted">${esc(i.detail || "")}${i.since ? ` · since ${ist(i.since)}` : ""}${i.count > 1 ? ` · ${i.count}x` : ""}</div>
-    ${i.fix ? `<div class="fix"><b>Kya karein:</b> ${esc(i.fix)}</div>` : ""}</div>`;
+    ${i.fix ? `<div class="fix"><b>What to do:</b> ${esc(i.fix)}</div>` : ""}</div>`;
 }
 function showIssues(list, title) {
-  const body = list.length ? list.map(issueHtml).join("") : `<p>Sab theek chal raha hai: token, network, data aur bots sab OK.</p>`;
+  const body = list.length ? list.map(issueHtml).join("") : `<p>Everything is fine: token, network, data and bots are all OK.</p>`;
   document.getElementById("dlgBody").innerHTML = `<h2>${title || "System health"}</h2>${body}<p class="tiny">Checked every minute by the bots; this page refreshes every minute.</p>`;
   const d = document.getElementById("dlg");
   d.dataset.ids = JSON.stringify(list.map(i => i.id));
@@ -629,7 +629,7 @@ function alertsTick() {
   const shown = store("shown") || [];
   if (fresh.length && fresh.some(i => !shown.includes(i.id))) {
     store("shown", shown.concat(fresh.map(i => i.id)).slice(-200));
-    showIssues(fresh, "Dhyan dijiye: problem mili");
+    showIssues(fresh, "Heads up: a problem was found");
   }
 }
 window.addEventListener("online", () => { toast("Back online, refreshing…", "good"); load(); });
@@ -648,7 +648,7 @@ function moneyBlock(s) {
   const pnl = (s.equity || s.capital) - s.capital;
   return `<div class="card"><div class="sec-title"><h2>Money</h2><span class="tiny">all virtual</span></div>
     <div class="stats">
-      ${stat("Started with", money(s.capital, cur, 0), s.started ? `nakli paisa, naya khata ${new Date(s.started).toLocaleDateString("en-IN", {timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric"})} se` : "fake money given to the bot")}
+      ${stat("Started with", money(s.capital, cur, 0), s.started ? `paper money, new account since ${new Date(s.started).toLocaleDateString("en-IN", {timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric"})}` : "fake money given to the bot")}
       ${stat("Worth now", money(s.equity, cur), "cash + open trades at current price")}
       ${stat("Total profit / loss", signed(pnl, cur), pct(s.return_pct) + " since start", cls(pnl))}
       ${stat("Open trades", (s.open_positions || []).length, `unrealised ${signed(s.unrealized, cur)}`)}
@@ -713,8 +713,8 @@ function marketView(k, name, view) {
   ${moneyBlock(s)}
   ${trafficBlock(s.traffic, cur)}
   ${claudeBlock(s.claude, cur)}
-  ${planBlock({plan: s.index_plan}, ((s.pool || {}).markets || [])[1] || "indexopt", "Aaj ka plan: index options (NIFTY / BANKNIFTY / SENSEX)")}
-  ${planBlock(s, k, "Aaj ka plan: stocks")}
+  ${planBlock({plan: s.index_plan}, ((s.pool || {}).markets || [])[1] || "indexopt", "Today's plan: index options (NIFTY / BANKNIFTY / SENSEX)")}
+  ${planBlock(s, k, "Today's plan: stocks")}
   <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">"Odds" = Time Machine chance of hitting target before stop-loss</span></div>${table(["Symbol", "Direction", "Qty", "Bought/sold at", "Price now", "Stop-loss", "Target", "Profit now", "Odds", "Opened"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   <div class="grid2">
     <div class="card"><h2>Account value over time</h2>${curveOrBacktest(s, d.backtest, cur, 220)}</div>
@@ -748,12 +748,12 @@ function marketView(k, name, view) {
   ${guide()}`};
   return V[view]();
 }
-const VERD = {proven: ["go", "saabit"], practice: ["wait", "chhote size par"], rejected: ["idle", "reject"], helps: ["go", "madad karta hai"], hurts: ["stop", "nuksaan karta hai"], "no steady help": ["idle", "pakka fayda nahi"]};
+const VERD = {proven: ["go", "proven"], practice: ["wait", "at small size"], rejected: ["idle", "rejected"], helps: ["go", "helps"], hurts: ["stop", "hurts"], "no steady help": ["idle", "no steady help"]};
 const verd = v => { const [c, t] = VERD[v] || ["idle", v]; return `<span class="chip ${c}">${esc(t)}</span>`; };
 const rr = v => v == null ? "–" : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(2)}R</span>`;
-const CHECKTXT = {"money in the newest year": "Sabse naye saal mein profit", "money in the newest year when picked blind": "Naya saal bina dekhe strategy chuni, tab bhi profit",
-  "money in the last 2 years together": "Pichhle 2 saal milakar profit", "at least 4 of 5 years positive": "5 mein se kam se kam 4 saal profit", "better than the old rules": "Purane rules se behtar",
-  "worst drop in a year below 15%": "Kisi bhi saal 15% se zyada giravat nahi", "enough trades (100+ a year)": "Har saal 100+ trades"};
+const CHECKTXT = {"money in the newest year": "Profit in the newest year", "money in the newest year when picked blind": "Profit in the newest year even when picked without seeing it",
+  "money in the last 2 years together": "Profit over the last 2 years together", "at least 4 of 5 years positive": "Profit in at least 4 of 5 years", "better than the old rules": "Better than the old rules",
+  "worst drop in a year below 15%": "No year with a drop above 15%", "enough trades (100+ a year)": "100+ trades every year"};
 function yearChart(old, neu) {
   const ys = Object.keys(neu).sort(), id = "c" + (++CID), W = Math.round(Math.min(720, Math.max(340, window.innerWidth - 70))), H = 250, L = 44, R = 6, T = 20, B = 26;
   const vals = ys.flatMap(y => [old[y].return_pct, neu[y].return_pct]), hi = Math.max(5, ...vals) * 1.1, lo = Math.min(-5, ...vals) * 1.15;
@@ -765,49 +765,49 @@ function yearChart(old, neu) {
     return `<path d="${d}" fill="var(${c})"/><text x="${x + w / 2}" y="${v >= 0 ? a - 5 : a + h + 13}" text-anchor="middle" font-size="11" fill="var(--text-2)">${v > 0 ? "+" : ""}${v.toFixed(0)}</text>`; };
   const cx = i => L + bw * i + bw / 2;
   ys.forEach((k, i) => { g += bar(cx(i) - w - 1, old[k].return_pct, "--text-3") + bar(cx(i) + 1, neu[k].return_pct, "--s1") + `<text x="${cx(i)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--text-2)">${k}</text>`; });
-  setTimeout(() => hover(id, ys.length, cx, i => y(Math.max(0, neu[ys[i]].return_pct, old[ys[i]].return_pct)), i => `<b>${ys[i]}</b><br>Purane rules: ${pct(old[ys[i]].return_pct)}<br>Playbook: ${pct(neu[ys[i]].return_pct)}`, W, true), 0);
-  return `<div class="legend"><span><i style="background:var(--text-3)"></i>Purane rules</span><span><i style="background:var(--s1)"></i>Naya playbook</span></div><div class="chart" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Yearly return, old rules against the new playbook">${g}<line class="xh" visibility="hidden"/><circle class="dot" r="0" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg><div class="tip"></div></div>`;
+  setTimeout(() => hover(id, ys.length, cx, i => y(Math.max(0, neu[ys[i]].return_pct, old[ys[i]].return_pct)), i => `<b>${ys[i]}</b><br>Old rules: ${pct(old[ys[i]].return_pct)}<br>Playbook: ${pct(neu[ys[i]].return_pct)}`, W, true), 0);
+  return `<div class="legend"><span><i style="background:var(--text-3)"></i>Old rules</span><span><i style="background:var(--s1)"></i>New playbook</span></div><div class="chart" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Yearly return, old rules against the new playbook">${g}<line class="xh" visibility="hidden"/><circle class="dot" r="0" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg><div class="tip"></div></div>`;
 }
 function reportView(s, cur) {
   const S = s.study || {}, x = S.indexopt, st = S.india, num = v => (v || 0).toLocaleString("en-IN");
   const n = (s.claude || {}).night || {}, today = s.today || {};
-  const day = `<div class="card"><div class="sec-title"><h2>Aaj ka hisaab</h2><span class="tiny">${istDay(s.updated)}</span></div><div class="stats">
-    ${stat("Aaj trades", today.trades || 0, today.halted ? "ruka: " + esc(today.halted) : "")}${stat("Pool", money(s.equity, cur, 0), pct(s.return_pct) + " shuru se", cls(s.return_pct))}
-    ${stat("Sabse badi giravat", (s.max_drawdown_pct || 0).toFixed(1) + "%", "is account mein")}${stat("Setup dekhe", (s.decisions || []).length + (s.index_decisions || []).length, "aaj ke faisle")}</div></div>`;
-  const learnt = `<div class="card"><h2>AI ne kya seekha</h2>${(n.lessons || []).length || n.summary ? `${n.summary ? `<p class="small">${esc(n.summary)}</p>` : ""}<ul class="small">${(n.lessons || []).slice(-8).reverse().map(l => `<li>${esc(l.text)} <span class="tiny">${esc(l.date)}</span></li>`).join("")}</ul>`
-    : `<p class="small muted" style="margin:0">Abhi kuch nahi. Gemini ya Claude ki key lagne ke baad AI har raat trades padh kar yahan apni seekh likhega.</p>`}
-    ${(n.experiments || []).length ? `<h3 style="margin-top:12px">Raat ke tests (${esc(n.date)})</h3>` + table(["Setting", "Badlav", "Pehle", "Baad", "Result"], n.experiments.map(e => [esc((e.market === "india" ? "Stocks: " : "F&O: ") + e.param), esc(e.from + " → " + e.to), rr(e.before_avg_r), rr(e.after_avg_r), `<span class="chip ${e.verdict === "adopted" ? "go" : "idle"}">${e.verdict === "adopted" ? "apna liya" : e.verdict === "rejected" ? "reject" : "intezaar"}</span>`]), "") : ""}</div>`;
-  if (!x) return day + learnt + `<div class="card"><div class="empty">Badi training ki report har Saturday ke baad yahan aati hai.</div></div>`;
+  const day = `<div class="card"><div class="sec-title"><h2>Today</h2><span class="tiny">${istDay(s.updated)}</span></div><div class="stats">
+    ${stat("Trades today", today.trades || 0, today.halted ? "stopped: " + esc(today.halted) : "")}${stat("Pool", money(s.equity, cur, 0), pct(s.return_pct) + " since start", cls(s.return_pct))}
+    ${stat("Biggest drop", (s.max_drawdown_pct || 0).toFixed(1) + "%", "in this account")}${stat("Setups seen", (s.decisions || []).length + (s.index_decisions || []).length, "today's decisions")}</div></div>`;
+  const learnt = `<div class="card"><h2>What the AI learned</h2>${(n.lessons || []).length || n.summary ? `${n.summary ? `<p class="small">${esc(n.summary)}</p>` : ""}<ul class="small">${(n.lessons || []).slice(-8).reverse().map(l => `<li>${esc(l.text)} <span class="tiny">${esc(l.date)}</span></li>`).join("")}</ul>`
+    : `<p class="small muted" style="margin:0">Nothing yet. The AI reads the day's trades every night and writes its lessons here.</p>`}
+    ${(n.experiments || []).length ? `<h3 style="margin-top:12px">Tests of the night (${esc(n.date)})</h3>` + table(["Setting", "Change", "Before", "After", "Result"], n.experiments.map(e => [esc((e.market === "india" ? "Stocks: " : "F&O: ") + e.param), esc(e.from + " → " + e.to), rr(e.before_avg_r), rr(e.after_avg_r), `<span class="chip ${e.verdict === "adopted" ? "go" : "idle"}">${e.verdict === "adopted" ? "adopted" : e.verdict === "rejected" ? "rejected" : "waiting"}</span>`]), "") : ""}</div>`;
+  if (!x) return day + learnt + `<div class="card"><div class="empty">The report of the big training appears here after every Saturday.</div></div>`;
   const pb = x.playbook, rp = (pb || {}).replay || {}, o = rp["old rules"], p = rp.playbook;
-  const book = pb && o && p ? `<div class="card"><div class="sec-title"><h2>Kya sudhra: purane rules aur naya playbook</h2><span class="chip ${pb.approved ? "go" : "wait"}">${pb.approved ? "paas, paper par live" : "paas nahi, live nahi"}</span></div>
-      <p class="small muted">Har saal ₹2,00,000 se shuru, sabhi charges ke saath, saal ka return (%). Option ke daam India VIX se andaza kiye gaye hain, isliye asli result alag ho sakta hai. Exit ka tareeka aur size inhi saalon ko dekh kar chune gaye, isliye live mein isse kam ki umeed rakho.</p>${yearChart(o, p)}
-      <div style="margin-top:10px">${table(["Saal", "Purana return", "Naya return", "Purani giravat", "Nayi giravat", "Profit factor", "Trades"], Object.keys(p).sort().map(y => [y, `<span class="${cls(o[y].return_pct)}">${pct(o[y].return_pct)}</span>`, `<span class="${cls(p[y].return_pct)}">${pct(p[y].return_pct)}</span>`, o[y].max_dd_pct.toFixed(1) + "%", p[y].max_dd_pct.toFixed(1) + "%", p[y].pf.toFixed(2), p[y].trades]), "")}</div>
-      <h3 style="margin-top:14px">Live jaane ki sharten</h3><ul class="checks">${Object.entries(pb.checks || {}).map(([k, v]) => `<li class="${v ? "ok" : "no"}" data-m="${v ? "✓" : "✗"}">${esc(CHECKTXT[k] || k)}</li>`).join("")}</ul>
-      ${pb.size ? `<p class="tiny" style="margin:8px 0 0">Size: ek trade mein ${pb.size[0]}% risk, ek lot ke liye zyada se zyada ${pb.size[1]}%.</p>` : ""}</div>` : "";
+  const book = pb && o && p ? `<div class="card"><div class="sec-title"><h2>What improved: old rules against the new playbook</h2><span class="chip ${pb.approved ? "go" : "wait"}">${pb.approved ? "passed, live on paper" : "not passed, not live"}</span></div>
+      <p class="small muted">Every year starts with ₹2,00,000, all charges included, yearly return in %. Option prices are estimated from India VIX, so real results can differ. The exits and the size were chosen on these same years, so expect less than this live.</p>${yearChart(o, p)}
+      <div style="margin-top:10px">${table(["Year", "Old return", "New return", "Old drop", "New drop", "Profit factor", "Trades"], Object.keys(p).sort().map(y => [y, `<span class="${cls(o[y].return_pct)}">${pct(o[y].return_pct)}</span>`, `<span class="${cls(p[y].return_pct)}">${pct(p[y].return_pct)}</span>`, o[y].max_dd_pct.toFixed(1) + "%", p[y].max_dd_pct.toFixed(1) + "%", p[y].pf.toFixed(2), p[y].trades]), "")}</div>
+      <h3 style="margin-top:14px">Conditions for going live</h3><ul class="checks">${Object.entries(pb.checks || {}).map(([k, v]) => `<li class="${v ? "ok" : "no"}" data-m="${v ? "✓" : "✗"}">${esc(CHECKTXT[k] || k)}</li>`).join("")}</ul>
+      ${pb.size ? `<p class="tiny" style="margin:8px 0 0">Size: ${pb.size[0]}% risk per trade, at most ${pb.size[1]}% for a single lot.</p>` : ""}</div>` : "";
   const c = x.confluence || {}, all = c.setups || [], bl = v => rr((v || {}).avg_r);
   const kept = pb ? pb.entries.map(e => e.setup) : [];
-  const filt = `<div class="card"><h2>Filter kaise hua</h2><p class="small muted">Pehle ke saalon par seekha, uske baad wale saal par jaancha, aur aakhri 12 mahine sirf exam ke liye rakhe. "R" matlab ek trade ka risk: +0.10R yaani har ₹100 risk par ₹10.</p>
-      <div class="stats">${stat("Signals mile", num(x.signals), x.from + " se " + x.to)}${stat("Ideas test hue", (x.ideas || []).length, (c.ideas || []).length + " har saal kaam aaye")}${stat("Strategy test hui", x.setups_n || all.filter(e => e.setup !== "all").length, kept.length + " bachi")}</div>
-      <h3 style="margin-top:14px">Strategy</h3>${table(["Strategy", "Kam se kam ideas", "Seekhne ke saal", "Jaanch ka saal", "Exam saal", "Exam trades", "Faisla"], all.filter(e => e.setup !== "all").map(e => [esc(SETUP[e.setup] || e.setup), e.k + " / " + (c.ideas || []).length, bl(e.blocks.learn), bl(e.blocks.check), bl(e.blocks.exam), e.blocks.exam.n, verd(e.verdict)]), "Koi strategy nahi tiki.")}</div>
-    <div class="card"><h2>Trading ideas ki jaanch</h2><p class="small muted">Idea hone par aur na hone par average R ka farak. Books aur YouTube ki baat tabhi rule banti hai jab teeno hisson mein farak plus ho.</p>
-      <div class="ideas">${table(["Idea", "Seekhne ke saal", "Jaanch", "Exam", "Faisla"], (x.ideas || []).map(i => [`${esc(i.name)}${(c.ideas || []).some(z => z[0] === i.name) ? ` <span class="chip go">playbook mein</span>` : ""}`, rr(i.diff.learn), rr(i.diff.check), rr(i.diff.exam), verd(i.verdict)]), "")}</div></div>`;
+  const filt = `<div class="card"><h2>How the filter worked</h2><p class="small muted">Learned on the early years, checked on the year after, and kept the last 12 months only for the exam. "R" is the risk of one trade: +0.10R means ₹10 for every ₹100 risked.</p>
+      <div class="stats">${stat("Signals found", num(x.signals), x.from + " to " + x.to)}${stat("Ideas tested", (x.ideas || []).length, (c.ideas || []).length + " helped every year")}${stat("Strategies tested", x.setups_n || all.filter(e => e.setup !== "all").length, kept.length + " survived")}</div>
+      <h3 style="margin-top:14px">Strategy</h3>${table(["Strategy", "Minimum ideas", "Learning years", "Check year", "Exam year", "Exam trades", "Verdict"], all.filter(e => e.setup !== "all").map(e => [esc(SETUP[e.setup] || e.setup), e.k + " / " + (c.ideas || []).length, bl(e.blocks.learn), bl(e.blocks.check), bl(e.blocks.exam), e.blocks.exam.n, verd(e.verdict)]), "No strategy survived.")}</div>
+    <div class="card"><h2>Trading ideas, checked</h2><p class="small muted">The difference in average R with and without the idea. Advice from books and YouTube becomes a rule only when the difference is positive in all three parts.</p>
+      <div class="ideas">${table(["Idea", "Learning years", "Check", "Exam", "Verdict"], (x.ideas || []).map(i => [`${esc(i.name)}${(c.ideas || []).some(z => z[0] === i.name) ? ` <span class="chip go">in the playbook</span>` : ""}`, rr(i.diff.learn), rr(i.diff.check), rr(i.diff.exam), verd(i.verdict)]), "")}</div></div>`;
   const hist = [...(x.history || [])].reverse();
-  const data = `<div class="card"><h2>Data</h2><div class="stats">${stat("Index candles", num(x.candles), "5 minute, " + num(x.sessions) + " din")}${st ? stat("Stock candles", num(st.candles), num(st.signals) + " signals") : ""}${stat("Pichhli training", istDay(x.at), "har Saturday 1:30 PM")}</div>
-      ${st ? `<p class="small" style="margin:10px 0 0"><b>Stocks:</b> ${((st.confluence || {}).setups || []).filter(e => e.setup !== "all" && e.verdict !== "rejected").length} strategy exam mein tiki. Ek bhi na tike to bot stocks sirf dekhta hai, trade nahi karta.</p>` : ""}
-      <h3 style="margin-top:12px">Training ka record</h3>${table(["Kab", "Signals", "Playbook", "Strategy"], hist.map(h => [ist(h.at), num(h.signals), h.approved ? "paas" : "paas nahi", esc((h.setups || []).map(q => SETUP[q] || q).join(", ") || "–")]), "")}</div>`;
+  const data = `<div class="card"><h2>Data</h2><div class="stats">${stat("Index candles", num(x.candles), "5 minute, " + num(x.sessions) + " days")}${st ? stat("Stock candles", num(st.candles), num(st.signals) + " signals") : ""}${stat("Last training", istDay(x.at), "every Saturday afternoon")}</div>
+      ${st ? `<p class="small" style="margin:10px 0 0"><b>Stocks:</b> ${((st.confluence || {}).setups || []).filter(e => e.setup !== "all" && e.verdict !== "rejected").length} strategies survived the exam. If none survives, the bot only watches stocks and does not trade them.</p>` : ""}
+      <h3 style="margin-top:12px">Training history</h3>${table(["When", "Signals", "Playbook", "Strategy"], hist.map(h => [ist(h.at), num(h.signals), h.approved ? "passed" : "not passed", esc((h.setups || []).map(q => SETUP[q] || q).join(", ") || "–")]), "")}</div>`;
   return day + book + learnt + filt + data;
 }
-const SETUP = {smart: "Smart confluence", orb: "Opening range breakout", rsi2: "RSI-2 pullback", noise_band: "Noise band breakout", level_retest: "Kal ka high/low retest", engulf_level: "Engulfing at level", inside_bar: "Inside bar", vwap_trend: "VWAP trend", vwap_revert: "VWAP reversion", ema_pullback: "EMA pullback", sweep_reversal: "Sweep reversal", gap_fill: "Gap fill", choch: "CHoCH (SMC)", ob_retest: "Order block retest (SMC)", fvg_retest: "FVG retest (SMC)", liq_grab: "Liquidity grab (SMC)", day_trend: "Day trend"};
+const SETUP = {smart: "Smart confluence", orb: "Opening range breakout", rsi2: "RSI-2 pullback", noise_band: "Noise band breakout", level_retest: "Previous day high/low retest", engulf_level: "Engulfing at level", inside_bar: "Inside bar", vwap_trend: "VWAP trend", vwap_revert: "VWAP reversion", ema_pullback: "EMA pullback", sweep_reversal: "Sweep reversal", gap_fill: "Gap fill", choch: "CHoCH (SMC)", ob_retest: "Order block retest (SMC)", fvg_retest: "FVG retest (SMC)", liq_grab: "Liquidity grab (SMC)", day_trend: "Day trend"};
 function guide() {
-  return `<details><summary>Bot kaise kaam karta hai</summary><ol class="small">
-    <li><b>Nakli paisa, asli bhav.</b> ₹2,00,000 ka ek pool, stocks aur index options dono ke liye. Koi asli order nahi lagta.</li>
-    <li><b>Kab chalta hai.</b> GitHub ke server par poore market samay. Options har minute, stocks har 5 minute ki candle ke baad.</li>
-    <li><b>Kya trade karta hai.</b> Sirf wahi strategy jo saalon ke data par tiki ho (Report tab). Playbook paas na ho to raat ka Strategy Lab faisla karta hai; woh bhi paas na ho to sirf dekhta hai.</li>
-    <li><b>Har trade ka stop pehle se tay.</b> Playbook ki trade mein ek trade ka risk 0.5% ya kam, ek lot par bhi 1% se upar kabhi nahi. +1R ke baad stop peeche peeche chalta hai. Market band hone se pehle sab band.</li>
-    <li><b>Teen taale.</b> Din ki loss limit 2%. Pool apne peak se 6% gire to circuit breaker. 12% gire to poora band, sirf aap dobara chalu kar sakte ho.</li>
-    <li><b>AI (Gemini ya Claude).</b> Subah plan aur trade se pehle haan / na. Woh trade rok sakta hai ya risk ghata sakta hai, badha nahi sakta.</li>
-    <li><b>Khud ki padhai.</b> Har raat din ki trades ka review, har Saturday 2022 se ab tak ke data par poori training. Jo rule kaam karna band kare, woh apne aap hat jata hai.</li>
-  </ol><p class="tiny" style="margin-top:8px">Win rate akela dhokha de sakta hai. Profit factor dekho: 1 se upar matlab kamai nuksaan se zyada.</p></details>`;
+  return `<details><summary>How the bot works</summary><ol class="small">
+    <li><b>Paper money, real prices.</b> One pool of ₹2,00,000 for stocks and index options. No real order is ever sent.</li>
+    <li><b>When it runs.</b> All through the session: options every minute, stocks after every 5-minute candle. After the close the research team works through the night: review, backtests, reading, news and the plan for the next session.</li>
+    <li><b>What it trades.</b> Only strategies that held up on years of data (Report tab). If the playbook does not pass, the nightly Strategy Lab decides; if that fails too, the bot only watches.</li>
+    <li><b>Every stop is fixed in advance.</b> A playbook trade risks 0.5% or less, and never more than 1% even for a single lot. After +1R the stop trails. Everything is closed before the market closes.</li>
+    <li><b>Three locks.</b> A daily loss limit of 2%. A circuit breaker when the pool falls 6% from its peak. A full stop at 12%, which only you can lift.</li>
+    <li><b>AI (Gemini or Claude).</b> A plan in the morning and a yes / no before a trade. It can stop a trade or cut the risk, never raise it.</li>
+    <li><b>It keeps learning.</b> A review of the day every night, and a full training on data since 2022 every Saturday. A rule that stops working is dropped by itself.</li>
+  </ol><p class="tiny" style="margin-top:8px">Win rate alone can mislead. Look at the profit factor: above 1 means it earned more than it lost.</p></details>`;
 }
 function tabs() {
   const n = document.getElementById("tabs");

@@ -49,7 +49,7 @@ class Feed(unittest.TestCase):
             self.assertTrue(all(0 <= e["i"] < len(c["bars"]) for e in c["events"]))
             self.assertEqual(len(c["ideas"]["list"]), len(BOOK["ideas"]))
         self.assertTrue({"risk:F&O", "exec:F&O", "chart"} <= set(doc["desks"]))
-        self.assertTrue(any(f["who"] == "exec" and "KHAREEDA" in f["text"] for f in doc["feed"]))
+        self.assertTrue(any(f["who"] == "exec" and "BOUGHT" in f["text"] for f in doc["feed"]))
         self.assertLess(len(json.dumps(doc)), 80000)
 
 

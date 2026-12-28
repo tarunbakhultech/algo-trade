@@ -60,11 +60,11 @@ def signal(trades_by_book, capital, lab_passed, since, open_ids=()):
     wf = bool(used) and all(lab_passed.get(b) for b in used)
     g, y = RULES["green"], RULES["yellow"]
     checks = [
-        {"name": "Kam se kam %d paper trades" % g["trades"], "ok": n >= g["trades"], "now": str(n)},
-        {"name": "Profit factor %.1f se upar" % g["pf"], "ok": n > 0 and p > g["pf"], "now": "%.2f" % p if n else "-"},
-        {"name": "Drawdown %.0f%% se kam" % g["dd"], "ok": n > 0 and dd < g["dd"], "now": "%.1f%%" % dd if n else "-"},
-        {"name": "Walk-forward test pass", "ok": wf, "now": "pass" if wf else "nahi"},
-        {"name": "Pichhle %d trades bhi profit mein" % RULES["recent_n"], "ok": n > 0 and rp > RULES["recent_green_pf"],
+        {"name": "At least %d paper trades" % g["trades"], "ok": n >= g["trades"], "now": str(n)},
+        {"name": "Profit factor above %.1f" % g["pf"], "ok": n > 0 and p > g["pf"], "now": "%.2f" % p if n else "-"},
+        {"name": "Drawdown below %.0f%%" % g["dd"], "ok": n > 0 and dd < g["dd"], "now": "%.1f%%" % dd if n else "-"},
+        {"name": "Walk-forward test pass", "ok": wf, "now": "pass" if wf else "no"},
+        {"name": "Last %d trades in profit too" % RULES["recent_n"], "ok": n > 0 and rp > RULES["recent_green_pf"],
          "now": "PF %.2f" % rp if n else "-"},
     ]
     if all(c["ok"] for c in checks):
@@ -79,10 +79,10 @@ def signal(trades_by_book, capital, lab_passed, since, open_ids=()):
     if color == "green":
         start = 30000 if n >= 200 and p >= 2.0 and dd < 4 else 20000 if n >= 150 and p >= 1.7 else 10000
         out["start_inr"] = start
-        out["note"] = ("Rs %s se shuru kar sakte ho. Har 25 aur trades ke baad signal green hi rahe to Rs 5,000 aur jodo; "
-                       "yellow ya red ho to ruk jao." % format(start, ","))
+        out["note"] = ("You could start with Rs %s. Add Rs 5,000 after every 25 more trades while the signal stays green; "
+                       "stop when it turns yellow or red." % format(start, ","))
     elif color == "yellow":
-        out["note"] = "Sudhar dikh raha hai, par abhi real paisa mat lagao."
+        out["note"] = "It is improving, but do not use real money yet."
     else:
-        out["note"] = "Abhi sirf paper. Real paisa bilkul mat lagao."
+        out["note"] = "Paper only for now. Do not use real money."
     return out

@@ -179,6 +179,13 @@ def experiment(market, store, bars, p, sessions, changes, why, now, log=print):
     return out
 
 
+def _whatif(data_dir, day):
+    """The night desk's replay of the day's signals, when it is ready (core/whatif.py)."""
+    from .store import Store
+    w = Store(data_dir, "desk").read_json("whatif.json") or {}
+    return {k: w[k] for k in ("rows", "day", "sessions", "total")} if w.get("date") == day.isoformat() else None
+
+
 # --- the job ------------------------------------------------------------------------------
 def run(data_dir, markets, stores, now, days=80, log=print, client=None):
     """markets/stores: {"india": .., "indexopt": ..}. At most once per session date."""
@@ -212,6 +219,7 @@ def run(data_dir, markets, stores, now, days=80, log=print, client=None):
                       | {k: (t.get("features") or {}).get(k) for k in ("setup", "score", "rsi", "regime", "option", "claude")}
                       for ts in trades.values() for t in ts],
            "signals_skipped": {n: s["day"].get("signals_skipped") for n, s in states.items() if is_today(s)},
+           "what_if_all_signals_had_been_taken": _whatif(data_dir, latest),
            "gate": {n: (s.get("gate") or {}).get("why") or (s.get("gate") or {}).get("active") for n, s in states.items()},
            "plan": live.get("plan") if (live.get("plan") or {}).get("date") == latest.isoformat() else None,
            "claude_checks_with_result": new, "check_record_so_far": check_score(seen + new),

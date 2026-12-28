@@ -79,22 +79,22 @@ def judge(raw, price, today):
     growth = lambda h, i: (h[0][1] / h[i][1] - 1) * 100 if len(h) > i and h[i][1] > 0 else None
     g = growth(year["revenue"], 1)
     if g is not None:
-        add(g > 8, 2.5, "saal ki sales %+.0f%%" % g)
+        add(g > 8, 2.5, "yearly sales %+.0f%%" % g)
     p = year["net_profit"]
     if p:
         if p[0][1] <= 0:
             seen += 1
             pts -= 5
-            facts.append("- pichhle saal ghata")
+            facts.append("- loss last year")
             if len(p) > 1 and p[1][1] <= 0:
-                flags.append("2 saal se lagatar ghata")
+                flags.append("losses two years in a row")
         else:
             g = growth(p, 1)
             if g is not None:
-                add(g > 10, 3, "saal ka profit %+.0f%%" % g)
+                add(g > 10, 3, "yearly profit %+.0f%%" % g)
     g = growth(qtr["net_profit"], 4)
     if g is not None:
-        add(g > 10, 3, "is quarter ka profit pichhle saal se %+.0f%%" % g)
+        add(g > 10, 3, "this quarter's profit %+.0f%% on last year" % g)
     roce = ratios.get("ROCE", (None, None))[0]
     if roce is not None:
         add(roce >= 15, 2.5, "ROCE %.0f%%" % roce)
@@ -106,9 +106,9 @@ def judge(raw, price, today):
         if len(h) > 1:
             d = h[0][1] - h[1][1]
             if abs(d) >= 0.2:
-                add(d > 0, w, "%s hissa %+.1f%%" % (name, d))
+                add(d > 0, w, "%s holding %+.1f%%" % (name, d))
             if k == "promoters" and d <= -5:
-                flags.append("promoter ne %.1f%% hissa becha" % -d)
+                flags.append("promoters sold a %.1f%% stake" % -d)
     prof = raw.get("profile") or {}
     return {"points": round(max(0.0, min(30.0, pts)), 1) if seen >= 3 else None, "facts": facts[:7], "flags": flags,
             "yield": dividend_yield(raw.get("actions"), price, today), "sector": prof.get("sector") or prof.get("sector_name")}

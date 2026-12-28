@@ -214,7 +214,10 @@ class Watch(unittest.TestCase):
     def test_a_skipped_evening_scan_is_started_once(self):
         import sys
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
-        from run import invest_due
+        from run import missed, slot
+        invest_due = lambda runs, now: bool(slot("invest", now)) and missed(runs, slot("invest", now)[0])
+        self.assertIsNone(slot("lab", dt.datetime(2026, 12, 28, 5, 36, tzinfo=UTC)))          # the market is open
+        self.assertEqual(slot("study", dt.datetime(2026, 12, 26, 9, tzinfo=UTC))[0].hour, 8)   # Saturday
         at = lambda h, m=0: dt.datetime(2026, 12, 28, h, m, tzinfo=UTC)
         run = lambda t, s="completed", c="success": {"created_at": t.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": s, "conclusion": c}
         self.assertFalse(invest_due([], at(12)))
@@ -265,8 +268,8 @@ class Around(unittest.TestCase):
         self.assertEqual(company.dividend_yield(a, 100, dt.date(2026, 12, 26)), 5.5)
 
     def test_ai_cannot_invent_numbers(self):
-        self.assertTrue(ai.honest("profit 24% badha", "saal ka profit +24%"))
-        self.assertFalse(ai.honest("profit 80% badha", "saal ka profit +24%"))
+        self.assertTrue(ai.honest("profit rose 24%", "yearly profit +24%"))
+        self.assertFalse(ai.honest("profit rose 80%", "yearly profit +24%"))
 
     def test_ipo_rule(self):
         self.assertEqual([ipo.verdict(45, 22, True), ipo.verdict(45, None, True), ipo.verdict(3, 40, True)], ["apply", "watch", "skip"])

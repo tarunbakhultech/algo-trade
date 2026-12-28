@@ -9,7 +9,7 @@ import numpy as np
 
 from . import ai, company, data, features, study
 
-KINDS = {"leader": "Leader", "dip": "Dip se palta", "penny": "Penny", "dividend": "Dividend", "quick": "MTF"}
+KINDS = {"leader": "Leader", "dip": "Turning up from a dip", "penny": "Penny", "dividend": "Dividend", "quick": "MTF"}
 
 
 def next_session(day, holidays):
@@ -21,8 +21,8 @@ def next_session(day, holidays):
 
 def chart_facts(M, i):
     g = lambda k: float(M[k][-1, i])
-    out = ["6 mahine %+.0f%%, 12 mahine %+.0f%%" % (g("mom6") * 100, g("mom12") * 100), "momentum mein top %d%%" % max(1, round((1 - g("mom")) * 100)),
-           "52 hafte ke high se %.0f%% niche" % abs(g("off_high") * 100)]
+    out = ["6 months %+.0f%%, 12 months %+.0f%%" % (g("mom6") * 100, g("mom12") * 100), "top %d%% by momentum" % max(1, round((1 - g("mom")) * 100)),
+           "%.0f%% below the 52-week high" % abs(g("off_high") * 100)]
     return out + [n for n, k in features.IDEAS.items() if M[k][-1, i]]
 
 
@@ -120,25 +120,25 @@ def build(daily, stocks, held, rules, today, holidays, data_dir=None, now=None, 
         m = float(np.nan_to_num(M["mom"][-1, at[s]]))
         age = (today - dt.date.fromisoformat(h["since"][:10])).days
         if h["kind"] in ("leader", "penny") and m < rules["keep_rank"]:
-            sells[s] = "momentum kam ho gaya"
+            sells[s] = "momentum has faded"
         elif h["kind"] == "dip" and age >= 88:
-            sells[s] = "3 mahine mein nahi utha"
+            sells[s] = "no rise in 3 months"
         elif h["kind"] == "quick" and not up:
-            sells[s] = "market 200 DMA ke niche, MTF band"
+            sells[s] = "market below its 200 DMA, MTF off"
         elif h["kind"] == "quick" and rule and sum(d > dt.date.fromisoformat(h["since"][:10]).toordinal() for d in M["all_days"]) >= rule["hold"]:
-            sells[s] = "MTF ke %d din poore" % rule["hold"]
+            sells[s] = "MTF limit of %d days reached" % rule["hold"]
         elif verdicts.get(s, {}).get("block"):
-            sells[s] = "buri khabar"
+            sells[s] = "bad news"
         elif not calm:
-            sells[s] = "market 200 DMA ke niche"
+            sells[s] = "market below its 200 DMA"
     weekly = next_session(today, holidays).isocalendar()[1] != today.isocalendar()[1]
     if not weekly:       # ranks are acted on once a week, as in the backtest; bad news and MTF at once
-        sells = {s: w for s, w in sells.items() if w == "buri khabar" or held[s]["kind"] == "quick"}
+        sells = {s: w for s, w in sells.items() if w == "bad news" or held[s]["kind"] == "quick"}
     # borrowed money only for a strong share: the tested chart rule, no bad news, a company that is not weak
     quick = [p for p in picks if p["kind"] == "quick" and p["mtf"] and up and p["checked"] and not p["blocked"] and p["news_points"] >= 10
              and (p["company"]["points"] is None or p["company"]["points"] >= 15)]
     picks = [p for p in picks if p["kind"] != "quick"]
-    quick_why = None if quick else "Market 200 DMA ke niche hai, isliye MTF band" if not up else "Khabar check nahi ho payi, isliye MTF nahi" if not verdicts else "Aaj koi stock MTF ke layak nahi mila"
+    quick_why = None if quick else "The market is below its 200 DMA, so MTF is off" if not up else "The news could not be checked, so no MTF" if not verdicts else "No stock was good enough for MTF today"
     buys = [p for p in picks if calm and not p["blocked"] and p["kind"] in rules["trade"]]
     return {"made": now.isoformat(timespec="seconds"), "day": today.isoformat(), "for": next_session(today, holidays).isoformat(), "calm": calm,
             "buy": buys[:20], "quick": quick[:8], "quick_why": quick_why, "watch": [p for p in picks if p not in buys][:16], "sell": sells, "health": health,

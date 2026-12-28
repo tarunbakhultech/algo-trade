@@ -21,21 +21,21 @@ MIN_BARS = 260
 
 # name on the dashboard -> boolean array; every one is judged by invest/study.py before it may score
 IDEAS = {
-    "Breakout: 50 din ka high, volume ke saath": "breakout50",
-    "VCP: range sikudti hui, high ke paas": "vcp",
-    "Pullback: uptrend mein 20 EMA se uchhal": "pullback",
-    "Supertrend upar": "supertrend",
-    "200 DMA ke upar": "above200",
-    "52 hafte ke high ke 10% andar": "near_high",
-    "SMC: structure upar (BOS)": "structure",
-    "SMC: taaza CHoCH upar": "choch",
+    "Breakout: 50-day high with volume": "breakout50",
+    "VCP: shrinking range near the high": "vcp",
+    "Pullback: bounce from the 20 EMA in an uptrend": "pullback",
+    "Supertrend up": "supertrend",
+    "Above the 200 DMA": "above200",
+    "Within 10% of the 52-week high": "near_high",
+    "SMC: structure up (BOS)": "structure",
+    "SMC: fresh CHoCH up": "choch",
     "SMC: order block retest": "ob_retest",
     "SMC: fair value gap retest": "fvg_retest",
     "SMC: liquidity sweep": "sweep",
     "SMC: discount zone": "discount",
-    "SMC: agli liquidity tak 1.5R jagah": "room",
-    "Dip: 10-35% gira, ab palat raha hai": "dip_turn",
-    "Volume dhamaka, hari candle": "volume_surge",
+    "SMC: 1.5R of room to the next liquidity": "room",
+    "Dip: down 10-35% and turning up": "dip_turn",
+    "Volume surge, green candle": "volume_surge",
     "Bullish engulfing": "engulfing",
 }
 

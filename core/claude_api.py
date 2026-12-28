@@ -32,10 +32,10 @@ from .store import Store
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 WRITERS = ("live", "nightly", "invest", "desk")
-MAX_TOKENS = {"plan": 6000, "event": 2000, "check": 4000, "review": 9000, "picks": 6000, "read": 3000}
-EFFORT = {"plan": "medium", "event": "low", "check": "low", "review": "medium", "picks": "medium", "read": "low"}
+MAX_TOKENS = {"plan": 6000, "event": 2000, "check": 4000, "review": 9000, "picks": 6000, "read": 3000, "brief": 5000}
+EFFORT = {"plan": "medium", "event": "low", "check": "low", "review": "medium", "picks": "medium", "read": "low", "brief": "medium"}
 SMALL = ("event", "read")
-PATIENT = ("plan", "review")  # no trade waits for these: after a timeout the next model is asked too
+PATIENT = ("plan", "review", "brief")  # no trade waits for these: after a timeout the next model is asked too
 SPARE = ("read",)      # only the last Gemini model, so reading never eats the free calls that trading needs
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
 KEYS = {"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}

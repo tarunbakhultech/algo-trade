@@ -103,7 +103,7 @@ def cmd_nightly():
         store.write_json("ipo.json", {"at": now.isoformat(), "list": ipo.fetch(day, ctl["gmp"])})
     except Exception as e:
         print("[ipo] %s" % str(e)[:200])
-        store.write_json("ipo.json", {"at": now.isoformat(), "list": [], "error": "Upstox ka naya token chahiye" if "401" in str(e) else "Upstox se jawab nahi aaya"})
+        store.write_json("ipo.json", {"at": now.isoformat(), "list": [], "error": "A new Upstox token is needed" if "401" in str(e) else "Upstox did not answer"})
     print("[publish] %s" % runner.publish(DATA_DIR))
 
 

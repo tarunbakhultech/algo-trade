@@ -78,15 +78,76 @@ class Desk(unittest.TestCase):
         now = ist(2026, 12, 1, 11, 0)
         state = lambda *closes: nightdesk.track(prep, {"NIFTY": {"day_start": 0, "bars": [[0, 0, 0, 0, c] for c in closes]}}, now, IST)[0]["state"]
         self.assertEqual([state(50), state(95), state(95, 120), state(95, 120, 103), state(120, 97)],
-                         ["door", "paas", "toot gaya", "retest", "fail"])
+                         ["far", "near", "broken", "retest", "failed"])
         self.assertIsNone(nightdesk.track(prep, {}, ist(2026, 12, 2, 11, 0), IST))
 
     def test_a_failing_job_is_not_repeated_at_once(self):
         now = ist(2026, 11, 28, 12, 0)
         self.desk.do_prep = mock.Mock(side_effect=RuntimeError("no data"))
         with mock.patch.object(nightdesk.news, "fetch_query", side_effect=OSError("down")), \
+                mock.patch.object(nightdesk.cues, "fetch", return_value=[]), mock.patch.object(nightdesk.whatif, "run", side_effect=OSError("down")), \
                 mock.patch.object(self.desk, "do_read"), mock.patch.object(self.desk, "do_test"):
-            self.assertEqual([self.desk.step(now) for _ in range(5)], ["prep", "news", "read", "test", None])
+            self.assertEqual([self.desk.step(now) for _ in range(6)], ["prep", "whatif", "news", "read", "test", None])
+
+    def test_what_if_replays_the_skipped_signals(self):
+        from core import playbook, whatif
+        from test_playbook import BOOK
+        m, day = self.m, self.days[-1]
+        p = playbook.params(whatif.effective_params(m, Store(self.tmp.name, "indexopt")), BOOK)
+
+        def signal(sym, bars, hist, *_):       # one at the 6th bar and one at the 20th, in NIFTY only
+            if sym != "NIFTY" or len(bars) not in (6, 20):
+                return None
+            c = bars[-1].c
+            return {"symbol": sym, "side": "long", "entry": c, "stop": c * 0.997, "target": c * 1.05, "features": {"setup": "orb"},
+                    "bar_time": (bars[-1].t + dt.timedelta(minutes=5)).isoformat()}
+        patch = mock.patch.object(whatif, "find_signal", side_effect=signal)
+        patch.start()
+        self.addCleanup(patch.stop)
+        rows = whatif.replay_day(m, self.bars, p, day)
+        self.assertEqual([r["counts"] for r in rows], [True, False])     # each index trades once a day
+        first = rows[0]
+        self.assertTrue(first["counts"] and first["pnl"] is not None and first["risk"] > 0)
+        said = [{"symbol": first["symbol"], "t": first["t"], "side": first["side"], "setup": "x", "decision": "skipped", "why": "no strike fits the risk limit"}]
+        again = whatif.replay_day(m, self.bars, p, day, said)
+        self.assertEqual((again[0]["why"], again[0]["taken"], again[0]["pnl"]), ("no strike fits the risk limit", False, first["pnl"]))
+        ts = [r["symbol"] for r in rows if r["counts"]]
+        self.assertEqual(len(ts), len(set(ts)))
+        t = whatif.total(rows)
+        self.assertEqual(t["all"]["pnl"], t["fits"]["pnl"] + t["too_big"]["pnl"])
+
+    def test_whatif_waits_for_the_close_and_runs_once(self):
+        d = self.desk
+        self.assertEqual(d.last_session(ist(2026, 12, 1, 15, 35)), "2026-11-30")
+        self.assertEqual(d.last_session(ist(2026, 12, 1, 15, 45)), "2026-12-01")
+        self.assertTrue(d.whatif_due(ist(2026, 12, 1, 15, 45)))
+        d.store.write_json("whatif.json", {"date": "2026-12-01"})
+        self.assertFalse(d.whatif_due(ist(2026, 12, 1, 23, 0)))
+
+    def test_the_brief_comes_after_the_levels(self):
+        d, night = self.desk, ist(2026, 11, 30, 18, 0)
+        ans = {"headline": "h", "outlook": "unclear", "world": "w", "indices": [], "risks": [], "lesson": ""}
+        with mock.patch.dict("os.environ", {"GEMINI_API_KEY": "k", "ANTHROPIC_API_KEY": ""}), \
+                mock.patch.object(claude_api, "ask", return_value=(ans, None)) as ask:
+            self.assertFalse(d.brief_due(night))
+            d.do_prep(night)
+            self.assertTrue(d.brief_due(night))
+            d.do_brief(night)
+            self.assertEqual(ask.call_args.args[1], "brief")
+            self.assertTrue(claude_api.fits(ans, nightdesk.BRIEF_SCHEMA))
+            self.assertFalse(d.brief_due(night + dt.timedelta(hours=8)))
+        self.assertEqual(d.document(night)["brief"]["for"], "2026-12-01")
+
+    def test_world_quotes_are_used_only_while_fresh(self):
+        from core import cues
+        meta = {"chart": {"result": [{"meta": {"regularMarketPrice": 101, "chartPreviousClose": 100, "regularMarketTime": 1796000000}}]}}
+        with mock.patch.object(cues.http, "get", side_effect=[meta, OSError("down")] + [meta] * 20):
+            q = cues.fetch(lambda *_: None)
+        self.assertEqual((len(q), q[0]["chg_pct"]), (len(cues.WATCH) - 1, 1.0))
+        now = ist(2026, 12, 1, 8, 0)
+        self.desk.store.write_json("cues.json", {"at": now.isoformat(), "items": q})
+        self.assertIsNotNone(cues.recent(self.desk.store, now + dt.timedelta(hours=1)))
+        self.assertIsNone(cues.recent(self.desk.store, now + dt.timedelta(hours=20)))
 
     def test_old_market_test_is_counted_and_changes_nothing(self):
         d = self.desk
