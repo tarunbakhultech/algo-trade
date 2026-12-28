@@ -236,6 +236,13 @@ def cmd_keeper(minutes):
 def cmd_desk(jobs):
     """Research: every night-desk job once, printed only (nothing is published)."""
     from core import live, nightdesk
+    # a fresh machine: today's settings and signals come from the public data branch
+    subprocess.run(["git", "-C", ROOT, "fetch", "-q", "--depth=1", "origin", "data"], capture_output=True)
+    for n in pool_members("india"):
+        for f in ("study.json", "params.json", "lab.json", "state.json"):
+            r = subprocess.run(["git", "-C", ROOT, "show", "FETCH_HEAD:%s/%s" % (n, f)], capture_output=True, text=True)
+            if r.returncode == 0:
+                Store(DATA_DIR, n).write_json(f, json.loads(r.stdout))
     desk = nightdesk.Desk(DATA_DIR, {n: get_market(n, DATA_DIR) for n in pool_members("india")})
     for k in (0, 1, 2, 3, 4):
         src, where, text, *_ = desk.passage(k)
