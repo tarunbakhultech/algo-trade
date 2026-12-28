@@ -65,6 +65,10 @@ class Desk(unittest.TestCase):
             d.do_prep(ist(2026, 12, 1, 8, 1))
             plan.assert_called_once()
         self.assertFalse(d.prep_due(ist(2026, 12, 1, 8, 25)))
+        self.assertTrue(d.plan_due(ist(2026, 12, 1, 8, 25)))       # no plan yet: ask again
+        self.assertFalse(d.plan_due(night))
+        Store(self.tmp.name, "claude").write_json("live.json", {"plan": {"date": "2026-12-01"}})
+        self.assertFalse(d.plan_due(ist(2026, 12, 1, 8, 25)))
         doc = json.loads(json.dumps(self.pushed[-1], default=str))
         self.assertEqual(doc["mode"], "desk")
         self.assertEqual(doc["next_open"][:10], "2026-12-01")

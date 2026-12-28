@@ -234,7 +234,7 @@ class Desk:
         m = self.ms["indexopt"]
         if not off_hours(m, now):
             return None
-        for job, ready in (("prep", self.prep_due(now)), ("news", self.due("news", now)),
+        for job, ready in (("plan", self.plan_due(now)), ("prep", self.prep_due(now)), ("news", self.due("news", now)),
                            ("read", self.due("read", now)), ("test", self.due("test", now))):
             if not ready:
                 continue
@@ -259,6 +259,19 @@ class Desk:
             return True
         eight = s[0].astimezone(m.tz).replace(hour=8, minute=0)
         return now >= eight and dt.datetime.fromisoformat(p["at"]) < eight
+
+    def plan_due(self, now):
+        """The 08:00 AI plan did not arrive: ask again before the open (session_plan spaces the tries)."""
+        m = self.ms["indexopt"]
+        s = next_session(m, now)
+        p = self.store.read_json("prep.json") or {}
+        eight = s[0].astimezone(m.tz).replace(hour=8, minute=0) if s else None
+        return bool(s and now >= eight and p.get("at") and dt.datetime.fromisoformat(p["at"]) >= eight
+                    and claude_brain.plan_due(Store(self.dir, m.name), m, now) and self.due("plan", now, 21))
+
+    def do_plan(self, now):
+        m = self.ms["indexopt"]
+        self.morning_plan(m, m.fetch_all(m.symbols, now, days=40), now)
 
     def do_prep(self, now):
         m = self.ms["indexopt"]

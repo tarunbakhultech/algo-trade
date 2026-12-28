@@ -35,6 +35,7 @@ WRITERS = ("live", "nightly", "invest", "desk")
 MAX_TOKENS = {"plan": 6000, "event": 2000, "check": 4000, "review": 9000, "picks": 6000, "read": 3000}
 EFFORT = {"plan": "medium", "event": "low", "check": "low", "review": "medium", "picks": "medium", "read": "low"}
 SMALL = ("event", "read")
+PATIENT = ("plan", "review")  # no trade waits for these: after a timeout the next model is asked too
 SPARE = ("read",)      # only the last Gemini model, so reading never eats the free calls that trading needs
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
 KEYS = {"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}
@@ -215,10 +216,11 @@ def _gemini(cfg, kind, system, body, schema):
             if e.code in (404, 429, 500, 503):
                 continue
             raise GeminiError(err)
-        except TimeoutError:
-            raise GeminiError("timeout")
-        except urllib.error.URLError as e:
-            raise GeminiError("timeout" if isinstance(e.reason, TimeoutError) else "network")
+        except (TimeoutError, urllib.error.URLError) as e:
+            err = "timeout" if isinstance(e, TimeoutError) or isinstance(e.reason, TimeoutError) else "network"
+            if kind in PATIENT:
+                continue
+            raise GeminiError(err)
         c = (d.get("candidates") or [{}])[0]
         if c.get("finishReason") != "STOP":
             raise GeminiError("stopped: %s" % (c.get("finishReason") or (d.get("promptFeedback") or {}).get("blockReason")))
