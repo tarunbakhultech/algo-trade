@@ -88,6 +88,8 @@ def cmd_nightly():
     from invest import control, ipo, nightly, runner
     cfg, store, now = runner.config(), Store(DATA_DIR, "invest"), dt.datetime.now(dt.timezone.utc)
     st, daily, index = history()
+    if data.add_today(index, {"@" + n: k for n, k in data.INDEX.items()}, now):      # no candle on a holiday: nothing to add
+        data.add_today(daily, {s: x["key"] for s, x in st.items()}, now)
     held = (store.read_json("state.json") or {}).get("positions") or {}
     n5 = index["@NIFTY500"]
     day = dt.date.fromordinal(n5[-1][0])          # the last finished session, also when run on a holiday

@@ -114,6 +114,30 @@ def load_daily(keys, folder, today, first=FIRST, log=print, workers=6):
     return out
 
 
+def add_today(rows, keys, now, log=print, workers=6, get=get):
+    """The history endpoint gets a day's candle only hours after the close, so the evening scan takes
+    today's from the intraday endpoint. Changes rows in place (never the cache: the final candle may
+    differ a little). Returns how many got one. Nothing before 15:45 IST, the day is not over."""
+    ist = now.astimezone(IST)
+    today = ist.date().toordinal()
+    if ist.time() < dt.time(15, 45):
+        return 0
+    todo = {n: k for n, k in keys.items() if rows.get(n) and rows[n][-1][0] < today}
+
+    def one(item):
+        return [r for r in _parse(((get("/v3/historical-candle/intraday/%s/days/1" % q(item[1]), retries=1, timeout=12) or {}).get("data") or {}).get("candles")) if r[0] == today]
+    n = bad = 0
+    for (name, _), res in http.pmap(one, todo.items(), workers=workers):
+        if isinstance(res, Exception):
+            bad += 1
+        elif res:
+            rows[name] = rows[name] + res
+            n += 1
+    if todo:
+        log("[invest] today's candle: %d of %d%s" % (n, len(todo), ", %d failed" % bad if bad else ""))
+    return n
+
+
 def mtf_list(get=get):
     """{instrument key: margin in %} of the shares that can be bought on MTF today."""
     out, page, pages = {}, 1, 1

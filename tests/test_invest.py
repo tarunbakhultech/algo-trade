@@ -229,6 +229,22 @@ class Watch(unittest.TestCase):
         self.assertFalse(invest_due([], at(14) - dt.timedelta(days=1)))      # Sunday
 
 
+class Today(unittest.TestCase):
+    def test_the_evening_scan_gets_todays_candle(self):
+        from invest import data
+        def get(path, **k):
+            return {"data": {"candles": [["2026-12-28T00:00:00+05:30", 10, 12, 9, 11, 500, 0]]}}
+        old = dt.date(2026, 12, 24).toordinal()
+        fresh = lambda: {"A": [[old, 1, 1, 1, 1, 1]], "B": [[old + 4, 1, 1, 1, 1, 1]]}
+        at = lambda h, d=28: dt.datetime(2026, 12, d, h, 0, tzinfo=UTC)
+        rows = fresh()
+        self.assertEqual(data.add_today(rows, {"A": "a", "B": "b"}, at(8), get=get), 0)           # market still open
+        self.assertEqual(data.add_today(rows, {"A": "a", "B": "b"}, at(13), get=get, log=lambda *_: 0), 1)
+        self.assertEqual((rows["A"][-1], len(rows["B"])), ([old + 4, 10, 12, 9, 11, 500], 1))
+        rows = fresh()                                                                            # a holiday returns an older day
+        self.assertEqual(data.add_today(rows, {"A": "a"}, at(13, 29), get=get, log=lambda *_: 0), 0)
+
+
 class Around(unittest.TestCase):
     def issue(self, n, title, login="tarunbakhultech", app=None):
         return {"number": n, "title": title, "user": {"login": login, "type": "User"}, "performed_via_github_app": app}
