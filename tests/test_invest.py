@@ -210,6 +210,22 @@ class Preview(unittest.TestCase):
         self.assertIsNone(bot.suggest(st, plan(*buys), ctl(stop_all=True), now))
 
 
+class Watch(unittest.TestCase):
+    def test_a_skipped_evening_scan_is_started_once(self):
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+        from run import invest_due
+        at = lambda h, m=0: dt.datetime(2026, 12, 28, h, m, tzinfo=UTC)
+        run = lambda t, s="completed", c="success": {"created_at": t.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": s, "conclusion": c}
+        self.assertFalse(invest_due([], at(12)))
+        self.assertTrue(invest_due([run(at(4))], at(14)))
+        self.assertFalse(invest_due([run(at(13, 11))], at(14)))
+        self.assertFalse(invest_due([run(at(13, 30), "in_progress", None)], at(14)))
+        self.assertTrue(invest_due([run(at(13, 30), c="failure")], at(15)))
+        self.assertFalse(invest_due([run(at(13, 30), c="failure")] * 3, at(15)))
+        self.assertFalse(invest_due([], at(14) - dt.timedelta(days=1)))      # Sunday
+
+
 class Around(unittest.TestCase):
     def issue(self, n, title, login="tarunbakhultech", app=None):
         return {"number": n, "title": title, "user": {"login": login, "type": "User"}, "performed_via_github_app": app}

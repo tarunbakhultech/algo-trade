@@ -103,6 +103,16 @@ def pool_members(name):
 _WATCH_MARKETS = {}
 
 
+def invest_due(runs, now):
+    """True on a weekday evening (from 18:50 IST) while no scan of this evening worked or is under
+    way; three failed ones are enough."""
+    start = now.replace(hour=13, minute=5, second=0, microsecond=0)
+    if now.weekday() >= 5 or now < start + dt.timedelta(minutes=15):
+        return False
+    today = [r for r in runs if dt.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")) >= start]
+    return len(today) < 3 and all(r.get("status") == "completed" and r.get("conclusion") != "success" for r in today)
+
+
 def watchdog(running):
     """GitHub's scheduler skips runs. Every running bot checks the OTHER pool
     leads (now only india): if that market is open and its bot has been
@@ -153,6 +163,15 @@ def watchdog(running):
                 print("[watchdog] weekly training was skipped: started it")
     except Exception as e:
         print("[watchdog] training: %r" % (e,))
+    try:  # the Auto Investor's evening scan (invest.yml)
+        if "keeper" in running and time.time() - _WATCH_MARKETS.get("invest_checked", 0) > 1800:
+            _WATCH_MARKETS["invest_checked"] = time.time()
+            runs = (_gh("GET", "/actions/workflows/invest.yml/runs?per_page=10") or {}).get("workflow_runs", [])
+            if invest_due(runs, now):
+                _gh("POST", "/actions/workflows/invest.yml/dispatches", {"ref": "main"})
+                print("[watchdog] evening stock scan was skipped: started it")
+    except Exception as e:
+        print("[watchdog] invest: %r" % (e,))
     if "keeper" not in running:
         try:
             runs = (_gh("GET", "/actions/workflows/keeper.yml/runs?per_page=5") or {}).get("workflow_runs", [])
