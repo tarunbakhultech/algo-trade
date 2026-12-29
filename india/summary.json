@@ -2,27 +2,27 @@
  "about": "Live NSE prices come from your Upstox account. Orders are NOT sent to Upstox: the bot fills them on paper at the live price and deducts Upstox's real intraday charges (brokerage, STT, GST...). Stocks share ONE Rs 2,00,000 paper pool with the index options (NIFTY/BANKNIFTY/SENSEX) below. Stocks use 5x intraday (MIS) margin like Upstox gives, and each stock trade risks only 0.5% (Rs 1,000). STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker. CLAUDE BRAIN (Dec 2026): Claude makes a pre-market plan, reads big events and gives a final yes/no before each trade, with a stop behind chart structure and a realistic target. It can only make the bot more careful: it cannot open a trade the rules did not find, raise the risk, or bypass the breaker. Without an API key or credit the rules run alone.",
  "balance": 200000.0,
  "brain": {
-  "allow": false,
+  "allow": true,
   "counts": {
-   "choppy": 10,
-   "range": 7,
-   "trend": 3
+   "choppy": 8,
+   "range": 10,
+   "trend": 2
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [
-   "choppy market: no trade"
+   "range: risk x0.75"
   ],
   "regimes": {
    "ADANIENT": "range",
    "AXISBANK": "range",
-   "BAJFINANCE": "choppy",
-   "BHARTIARTL": "range",
+   "BAJFINANCE": "range",
+   "BHARTIARTL": "choppy",
    "HCLTECH": "range",
    "HDFCBANK": "choppy",
-   "HINDUNILVR": "choppy",
+   "HINDUNILVR": "range",
    "ICICIBANK": "range",
    "INFY": "choppy",
-   "ITC": "choppy",
+   "ITC": "range",
    "KOTAKBANK": "choppy",
    "LT": "range",
    "M&M": "choppy",
@@ -30,12 +30,12 @@
    "NTPC": "choppy",
    "RELIANCE": "choppy",
    "SBIN": "choppy",
-   "SUNPHARMA": "trend",
+   "SUNPHARMA": "range",
    "TATASTEEL": "range",
    "TCS": "trend"
   },
-  "risk_mult": 0.0,
-  "updated": "2026-12-29T09:20:20.000117+00:00"
+  "risk_mult": 0.75,
+  "updated": "2026-12-29T09:30:20.000135+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -1155,17 +1155,25 @@
   {
    "equity": 200000.0,
    "t": "2026-12-29T09:20:20.000117+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-29T09:25:20.000099+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-29T09:30:20.000135+00:00"
   }
  ],
  "gate": {
   "active": null,
   "breaker": null,
-  "dd_pct": 0.6,
+  "dd_pct": 0.62,
   "paused": true,
   "why": "no strategy survived the 5-year training, so this market is watch only"
  },
  "health": {
-  "checked": "2026-12-29T09:20:20.000117+00:00",
+  "checked": "2026-12-29T09:30:20.000135+00:00",
   "issues": [],
   "status": "ok"
  },
@@ -1652,7 +1660,7 @@
  "market": "india",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-29T09:20:20.001498+00:00",
+  "at": "2026-12-29T09:30:20.001542+00:00",
   "items": [
    {
     "high": false,
@@ -1705,20 +1713,6 @@
    },
    {
     "high": false,
-    "source": "scanx.trade",
-    "t": "2026-12-29T08:16:48+00:00",
-    "title": "Mid Day Bell: Nifty Slips Below 25,200 as PSU Banks Drag Indices - scanx.trade",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "NewsBytes",
-    "t": "2026-12-29T08:13:50+00:00",
-    "title": "Sensex falls 600 points as Nifty slips below 25,200 - NewsBytes",
-    "tone": "bearish"
-   },
-   {
-    "high": false,
     "source": "Ahmedabad Mirror",
     "t": "2026-12-29T08:04:38+00:00",
     "title": "Sensex, Nifty rebound as bank stocks rally - Ahmedabad Mirror",
@@ -1729,13 +1723,6 @@
     "source": "The Economic Times",
     "t": "2026-12-29T07:55:04+00:00",
     "title": "Why is market falling today? Sensex slides 600 points, Nifty below 25,200. 5 factors driving bulls away - The Economic Times",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Investment Guru India",
-    "t": "2026-12-29T07:50:27+00:00",
-    "title": "Nifty Outlook: Consolidation Continues Below 25,500; 24,700 Key Support - ICICI Direct - Investment Guru India",
     "tone": "neutral"
    },
    {
@@ -1754,9 +1741,30 @@
    },
    {
     "high": false,
+    "source": "Investment Guru India",
+    "t": "2026-12-29T07:41:15+00:00",
+    "title": "Nifty Outlook: Banking Stocks to Drive Market Direction Amid Year-End Volatility - Religare Broking Ltd - Investment Guru India",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
     "source": "Equitypandit",
     "t": "2026-12-29T07:37:59+00:00",
     "title": "Indian Stock Market Today: Sensex Sheds 543 Points - Equitypandit",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Dynamite News",
+    "t": "2026-12-29T07:36:45+00:00",
+    "title": "Dalal Street in Trouble? Sensex and Nifty Open in Red Despite Global Rally - Dynamite News",
+    "tone": "bullish"
+   },
+   {
+    "high": false,
+    "source": "BusinessLine",
+    "t": "2026-12-29T07:35:59+00:00",
+    "title": "Sensex sinks 509 pts as selling pressure deepens; Nifty also fell - BusinessLine",
     "tone": "neutral"
    }
   ],
@@ -1839,16 +1847,16 @@
    {
     "against": [],
     "blocked": null,
-    "chg_pct": -0.85,
+    "chg_pct": -1.03,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.15%)",
+     "weaker than NIFTY (-0.26%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 32 healthy",
+     "RSI 30 healthy",
      "volume 1.2x normal"
     ],
     "levels": {
@@ -1857,31 +1865,31 @@
      "pdh": 158.59,
      "pdl": 156.8,
      "pivot": 157.9833,
-     "st_line": 158.121,
-     "vwap": 158.0194
+     "st_line": 158.037,
+     "vwap": 157.9705
     },
     "max": 10,
-    "price": 157.21,
+    "price": 156.92,
     "regime": "range",
     "score": 10,
     "side": "short",
     "symbol": "TATASTEEL",
-    "watch": "short on a 5-min close below 157.05"
+    "watch": "short on a 5-min close below 156.85"
    },
    {
     "against": [
      "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -1.26,
+    "chg_pct": -1.18,
     "for": [
      "BANKNIFTY bearish",
-     "weaker than BANKNIFTY (-0.15%)",
+     "weaker than BANKNIFTY (-0.00%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 48 healthy",
+     "RSI 49 healthy",
      "volume 1.2x normal"
     ],
     "levels": {
@@ -1891,10 +1899,10 @@
      "pdl": 851.1,
      "pivot": 856.8167,
      "st_line": 849.895,
-     "vwap": 852.7419
+     "vwap": 852.485
     },
     "max": 10,
-    "price": 846.75,
+    "price": 847.4,
     "regime": "choppy",
     "score": 9,
     "side": "short",
@@ -1903,52 +1911,19 @@
    },
    {
     "against": [
-     "low volume today (0.6x)"
-    ],
-    "blocked": null,
-    "chg_pct": -1.32,
-    "for": [
-     "NIFTY bearish",
-     "weaker than NIFTY (-0.61%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "below VWAP",
-     "below CPR pivot",
-     "RSI 50 healthy"
-    ],
-    "levels": {
-     "orh": 1092.5,
-     "orl": 1081.0,
-     "pdh": 1097.7,
-     "pdl": 1081.5,
-     "pivot": 1090.8333,
-     "st_line": 1083.41,
-     "vwap": 1082.3971
-    },
-    "max": 10,
-    "price": 1078.9,
-    "regime": "choppy",
-    "score": 9,
-    "side": "short",
-    "symbol": "INFY",
-    "watch": "short on a 5-min close below 1077.10"
-   },
-   {
-    "against": [
      "low volume today (0.8x)"
     ],
     "blocked": null,
-    "chg_pct": -1.05,
+    "chg_pct": -1.16,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.35%)",
+     "weaker than NIFTY (-0.38%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 43 healthy"
+     "RSI 38 healthy"
     ],
     "levels": {
      "orh": 4223.2,
@@ -1956,26 +1931,26 @@
      "pdh": 4252.9,
      "pdl": 4191.4,
      "pivot": 4221.4333,
-     "st_line": 4193.66,
-     "vwap": 4192.6018
+     "st_line": 4194.06,
+     "vwap": 4191.7639
     },
     "max": 10,
-    "price": 4175.6,
+    "price": 4171.0,
     "regime": "range",
     "score": 9,
     "side": "short",
     "symbol": "LT",
-    "watch": "short on a 5-min close below 4171.00"
+    "watch": "short on a 5-min close below 4168.00"
    },
    {
     "against": [
-     "RSI 20 not ideal"
+     "RSI 22 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -1.44,
+    "chg_pct": -1.63,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.74%)",
+     "weaker than NIFTY (-0.86%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
@@ -1990,31 +1965,31 @@
      "pdl": 13122.0,
      "pivot": 13195.0,
      "st_line": 13016.2,
-     "vwap": 13096.2822
+     "vwap": 13088.6673
     },
     "max": 10,
-    "price": 12960.0,
+    "price": 12935.0,
     "regime": "trend",
     "score": 9,
     "side": "short",
     "symbol": "MARUTI",
-    "watch": "short on a 5-min close below 12936.00"
+    "watch": "short on a 5-min close below 12930.00"
    },
    {
     "against": [
      "low volume today (0.8x)"
     ],
     "blocked": null,
-    "chg_pct": -1.49,
+    "chg_pct": -1.46,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.79%)",
+     "weaker than NIFTY (-0.68%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 41 healthy"
+     "RSI 42 healthy"
     ],
     "levels": {
      "orh": 317.1,
@@ -2023,29 +1998,62 @@
      "pdl": 312.6,
      "pivot": 316.8667,
      "st_line": 315.675,
-     "vwap": 315.5378
+     "vwap": 315.4477
     },
     "max": 10,
-    "price": 314.25,
+    "price": 314.35,
     "regime": "choppy",
     "score": 9,
     "side": "short",
     "symbol": "NTPC",
-    "watch": "short on a 5-min close below 314.20"
+    "watch": "short on a 5-min close below 314.05"
+   },
+   {
+    "against": [
+     "low volume today (0.1x)"
+    ],
+    "blocked": null,
+    "chg_pct": -1.02,
+    "for": [
+     "NIFTY bearish",
+     "weaker than NIFTY (-0.24%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "below VWAP",
+     "below CPR pivot",
+     "RSI 34 healthy"
+    ],
+    "levels": {
+     "orh": 2271.5,
+     "orl": 2253.6,
+     "pdh": 2290.7,
+     "pdl": 2243.0,
+     "pivot": 2265.7333,
+     "st_line": 2251.16,
+     "vwap": 2256.2002
+    },
+    "max": 10,
+    "price": 2240.5,
+    "regime": "range",
+    "score": 9,
+    "side": "short",
+    "symbol": "ADANIENT",
+    "watch": "short on a 5-min close below 2237.90"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.704,
+    "chg_pct": -0.777,
     "name": "NIFTY",
     "pdh": 25373.55,
     "pdl": 25163.55,
     "pivot": 25296.3667,
-    "price": 25173.4,
+    "price": 25155.05,
     "reasons": [
-     "down -0.70% vs yesterday",
+     "down -0.78% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2056,14 +2064,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.109,
+    "chg_pct": -1.182,
     "name": "BANKNIFTY",
     "pdh": 63404.55,
     "pdl": 62438.3,
     "pivot": 63062.4833,
-    "price": 62642.3,
+    "price": 62595.85,
     "reasons": [
-     "down -1.11% vs yesterday",
+     "down -1.18% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2074,14 +2082,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.763,
+    "chg_pct": -0.836,
     "name": "SENSEX",
     "pdh": 82570.64,
     "pdl": 81864.4,
     "pivot": 82318.18,
-    "price": 81889.82,
+    "price": 81830.03,
     "reasons": [
-     "down -0.76% vs yesterday",
+     "down -0.84% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2092,14 +2100,14 @@
    },
    {
     "bias": "neutral",
-    "chg_pct": 0.231,
+    "chg_pct": 0.385,
     "name": "VIX",
     "pdh": 13.74,
     "pdl": 12.66,
     "pivot": 13.13,
-    "price": 13.02,
+    "price": 13.04,
     "reasons": [
-     "up 0.23% vs yesterday",
+     "up 0.38% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend up",
@@ -2110,7 +2118,7 @@
    }
   ],
   "min_score": 8,
-  "updated": "2026-12-29T09:20:20.000117+00:00",
+  "updated": "2026-12-29T09:30:20.000135+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2263,15 +2271,15 @@
    "wins": 72
   },
   "smart": {
-   "avg_r": -0.169,
+   "avg_r": -0.167,
    "gl": 78.84400000000001,
-   "gw": 49.89800000000002,
-   "pf": 0.63,
-   "sum_r": -28.95,
-   "today_r": -6.3,
-   "trades": 171,
-   "win_rate": 38.6,
-   "wins": 66
+   "gw": 50.122000000000014,
+   "pf": 0.64,
+   "sum_r": -28.72,
+   "today_r": -6.08,
+   "trades": 172,
+   "win_rate": 39.0,
+   "wins": 67
   },
   "smart +structure": {
    "avg_r": -0.217,
@@ -2285,15 +2293,15 @@
    "wins": 45
   },
   "sweep_reversal": {
-   "avg_r": -0.886,
+   "avg_r": -0.869,
    "gl": 125.28300000000003,
-   "gw": 33.14600000000001,
-   "pf": 0.26,
-   "sum_r": -92.14,
-   "today_r": -8.41,
-   "trades": 104,
-   "win_rate": 28.8,
-   "wins": 30
+   "gw": 34.01500000000001,
+   "pf": 0.27,
+   "sum_r": -91.27,
+   "today_r": -7.54,
+   "trades": 105,
+   "win_rate": 29.5,
+   "wins": 31
   },
   "sweep_reversal +structure": {
    "avg_r": -0.937,
@@ -2818,7 +2826,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-29T09:20:20.000117+00:00",
+ "updated": "2026-12-29T09:30:20.000135+00:00",
  "week": {
   "id": "2026-W53",
   "realized": 0.0,
