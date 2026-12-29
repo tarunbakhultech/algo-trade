@@ -349,13 +349,32 @@ def check_bar(pos, bar, p, a, close_dt, tz, step):
     worst_spot = bar.l if pos["option"]["kind"] == "CE" else bar.h
     worst = prem_now(pos, worst_spot, end, tz)
     if worst <= pos["floor"]:
-        return pos["floor"], "stop", worst_spot
+        px = pos["floor"]
+        if pos.get("at_cost"):  # a stop this close can be jumped over: fill at the open then
+            px = max(0.05, min(px, prem_now(pos, bar.o, bar.t, tz)))
+        return px, "stop", worst_spot
     lvl = partial_level(pos, p)
     if lvl is not None:
         best = bar.h if sp["side"] == "long" else bar.l
         if (sp["side"] == "long" and best >= lvl) or (sp["side"] == "short" and best <= lvl):
             return max(0.05, prem_now(pos, lvl, end, tz)), "partial", lvl
+    if wait_due(pos, p, end):
+        px = max(0.05, prem_now(pos, bar.c, end, tz))
+        if pos["option"]["lots"] > 1:
+            return px, "wait", bar.c
+        if p.get("wait_one_lot") == "exit":
+            return px, "time", bar.c
     return None
+
+
+def wait_due(pos, p, now):
+    """True when the trade is wait_half_min old and still has not reached its first profit
+    level: half the lots go out, once. One lot cannot be halved: it is held with its stop,
+    or sold whole when wait_one_lot is "exit"."""
+    n = p.get("wait_half_min") or 0
+    if not n or pos.get("waited") or pos.get("partial_done"):
+        return False
+    return (now - dt.datetime.fromisoformat(pos["opened_at"])).total_seconds() >= n * 60
 
 
 def sweep_add(market, pos, bars, p, a, when, equity):
@@ -437,15 +456,22 @@ def partial_level(pos, p):
     return sp["entry"] + p["partial_r"] * r if sp["side"] == "long" else sp["entry"] - p["partial_r"] * r
 
 
-def after_partial(pos, p=None):
+def after_partial(pos, p=None, px=None, why="partial"):
     """Half the lots booked (with 1 lot: nothing sold) and the stop moved to entry,
-    so the rest can no longer turn into a loss on the index stop. Returns qty sold."""
+    so the rest can no longer turn into a loss on the index stop. With stop_at_premium the
+    rest is also sold when the premium is back at what was paid. why="wait": half goes out
+    because the profit never came, and the stop stays where it is. Returns qty sold."""
     sold = pos["option"]["lots"] // 2
     pos["option"]["lots"] -= sold
+    if why == "wait":
+        pos["waited"] = True
+        return sold * pos["option"]["lot"]
     pos["partial_done"] = True
     sp = pos["spot"]
     sp["stop"] = max(sp["stop"], sp["entry"]) if sp["side"] == "long" else min(sp["stop"], sp["entry"])
     pos["floor"] = max(pos["floor"], pos["entry"] * 0.9)
+    if p and p.get("stop_at_premium") and (px is None or px > pos["entry"]):
+        pos["floor"], pos["at_cost"] = max(pos["floor"], pos["entry"]), True
     if not sold and p and p.get("lock_costs"):
         # one lot: nothing was booked, and a stop AT entry still loses the charges and the
         # time decay. Lock a small real gain instead.
@@ -526,12 +552,12 @@ def tick(market, store, now=None, log=print, bars=None):
                 continue
             pos["last_bar"] = (b.t + step).isoformat()
             hit = check_bar(pos, b, p, atr(allb[max(0, i - p["atr_n"]):i + 1], p["atr_n"]), close_dt, market.tz, step)
-            if hit and hit[1] == "partial":
-                q = after_partial(pos, p)
+            if hit and hit[1] in ("partial", "wait"):
+                q = after_partial(pos, p, hit[0], hit[1])
                 if q:
                     fill, fees = exit_cost(market, pos, q, hit[0], hit[2], b.t + step)
                     closed.append(_close_position(market, store, state, sym, fill, fees,
-                                                  "partial", (b.t + step).isoformat(), p, qty=q))
+                                                  hit[1], (b.t + step).isoformat(), p, qty=q))
                 hit = None
                 continue
             if hit:
@@ -550,7 +576,7 @@ def tick(market, store, now=None, log=print, bars=None):
             lvl = partial_level(pos, p)
             s_use = s if s is not None else sp["entry"]
             if s is not None and lvl is not None and ((up and s >= lvl) or (not up and s <= lvl)):
-                q = after_partial(pos, p)
+                q = after_partial(pos, p, px)
                 if q:
                     fill, fees = exit_cost(market, pos, q, px, s_use, now)
                     closed.append(_close_position(market, store, state, sym, fill, fees,
@@ -665,6 +691,7 @@ def tick(market, store, now=None, log=print, bars=None):
             g = risk_guard(state, sig, order, p)
             if g:
                 sk[g] = sk.get(g, 0) + 1
+                note_decision(state, sym, sig, "skipped", g)
                 log("[%s] skip %s: %s" % (market.name, sym, g))
                 continue
             chk = claude_brain.final_check(market, store, state, p, sig, day, hist, reads, reg, now, order, log)
@@ -800,8 +827,8 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                 allb = h + td[:i + 1]
                 hit = check_bar(pos, td[i], p, atr(allb[-(p["atr_n"] + 1):], p["atr_n"]), close_dt, market.tz, step)
                 part_q = None
-                if hit and hit[1] == "partial":
-                    part_q = after_partial(pos, p)
+                if hit and hit[1] in ("partial", "wait"):
+                    part_q = after_partial(pos, p, hit[0], hit[1])
                     if not part_q:
                         hit = None  # 1 lot: only the stop moved to entry
                 if not hit:
@@ -824,7 +851,8 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                         del state["positions"][sym]
                     balance += net
                     state["day"]["realized"] += net
-                    state["day"]["consecutive_losses"] = state["day"]["consecutive_losses"] + 1 if net < 0 else 0
+                    if not (part_q and net < 0):  # half a trade is not a losing trade yet
+                        state["day"]["consecutive_losses"] = state["day"]["consecutive_losses"] + 1 if net < 0 else 0
                     brain.after_close(state, net)
                     update_halts(state, p)
             for sym, (h, td) in per.items():

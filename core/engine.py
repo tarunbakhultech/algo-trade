@@ -135,7 +135,8 @@ def _close_position(market, store, state, sym, price, fees, reason, when, p, qty
     state["balance"] += net
     day = state["day"]
     day["realized"] = day.get("realized", 0.0) + net
-    day["consecutive_losses"] = day.get("consecutive_losses", 0) + 1 if net < 0 else 0
+    if not (net < 0 and sym in state["positions"]):  # half a trade is not a losing trade yet
+        day["consecutive_losses"] = day.get("consecutive_losses", 0) + 1 if net < 0 else 0
     brain.after_close(state, net)
     update_halts(state, p)
     return trade

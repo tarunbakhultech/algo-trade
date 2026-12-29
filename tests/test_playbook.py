@@ -90,6 +90,48 @@ class Gate(unittest.TestCase):
         self.assertIn("HARD STOP", p["pause_why"])
 
 
+class OwnerRules(unittest.TestCase):
+    """Tarun, 29 Dec 2026: take the trade with one lot, half out in profit or after a long wait."""
+
+    def test_one_lot_cap_is_live_only_and_never_lowers_the_trained_cap(self):
+        for own, want in ((1.5, 1.5), (0.2, 0.6), (None, 0.6)):
+            m = options_market()
+            m.params = dict(m.params, one_lot_cap_pct=own, owner_exits={"partial_r": 1.0})
+            with tempfile.TemporaryDirectory() as d:
+                store = Store(d, "indexopt")
+                store.write_json("study.json", {"at": dt.datetime.now(UTC).isoformat(), "playbook": dict(BOOK, approved=True)})
+                p = lab.gate(m, store, engine.new_state(m), dict(merged(m.params), lab_gate=True, news_monitor=False), log=lambda *_: None)
+            self.assertEqual((p["max_trade_risk_pct"], p["risk_per_trade_pct"], p["partial_r"]), (want, 0.3, 1.0))
+            self.assertEqual(playbook.params(m.params, BOOK)["max_trade_risk_pct"], 0.6)   # what the training judges
+
+    def pos(self, lots):
+        return {"qty": lots * 65, "entry": 100.0, "floor": 40.0, "opened_at": "2026-12-01T10:00:00+05:30",
+                "option": {"lots": lots, "lot": 65}, "spot": {"side": "long", "entry": 25000, "stop": 24900, "initial_stop": 24900}}
+
+    def test_good_profit_sells_half_and_stops_at_the_premium_paid(self):
+        from core import options
+        p = {"stop_at_premium": True}
+        x = self.pos(4)
+        self.assertEqual(options.after_partial(x, p, 130.0), 2 * 65)
+        self.assertEqual((x["option"]["lots"], x["floor"], x["spot"]["stop"]), (2, 100.0, 25000))
+        x = self.pos(1)                                  # one lot cannot be halved, its stop still moves
+        self.assertEqual((options.after_partial(x, p, 130.0), x["floor"]), (0, 100.0))
+        x = self.pos(1)                                  # premium already below cost: no stop above the price
+        options.after_partial(x, p, 95.0)
+        self.assertEqual(x["floor"], 90.0)
+
+    def test_long_wait_sells_half_once(self):
+        from core import options
+        p, x, t = {"wait_half_min": 60}, self.pos(3), dt.datetime.fromisoformat("2026-12-01T11:00:00+05:30")
+        self.assertFalse(options.wait_due(x, p, t - dt.timedelta(minutes=5)))
+        self.assertTrue(options.wait_due(x, p, t))
+        self.assertFalse(options.wait_due(x, {}, t))
+        self.assertEqual(options.after_partial(x, p, 90.0, "wait"), 65)
+        self.assertEqual((x["option"]["lots"], x["floor"], x["spot"]["stop"]), (2, 40.0, 24900))
+        self.assertFalse(options.wait_due(x, p, t))
+        self.assertFalse(options.wait_due(dict(self.pos(2), partial_done=True), p, t))
+
+
 class LiveTick(unittest.TestCase):
     def test_playbook_day_ends_flat_and_inside_risk(self):
         from test_core import IndexOptions

@@ -238,9 +238,16 @@ def gate(market, store, state, p, log=print):
         p["entries_paused"] = True
         p["pause_why"] = "circuit breaker: %s; waiting for a new Strategy Lab pass" % br["why"]
     elif book:
+        own = p.get("one_lot_cap_pct") or 0
         p = playbook.params(p, book)
         p["entries_paused"] = False
         p["lab_active"] = "Playbook: %d strategies, %.2f%% risk" % (len(book["entries"]), p["risk_per_trade_pct"])
+        if own > p["max_trade_risk_pct"]:
+            # owner's choice (29 Dec 2026): one index lot risks more than the trained cap, so the bot
+            # never traded. Live only: the training keeps judging the playbook at its own size.
+            p["max_trade_risk_pct"] = own
+            p["lab_active"] += ", one lot up to %.2f%%" % own
+        p.update(p.get("owner_exits") or {})  # his exits too: half out in profit or after a long wait
     elif playbook.nothing_works(store, now):
         p["entries_paused"] = True
         p["pause_why"] = "no strategy survived the 5-year training, so this market is watch only"

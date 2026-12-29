@@ -34,12 +34,17 @@ def live_params(market, store, state, log=print):
 def _walk(market, pos, hist, day, i, p, close_dt, step):
     """From the bar after the entry to the exit: (net rupees, reason, exit time)."""
     qty, allb = pos["qty"], hist + day
-    end = None
+    end, booked = None, 0.0
     for k in range(i + 1, len(day)):
         n = len(hist) + k + 1
         hit = options.check_bar(pos, day[k], p, atr(allb[max(0, n - p["atr_n"] - 1):n], p["atr_n"]), close_dt, market.tz, step)
-        if hit and hit[1] == "partial":
-            options.after_partial(pos, p)      # one lot: only the stop moves
+        if hit and hit[1] in ("partial", "wait"):
+            sold = options.after_partial(pos, p, hit[0], hit[1])      # one lot: only the stop moves
+            if sold:
+                px, fees = options.exit_cost(market, pos, sold, hit[0], hit[2], day[k].t + step)
+                paid = pos["entry_fees"] * sold / qty
+                booked += (px - pos["entry"]) * sold - fees - paid
+                qty, pos["entry_fees"] = qty - sold, pos["entry_fees"] - paid
             continue
         end = (hit or (options.prem_now(pos, day[k].c, day[k].t + step, market.tz), "eod", day[k].c)) + (day[k].t + step,)
         if hit:
@@ -47,7 +52,7 @@ def _walk(market, pos, hist, day, i, p, close_dt, step):
     if end is None:
         return None
     px, fees = options.exit_cost(market, pos, qty, end[0], end[2], end[3])
-    return (px - pos["entry"]) * qty - fees - pos["entry_fees"], end[1], end[3]
+    return booked + (px - pos["entry"]) * qty - fees - pos["entry_fees"], end[1], end[3]
 
 
 def replay_day(market, bars, p, day, decisions=()):
