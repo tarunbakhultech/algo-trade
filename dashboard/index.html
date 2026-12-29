@@ -308,8 +308,32 @@ const sideTxt = s => s === "long" ? "Buy (long)" : "Sell (short)";
 const targetTxt = p => p.target == null ? "Trailing stop" : `${(+p.target).toFixed(2)}${p.trails ? `<br><span class="tiny">${(p.option || {}).lots > 1 ? "sell half" : "stop to entry"}, then trail</span>` : ""}`;
 const money$ = (v, cur) => v == null ? "–" : `<span class="${cls(v)}">${signed(v, cur)}</span>`;
 // the bot writes open prices every minute (session.json); the full page data only every 5 minutes
-const PRICE = {};
+const PRICE = {}, TICK = {px: {}, at: 0, wait: 0, busy: false};
+// Every second, while an option is open, the market is open and the page is seen: the price from
+// Upstox through api/quote.js. Without a token there, it asks again only every 5 minutes.
+async function tickPrices() {
+  if (document.hidden || TICK.busy || Date.now() < TICK.wait || (TAB !== "aaj" && TAB !== "trades")) return;
+  const s = (DATA.india || {}).summary; if (!s || !marketStatus(s).open) return;
+  const ps = (s.open_positions || []).filter(p => (p.option || {}).key && !p.option.hedge_key).slice(0, 3); if (!ps.length) return;
+  TICK.busy = true;
+  try {
+    const r = await fetch("api/quote?keys=" + encodeURIComponent(ps.map(p => p.option.key).join(","))), d = r.ok ? await r.json() : {ok: false};
+    if (!d.ok) TICK.wait = Date.now() + (/^(no token|token refused|bad keys)$/.test(d.why || "") || !r.ok ? 300000 : 10000);
+    else {
+      TICK.px = d.px; TICK.at = Date.now();
+      for (const p of ps) {
+        const q = livePos(p, s.updated), at = CSS.escape(p.id);
+        document.querySelectorAll(`[data-px="${at}"]`).forEach(e => e.innerHTML = priceTxt(q));
+        document.querySelectorAll(`[data-pl="${at}"]`).forEach(e => e.innerHTML = money$(q.unrealized, s.currency));
+      }
+    }
+  } catch (e) { TICK.wait = Date.now() + 10000; }
+  TICK.busy = false;
+}
+setInterval(tickPrices, 1000);
 function livePos(p, updated) {
+  const tk = TICK.px[(p.option || {}).key];
+  if (tk && Date.now() - TICK.at < 15000) return Object.assign({}, p, {last_price: tk, unrealized: (tk - p.entry) * p.qty});
   const S = window.LIVE_POS;
   if (!S || new Date(S.at) <= new Date(updated || 0)) return p;
   const q = S.rows.find(x => x.name === (p.option_name || p.symbol) && x.price != null);
@@ -712,7 +736,7 @@ function marketView(k, name, view) {
   const d = DATA[k];
   if (!d || !d.summary) return `<div class="card"><div class="empty">${LOADED ? "No data for this market yet. It appears after the bot's first run." : "Loading…"}</div></div>`;
   const s = d.summary, cur = s.currency, st = marketStatus(s);
-  const open = (s.open_positions || []).map(p => livePos(p, s.updated)).map(p => [(p.option ? `<span class="tiny">F&amp;O</span> ` : (s.pool ? `<span class="tiny">Stock</span> ` : "")) + esc(p.option_name || p.symbol.replace("=X", "")) + `<br><span class="tiny">${p.option ? "Bought " + p.option.kind : sideTxt(p.side)}, ${ist(p.opened_at)}</span>`, lotsTxt(p), (+p.entry).toFixed(2), priceTxt(p), (+p.stop).toFixed(2), money$(p.if_stop, cur), targetTxt(p), money$(p.if_target, cur), money$(p.unrealized, cur)]);
+  const open = (s.open_positions || []).map(p => livePos(p, s.updated)).map(p => [(p.option ? `<span class="tiny">F&amp;O</span> ` : (s.pool ? `<span class="tiny">Stock</span> ` : "")) + esc(p.option_name || p.symbol.replace("=X", "")) + `<br><span class="tiny">${p.option ? "Bought " + p.option.kind : sideTxt(p.side)}, ${ist(p.opened_at)}</span>`, lotsTxt(p), (+p.entry).toFixed(2), `<span data-px="${esc(p.id)}">${priceTxt(p)}</span>`, (+p.stop).toFixed(2), money$(p.if_stop, cur), targetTxt(p), money$(p.if_target, cur), `<span data-pl="${esc(p.id)}">${money$(p.unrealized, cur)}</span>`]);
   const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc((x.features || {}).option || x.symbol.replace("=X", "")), (x.features || {}).option ? "Bought " + (x.features.option.endsWith("CE") ? "CE (bullish)" : "PE (bearish)") : sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, setupTxt(x.features), MOOD[(x.features || {}).regime] || "–", ist(x.exit_time)]);
   const learn = (s.learning || []).slice().reverse().map(e => [ist(e.t), "v" + e.version, esc((e.applied || []).join("; ") || "no change"), esc((e.notes || []).join(" | "))]);
   const today = s.today || {};
@@ -732,14 +756,14 @@ function marketView(k, name, view) {
   ${claudeBlock(s.claude, cur)}
   ${planBlock({plan: s.index_plan}, ((s.pool || {}).markets || [])[1] || "indexopt", "Today's plan: index options (NIFTY / BANKNIFTY / SENSEX)")}
   ${planBlock(s, k, "Today's plan: stocks")}
-  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">Option prices are premiums. "If stop / target hits" is the whole trade, charges included. Prices update about once a minute while the market is open</span></div>${table(["Trade", "Lots / qty", "Bought at", "Price now", "Stop-loss", "If stop hits", "Target", "If target hits", "Profit now"], open, "No open trades. The bot is waiting for a good setup.")}</div>
+  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">Option prices are premiums. "If stop / target hits" is the whole trade, charges included. Prices come every second when the Upstox token is on Vercel, else about once a minute</span></div>${table(["Trade", "Lots / qty", "Bought at", "Price now", "Stop-loss", "If stop hits", "Target", "If target hits", "Profit now"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   <div class="grid2">
     <div class="card"><h2>Account value over time</h2>${curveOrBacktest(s, d.backtest, cur, 220)}</div>
     <div class="card"><h2>Profit / loss per day</h2>${(s.daily_pnl || []).length ? barChart(s.daily_pnl, cur) : (d.backtest && (d.backtest.daily_pnl || []).length ? `<p class="tiny">No closed live trades yet. Showing the backtest days:</p>` + barChart(d.backtest.daily_pnl, cur) : barChart([], cur))}</div>
   </div>
   ${newsBlock(s.news)}`,
   trades: () => `
-  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">Option prices are premiums. "If stop / target hits" is the whole trade, charges included. Prices update about once a minute while the market is open</span></div>${table(["Trade", "Lots / qty", "Bought at", "Price now", "Stop-loss", "If stop hits", "Target", "If target hits", "Profit now"], open, "No open trades. The bot is waiting for a good setup.")}</div>
+  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">Option prices are premiums. "If stop / target hits" is the whole trade, charges included. Prices come every second when the Upstox token is on Vercel, else about once a minute</span></div>${table(["Trade", "Lots / qty", "Bought at", "Price now", "Stop-loss", "If stop hits", "Target", "If target hits", "Profit now"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   ${perfBlock(s)}
   <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Why it entered", "Mood", "Closed"], trades, "No closed trades yet.")}</div>
   <div class="grid3">
