@@ -85,6 +85,11 @@ class Restart(unittest.TestCase):
                 self.assertEqual(run._asked_to_restart("india"), want)
         with mock.patch.object(run, "_gh", side_effect=OSError("down")):
             self.assertFalse(run._asked_to_restart("india"))
+        import datetime as dt
+        ago = lambda m: (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=m)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        for status, age, want in (("queued", 30, False), ("queued", 2, True), ("pending", 90, True)):   # a ghost run never starts
+            with mock.patch.object(run, "_gh", return_value={"workflow_runs": [{"status": status, "created_at": ago(age)}]}):
+                self.assertEqual(run._asked_to_restart("india"), want)
 
 
 if __name__ == "__main__":

@@ -170,7 +170,7 @@ def watchdog(running):
             if last and (now - dt.datetime.fromisoformat(last)).total_seconds() < 20 * 60:
                 continue
             runs = (_gh("GET", "/actions/workflows/%s.yml/runs?per_page=5" % lead) or {}).get("workflow_runs", [])
-            if any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
+            if any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") and not _stuck(r) for r in runs):
                 continue
             _gh("POST", "/actions/workflows/%s.yml/dispatches" % lead, {"ref": "main"})
             print("[watchdog] %s is open but its bot was silent since %s: started it" % (lead, last))
@@ -181,7 +181,7 @@ def watchdog(running):
     else:
         try:
             runs = (_gh("GET", "/actions/workflows/keeper.yml/runs?per_page=5") or {}).get("workflow_runs", [])
-            if not any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
+            if not any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") and not _stuck(r) for r in runs):
                 _gh("POST", "/actions/workflows/keeper.yml/dispatches", {"ref": "main"})
                 print("[watchdog] keeper was not running: started it")
         except Exception as e:
@@ -259,11 +259,22 @@ def cmd_desk(jobs):
     print(json.dumps({"prep": desk.store.read_json("prep.json"), "tests": desk.board(), "notes": desk.store.read_lines("notes.jsonl"), **nightdesk.papers(desk.store)}, ensure_ascii=False))
 
 
+def _stuck(r):
+    """GitHub sometimes leaves a run "queued" for ever: it never starts and cannot be cancelled
+    (29 Dec 2026: every new bot handed over to such a run and nobody traded). A run that really
+    waits for another one is "pending", so an old "queued" one counts as not there."""
+    try:
+        age = dt.datetime.now(UTC) - dt.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
+        return r.get("status") == "queued" and age > dt.timedelta(minutes=8)
+    except (KeyError, ValueError):
+        return False
+
+
 def _asked_to_restart(name):
     """A run started by hand or by the dashboard is waiting for this one to finish."""
     try:
         runs = (_gh("GET", "/actions/workflows/%s.yml/runs?per_page=5&event=workflow_dispatch" % name) or {}).get("workflow_runs", [])
-        return any(r.get("status") in ("queued", "pending", "waiting") for r in runs)
+        return any(r.get("status") in ("queued", "pending", "waiting") and not _stuck(r) for r in runs)
     except Exception:
         return False
 
