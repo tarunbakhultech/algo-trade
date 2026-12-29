@@ -1,21 +1,20 @@
 {
- "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 2,00,000. Risk rules: each trade is sized so that if the index hits the stop the loss is about 1% (Rs 2,000), never more than 1.5% (Rs 3,000); up to 80% of the capital may be used, but only as many lots as that loss limit allows. At +1R half the lots are sold (profit booked) and the stop on the rest moves to entry; then a trailing stop follows the index. After 2 losses in a row or a 2% loss in a day the bot stops for the day. Nothing is held overnight; time decay (theta) eats premium every minute. Futures are not used: 1 NIFTY futures lot needs about Rs 1.3-1.5 lakh margin and has no premium cap on the loss. Auto hedge: when options are expensive (India VIX high) or expiry is 1 day away, the bot also SELLS a further out-of-the-money option of the same type (a debit spread): cheaper, less time decay, profit capped just beyond the target. Liquidity sweep add: if a trade is under water and the index dips below a recent swing low (high for puts) but the 5-min candle closes back above it with a long wick, the stop moves just beyond that sweep and lots are added, only if the WHOLE position still risks at most 1.5% at the new stop. Once per trade, never blind averaging. SIZING: risk-based since 2 Dec 2026 (owner's focus mode): each trade risks about 1% of the pool, max 2%, with a hard stop on the real option premium. The 80% deploy mode lost money in every 40-day test. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker. LOSS FIXES (23 Dec 2026): no entry in the first 45 minutes, trend must agree, stop behind structure, target at the next liquidity level, no trade when charges eat more than 20% of the risk, and a one-lot trade locks +0.35R once it reaches +1R. OWNER RULES (29 Dec 2026): one lot may risk up to 1% of the pool (Rs 2,000), because the trained 0.6% cap blocked almost every trade. At +1R half the lots are sold and the stop on the rest moves to the premium paid; if +1R has not come after 2 hours, half the lots are sold. A single lot cannot be halved. CLAUDE BRAIN (Dec 2026): Claude makes a pre-market plan, reads big events and gives a final yes/no before each trade, with a stop behind chart structure and a realistic target. It can only make the bot more careful: it cannot open a trade the rules did not find, raise the risk, or bypass the breaker. Without an API key or credit the rules run alone.",
+ "about": "Trades the indices themselves by BUYING options: bullish on NIFTY/BANKNIFTY/SENSEX -> buy the ATM call (CE), bearish -> buy the ATM put (PE). Uses Upstox's live index candles, real expiry dates, lot sizes and option prices; fills are on paper with F&O charges (STT 0.1% on sell, Rs 20/order, GST...). Paper capital Rs 2,00,000. Risk rules: each trade is sized so that if the index hits the stop the loss is about 1% (Rs 2,000), never more than 1.5% (Rs 3,000); up to 80% of the capital may be used, but only as many lots as that loss limit allows. At +1R half the lots are sold (profit booked) and the stop on the rest moves to entry; then a trailing stop follows the index. After 2 losses in a row or a 2% loss in a day the bot stops for the day. Time decay (theta) eats premium every minute. Futures are not used: 1 NIFTY futures lot needs about Rs 1.3-1.5 lakh margin and has no premium cap on the loss. Auto hedge: when options are expensive (India VIX high) or expiry is 1 day away, the bot also SELLS a further out-of-the-money option of the same type (a debit spread): cheaper, less time decay, profit capped just beyond the target. Liquidity sweep add: if a trade is under water and the index dips below a recent swing low (high for puts) but the 5-min candle closes back above it with a long wick, the stop moves just beyond that sweep and lots are added, only if the WHOLE position still risks at most 1.5% at the new stop. Once per trade, never blind averaging. SIZING: risk-based since 2 Dec 2026 (owner's focus mode): each trade risks about 1% of the pool, max 2%, with a hard stop on the real option premium. The 80% deploy mode lost money in every 40-day test. STRATEGY LAB (fresh start 7 Dec 2026): 10 strategies tested every night (walk-forward) and live in shadow mode; the market trades the best one: full size if it passes the walk-forward test, half size on probation if it works in the recent market, else watch only. Price action filters (fake breakout wick, 5m/15m/1h higher-high/lower-low structure, liquidity sweep pin bars, gap fill), news monitor pause, 6% pool circuit breaker. LOSS FIXES (23 Dec 2026): no entry in the first 45 minutes, trend must agree, stop behind structure, target at the next liquidity level, no trade when charges eat more than 20% of the risk, and a one-lot trade locks +0.35R once it reaches +1R. OWNER RULES (29 Dec 2026): one lot may risk up to 1% of the pool (Rs 2,000), because the trained 0.6% cap blocked almost every trade. At +1R half the lots are sold and the stop on the rest moves to the premium paid; if +1R has not come after 2 hours, half the lots are sold. A single lot cannot be halved. New entries are allowed till 3:00 PM. CARRY FORWARD: at 3:15 PM the bot decides by itself whether to keep a trade for one night. All must hold: at least +1R in profit, Supertrend and the partner index agree, close near the day's extreme, no expiry or weekend or holiday next, premium at most 5% of the pool. Bad or missing news, an AI no, or the circuit breaker cancels it. The stop moves to the entry, but a gap can jump over it, so the whole premium is at risk that night. CLAUDE BRAIN (Dec 2026): Claude makes a pre-market plan, reads big events and gives a final yes/no before each trade, with a stop behind chart structure and a realistic target. It can only make the bot more careful: it cannot open a trade the rules did not find, raise the risk, or bypass the breaker. Without an API key or credit the rules run alone.",
  "balance": 198965.2021582085,
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 2,
-   "range": 1
+   "range": 3
   },
-  "mood": "choppy",
+  "mood": "range",
   "notes": [],
   "regimes": {
    "BANKNIFTY": "range",
-   "NIFTY": "choppy",
-   "SENSEX": "choppy"
+   "NIFTY": "range",
+   "SENSEX": "range"
   },
   "risk_mult": 1.0,
-  "updated": "2026-12-29T09:00:20.000131+00:00"
+  "updated": "2026-12-29T09:06:20.000092+00:00"
  },
  "broker": "sim",
  "by_hour": {
@@ -236,9 +235,20 @@
    "symbol": "SENSEX",
    "t": "2026-12-29T14:15:00+05:30",
    "why": "already traded today"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": null,
+   "setup": "engulf_level",
+   "side": "short",
+   "structure": null,
+   "symbol": "NIFTY",
+   "t": "2026-12-29T14:35:00+05:30",
+   "why": "already in position"
   }
  ],
- "equity": 198756.0549,
+ "equity": 199038.8049,
  "equity_curve": [
   {
    "equity": 200000.0,
@@ -294,7 +304,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-24T09:46:20.000136+00:00"
+   "t": "2026-12-24T09:47:20.000126+00:00"
   },
   {
    "equity": 200000.0,
@@ -318,11 +328,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-24T09:57:20.000151+00:00"
+   "t": "2026-12-24T09:58:20.000100+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-24T09:59:20.000136+00:00"
+   "t": "2026-12-24T10:00:20.000147+00:00"
   },
   {
    "equity": 200000.0,
@@ -342,15 +352,15 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T03:48:20.000134+00:00"
+   "t": "2026-12-28T03:49:20.000131+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T03:50:20.000124+00:00"
+   "t": "2026-12-28T03:51:20.000112+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T03:52:20.000093+00:00"
+   "t": "2026-12-28T03:53:20.000093+00:00"
   },
   {
    "equity": 200000.0,
@@ -366,15 +376,15 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T03:59:20.000156+00:00"
+   "t": "2026-12-28T04:00:20.380864+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:01:20.000126+00:00"
+   "t": "2026-12-28T04:02:20.000144+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:03:20.000161+00:00"
+   "t": "2026-12-28T04:04:20.000118+00:00"
   },
   {
    "equity": 200000.0,
@@ -390,19 +400,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:10:20.000102+00:00"
+   "t": "2026-12-28T04:11:20.000129+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:12:20.000125+00:00"
+   "t": "2026-12-28T04:13:20.000125+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:14:20.000120+00:00"
+   "t": "2026-12-28T04:15:20.000122+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:16:20.380197+00:00"
+   "t": "2026-12-28T04:17:20.000113+00:00"
   },
   {
    "equity": 200000.0,
@@ -414,23 +424,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:21:20.000117+00:00"
+   "t": "2026-12-28T04:22:20.000119+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:23:20.000093+00:00"
+   "t": "2026-12-28T04:24:20.000112+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:25:20.000118+00:00"
+   "t": "2026-12-28T04:26:20.000119+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:27:20.000092+00:00"
+   "t": "2026-12-28T04:28:20.000126+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:29:20.000156+00:00"
+   "t": "2026-12-28T04:30:20.000142+00:00"
   },
   {
    "equity": 200000.0,
@@ -438,27 +448,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:32:20.369468+00:00"
+   "t": "2026-12-28T04:33:20.000119+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:34:20.000116+00:00"
+   "t": "2026-12-28T04:35:20.000117+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:36:20.000096+00:00"
+   "t": "2026-12-28T04:37:20.000118+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:38:20.000120+00:00"
+   "t": "2026-12-28T04:39:20.000122+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:40:20.000133+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-28T04:41:20.000126+00:00"
+   "t": "2026-12-28T04:40:48.679887+00:00"
   },
   {
    "equity": 200000.0,
@@ -466,23 +472,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:44:20.000119+00:00"
+   "t": "2026-12-28T04:43:20.000123+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:46:20.000123+00:00"
+   "t": "2026-12-28T04:45:20.000124+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:48:20.000114+00:00"
+   "t": "2026-12-28T04:47:20.000125+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:50:20.000120+00:00"
+   "t": "2026-12-28T04:49:20.000123+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:52:20.000130+00:00"
+   "t": "2026-12-28T04:51:20.000126+00:00"
   },
   {
    "equity": 200000.0,
@@ -494,19 +500,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:57:20.000118+00:00"
+   "t": "2026-12-28T04:56:20.491727+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T04:59:20.000126+00:00"
+   "t": "2026-12-28T04:58:20.000140+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:01:20.000118+00:00"
+   "t": "2026-12-28T05:00:20.000114+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:03:20.000118+00:00"
+   "t": "2026-12-28T05:02:20.000124+00:00"
   },
   {
    "equity": 200000.0,
@@ -518,19 +524,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:08:20.000129+00:00"
+   "t": "2026-12-28T05:07:20.000116+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:10:20.000124+00:00"
+   "t": "2026-12-28T05:09:20.000116+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:12:20.482123+00:00"
+   "t": "2026-12-28T05:11:20.000148+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:14:20.000114+00:00"
+   "t": "2026-12-28T05:13:20.000134+00:00"
   },
   {
    "equity": 200000.0,
@@ -546,15 +552,15 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:21:20.000129+00:00"
+   "t": "2026-12-28T05:20:20.000132+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:23:20.000126+00:00"
+   "t": "2026-12-28T05:22:20.000120+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:25:20.000126+00:00"
+   "t": "2026-12-28T05:24:20.000133+00:00"
   },
   {
    "equity": 200000.0,
@@ -574,11 +580,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:34:20.000116+00:00"
+   "t": "2026-12-28T05:33:20.000113+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:36:20.000100+00:00"
+   "t": "2026-12-28T05:35:20.000095+00:00"
   },
   {
    "equity": 200000.0,
@@ -602,7 +608,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:46:20.000133+00:00"
+   "t": "2026-12-28T05:45:20.000127+00:00"
   },
   {
    "equity": 200000.0,
@@ -626,7 +632,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T05:57:20.000117+00:00"
+   "t": "2026-12-28T05:56:20.000124+00:00"
   },
   {
    "equity": 200000.0,
@@ -654,7 +660,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T06:09:20.000134+00:00"
+   "t": "2026-12-28T06:08:20.000116+00:00"
   },
   {
    "equity": 200000.0,
@@ -706,7 +712,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T06:32:20.560055+00:00"
+   "t": "2026-12-28T06:33:20.000129+00:00"
   },
   {
    "equity": 200000.0,
@@ -730,11 +736,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T06:43:20.000123+00:00"
+   "t": "2026-12-28T06:44:20.000160+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T06:45:20.000157+00:00"
+   "t": "2026-12-28T06:46:20.000120+00:00"
   },
   {
    "equity": 200000.0,
@@ -754,11 +760,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T06:54:20.000133+00:00"
+   "t": "2026-12-28T06:55:20.000123+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T06:56:20.000161+00:00"
+   "t": "2026-12-28T06:56:45.800568+00:00"
   },
   {
    "equity": 200000.0,
@@ -778,15 +784,15 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:04:20.000115+00:00"
+   "t": "2026-12-28T07:05:20.000105+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:06:20.000105+00:00"
+   "t": "2026-12-28T07:07:20.000122+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:08:20.000098+00:00"
+   "t": "2026-12-28T07:09:20.000098+00:00"
   },
   {
    "equity": 200000.0,
@@ -802,19 +808,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:15:20.000104+00:00"
+   "t": "2026-12-28T07:16:20.000106+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:17:20.000099+00:00"
+   "t": "2026-12-28T07:18:20.000114+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:19:20.000113+00:00"
+   "t": "2026-12-28T07:20:20.000114+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:21:20.000107+00:00"
+   "t": "2026-12-28T07:22:20.000112+00:00"
   },
   {
    "equity": 200000.0,
@@ -826,23 +832,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:26:20.000134+00:00"
+   "t": "2026-12-28T07:27:20.000145+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:28:20.271533+00:00"
+   "t": "2026-12-28T07:29:20.000109+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:30:20.000119+00:00"
+   "t": "2026-12-28T07:31:20.000114+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:32:20.000119+00:00"
+   "t": "2026-12-28T07:33:20.000111+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:34:20.000108+00:00"
+   "t": "2026-12-28T07:35:20.000099+00:00"
   },
   {
    "equity": 200000.0,
@@ -850,23 +856,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:37:20.000108+00:00"
+   "t": "2026-12-28T07:38:20.000114+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:39:20.000099+00:00"
+   "t": "2026-12-28T07:40:20.000115+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:41:20.000107+00:00"
+   "t": "2026-12-28T07:42:20.000105+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:43:20.000122+00:00"
+   "t": "2026-12-28T07:44:20.269099+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:45:20.000105+00:00"
+   "t": "2026-12-28T07:46:20.000105+00:00"
   },
   {
    "equity": 200000.0,
@@ -874,27 +880,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:48:20.000111+00:00"
+   "t": "2026-12-28T07:49:20.000111+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:50:20.000115+00:00"
+   "t": "2026-12-28T07:51:20.000119+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:52:20.000107+00:00"
+   "t": "2026-12-28T07:52:44.108346+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:53:20.000153+00:00"
+   "t": "2026-12-28T07:54:20.000119+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T07:55:20.000131+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-28T07:57:20.000117+00:00"
+   "t": "2026-12-28T07:56:20.000142+00:00"
   },
   {
    "equity": 200000.0,
@@ -902,23 +904,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:00:20.000149+00:00"
+   "t": "2026-12-28T07:59:20.000324+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:02:20.000143+00:00"
+   "t": "2026-12-28T08:01:20.000150+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:04:20.000158+00:00"
+   "t": "2026-12-28T08:03:20.000155+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:06:20.000128+00:00"
+   "t": "2026-12-28T08:05:20.000117+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:08:20.549080+00:00"
+   "t": "2026-12-28T08:07:20.000144+00:00"
   },
   {
    "equity": 200000.0,
@@ -930,19 +932,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:13:20.000114+00:00"
+   "t": "2026-12-28T08:12:20.000095+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:15:20.000125+00:00"
+   "t": "2026-12-28T08:14:20.000087+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:17:20.000116+00:00"
+   "t": "2026-12-28T08:16:20.000068+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:19:20.000149+00:00"
+   "t": "2026-12-28T08:18:20.000116+00:00"
   },
   {
    "equity": 200000.0,
@@ -958,15 +960,15 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:26:20.000120+00:00"
+   "t": "2026-12-28T08:25:20.000100+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:28:20.000137+00:00"
+   "t": "2026-12-28T08:27:20.000132+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:30:20.000130+00:00"
+   "t": "2026-12-28T08:29:20.000154+00:00"
   },
   {
    "equity": 200000.0,
@@ -986,11 +988,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:39:20.000116+00:00"
+   "t": "2026-12-28T08:38:20.000121+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:42:20.000153+00:00"
+   "t": "2026-12-28T08:40:20.271129+00:00"
   },
   {
    "equity": 200000.0,
@@ -1010,11 +1012,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:50:20.000151+00:00"
+   "t": "2026-12-28T08:49:20.000127+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T08:52:20.000110+00:00"
+   "t": "2026-12-28T08:51:20.000126+00:00"
   },
   {
    "equity": 200000.0,
@@ -1038,11 +1040,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T09:03:20.000120+00:00"
+   "t": "2026-12-28T09:02:20.000127+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T09:05:20.000095+00:00"
+   "t": "2026-12-28T09:04:20.348051+00:00"
   },
   {
    "equity": 200000.0,
@@ -1066,7 +1068,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T09:16:20.000106+00:00"
+   "t": "2026-12-28T09:15:20.000110+00:00"
   },
   {
    "equity": 200000.0,
@@ -1142,7 +1144,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T09:49:20.000130+00:00"
+   "t": "2026-12-28T09:50:20.000122+00:00"
   },
   {
    "equity": 200000.0,
@@ -1166,11 +1168,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T10:00:20.257782+00:00"
+   "t": "2026-12-28T10:01:20.000121+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-28T10:02:20.000120+00:00"
+   "t": "2026-12-28T10:03:20.000110+00:00"
   },
   {
    "equity": 200000.0,
@@ -1190,15 +1192,15 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T03:51:20.000136+00:00"
+   "t": "2026-12-29T03:52:20.000098+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T03:53:20.000122+00:00"
+   "t": "2026-12-29T03:54:20.000126+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T03:55:20.000221+00:00"
+   "t": "2026-12-29T03:56:20.000155+00:00"
   },
   {
    "equity": 200000.0,
@@ -1214,19 +1216,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:02:20.000123+00:00"
+   "t": "2026-12-29T04:03:20.000107+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:04:20.000149+00:00"
+   "t": "2026-12-29T04:05:20.000117+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:06:20.000105+00:00"
+   "t": "2026-12-29T04:07:20.000120+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:08:20.000112+00:00"
+   "t": "2026-12-29T04:09:20.000117+00:00"
   },
   {
    "equity": 200000.0,
@@ -1238,19 +1240,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:13:20.000147+00:00"
+   "t": "2026-12-29T04:14:20.000101+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:15:20.261537+00:00"
+   "t": "2026-12-29T04:16:20.000106+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:17:20.000167+00:00"
+   "t": "2026-12-29T04:18:20.000105+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:19:20.000133+00:00"
+   "t": "2026-12-29T04:20:20.000139+00:00"
   },
   {
    "equity": 200000.0,
@@ -1262,23 +1264,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:24:20.000121+00:00"
+   "t": "2026-12-29T04:25:20.000127+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:26:20.000092+00:00"
+   "t": "2026-12-29T04:27:20.000109+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:28:20.000120+00:00"
+   "t": "2026-12-29T04:29:20.000104+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:30:20.000123+00:00"
+   "t": "2026-12-29T04:31:20.267856+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:32:20.000118+00:00"
+   "t": "2026-12-29T04:33:20.000099+00:00"
   },
   {
    "equity": 200000.0,
@@ -1286,27 +1288,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:35:20.000150+00:00"
+   "t": "2026-12-29T04:36:20.000142+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:37:20.000181+00:00"
+   "t": "2026-12-29T04:38:20.000124+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:39:20.000130+00:00"
+   "t": "2026-12-29T04:39:45.888390+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:40:20.000106+00:00"
+   "t": "2026-12-29T04:41:20.000121+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:42:20.000099+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-29T04:44:20.000138+00:00"
+   "t": "2026-12-29T04:43:20.000141+00:00"
   },
   {
    "equity": 200000.0,
@@ -1314,23 +1312,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:47:20.000095+00:00"
+   "t": "2026-12-29T04:46:20.000270+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:49:20.000119+00:00"
+   "t": "2026-12-29T04:48:20.000099+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:51:20.000133+00:00"
+   "t": "2026-12-29T04:50:20.000128+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:53:20.000125+00:00"
+   "t": "2026-12-29T04:52:20.000142+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T04:55:20.369112+00:00"
+   "t": "2026-12-29T04:54:20.000130+00:00"
   },
   {
    "equity": 200000.0,
@@ -1342,19 +1340,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:00:20.000102+00:00"
+   "t": "2026-12-29T04:59:20.000115+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:02:20.000120+00:00"
+   "t": "2026-12-29T05:01:20.000113+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:04:20.000094+00:00"
+   "t": "2026-12-29T05:03:20.000115+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:06:20.000112+00:00"
+   "t": "2026-12-29T05:05:20.000114+00:00"
   },
   {
    "equity": 200000.0,
@@ -1366,19 +1364,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:11:20.334751+00:00"
+   "t": "2026-12-29T05:10:20.000137+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:13:20.000124+00:00"
+   "t": "2026-12-29T05:12:20.000145+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:15:20.000095+00:00"
+   "t": "2026-12-29T05:14:20.000141+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:17:20.000124+00:00"
+   "t": "2026-12-29T05:16:20.000131+00:00"
   },
   {
    "equity": 200000.0,
@@ -1394,15 +1392,15 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:24:20.000133+00:00"
+   "t": "2026-12-29T05:23:20.000101+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:26:20.000107+00:00"
+   "t": "2026-12-29T05:25:20.000141+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:28:20.000106+00:00"
+   "t": "2026-12-29T05:27:20.320164+00:00"
   },
   {
    "equity": 200000.0,
@@ -1422,11 +1420,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:36:20.000151+00:00"
+   "t": "2026-12-29T05:35:45.021703+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:38:20.000105+00:00"
+   "t": "2026-12-29T05:37:20.000209+00:00"
   },
   {
    "equity": 200000.0,
@@ -1450,11 +1448,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:49:20.000110+00:00"
+   "t": "2026-12-29T05:48:20.000134+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T05:51:20.394673+00:00"
+   "t": "2026-12-29T05:50:20.000145+00:00"
   },
   {
    "equity": 200000.0,
@@ -1478,7 +1476,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T06:02:20.000133+00:00"
+   "t": "2026-12-29T06:01:20.000140+00:00"
   },
   {
    "equity": 200000.0,
@@ -1502,7 +1500,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T06:13:20.000104+00:00"
+   "t": "2026-12-29T06:12:20.000139+00:00"
   },
   {
    "equity": 200000.0,
@@ -1554,7 +1552,7 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T06:35:20.000106+00:00"
+   "t": "2026-12-29T06:36:20.000114+00:00"
   },
   {
    "equity": 200000.0,
@@ -1578,11 +1576,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T06:46:20.000109+00:00"
+   "t": "2026-12-29T06:47:20.607243+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T06:48:20.000130+00:00"
+   "t": "2026-12-29T06:49:20.000156+00:00"
   },
   {
    "equity": 200000.0,
@@ -1602,11 +1600,11 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T06:57:20.000152+00:00"
+   "t": "2026-12-29T06:58:20.000137+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T06:59:20.000116+00:00"
+   "t": "2026-12-29T07:00:20.000136+00:00"
   },
   {
    "equity": 200000.0,
@@ -1626,15 +1624,15 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:08:20.000141+00:00"
+   "t": "2026-12-29T07:09:20.000121+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:10:20.000138+00:00"
+   "t": "2026-12-29T07:11:20.000139+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:12:20.000129+00:00"
+   "t": "2026-12-29T07:13:20.000182+00:00"
   },
   {
    "equity": 200000.0,
@@ -1650,19 +1648,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:19:20.574295+00:00"
+   "t": "2026-12-29T07:20:20.000121+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:21:20.000150+00:00"
+   "t": "2026-12-29T07:22:20.000167+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:23:20.000162+00:00"
+   "t": "2026-12-29T07:24:20.000215+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:25:20.000105+00:00"
+   "t": "2026-12-29T07:26:20.000185+00:00"
   },
   {
    "equity": 200000.0,
@@ -1674,23 +1672,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:29:20.000111+00:00"
+   "t": "2026-12-29T07:30:20.000110+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:31:20.000111+00:00"
+   "t": "2026-12-29T07:32:20.000121+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:33:20.000131+00:00"
+   "t": "2026-12-29T07:34:20.000109+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:35:20.000099+00:00"
+   "t": "2026-12-29T07:36:20.000130+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:37:20.000099+00:00"
+   "t": "2026-12-29T07:38:20.000107+00:00"
   },
   {
    "equity": 200000.0,
@@ -1698,27 +1696,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:40:20.000126+00:00"
+   "t": "2026-12-29T07:41:20.000106+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:42:20.000107+00:00"
+   "t": "2026-12-29T07:43:20.333991+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:44:20.000122+00:00"
+   "t": "2026-12-29T07:45:20.000139+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:46:20.000109+00:00"
+   "t": "2026-12-29T07:47:20.000108+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:48:20.000096+00:00"
-  },
-  {
-   "equity": 200000.0,
-   "t": "2026-12-29T07:50:20.000110+00:00"
+   "t": "2026-12-29T07:49:20.000124+00:00"
   },
   {
    "equity": 200000.0,
@@ -1726,23 +1720,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:53:20.000112+00:00"
+   "t": "2026-12-29T07:52:20.000112+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:55:20.000115+00:00"
+   "t": "2026-12-29T07:54:20.000111+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:57:20.000111+00:00"
+   "t": "2026-12-29T07:56:20.000095+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T07:59:20.377786+00:00"
+   "t": "2026-12-29T07:58:20.000131+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T08:01:20.000113+00:00"
+   "t": "2026-12-29T08:00:20.000107+00:00"
   },
   {
    "equity": 200000.0,
@@ -1750,23 +1744,23 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T08:04:20.000113+00:00"
+   "t": "2026-12-29T08:03:20.000100+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T08:06:20.000199+00:00"
+   "t": "2026-12-29T08:05:20.000084+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T08:08:20.000104+00:00"
+   "t": "2026-12-29T08:07:20.000146+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T08:10:20.000110+00:00"
+   "t": "2026-12-29T08:09:20.000107+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T08:12:20.000104+00:00"
+   "t": "2026-12-29T08:11:20.000108+00:00"
   },
   {
    "equity": 200000.0,
@@ -1778,19 +1772,19 @@
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T08:17:20.000124+00:00"
+   "t": "2026-12-29T08:16:20.000100+00:00"
   },
   {
    "equity": 200000.0,
-   "t": "2026-12-29T08:19:20.000148+00:00"
+   "t": "2026-12-29T08:18:20.000211+00:00"
   },
   {
-   "equity": 200067.522,
-   "t": "2026-12-29T08:22:20.000109+00:00"
+   "equity": 200000.0,
+   "t": "2026-12-29T08:20:20.000137+00:00"
   },
   {
-   "equity": 199522.522,
-   "t": "2026-12-29T08:23:45.679247+00:00"
+   "equity": 199359.522,
+   "t": "2026-12-29T08:23:20.000148+00:00"
   },
   {
    "equity": 199715.522,
@@ -1805,16 +1799,16 @@
    "t": "2026-12-29T08:28:20.000101+00:00"
   },
   {
-   "equity": 199283.522,
-   "t": "2026-12-29T08:31:20.000149+00:00"
+   "equity": 199165.522,
+   "t": "2026-12-29T08:29:20.000128+00:00"
   },
   {
    "equity": 198965.2022,
-   "t": "2026-12-29T08:36:33.507336+00:00"
+   "t": "2026-12-29T08:32:20.000175+00:00"
   },
   {
    "equity": 198965.2022,
-   "t": "2026-12-29T08:38:20.000120+00:00"
+   "t": "2026-12-29T08:37:20.000244+00:00"
   },
   {
    "equity": 198965.2022,
@@ -1833,23 +1827,39 @@
    "t": "2026-12-29T08:55:20.000117+00:00"
   },
   {
-   "equity": 198554.5549,
-   "t": "2026-12-29T08:57:20.000125+00:00"
+   "equity": 198925.0549,
+   "t": "2026-12-29T08:56:20.000186+00:00"
+  },
+  {
+   "equity": 198915.3049,
+   "t": "2026-12-29T08:58:20.000123+00:00"
   },
   {
    "equity": 198756.0549,
    "t": "2026-12-29T09:00:20.000131+00:00"
+  },
+  {
+   "equity": 198600.0549,
+   "t": "2026-12-29T09:01:20.000129+00:00"
+  },
+  {
+   "equity": 198726.8049,
+   "t": "2026-12-29T09:03:20.000088+00:00"
+  },
+  {
+   "equity": 199038.8049,
+   "t": "2026-12-29T09:06:20.000092+00:00"
   }
  ],
  "gate": {
   "active": "Playbook: 4 strategies, 0.30% risk, one lot up to 1.00%",
   "breaker": null,
-  "dd_pct": 0.64,
+  "dd_pct": 0.46,
   "paused": false,
   "why": null
  },
  "health": {
-  "checked": "2026-12-29T09:00:20.000131+00:00",
+  "checked": "2026-12-29T09:06:20.000092+00:00",
   "issues": [],
   "status": "ok"
  },
@@ -2359,7 +2369,7 @@
  "market": "indexopt",
  "max_drawdown_pct": 0.756,
  "news": {
-  "at": "2026-12-29T08:52:32.036459+00:00",
+  "at": "2026-12-29T09:03:20.001296+00:00",
   "items": [
    {
     "high": false,
@@ -2394,6 +2404,13 @@
     "source": "India Today",
     "t": "2026-12-29T08:19:07+00:00",
     "title": "Why is Sensex down 500 points today? 5 reasons behind the market fall - India Today",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "NewsBytes",
+    "t": "2026-12-29T08:13:50+00:00",
+    "title": "Sensex falls 600 points as Nifty slips below 25,200 - NewsBytes",
     "tone": "bearish"
    },
    {
@@ -2458,13 +2475,6 @@
     "t": "2026-12-29T07:25:00+00:00",
     "title": "Stock market outlook 2027: Can Nifty50 hit 28,000 after a lacklustre 2026? Key factors to watch - The Times of India",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Upstox",
-    "t": "2026-12-29T07:23:21+00:00",
-    "title": "NIFTY50 down 100 pts, SENSEX near 82,000; but these three stocks crossed their 200 EMA; check details - Upstox",
-    "tone": "neutral"
    }
   ],
   "ok": true
@@ -2513,11 +2523,11 @@
    "floor": 49.16706,
    "id": "d95833b18cb9",
    "if_stop": -1281.13,
-   "if_target": 1202.53,
+   "if_target": 1198.1,
    "initial_stop": 104.44934536950495,
-   "iv": 0.10626588102358178,
-   "last_bar": "2026-12-29T14:30:00+05:30",
-   "last_price": 119.7,
+   "iv": 0.10624159280812556,
+   "last_bar": "2026-12-29T14:35:00+05:30",
+   "last_price": 124.05,
    "mc": null,
    "notional": 7989.65,
    "opened_at": "2026-12-29T14:15:00+05:30",
@@ -2551,9 +2561,9 @@
    },
    "stop": 104.4493,
    "symbol": "NIFTY",
-   "target": 142.8288,
+   "target": 142.7604,
    "trails": true,
-   "unrealized": -209.15
+   "unrealized": 73.6
   }
  ],
  "params": {
@@ -2604,6 +2614,13 @@
    "weekly_goal_pct": 10.0
   },
   "breakout_lookback": 24,
+  "carry": {
+   "close_pct": 0.3,
+   "max_gap_days": 1,
+   "max_nights": 1,
+   "max_value_pct": 5.0,
+   "min_r": 1.0
+  },
   "claude_brain": true,
   "confluence": [
    [
@@ -2692,13 +2709,21 @@
   "news_monitor": true,
   "news_pause_min": 20,
   "no_entries_first_min": 15,
-  "no_entries_last_min": 75,
+  "no_entries_last_min": 30,
   "one_lot_cap_pct": 1.0,
   "one_lot_min_mult": 0.2,
   "opt_trail_atr": 2.5,
   "opt_trail_start_r": 1.0,
   "or_minutes": 15,
   "owner_exits": {
+   "carry": {
+    "close_pct": 0.3,
+    "max_gap_days": 1,
+    "max_nights": 1,
+    "max_value_pct": 5.0,
+    "min_r": 1.0
+   },
+   "no_entries_last_min": 30,
    "partial_r": 1.0,
    "stop_at_premium": true,
    "wait_half_min": 120,
@@ -2763,18 +2788,17 @@
  "plan": {
   "candidates": [
    {
-    "against": [
-     "MACD momentum against"
-    ],
+    "against": [],
     "blocked": null,
-    "chg_pct": -0.74,
+    "chg_pct": -0.79,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.05%)",
+     "weaker than NIFTY (-0.03%)",
      "EMA trend agrees",
      "Supertrend agrees",
+     "MACD momentum agrees",
      "below CPR pivot",
-     "RSI 47 healthy"
+     "RSI 39 healthy"
     ],
     "levels": {
      "orh": 82690.42,
@@ -2785,26 +2809,26 @@
      "st_line": 82094.058
     },
     "max": 8,
-    "price": 81905.05,
-    "regime": "choppy",
-    "score": 7,
+    "price": 81869.46,
+    "regime": "range",
+    "score": 8,
     "side": "short",
     "symbol": "SENSEX",
     "watch": "buy SENSEX 81900 PE on a 5-min close below 81864.40"
    },
    {
     "against": [
-     "stronger than BANKNIFTY (+0.31%)",
-     "MACD momentum against"
+     "stronger than BANKNIFTY (+0.30%)"
     ],
     "blocked": null,
-    "chg_pct": -0.7,
+    "chg_pct": -0.75,
     "for": [
      "BANKNIFTY bearish",
      "EMA trend agrees",
      "Supertrend agrees",
+     "MACD momentum agrees",
      "below CPR pivot",
-     "RSI 46 healthy"
+     "RSI 38 healthy"
     ],
     "levels": {
      "orh": 25401.3,
@@ -2815,26 +2839,26 @@
      "st_line": 25243.04
     },
     "max": 8,
-    "price": 25175.8,
-    "regime": "choppy",
-    "score": 6,
+    "price": 25160.6,
+    "regime": "range",
+    "score": 7,
     "side": "short",
     "symbol": "NIFTY",
-    "watch": "buy NIFTY 25200 PE on a 5-min close below 25163.55"
+    "watch": "buy NIFTY 25150 PE on a 5-min close below 25157.65"
    },
    {
     "against": [
-     "MACD momentum against",
-     "RSI 54 not ideal"
+     "MACD momentum against"
     ],
     "blocked": null,
-    "chg_pct": -1.01,
+    "chg_pct": -1.06,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.31%)",
+     "weaker than NIFTY (-0.30%)",
      "EMA trend agrees",
      "Supertrend agrees",
-     "below CPR pivot"
+     "below CPR pivot",
+     "RSI 43 healthy"
     ],
     "levels": {
      "orh": 63490.85,
@@ -2845,9 +2869,9 @@
      "st_line": 62880.96
     },
     "max": 8,
-    "price": 62707.85,
+    "price": 62675.45,
     "regime": "range",
-    "score": 6,
+    "score": 7,
     "side": "short",
     "symbol": "BANKNIFTY",
     "watch": "buy BANKNIFTY 62700 PE on a 5-min close below 62653.95"
@@ -2857,32 +2881,32 @@
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.695,
+    "chg_pct": -0.755,
     "name": "NIFTY",
     "pdh": 25373.55,
     "pdl": 25163.55,
     "pivot": 25296.3667,
-    "price": 25175.8,
+    "price": 25160.6,
     "reasons": [
-     "down -0.70% vs yesterday",
+     "down -0.75% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD rising",
+     "MACD falling",
      "below CPR pivot"
     ],
-    "score": -4
+    "score": -6
    },
    {
     "bias": "bearish",
-    "chg_pct": -1.005,
+    "chg_pct": -1.056,
     "name": "BANKNIFTY",
     "pdh": 63404.55,
     "pdl": 62438.3,
     "pivot": 63062.4833,
-    "price": 62707.85,
+    "price": 62675.45,
     "reasons": [
-     "down -1.01% vs yesterday",
+     "down -1.06% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2893,32 +2917,32 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.745,
+    "chg_pct": -0.788,
     "name": "SENSEX",
     "pdh": 82570.64,
     "pdl": 81864.4,
     "pivot": 82318.18,
-    "price": 81905.05,
+    "price": 81869.46,
     "reasons": [
-     "down -0.74% vs yesterday",
+     "down -0.79% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
-     "MACD rising",
+     "MACD falling",
      "below CPR pivot"
     ],
-    "score": -4
+    "score": -6
    },
    {
     "bias": "neutral",
-    "chg_pct": 0.154,
+    "chg_pct": 0.231,
     "name": "VIX",
     "pdh": 13.74,
     "pdl": 12.66,
     "pivot": 13.13,
-    "price": 13.01,
+    "price": 13.02,
     "reasons": [
-     "up 0.15% vs yesterday",
+     "up 0.23% vs yesterday",
      "above today's open",
      "EMA 9 below 21",
      "Supertrend up",
@@ -2928,9 +2952,9 @@
     "score": 0
    }
   ],
-  "iv_pct": 13.01,
+  "iv_pct": 13.02,
   "min_score": 6,
-  "updated": "2026-12-29T09:00:20.000131+00:00",
+  "updated": "2026-12-29T09:06:20.000092+00:00",
   "vix_note": null
  },
  "realized_total": -1034.8,
@@ -2990,8 +3014,8 @@
    "target": 5665.249157
   }
  ],
- "return_pct": -0.622,
- "schedule": "Bot stays on from 9:15 AM to 3:30 PM IST (Mon-Fri) and checks every minute: index candles every 5 minutes for entries, live option price every minute for exits. All options are sold by 3:15 PM, nothing is held overnight.",
+ "return_pct": -0.481,
+ "schedule": "Bot stays on from 9:15 AM to 3:30 PM IST (Mon-Fri) and checks every minute: index candles every 5 minutes for entries, live option price every minute for exits. New trades till 3:00 PM. Options are sold by 3:15 PM, unless the bot decides to carry a winning trade for one night.",
  "sessions": [
   {
    "close": "2026-12-29T15:30:00+05:30",
@@ -3384,6 +3408,17 @@
     "symbol": "SENSEX",
     "t": "2026-12-29T14:15:00+05:30",
     "why": "already traded today"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": null,
+    "setup": "engulf_level",
+    "side": "short",
+    "structure": null,
+    "symbol": "NIFTY",
+    "t": "2026-12-29T14:35:00+05:30",
+    "why": "already in position"
    }
   ],
   "halted": null,
@@ -3391,7 +3426,7 @@
   "realized": -1034.7978417914921,
   "signals_skipped": {
    "1 lot too risky": 8,
-   "already in position": 1,
+   "already in position": 2,
    "already traded today": 1,
    "paused: big news just now, waiting 20 min: Stock Market Outlook 2027: Nifty's Next Rally May Be A Trap For Traders Who Ignore This Ri": 1
   },
@@ -3402,8 +3437,8 @@
   ],
   "trades": 2
  },
- "unrealized": -209.15,
- "updated": "2026-12-29T09:00:20.000131+00:00",
+ "unrealized": 73.6,
+ "updated": "2026-12-29T09:06:20.000092+00:00",
  "week": {
   "id": "2026-W53",
   "realized": -1034.7978417914921,
