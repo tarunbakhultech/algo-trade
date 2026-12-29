@@ -307,6 +307,19 @@ const sideTxt = s => s === "long" ? "Buy (long)" : "Sell (short)";
 // the playbook has no fixed target: at its first target half goes out (one lot: stop to entry), the rest trails
 const targetTxt = p => p.target == null ? "Trailing stop" : `${(+p.target).toFixed(2)}${p.trails ? `<br><span class="tiny">${(p.option || {}).lots > 1 ? "sell half" : "stop to entry"}, then trail</span>` : ""}`;
 const money$ = (v, cur) => v == null ? "–" : `<span class="${cls(v)}">${signed(v, cur)}</span>`;
+// the bot writes open prices every minute (session.json); the full page data only every 5 minutes
+const PRICE = {};
+function livePos(p, updated) {
+  const S = window.LIVE_POS;
+  if (!S || new Date(S.at) <= new Date(updated || 0)) return p;
+  const q = S.rows.find(x => x.name === (p.option_name || p.symbol) && x.price != null);
+  return q ? Object.assign({}, p, {last_price: q.price, unrealized: q.pnl}) : p;
+}
+function priceTxt(p) { // green and an up arrow when the price rose since the last update, red when it fell
+  const k = p.id || p.symbol, v = +p.last_price || +p.entry, o = PRICE[k] || (PRICE[k] = {v, d: 0, by: 0});
+  if (v !== o.v) { o.d = v > o.v ? 1 : -1; o.by = v - o.v; o.v = v; }
+  return o.d ? `<span class="${cls(o.d)}">${o.d > 0 ? "▲" : "▼"} ${v.toFixed(2)}<br><span class="tiny ${cls(o.d)}">${o.by > 0 ? "+" : ""}${o.by.toFixed(2)}</span></span>` : v.toFixed(2);
+}
 const lotsTxt = p => p.option ? `${p.option.lots} lot${p.option.lots > 1 ? "s" : ""}<br><span class="tiny">${p.option.lots} × ${p.option.lot} = ${p.qty} qty</span>` : p.qty;
 const reasonTxt = {partial: "Half sold in profit", wait: "Half sold after a long wait", target: "Hit target", stop: "Hit stop-loss", eod: "Closed at day end", time: "Time limit"};
 
@@ -699,7 +712,7 @@ function marketView(k, name, view) {
   const d = DATA[k];
   if (!d || !d.summary) return `<div class="card"><div class="empty">${LOADED ? "No data for this market yet. It appears after the bot's first run." : "Loading…"}</div></div>`;
   const s = d.summary, cur = s.currency, st = marketStatus(s);
-  const open = (s.open_positions || []).map(p => [(p.option ? `<span class="tiny">F&amp;O</span> ` : (s.pool ? `<span class="tiny">Stock</span> ` : "")) + esc(p.option_name || p.symbol.replace("=X", "")) + `<br><span class="tiny">${p.option ? "Bought " + p.option.kind : sideTxt(p.side)}, ${ist(p.opened_at)}</span>`, lotsTxt(p), (+p.entry).toFixed(2), (+p.last_price || +p.entry).toFixed(2), (+p.stop).toFixed(2), money$(p.if_stop, cur), targetTxt(p), money$(p.if_target, cur), money$(p.unrealized, cur)]);
+  const open = (s.open_positions || []).map(p => livePos(p, s.updated)).map(p => [(p.option ? `<span class="tiny">F&amp;O</span> ` : (s.pool ? `<span class="tiny">Stock</span> ` : "")) + esc(p.option_name || p.symbol.replace("=X", "")) + `<br><span class="tiny">${p.option ? "Bought " + p.option.kind : sideTxt(p.side)}, ${ist(p.opened_at)}</span>`, lotsTxt(p), (+p.entry).toFixed(2), priceTxt(p), (+p.stop).toFixed(2), money$(p.if_stop, cur), targetTxt(p), money$(p.if_target, cur), money$(p.unrealized, cur)]);
   const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc((x.features || {}).option || x.symbol.replace("=X", "")), (x.features || {}).option ? "Bought " + (x.features.option.endsWith("CE") ? "CE (bullish)" : "PE (bearish)") : sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, setupTxt(x.features), MOOD[(x.features || {}).regime] || "–", ist(x.exit_time)]);
   const learn = (s.learning || []).slice().reverse().map(e => [ist(e.t), "v" + e.version, esc((e.applied || []).join("; ") || "no change"), esc((e.notes || []).join(" | "))]);
   const today = s.today || {};
@@ -719,14 +732,14 @@ function marketView(k, name, view) {
   ${claudeBlock(s.claude, cur)}
   ${planBlock({plan: s.index_plan}, ((s.pool || {}).markets || [])[1] || "indexopt", "Today's plan: index options (NIFTY / BANKNIFTY / SENSEX)")}
   ${planBlock(s, k, "Today's plan: stocks")}
-  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">Option prices are premiums. "If stop / target hits" is the whole trade, charges included; a fast market can fill worse</span></div>${table(["Trade", "Lots / qty", "Bought at", "Price now", "Stop-loss", "If stop hits", "Target", "If target hits", "Profit now"], open, "No open trades. The bot is waiting for a good setup.")}</div>
+  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">Option prices are premiums. "If stop / target hits" is the whole trade, charges included. Prices update about once a minute while the market is open</span></div>${table(["Trade", "Lots / qty", "Bought at", "Price now", "Stop-loss", "If stop hits", "Target", "If target hits", "Profit now"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   <div class="grid2">
     <div class="card"><h2>Account value over time</h2>${curveOrBacktest(s, d.backtest, cur, 220)}</div>
     <div class="card"><h2>Profit / loss per day</h2>${(s.daily_pnl || []).length ? barChart(s.daily_pnl, cur) : (d.backtest && (d.backtest.daily_pnl || []).length ? `<p class="tiny">No closed live trades yet. Showing the backtest days:</p>` + barChart(d.backtest.daily_pnl, cur) : barChart([], cur))}</div>
   </div>
   ${newsBlock(s.news)}`,
   trades: () => `
-  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">Option prices are premiums. "If stop / target hits" is the whole trade, charges included; a fast market can fill worse</span></div>${table(["Trade", "Lots / qty", "Bought at", "Price now", "Stop-loss", "If stop hits", "Target", "If target hits", "Profit now"], open, "No open trades. The bot is waiting for a good setup.")}</div>
+  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">Option prices are premiums. "If stop / target hits" is the whole trade, charges included. Prices update about once a minute while the market is open</span></div>${table(["Trade", "Lots / qty", "Bought at", "Price now", "Stop-loss", "If stop hits", "Target", "If target hits", "Profit now"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   ${perfBlock(s)}
   <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Why it entered", "Mood", "Closed"], trades, "No closed trades yet.")}</div>
   <div class="grid3">
@@ -807,7 +820,7 @@ function guide() {
     <li><b>Paper money, real prices.</b> One pool of ₹2,00,000 for stocks and index options. No real order is ever sent.</li>
     <li><b>When it runs.</b> All through the session: options every minute, stocks after every 5-minute candle. After the close the research team works through the night: review, backtests, reading, news and the plan for the next session.</li>
     <li><b>What it trades.</b> Only strategies that held up on years of data (Report tab). If the playbook does not pass, the nightly Strategy Lab decides; if that fails too, the bot only watches.</li>
-    <li><b>Every stop is fixed in advance.</b> A playbook trade risks 0.5% or less, and never more than 1% even for a single lot. After +1R the stop trails. Everything is closed before the market closes.</li>
+    <li><b>Every stop is fixed in advance.</b> A playbook trade risks 0.5% or less, and never more than 1% even for a single lot. At +1R half the lots are sold and the stop moves to the entry premium; the rest trails. Everything is closed before the market closes.</li>
     <li><b>Three locks.</b> A daily loss limit of 2%. A circuit breaker when the pool falls 6% from its peak. A full stop at 12%, which only you can lift.</li>
     <li><b>AI (Gemini or Claude).</b> A plan in the morning and a yes / no before a trade. It can stop a trade or cut the risk, never raise it.</li>
     <li><b>It keeps learning.</b> A review of the day every night, and a full training on data since 2022 every Saturday. A rule that stops working is dropped by itself.</li>

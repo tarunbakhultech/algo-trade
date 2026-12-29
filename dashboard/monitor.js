@@ -31,6 +31,8 @@ async function liveLoad() {
   const [s, t] = await Promise.all([get("session.json"), get("train.json")]);
   const newer = (a, b) => !a ? b : !b || new Date(a.at) >= new Date(b.at) ? a : b;
   LIVE.s = newer(s, LIVE.s); LIVE.t = newer(t, LIVE.t); LIVE.err = !s && !LIVE.s;
+  if (LIVE.s) { window.LIVE_POS = { at: LIVE.s.at, rows: Object.entries(LIVE.s.desks || {}).filter(([k]) => k.startsWith("exec:")).flatMap(([, v]) => v.positions || []) };
+    if (TAB === "aaj" || TAB === "trades") render(); }
   wallDraw(); aiAsk();
 }
 
