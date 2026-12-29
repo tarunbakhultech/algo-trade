@@ -178,6 +178,30 @@ class OwnerRules(unittest.TestCase):
         self.assertTrue(over)
         self.assertTrue(all(t["features"]["carried"] == 1 for t in over))
 
+    def test_live_carry_stays_open_overnight_and_ends_next_day(self):
+        from test_core import IndexOptions
+        from markets.india.market import IST
+        from core import carry
+        m, (bars, days) = options_market(), IndexOptions()._bars(0.6)
+        m.params = dict(playbook.params(m.params, BOOK), max_trade_risk_pct=2.0, carry={"min_r": 0})
+        yes = lambda m_, pos, *a: (pos.get("nights", 0) < 1, "test")
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(carry, "check", side_effect=yes), \
+                mock.patch.object(carry, "news_block", return_value=None):
+            store, seen = Store(d, "indexopt"), {}
+            for day in days[-3:]:
+                t = dt.datetime.combine(day, dt.time(9, 15), tzinfo=IST)
+                for _ in range(77):
+                    engine.tick(m, store, t, log=lambda *_: None, bars=bars)
+                    t += dt.timedelta(minutes=5)
+                seen[day] = store.read_json("state.json")
+            held = [q for s_ in seen.values() for q in s_["positions"].values()]
+            self.assertTrue(held)
+            self.assertTrue(all(q["nights"] == 1 for q in held))
+            over = [x for x in store.read_lines("trades.jsonl") if x["entry_time"][:10] != x["exit_time"][:10]]
+            self.assertTrue(over)
+            self.assertTrue(all(q["carried_on"] == day.isoformat() for day, s_ in seen.items() for q in s_["positions"].values()))
+            self.assertTrue(any(c["carried"] for s_ in seen.values() for c in s_["day"].get("carry", [])))
+
     def test_long_wait_sells_half_once(self):
         from core import options
         p, x, t = {"wait_half_min": 60}, self.pos(3), dt.datetime.fromisoformat("2026-12-01T11:00:00+05:30")

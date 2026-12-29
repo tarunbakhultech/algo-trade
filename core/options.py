@@ -5,7 +5,7 @@ The signal is read on the INDEX chart with the same smart analysis as stocks
 is an option BUY: bullish -> ATM call (CE), bearish -> ATM put (PE). Buying
 options means the most you can lose is the premium paid, but time decay
 (theta) eats the premium every minute, which is why every trade has a time
-limit and nothing is held overnight.
+limit and is sold the same day unless core/carry.py keeps it for one night.
 
 Prices:
   * live: real option LTP from Upstox (option contract list + market quote),
@@ -561,6 +561,8 @@ def tick(market, store, now=None, log=print, bars=None):
             carry.apply(market, pos, today)
         state["day"].setdefault("carry", []).append({"t": now.isoformat(), "name": pos["option_name"], "carried": ok, "why": why})
         log("[%s] carry %s: %s (%s)" % (market.name, pos["option_name"], "YES" if ok else "no", why))
+        from . import live
+        live.say("exec", "%s %s: %s" % ("CARRIED to the next session," if ok else "Not carried overnight,", pos["option_name"], why), now, "go" if ok else None)
         return ok
 
     # exits: walk completed index bars since the last check, then the live price
