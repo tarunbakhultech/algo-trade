@@ -66,7 +66,7 @@ class Gate(unittest.TestCase):
     def test_only_an_approved_fresh_playbook_trades(self):
         p, _ = self.gate(self.study())
         self.assertFalse(p["entries_paused"])
-        self.assertEqual((p["setup"], p["risk_per_trade_pct"], p["max_trade_risk_pct"]), ("playbook", 0.3, 0.6))
+        self.assertEqual((p["setup"], p["risk_per_trade_pct"], p["max_trade_risk_pct"]), ("playbook", 0.3, 1.0))    # his one-lot cap
         for st in (self.study(days_old=30), self.study(approved=False), None):
             p, _ = self.gate(st)
             self.assertTrue(p["entries_paused"])
@@ -119,6 +119,19 @@ class OwnerRules(unittest.TestCase):
         x = self.pos(1)                                  # premium already below cost: no stop above the price
         options.after_partial(x, p, 95.0)
         self.assertEqual(x["floor"], 90.0)
+
+    def test_no_fake_target_on_the_dashboard(self):
+        from core import summary
+        m, x = options_market(), self.pos(1)
+        x.update(iv=0.13, side="long", symbol="NIFTY", stop=60.0, entry_fees=25.0, target=5000.0,
+                 option=dict(x["option"], strike=25000, kind="CE", expiry="2026-12-08"))
+        x["spot"]["target"] = 30000                      # 50R away: the playbook's "no target"
+        g = summary._plan(m, x, {"partial_r": 1.5}, "2026-12-01T10:05:00+05:30")
+        self.assertTrue(100 < g["target"] < 1000 and g["trails"] and g["if_target"] > 0)
+        self.assertLess(g["if_stop"], -40 * 65)          # the premium lost, plus charges
+        self.assertIsNone(summary._plan(m, x, {}, None)["target"])
+        x["spot"]["target"] = 25200                      # a real target stays
+        self.assertEqual(summary._plan(m, x, {}, None)["target"], 5000.0)
 
     def test_long_wait_sells_half_once(self):
         from core import options

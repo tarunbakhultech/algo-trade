@@ -304,7 +304,11 @@ function groupTable(g, cur, label) {
 const stat = (l, v, h, c) => `<div class="stat"><div class="l">${l}</div><div class="v ${c || ""}">${v}</div>${h ? `<div class="h">${h}</div>` : ""}</div>`;
 const odds = mc => mc && mc.p_target != null ? Math.round(mc.p_target * 100) + "%" : "–";
 const sideTxt = s => s === "long" ? "Buy (long)" : "Sell (short)";
-const reasonTxt = {target: "Hit target", stop: "Hit stop-loss", eod: "Closed at day end", time: "Time limit"};
+// the playbook has no fixed target: at its first target half goes out (one lot: stop to entry), the rest trails
+const targetTxt = p => p.target == null ? "Trailing stop" : `${(+p.target).toFixed(2)}${p.trails ? `<br><span class="tiny">${(p.option || {}).lots > 1 ? "sell half" : "stop to entry"}, then trail</span>` : ""}`;
+const money$ = (v, cur) => v == null ? "–" : `<span class="${cls(v)}">${signed(v, cur)}</span>`;
+const lotsTxt = p => p.option ? `${p.option.lots} lot${p.option.lots > 1 ? "s" : ""}<br><span class="tiny">${p.option.lots} × ${p.option.lot} = ${p.qty} qty</span>` : p.qty;
+const reasonTxt = {partial: "Half sold in profit", wait: "Half sold after a long wait", target: "Hit target", stop: "Hit stop-loss", eod: "Closed at day end", time: "Time limit"};
 
 function curveOrBacktest(s, b, cur, h) {
   const live = s.equity_curve || [];
@@ -656,7 +660,7 @@ function moneyBlock(s) {
     <div style="margin-top:12px">
       <div class="small"><b>Capital in use:</b> ${money(used, cur)} of ${money(total, cur)} (${usedPct.toFixed(0)}%)${s.leverage > 1 ? ` <span class="tiny">· margin at ${s.leverage}x leverage, trade size ${money(s.capital_in_use, cur, 0)}</span>` : ""}</div>
       <div class="bar" role="img" aria-label="Capital in use ${usedPct.toFixed(0)} percent"><span style="width:${usedPct}%"></span></div>
-      ${s.params && s.params.min_one_lot ? `<div class="small neg" style="margin:6px 0"><b>Note:</b> with ${money(s.capital, cur, 0)}, options trade in whole lots, so a trade may risk up to ${s.params.max_trade_risk_pct}% of the capital (the bot skips anything riskier). Up to ${s.params.max_position_pct}% of the capital can go into one trade.</div>` : ""}
+      ${s.params && s.params.min_one_lot ? `<div class="small neg" style="margin:6px 0"><b>Note:</b> with ${money(s.capital, cur, 0)}, options trade in whole lots, so a trade may risk up to ${(s.index_params || s.params).one_lot_cap_pct || s.params.max_trade_risk_pct}% of the capital (the bot skips anything riskier). Up to ${s.params.max_position_pct}% of the capital can go into one trade.</div>` : ""}
       <div class="tiny">${s.params && s.params.min_one_lot ? "Normal rule is " : "Each trade risks at most "}${s.params && s.params.risk_per_trade_pct}% of the capital${s.params && s.params.min_one_lot ? ", but options trade in whole lots, so 1 lot is allowed above it" : ""}. Max ${s.params && s.params.max_open_positions} trades open together, max ${s.params && s.params.max_trades_per_day} a day, and the bot stops for the day after losing ${s.params && s.params.daily_loss_limit_pct}%.</div>
     </div></div>`;
 }
@@ -695,7 +699,7 @@ function marketView(k, name, view) {
   const d = DATA[k];
   if (!d || !d.summary) return `<div class="card"><div class="empty">${LOADED ? "No data for this market yet. It appears after the bot's first run." : "Loading…"}</div></div>`;
   const s = d.summary, cur = s.currency, st = marketStatus(s);
-  const open = (s.open_positions || []).map(p => [(p.option ? `<span class="tiny">F&amp;O</span> ` : (s.pool ? `<span class="tiny">Stock</span> ` : "")) + esc(p.option_name || p.symbol.replace("=X", "")), p.option ? "Bought " + p.option.kind + " (" + p.option.lots + " lot)" : sideTxt(p.side), p.qty, (+p.entry).toFixed(4), (+p.last_price || +p.entry).toFixed(4), (+p.stop).toFixed(4), (+p.target).toFixed(4), `<span class="${cls(p.unrealized)}">${signed(p.unrealized, cur)}</span>`, odds(p.mc), ist(p.opened_at)]);
+  const open = (s.open_positions || []).map(p => [(p.option ? `<span class="tiny">F&amp;O</span> ` : (s.pool ? `<span class="tiny">Stock</span> ` : "")) + esc(p.option_name || p.symbol.replace("=X", "")) + `<br><span class="tiny">${p.option ? "Bought " + p.option.kind : sideTxt(p.side)}, ${ist(p.opened_at)}</span>`, lotsTxt(p), (+p.entry).toFixed(2), (+p.last_price || +p.entry).toFixed(2), (+p.stop).toFixed(2), money$(p.if_stop, cur), targetTxt(p), money$(p.if_target, cur), money$(p.unrealized, cur)]);
   const trades = (s.recent_trades || []).slice(0, 25).map(x => [esc((x.features || {}).option || x.symbol.replace("=X", "")), (x.features || {}).option ? "Bought " + (x.features.option.endsWith("CE") ? "CE (bullish)" : "PE (bearish)") : sideTxt(x.side), x.qty, (+x.entry).toFixed(4), (+x.exit).toFixed(4), reasonTxt[x.reason] || x.reason, `<span class="${cls(x.pnl)}">${signed(x.pnl, cur)}</span>`, setupTxt(x.features), MOOD[(x.features || {}).regime] || "–", ist(x.exit_time)]);
   const learn = (s.learning || []).slice().reverse().map(e => [ist(e.t), "v" + e.version, esc((e.applied || []).join("; ") || "no change"), esc((e.notes || []).join(" | "))]);
   const today = s.today || {};
@@ -715,14 +719,14 @@ function marketView(k, name, view) {
   ${claudeBlock(s.claude, cur)}
   ${planBlock({plan: s.index_plan}, ((s.pool || {}).markets || [])[1] || "indexopt", "Today's plan: index options (NIFTY / BANKNIFTY / SENSEX)")}
   ${planBlock(s, k, "Today's plan: stocks")}
-  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">"Odds" = Time Machine chance of hitting target before stop-loss</span></div>${table(["Symbol", "Direction", "Qty", "Bought/sold at", "Price now", "Stop-loss", "Target", "Profit now", "Odds", "Opened"], open, "No open trades. The bot is waiting for a good setup.")}</div>
+  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">Option prices are premiums. "If stop / target hits" is the whole trade, charges included; a fast market can fill worse</span></div>${table(["Trade", "Lots / qty", "Bought at", "Price now", "Stop-loss", "If stop hits", "Target", "If target hits", "Profit now"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   <div class="grid2">
     <div class="card"><h2>Account value over time</h2>${curveOrBacktest(s, d.backtest, cur, 220)}</div>
     <div class="card"><h2>Profit / loss per day</h2>${(s.daily_pnl || []).length ? barChart(s.daily_pnl, cur) : (d.backtest && (d.backtest.daily_pnl || []).length ? `<p class="tiny">No closed live trades yet. Showing the backtest days:</p>` + barChart(d.backtest.daily_pnl, cur) : barChart([], cur))}</div>
   </div>
   ${newsBlock(s.news)}`,
   trades: () => `
-  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">"Odds" = Time Machine chance of hitting target before stop-loss</span></div>${table(["Symbol", "Direction", "Qty", "Bought/sold at", "Price now", "Stop-loss", "Target", "Profit now", "Odds", "Opened"], open, "No open trades. The bot is waiting for a good setup.")}</div>
+  <div class="card"><div class="sec-title"><h2>Open trades right now</h2><span class="tiny">Option prices are premiums. "If stop / target hits" is the whole trade, charges included; a fast market can fill worse</span></div>${table(["Trade", "Lots / qty", "Bought at", "Price now", "Stop-loss", "If stop hits", "Target", "If target hits", "Profit now"], open, "No open trades. The bot is waiting for a good setup.")}</div>
   ${perfBlock(s)}
   <div class="card"><h2>Recent closed trades</h2>${table(["Symbol", "Direction", "Qty", "Entry", "Exit", "Why it closed", "Profit / loss", "Why it entered", "Mood", "Closed"], trades, "No closed trades yet.")}</div>
   <div class="grid3">

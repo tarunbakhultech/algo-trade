@@ -472,6 +472,7 @@ def after_partial(pos, p=None, px=None, why="partial"):
     pos["floor"] = max(pos["floor"], pos["entry"] * 0.9)
     if p and p.get("stop_at_premium") and (px is None or px > pos["entry"]):
         pos["floor"], pos["at_cost"] = max(pos["floor"], pos["entry"]), True
+        pos["stop"] = max(pos.get("stop", 0.0), pos["entry"])
     if not sold and p and p.get("lock_costs"):
         # one lot: nothing was booked, and a stop AT entry still loses the charges and the
         # time decay. Lock a small real gain instead.
@@ -764,7 +765,7 @@ def _new_position(market, sym, sig, o, reg, mood, dec, p, when, info, vnote=None
                          hedged=bool(o.get("hedge_strike")), hedge_why=o.get("hedge_why"),
                          capital_used_pct=round(o["premium"] * o["qty"] / max(1.0, o.get("equity", 1.0)) * 100, 1), **info),
         "brain_notes": dec["notes"] + ([vnote] if vnote else []), "mc": None, "broker": "sim",
-        "params_version": p.get("_version", 0),
+        "params_version": p.get("_version", 0), "partial_r": p.get("partial_r", 0),
     }
 
 

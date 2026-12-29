@@ -97,6 +97,34 @@ def _lab_brief(store):
     return out
 
 
+def _plan(market, pos, params, when):
+    """What the open-trades table shows: stop and target as prices, and the money if either is
+    hit (charges included). The playbook has no fixed target (it trails), so its placeholder
+    50R away is not shown: the target is the premium at which the first half goes out."""
+    stop, goal, sp = pos["stop"], pos["target"], pos.get("spot")
+    params = dict(params, partial_r=pos.get("partial_r", params.get("partial_r")))  # what the trade was opened with
+    if sp:
+        import datetime as dt
+        from . import options
+        t = dt.datetime.fromisoformat(when or pos["opened_at"])
+        if sp["stop"] != sp["initial_stop"]:  # the trailing stop moves on the index
+            stop = max(stop, options.prem_now(pos, sp["stop"], t, market.tz))
+        if abs(sp["target"] - sp["entry"]) >= 10 * abs(sp["entry"] - sp["initial_stop"]):
+            lvl = options.partial_level(pos, params)
+            goal = None if lvl is None else options.prem_now(pos, lvl, t, market.tz)
+
+    def money(px, spot):
+        q = pos["qty"]
+        if sp:
+            px, fees = options.exit_cost(market, pos, q, px, spot, t)
+        else:
+            fees = market.fees("sell" if pos["side"] == "long" else "buy", q, px)
+        return round(market.pnl(pos["symbol"], pos["side"], q, pos["entry"], px) - fees - pos.get("entry_fees", 0.0), 2)
+    return {"stop": round(stop, 4), "target": goal and round(goal, 4), "if_stop": money(stop, sp and sp["stop"]),
+            "if_target": None if goal is None else money(goal, sp and (options.partial_level(pos, params) or sp["target"])),
+            "trails": bool(sp and pos["target"] != goal)}
+
+
 def build_summary(market, store, state, params):
     trades = store.read_lines("trades.jsonl")
     eq = store.read_lines("equity.jsonl")
@@ -117,7 +145,7 @@ def build_summary(market, store, state, params):
         in_use += n
         unreal += u
         q = dict(pos)
-        q.update(unrealized=round(u, 2), notional=round(n, 2))
+        q.update(unrealized=round(u, 2), notional=round(n, 2), **_plan(market, pos, params, state.get("last_tick")))
         positions.append(q)
     lev = float(params.get("leverage", 1.0) or 1.0)
     return {
