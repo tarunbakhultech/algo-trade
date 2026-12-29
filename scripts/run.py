@@ -332,8 +332,9 @@ def cmd_loop(name, minutes, every, commit_every):
         if sess is None:
             print("[%s] closed today" % name)
             break
-        if now > sess[1] + dt.timedelta(minutes=5) and not any(
-                stores[n].read_json("state.json", {}).get("positions") for n in names):
+        today = now.astimezone(lead.tz).date().isoformat()
+        if now > sess[1] + dt.timedelta(minutes=5) and not any(  # carried trades wait for the next session
+                q.get("carried_on") != today for n in names for q in (stores[n].read_json("state.json", {}).get("positions") or {}).values()):
             print("[%s] session over" % name)
             break
         if now < sess[0] - dt.timedelta(minutes=30):

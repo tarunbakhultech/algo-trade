@@ -133,6 +133,51 @@ class OwnerRules(unittest.TestCase):
         x["spot"]["target"] = 25200                      # a real target stays
         self.assertEqual(summary._plan(m, x, {}, None)["target"], 5000.0)
 
+    def test_carry_forward_rules(self):
+        from core import carry
+        from markets.india.market import IST
+        m, wed = options_market(), dt.date(2026, 12, 2)
+        t0 = dt.datetime(2026, 12, 2, 9, 15, tzinfo=IST)
+        up = [Bar(t0 + dt.timedelta(minutes=5 * i), 25000 + 4 * i, 25006 + 4 * i, 24998 + 4 * i, 25004 + 4 * i, 0) for i in range(72)]
+        x = self.pos(1)
+        x.update(symbol="NIFTY", features={})
+        x["option"].update(expiry="2026-12-08", kind="CE")
+        ask = lambda pos=x, bars=up, prem=130.0, reads={}, day=wed: carry.check(m, pos, bars, [], reads, prem, 200000, {}, day)
+        self.assertTrue(ask()[0], ask()[1])
+        self.assertIn("profit only", ask(bars=up[:10])[1])
+        self.assertIn("weekend", ask(day=dt.date(2026, 12, 4))[1])
+        self.assertIn("expires", ask(day=dt.date(2026, 12, 7))[1])
+        self.assertIn("premium above", ask(prem=200.0)[1])
+        self.assertIn("other way", ask(reads={"BANKNIFTY": {"bias": "bearish", "name": "BANKNIFTY"}})[1])
+        carry.apply(m, x, wed)
+        self.assertEqual((x["spot"]["stop"], x["nights"], x["carried_to"][:16]), (25000, 1, "2026-12-03T09:15"))
+        self.assertTrue(carry.carried(x, wed) and not carry.carried(x, dt.date(2026, 12, 3)))
+        self.assertIn("already", ask(day=dt.date(2026, 12, 3))[1])
+
+    def test_news_can_only_stop_a_carry(self):
+        from core import carry
+        now = dt.datetime(2026, 12, 2, 9, 45, tzinfo=UTC)
+        item = lambda tone, high=False: {"t": (now - dt.timedelta(hours=1)).isoformat(), "tone": tone, "high": high, "title": "x"}
+        st = lambda *i, **k: dict({"news": {"ok": True, "at": now.isoformat(), "items": list(i)}}, **k)
+        self.assertIsNone(carry.news_block(st(item("bullish"), item("neutral")), "long", now, {}))
+        self.assertIn("leans bearish", carry.news_block(st(item("bearish")), "long", now, {}))
+        self.assertIn("big news", carry.news_block(st(item("neutral", True)), "long", now, {}))
+        self.assertIn("no fresh news", carry.news_block({}, "long", now, {}))
+        self.assertIn("breaker", carry.news_block(st(gate={"breaker": {"at": 1}}), "long", now, {}))
+
+    def test_replay_carries_and_sells_next_day(self):
+        from test_core import IndexOptions
+        from core import carry, options
+        m, (bars, days) = options_market(), IndexOptions()._bars(0.6)
+        p = dict(playbook.params(m.params, BOOK), max_trade_risk_pct=2.0)
+        plain = options.backtest(m, bars, p, days)
+        with mock.patch.object(carry, "check", side_effect=lambda m_, pos, *a: (pos.get("nights", 0) < 1 and a[-1] != days[-1], "")):
+            held = options.backtest(m, bars, dict(p, carry={"min_r": 0}), days)
+        over = [t for t in held if t["entry_time"][:10] != t["exit_time"][:10]]
+        self.assertTrue(plain and all(t["entry_time"][:10] == t["exit_time"][:10] for t in plain))
+        self.assertTrue(over)
+        self.assertTrue(all(t["features"]["carried"] == 1 for t in over))
+
     def test_long_wait_sells_half_once(self):
         from core import options
         p, x, t = {"wait_half_min": 60}, self.pos(3), dt.datetime.fromisoformat("2026-12-01T11:00:00+05:30")

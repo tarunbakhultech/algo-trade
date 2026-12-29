@@ -148,7 +148,7 @@ def observe(market, state, p, now, split, sess, closed, opened, csplit=None):
 
 
 def ai(kind, model, ok, err, ans):
-    what = {"plan": "wrote the day's plan", "event": "read a big headline or move", "check": "gave the final opinion on a trade", "review": "reviewed the day's trades", "picks": "read the news on the Groww picks",
+    what = {"plan": "wrote the day's plan", "event": "read a big headline or move", "check": "gave the final opinion on a trade", "carry": "decided on holding a trade overnight", "review": "reviewed the day's trades", "picks": "read the news on the Groww picks",
             "read": "wrote a reading note", "brief": "wrote the brief for the next session"}
     extra = next((ans[k] for k in ("summary", "reason", "headline", "topic") if (ans or {}).get(k)), "")
     say("ai", "%s %s%s" % (model, what.get(kind, kind) if ok else "did not answer", ": " + extra[:140] if ok else " for '%s' (%s)" % (kind, err)), None, None if ok else "stop")

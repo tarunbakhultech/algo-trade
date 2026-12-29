@@ -338,6 +338,38 @@ def final_check(market, store, state, p, sig, day, hist, reads, regime, now, ord
     return {"take": take, "risk_mult": mult, "why": "AI %s (%d%%): %s" % ("yes" if take else "said no", conf, ans["reason"][:160])}
 
 
+CARRY_SCHEMA = _obj(action={"type": "string", "enum": ["hold", "sell"]}, confidence={"type": "integer"}, reason=_S)
+
+
+def carry_check(market, store, state, p, pos, day, hist, reads, prem, rules_say, now, log=print, client=None):
+    """Hold this option overnight? None = brain not available, the rules decide alone."""
+    if not on(market, p):
+        return None
+    cfg = claude_api.config()
+    if claude_api.allowed(_dir(store), "carry", "live", now, cfg, 0):
+        return None
+    from . import cues
+    try:
+        world = [{"name": q["name"], "chg_pct": q["chg_pct"]} for q in cues.fetch(log)]
+    except Exception:
+        world = None
+    bars, o, sp = hist + day, pos["option"], pos["spot"]
+    pay = dict(_common(market, store, state, now, cfg), now=now.astimezone(market.tz).strftime("%H:%M IST"),
+               task="The day is ending. Hold this option till the next session, or sell it now? A gap can jump over the stop, "
+                    "and a night costs time decay. Hold only when trend, news and world markets make a further move in our "
+                    "direction likely. confidence = probability (0-100) that the option is worth more tomorrow.",
+               trade={"option": pos["option_name"], "side": sp["side"], "expiry": o["expiry"], "lots": o["lots"],
+                      "bought_at": round(pos["entry"], 1), "premium_now": round(prem, 1), "index_entry": round(sp["entry"], 1),
+                      "index_stop": round(sp["stop"], 1), "rules_say": rules_say},
+               candles_15m=_candles(bars, market.tz, 15, 14), daily_ohlc=_days(bars, market.tz, 5), indices=_reads(reads),
+               world_markets=world)
+    ans, _ = claude_api.ask(_dir(store), "carry", SYSTEM, pay, CARRY_SCHEMA, now, client=client, log=log)
+    if not ans:
+        return None
+    hold = ans["action"] == "hold" and ans["confidence"] >= cfg["min_confidence"]
+    return {"hold": hold, "why": "AI %s (%d%%): %s" % ("yes" if hold else "said no", ans["confidence"], ans["reason"][:160])}
+
+
 def rebase(sig, latest, max_drift_r=0.35):
     """The check took a few seconds: use the fresh price, keep the levels. False when
     the price has run too far from the planned entry."""

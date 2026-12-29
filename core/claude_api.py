@@ -32,8 +32,8 @@ from .store import Store
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 WRITERS = ("live", "nightly", "invest", "desk")
-MAX_TOKENS = {"plan": 6000, "event": 2000, "check": 4000, "review": 9000, "picks": 6000, "read": 3000, "brief": 5000}
-EFFORT = {"plan": "medium", "event": "low", "check": "low", "review": "medium", "picks": "medium", "read": "low", "brief": "medium"}
+MAX_TOKENS = {"plan": 6000, "event": 2000, "check": 4000, "carry": 3000, "review": 9000, "picks": 6000, "read": 3000, "brief": 5000}
+EFFORT = {"plan": "medium", "event": "low", "check": "low", "carry": "low", "review": "medium", "picks": "medium", "read": "low", "brief": "medium"}
 SMALL = ("event", "read")
 PATIENT = ("plan", "review", "brief")  # no trade waits for these: after a timeout the next model is asked too
 SPARE = ("read",)      # only the last Gemini model, so reading never eats the free calls that trading needs

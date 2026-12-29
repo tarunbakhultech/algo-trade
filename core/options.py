@@ -27,7 +27,7 @@ import datetime as dt
 import math
 import uuid
 
-from . import analysis, brain, claude_brain, pool
+from . import analysis, brain, carry, claude_brain, pool
 from .bars import completed, UTC
 from .exits import step_exit
 from .indicators import atr
@@ -340,6 +340,8 @@ def exit_cost(market, pos, qty, net_px, spot, when):
 def check_bar(pos, bar, p, a, close_dt, tz, step):
     """Exit check on one completed index bar. Returns (premium, reason) or None."""
     sp = pos["spot"]
+    if carry.carried(pos, bar.t.astimezone(tz).date()):  # stays overnight: only the stop can end it today
+        p = dict(p, flatten_last_min=-1440)
     hit = step_exit(sp, bar, p, a, close_dt)
     end = bar.t + step
     if hit:
@@ -540,6 +542,27 @@ def tick(market, store, now=None, log=print, bars=None):
     state["peak_equity"] = max(state.get("peak_equity") or equity, equity)
     closed, opened = [], []
 
+    today = open_dt.astimezone(market.tz).date()
+
+    def keep(pos, sym, i_end, px):
+        """The end-of-day question for one trade: carry it to the next session? The answer is noted."""
+        if not p.get("carry") or carry.carried(pos, today):
+            return False
+        day, hist = split.get(sym, ([], []))
+        ok, why = carry.check(market, pos, day[:i_end], hist, reads, px, state["balance"], p, today)
+        if ok:
+            no = carry.news_block(state, pos["spot"]["side"], now, p) or claude_brain.stance(market, store, p, now)[0]
+            ans = None if no else claude_brain.carry_check(market, store, state, p, pos, day[:i_end], hist, reads, px, why, now, log)
+            if no or (ans and not ans["hold"]):
+                ok, why = False, no or ans["why"]
+            elif ans:
+                why += "; " + ans["why"]
+        if ok:
+            carry.apply(market, pos, today)
+        state["day"].setdefault("carry", []).append({"t": now.isoformat(), "name": pos["option_name"], "carried": ok, "why": why})
+        log("[%s] carry %s: %s (%s)" % (market.name, pos["option_name"], "YES" if ok else "no", why))
+        return ok
+
     # exits: walk completed index bars since the last check, then the live price
     for sym in list(state["positions"]):
         pos = state["positions"][sym]
@@ -559,6 +582,9 @@ def tick(market, store, now=None, log=print, bars=None):
                     fill, fees = exit_cost(market, pos, q, hit[0], hit[2], b.t + step)
                     closed.append(_close_position(market, store, state, sym, fill, fees,
                                                   hit[1], (b.t + step).isoformat(), p, qty=q))
+                hit = None
+                continue
+            if hit and hit[1] == "eod" and keep(pos, sym, i - len(hist) + 1, hit[0]):
                 hit = None
                 continue
             if hit:
@@ -590,7 +616,8 @@ def tick(market, store, now=None, log=print, bars=None):
                 # hard money stop on the REAL premium: the planned max loss is honoured even
                 # when the option falls faster than the index (IV drop, wide bid/ask, hedge leg)
                 hit = (px, "stop", now.isoformat(), s_use)
-            elif now >= close_dt - dt.timedelta(minutes=p["flatten_last_min"]):
+            elif now >= close_dt - dt.timedelta(minutes=p["flatten_last_min"]) and not carry.carried(pos, today) \
+                    and not keep(pos, sym, len(day), px):
                 hit = (px, "eod", now.isoformat(), s_use)
             pos["last_price"] = px
             pos["price_source"] = "upstox" if real else "model"
@@ -793,7 +820,7 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
     step = dt.timedelta(minutes=p["interval_min"])
     balance = capital or market.capital
     trades = []
-    carry = {"week": {}, "peak": balance}
+    kept, held = {"week": {}, "peak": balance}, {}  # held: trades carried overnight
     spec = market.config.get("context") or {}
     ctx_bars = {k: v for k, v in bars_by_sym.items() if k.startswith("@")}
     und = {k: v for k, v in bars_by_sym.items() if not k.startswith("@")}
@@ -813,14 +840,19 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                 per[sym] = (h, td)
                 times.update(b.t for b in td)
         csplit = analysis.ctx_split(ctx_bars, open_dt, close_dt)
-        state = {"positions": {}, "day": {"date": str(day), "start_equity": balance, "realized": 0.0, "trades": 0,
+        state = {"positions": held, "day": {"date": str(day), "start_equity": balance, "realized": 0.0, "trades": 0,
                                           "traded_symbols": [], "consecutive_losses": 0, "halted": None},
-                 "week": carry["week"]}
+                 "week": kept["week"]}
+        if held:
+            vix = [b for b in (csplit.get("VIX") or ([], []))[0]][:1]
+            for sym, pos in held.items():      # the night's change in fear reprices the option
+                if vix:
+                    pos["iv"] = vix[0].o / 100.0 * market.underlyings[sym].get("iv_x", 1.0)
         brain.roll_week(state, open_dt.astimezone(market.tz), balance)
         for t in sorted(times):
             reads = analysis.reads_at(csplit, t, market.tz)
             for sym in list(state["positions"]):
-                h, td = per[sym]
+                h, td = per.get(sym, ([], []))
                 i = next((k for k, b in enumerate(td) if b.t == t), None)
                 pos = state["positions"][sym]
                 if i is None or t < dt.datetime.fromisoformat(pos["opened_at"]):
@@ -832,6 +864,11 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                     part_q = after_partial(pos, p, hit[0], hit[1])
                     if not part_q:
                         hit = None  # 1 lot: only the stop moved to entry
+                if hit and hit[1] == "eod" and p.get("carry"):  # by the rules only: old news and AI answers are not stored
+                    ok, _ = carry.check(market, pos, td[:i + 1], h, reads, hit[0], balance, p, day)
+                    if ok:
+                        carry.apply(market, pos, day)
+                        continue
                 if not hit:
                     sweep_add(market, pos, allb, p, atr(allb[-(p["atr_n"] + 1):], p["atr_n"]), t + step, balance)
                 if hit:
@@ -871,7 +908,7 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                                   analysis.ctx_for(spec, sym, reads))
                 if not sig:
                     continue
-                dec = brain.decide(state, p, reg, trades[-20:], balance, carry["peak"])
+                dec = brain.decide(state, p, reg, trades[-20:], balance, kept["peak"])
                 if not dec["allow"]:
                     continue
                 vm, _ = analysis.vix_mult(reads, p)
@@ -885,6 +922,7 @@ def backtest(market, bars_by_sym, params, days=None, capital=None):
                                                         when.isoformat(), inf)
                 state["day"]["trades"] += 1
                 state["day"]["traded_symbols"].append(sym)
-        carry["week"] = state["week"]
-        carry["peak"] = max(carry["peak"], balance)
+        kept["week"] = state["week"]
+        kept["peak"] = max(kept["peak"], balance)
+        held = {k: v for k, v in state["positions"].items() if carry.carried(v, day)}
     return trades
