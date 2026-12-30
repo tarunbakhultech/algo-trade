@@ -4,8 +4,8 @@
  "brain": {
   "allow": true,
   "counts": {
-   "range": 4,
-   "trend": 5,
+   "range": 3,
+   "trend": 6,
    "volatile": 11
   },
   "mood": "volatile",
@@ -19,7 +19,7 @@
    "BHARTIARTL": "volatile",
    "HCLTECH": "volatile",
    "HDFCBANK": "range",
-   "HINDUNILVR": "volatile",
+   "HINDUNILVR": "trend",
    "ICICIBANK": "range",
    "INFY": "volatile",
    "ITC": "trend",
@@ -28,14 +28,14 @@
    "M&M": "volatile",
    "MARUTI": "volatile",
    "NTPC": "trend",
-   "RELIANCE": "range",
+   "RELIANCE": "volatile",
    "SBIN": "trend",
    "SUNPHARMA": "volatile",
    "TATASTEEL": "volatile",
    "TCS": "volatile"
   },
   "risk_mult": 0.5,
-  "updated": "2026-12-30T04:35:20.000121+00:00"
+  "updated": "2026-12-30T04:40:20.000113+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -157,6 +157,17 @@
    "structure": null,
    "symbol": "MARUTI",
    "t": "2026-12-30T10:05:00+05:30",
+   "why": "paused: no strategy survived the 5-year training, so this market is watch only"
+  },
+  {
+   "candle": null,
+   "decision": "skipped",
+   "score": 9,
+   "setup": "smart:orb",
+   "side": "long",
+   "structure": null,
+   "symbol": "MARUTI",
+   "t": "2026-12-30T10:10:00+05:30",
    "why": "paused: no strategy survived the 5-year training, so this market is watch only"
   }
  ],
@@ -905,17 +916,25 @@
   {
    "equity": 200000.0,
    "t": "2026-12-30T04:35:20.000121+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-30T04:37:44.999533+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-30T04:40:20.000113+00:00"
   }
  ],
  "gate": {
   "active": null,
   "breaker": null,
-  "dd_pct": 1.57,
+  "dd_pct": 1.53,
   "paused": true,
   "why": "no strategy survived the 5-year training, so this market is watch only"
  },
  "health": {
-  "checked": "2026-12-30T04:35:20.000121+00:00",
+  "checked": "2026-12-30T04:40:20.000113+00:00",
   "issues": [],
   "status": "ok"
  },
@@ -1588,19 +1607,52 @@
   "candidates": [
    {
     "against": [
-     "RSI 82 not ideal"
+     "low volume today (0.6x)"
     ],
     "blocked": null,
-    "chg_pct": 1.06,
+    "chg_pct": 0.73,
     "for": [
      "NIFTY bullish",
-     "stronger than NIFTY (+0.42%)",
+     "stronger than NIFTY (+0.04%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "volume 1.5x normal"
+     "RSI 73 healthy"
+    ],
+    "levels": {
+     "orh": 1104.0,
+     "orl": 1092.0,
+     "pdh": 1092.5,
+     "pdl": 1077.1,
+     "pivot": 1086.0333,
+     "st_line": 1087.56,
+     "vwap": 1096.1993
+    },
+    "max": 10,
+    "price": 1096.5,
+    "regime": "volatile",
+    "score": 9,
+    "side": "long",
+    "symbol": "INFY",
+    "watch": "buy on a 5-min close above 1104.00"
+   },
+   {
+    "against": [
+     "RSI 83 not ideal"
+    ],
+    "blocked": null,
+    "chg_pct": 1.09,
+    "for": [
+     "NIFTY bullish",
+     "stronger than NIFTY (+0.39%)",
+     "EMA trend agrees",
+     "Supertrend agrees",
+     "MACD momentum agrees",
+     "above VWAP",
+     "above CPR pivot",
+     "volume 1.4x normal"
     ],
     "levels": {
      "orh": 4229.0,
@@ -1609,10 +1661,10 @@
      "pdl": 4167.0,
      "pivot": 4194.0,
      "st_line": 4208.81,
-     "vwap": 4226.5582
+     "vwap": 4227.0313
     },
     "max": 10,
-    "price": 4231.4,
+    "price": 4232.5,
     "regime": "trend",
     "score": 9,
     "side": "long",
@@ -1624,16 +1676,16 @@
      "RSI 87 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.9,
+    "chg_pct": 0.88,
     "for": [
      "NIFTY bullish",
-     "stronger than NIFTY (+0.25%)",
+     "stronger than NIFTY (+0.19%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "volume 1.3x normal"
+     "volume 1.2x normal"
     ],
     "levels": {
      "orh": 1960.7,
@@ -1641,11 +1693,11 @@
      "pdh": 1954.0,
      "pdl": 1929.0,
      "pivot": 1945.6667,
-     "st_line": 1951.61,
-     "vwap": 1962.1472
+     "st_line": 1955.22,
+     "vwap": 1962.3731
     },
     "max": 10,
-    "price": 1971.5,
+    "price": 1971.2,
     "regime": "volatile",
     "score": 9,
     "side": "long",
@@ -1654,52 +1706,19 @@
    },
    {
     "against": [
-     "low volume today (0.7x)"
+     "RSI 92 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 0.79,
+    "chg_pct": 1.94,
     "for": [
      "NIFTY bullish",
-     "stronger than NIFTY (+0.14%)",
+     "stronger than NIFTY (+1.25%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "RSI 75 healthy"
-    ],
-    "levels": {
-     "orh": 301.6,
-     "orl": 296.6,
-     "pdh": 298.9,
-     "pdl": 294.55,
-     "pivot": 297.1667,
-     "st_line": 298.705,
-     "vwap": 300.2786
-    },
-    "max": 10,
-    "price": 300.4,
-    "regime": "trend",
-    "score": 9,
-    "side": "long",
-    "symbol": "ITC",
-    "watch": "buy on a 5-min close above 301.60"
-   },
-   {
-    "against": [
-     "RSI 89 not ideal"
-    ],
-    "blocked": null,
-    "chg_pct": 1.87,
-    "for": [
-     "NIFTY bullish",
-     "stronger than NIFTY (+1.23%)",
-     "EMA trend agrees",
-     "Supertrend agrees",
-     "MACD momentum agrees",
-     "above VWAP",
-     "above CPR pivot",
-     "volume 2.2x normal"
+     "volume 2.3x normal"
     ],
     "levels": {
      "orh": 1104.9,
@@ -1707,11 +1726,11 @@
      "pdh": 1092.2,
      "pdl": 1078.4,
      "pivot": 1086.9667,
-     "st_line": 1096.57,
-     "vwap": 1105.2952
+     "st_line": 1097.85,
+     "vwap": 1105.795
     },
     "max": 10,
-    "price": 1110.7,
+    "price": 1111.5,
     "regime": "volatile",
     "score": 9,
     "side": "long",
@@ -1720,10 +1739,10 @@
    },
    {
     "against": [
-     "RSI 81 not ideal"
+     "RSI 83 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 1.54,
+    "chg_pct": 1.58,
     "for": [
      "NIFTY bullish",
      "stronger than NIFTY (+0.89%)",
@@ -1732,7 +1751,7 @@
      "MACD momentum agrees",
      "above VWAP",
      "above CPR pivot",
-     "volume 1.0x normal"
+     "volume 1.1x normal"
     ],
     "levels": {
      "orh": 13165.0,
@@ -1741,25 +1760,25 @@
      "pdl": 12881.0,
      "pivot": 13035.6667,
      "st_line": 13079.0,
-     "vwap": 13156.5396
+     "vwap": 13156.8602
     },
     "max": 10,
-    "price": 13162.0,
+    "price": 13168.0,
     "regime": "volatile",
     "score": 9,
     "side": "long",
     "symbol": "MARUTI",
-    "watch": "buy on a 5-min close above 13165.00"
+    "watch": "buy on a 5-min close above 13262.00"
    },
    {
     "against": [
-     "RSI 77 not ideal"
+     "RSI 78 not ideal"
     ],
     "blocked": null,
-    "chg_pct": 1.21,
+    "chg_pct": 1.03,
     "for": [
      "NIFTY bullish",
-     "stronger than NIFTY (+0.56%)",
+     "stronger than NIFTY (+0.34%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
@@ -1774,29 +1793,29 @@
      "pdl": 3425.5,
      "pivot": 3455.0667,
      "st_line": 3462.15,
-     "vwap": 3490.8786
+     "vwap": 3491.1225
     },
     "max": 10,
-    "price": 3498.9,
+    "price": 3492.9,
     "regime": "volatile",
     "score": 9,
     "side": "long",
     "symbol": "M&M",
-    "watch": "buy on a 5-min close above 3514.90"
+    "watch": "buy on a 5-min close above 3497.80"
    }
   ],
   "headline": "Indices bullish: looking for BUY setups only in strong stocks.",
   "indices": [
    {
     "bias": "bullish",
-    "chg_pct": 0.644,
+    "chg_pct": 0.694,
     "name": "NIFTY",
     "pdh": 25428.95,
     "pdl": 25141.8,
     "pivot": 25281.8667,
-    "price": 25437.65,
+    "price": 25450.35,
     "reasons": [
-     "up 0.64% vs yesterday",
+     "up 0.69% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -1807,14 +1826,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.553,
+    "chg_pct": 0.663,
     "name": "BANKNIFTY",
     "pdh": 63522.9,
     "pdl": 62541.5,
     "pivot": 62971.3833,
-    "price": 63197.05,
+    "price": 63266.25,
     "reasons": [
-     "up 0.55% vs yesterday",
+     "up 0.66% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -1825,14 +1844,14 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.726,
+    "chg_pct": 0.745,
     "name": "SENSEX",
     "pdh": 82747.95,
     "pdl": 81795.52,
     "pivot": 82241.8167,
-    "price": 82778.98,
+    "price": 82793.93,
     "reasons": [
-     "up 0.73% vs yesterday",
+     "up 0.74% vs yesterday",
      "above today's open",
      "EMA 9 above 21",
      "Supertrend up",
@@ -1843,14 +1862,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -3.277,
+    "chg_pct": -3.811,
     "name": "VIX",
     "pdh": 13.26,
     "pdl": 12.74,
     "pivot": 13.04,
-    "price": 12.69,
+    "price": 12.62,
     "reasons": [
-     "down -3.28% vs yesterday",
+     "down -3.81% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -1861,7 +1880,7 @@
    }
   ],
   "min_score": 8,
-  "updated": "2026-12-30T04:35:20.000121+00:00",
+  "updated": "2026-12-30T04:40:20.000113+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -2227,19 +2246,30 @@
     "symbol": "MARUTI",
     "t": "2026-12-30T10:05:00+05:30",
     "why": "paused: no strategy survived the 5-year training, so this market is watch only"
+   },
+   {
+    "candle": null,
+    "decision": "skipped",
+    "score": 9,
+    "setup": "smart:orb",
+    "side": "long",
+    "structure": null,
+    "symbol": "MARUTI",
+    "t": "2026-12-30T10:10:00+05:30",
+    "why": "paused: no strategy survived the 5-year training, so this market is watch only"
    }
   ],
   "halted": null,
   "realized": 0.0,
   "signals_skipped": {
-   "paused: no strategy survived the 5-year training, so this market is watch only": 10
+   "paused: no strategy survived the 5-year training, so this market is watch only": 11
   },
   "start_equity": 200000.0,
   "traded_symbols": [],
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-30T04:35:20.000121+00:00",
+ "updated": "2026-12-30T04:40:20.000113+00:00",
  "week": {
   "id": "2026-W53",
   "realized": 0.0,
