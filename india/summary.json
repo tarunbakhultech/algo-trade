@@ -4,25 +4,25 @@
  "brain": {
   "allow": true,
   "counts": {
-   "choppy": 2,
-   "range": 4,
-   "trend": 14
+   "choppy": 1,
+   "range": 8,
+   "trend": 11
   },
   "mood": "trend",
   "notes": [],
   "regimes": {
    "ADANIENT": "trend",
-   "AXISBANK": "trend",
+   "AXISBANK": "range",
    "BAJFINANCE": "trend",
    "BHARTIARTL": "range",
-   "HCLTECH": "trend",
+   "HCLTECH": "range",
    "HDFCBANK": "trend",
    "HINDUNILVR": "trend",
    "ICICIBANK": "trend",
    "INFY": "range",
    "ITC": "trend",
    "KOTAKBANK": "range",
-   "LT": "trend",
+   "LT": "range",
    "M&M": "trend",
    "MARUTI": "choppy",
    "NTPC": "trend",
@@ -30,10 +30,10 @@
    "SBIN": "trend",
    "SUNPHARMA": "range",
    "TATASTEEL": "trend",
-   "TCS": "choppy"
+   "TCS": "range"
   },
   "risk_mult": 1.0,
-  "updated": "2026-12-30T07:25:20.000123+00:00"
+  "updated": "2026-12-30T07:30:20.000130+00:00"
  },
  "broker": "sim",
  "by_hour": {},
@@ -1381,6 +1381,14 @@
   {
    "equity": 200000.0,
    "t": "2026-12-30T07:25:20.000123+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-30T07:25:44.149926+00:00"
+  },
+  {
+   "equity": 200000.0,
+   "t": "2026-12-30T07:30:20.000130+00:00"
   }
  ],
  "gate": {
@@ -1391,7 +1399,7 @@
   "why": "no strategy survived the 5-year training, so this market is watch only"
  },
  "health": {
-  "checked": "2026-12-30T07:25:20.000123+00:00",
+  "checked": "2026-12-30T07:30:20.000130+00:00",
   "issues": [],
   "status": "ok"
  },
@@ -1878,8 +1886,22 @@
  "market": "india",
  "max_drawdown_pct": 0.0,
  "news": {
-  "at": "2026-12-30T07:20:20.001282+00:00",
+  "at": "2026-12-30T07:30:20.001301+00:00",
   "items": [
+   {
+    "high": false,
+    "source": "Rediff MoneyWiz",
+    "t": "2026-12-30T07:24:54+00:00",
+    "title": "Indian Stock Market: Negative Returns in 2026 Amid Global Woes - Rediff MoneyWiz",
+    "tone": "neutral"
+   },
+   {
+    "high": false,
+    "source": "Business Standard",
+    "t": "2026-12-30T07:22:00+00:00",
+    "title": "Juniper Green Energy shares jump over 5% after signing 300 MW PPA with SJVN - Business Standard",
+    "tone": "bullish"
+   },
    {
     "high": false,
     "source": "IndiaIPO",
@@ -1913,6 +1935,13 @@
     "source": "NDTV Profit",
     "t": "2026-12-30T07:01:49+00:00",
     "title": "Stock Market Today: Sensex Crashes Over 900 Points From Day's High, Nifty 50 Below 25,200; BSE, Shriram Fin Top Losers - NDTV Profit",
+    "tone": "bearish"
+   },
+   {
+    "high": false,
+    "source": "Upstox",
+    "t": "2026-12-30T06:56:15+00:00",
+    "title": "NIFTY falls 0.3%, SENSEX declines 142 points; Cupid, Honasa, Supreet Chemicals, Juniper Green among buzzing stocks - Upstox",
     "tone": "bearish"
    },
    {
@@ -1951,39 +1980,18 @@
     "tone": "neutral"
    },
    {
+    "high": false,
+    "source": "Kotak Neo",
+    "t": "2026-12-30T06:23:35+00:00",
+    "title": "Sensex Dips Over 500 Points, Nifty 50 Also Slumps: Why is the Stock Market Down Today? - Kotak Neo",
+    "tone": "bearish"
+   },
+   {
     "high": true,
     "source": "Business Standard",
     "t": "2026-12-30T06:22:50+00:00",
     "title": "Lower circuits: HFCL, Sterlite, TFCIL, Sri Lotus, Hubtown tank up to 20% - Business Standard",
     "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Multibagg AI",
-    "t": "2026-12-30T06:18:00+00:00",
-    "title": "Zerodha CASE Nifty 100 ETF \u2013 Price, NAV, Returns & Expense Ratio - Multibagg AI",
-    "tone": "neutral"
-   },
-   {
-    "high": false,
-    "source": "Business Standard",
-    "t": "2026-12-30T06:12:37+00:00",
-    "title": "Bandhan Bank shares surges over 5% as lender reports no operational impact - Business Standard",
-    "tone": "bullish"
-   },
-   {
-    "high": false,
-    "source": "Dynamite News",
-    "t": "2026-12-30T06:03:02+00:00",
-    "title": "Dalal Street Turns Bullish! Which Stocks Are Leading the Market Rally? - Dynamite News",
-    "tone": "bullish"
-   },
-   {
-    "high": true,
-    "source": "Livemint",
-    "t": "2026-12-30T05:56:51+00:00",
-    "title": "Cupid shares: Multibagger stock hits 20% lower circuit despite Sensex, Nifty rally | What should investors do? - Livemint",
-    "tone": "bullish"
    }
   ],
   "ok": true
@@ -2063,18 +2071,19 @@
  "plan": {
   "candidates": [
    {
-    "against": [],
+    "against": [
+     "RSI 18 not ideal"
+    ],
     "blocked": null,
-    "chg_pct": -1.54,
+    "chg_pct": -1.53,
     "for": [
      "BANKNIFTY bearish",
-     "weaker than BANKNIFTY (-1.04%)",
+     "weaker than BANKNIFTY (-1.07%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 33 healthy",
      "volume 1.2x normal"
     ],
     "levels": {
@@ -2084,22 +2093,22 @@
      "pdl": 845.2,
      "pivot": 852.9167,
      "st_line": 840.98,
-     "vwap": 844.8626
+     "vwap": 844.777
     },
     "max": 10,
-    "price": 837.65,
+    "price": 837.7,
     "regime": "trend",
-    "score": 10,
+    "score": 9,
     "side": "short",
     "symbol": "HDFCBANK",
     "watch": "short on a 5-min close below 836.80"
    },
    {
     "against": [
-     "stronger than NIFTY (+0.37%)"
+     "stronger than NIFTY (+0.41%)"
     ],
     "blocked": null,
-    "chg_pct": -0.09,
+    "chg_pct": -0.04,
     "for": [
      "NIFTY bearish",
      "EMA trend agrees",
@@ -2107,7 +2116,7 @@
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 40 healthy",
+     "RSI 34 healthy",
      "volume 1.3x normal"
     ],
     "levels": {
@@ -2117,11 +2126,11 @@
      "pdl": 4167.0,
      "pivot": 4194.0,
      "st_line": 4201.69,
-     "vwap": 4210.5472
+     "vwap": 4210.3137
     },
     "max": 10,
-    "price": 4183.1,
-    "regime": "trend",
+    "price": 4185.2,
+    "regime": "range",
     "score": 9,
     "side": "short",
     "symbol": "LT",
@@ -2129,13 +2138,13 @@
    },
    {
     "against": [
-     "RSI 23 not ideal"
+     "RSI 22 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.9,
+    "chg_pct": -0.85,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.43%)",
+     "weaker than NIFTY (-0.40%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
@@ -2149,11 +2158,11 @@
      "pdh": 2152.9,
      "pdl": 2125.1,
      "pivot": 2142.6,
-     "st_line": 2144.51,
-     "vwap": 2149.2382
+     "st_line": 2143.31,
+     "vwap": 2148.6609
     },
     "max": 10,
-    "price": 2130.5,
+    "price": 2131.5,
     "regime": "trend",
     "score": 9,
     "side": "short",
@@ -2162,13 +2171,13 @@
    },
    {
     "against": [
-     "RSI 12 not ideal"
+     "RSI 9 not ideal"
     ],
     "blocked": null,
-    "chg_pct": -0.61,
+    "chg_pct": -0.62,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.14%)",
+     "weaker than NIFTY (-0.17%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
@@ -2182,11 +2191,11 @@
      "pdh": 1092.2,
      "pdl": 1078.4,
      "pivot": 1086.9667,
-     "st_line": 1089.62,
-     "vwap": 1101.17
+     "st_line": 1088.96,
+     "vwap": 1100.8433
     },
     "max": 10,
-    "price": 1083.7,
+    "price": 1083.5,
     "regime": "trend",
     "score": 9,
     "side": "short",
@@ -2195,13 +2204,13 @@
    },
    {
     "against": [
-     "RSI 15 not ideal"
+     "RSI 16 not ideal"
     ],
     "blocked": null,
     "chg_pct": -0.69,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.22%)",
+     "weaker than NIFTY (-0.24%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
@@ -2216,7 +2225,7 @@
      "pdl": 156.85,
      "pivot": 157.9533,
      "st_line": 157.656,
-     "vwap": 158.5424
+     "vwap": 158.4995
     },
     "max": 10,
     "price": 156.86,
@@ -2231,16 +2240,16 @@
      "low volume today (0.7x)"
     ],
     "blocked": null,
-    "chg_pct": -1.16,
+    "chg_pct": -1.08,
     "for": [
      "NIFTY bearish",
-     "weaker than NIFTY (-0.70%)",
+     "weaker than NIFTY (-0.63%)",
      "EMA trend agrees",
      "Supertrend agrees",
      "MACD momentum agrees",
      "below VWAP",
      "below CPR pivot",
-     "RSI 27 healthy"
+     "RSI 29 healthy"
     ],
     "levels": {
      "orh": 2173.0,
@@ -2249,29 +2258,29 @@
      "pdl": 2149.1,
      "pivot": 2164.5333,
      "st_line": 2153.09,
-     "vwap": 2152.5076
+     "vwap": 2152.2026
     },
     "max": 10,
-    "price": 2142.3,
+    "price": 2144.0,
     "regime": "range",
     "score": 9,
     "side": "short",
     "symbol": "SUNPHARMA",
-    "watch": "short on a 5-min close below 2138.90"
+    "watch": "short on a 5-min close below 2143.10"
    }
   ],
   "headline": "Indices bearish: looking for SELL (short) setups in weak stocks.",
   "indices": [
    {
     "bias": "bearish",
-    "chg_pct": -0.467,
+    "chg_pct": -0.453,
     "name": "NIFTY",
     "pdh": 25428.95,
     "pdl": 25141.8,
     "pivot": 25281.8667,
-    "price": 25156.75,
+    "price": 25160.45,
     "reasons": [
-     "down -0.47% vs yesterday",
+     "down -0.45% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2282,14 +2291,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.502,
+    "chg_pct": -0.465,
     "name": "BANKNIFTY",
     "pdh": 63522.9,
     "pdl": 62541.5,
     "pivot": 62971.3833,
-    "price": 62534.15,
+    "price": 62557.8,
     "reasons": [
-     "down -0.50% vs yesterday",
+     "down -0.46% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2300,14 +2309,14 @@
    },
    {
     "bias": "bearish",
-    "chg_pct": -0.36,
+    "chg_pct": -0.312,
     "name": "SENSEX",
     "pdh": 82747.95,
     "pdl": 81795.52,
     "pivot": 82241.8167,
-    "price": 81885.77,
+    "price": 81925.67,
     "reasons": [
-     "down -0.36% vs yesterday",
+     "down -0.31% vs yesterday",
      "below today's open",
      "EMA 9 below 21",
      "Supertrend down",
@@ -2318,12 +2327,12 @@
    },
    {
     "bias": "bullish",
-    "chg_pct": 0.076,
+    "chg_pct": 0.0,
     "name": "VIX",
     "pdh": 13.26,
     "pdl": 12.74,
     "pivot": 13.04,
-    "price": 13.13,
+    "price": 13.12,
     "reasons": [
      "above today's open",
      "EMA 9 above 21",
@@ -2335,7 +2344,7 @@
    }
   ],
   "min_score": 8,
-  "updated": "2026-12-30T07:25:20.000123+00:00",
+  "updated": "2026-12-30T07:30:20.000130+00:00",
   "vix_note": null
  },
  "realized_total": 0.0,
@@ -3043,7 +3052,7 @@
   "trades": 0
  },
  "unrealized": 0.0,
- "updated": "2026-12-30T07:25:20.000123+00:00",
+ "updated": "2026-12-30T07:30:20.000130+00:00",
  "week": {
   "id": "2026-W53",
   "realized": 0.0,
